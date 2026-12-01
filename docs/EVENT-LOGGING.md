@@ -1,0 +1,100 @@
+# Commons event log and historical preservation
+
+Specification v001 · 2026-12-01 · implementation status: Proposed (initial preservation and manual ledger In Progress)
+Sequencing: [EXECUTION-PLAN.md](EXECUTION-PLAN.md), COM-history-now, COM-asset-baseline, COM-audit-now, COM-event-core, COM-checkpoints. This specifies those tasks; it is not another execution queue.
+
+## Purpose and scope
+
+Begin recording Commons history now, before garden convergence or a permanent timeline UI. Preserve the existing meeting room (Founding Hall) and Steve's evolving garden as independently sourced histories. After acceptance of his next garden iteration, continue one unified history in Godot. All four participants (raskal, silvratik, debug, skye) share the same identity contract; system, import and administrator actions have explicit provenance.
+
+Every committed mutation of authoritative world or database state must be accounted for, including non-visible database changes, not just noteworthy player actions. Capture authored changes to room layouts and assets through versioned source manifests and release/import events. Record persistent profile/pose, inventory, equipment, notes/capsules, guestbook, access/configuration affecting world state, create/update/delete, schema/data migration, imports, administrative edits, restoration and retirement. Ephemeral movement, presence, seat claims and routine reads need not create durable world events unless they change persisted state or represent an explicitly defined milestone. Failed/rejected requests and operational diagnostics are separate from committed mutations. Never treat a preview as Live history.
+
+## Existing evidence and immediate action
+
+The execution plan records a GameCube checkpoint at /bank/commons/history/gamecube-founding-hall-20261201T142049Z/ (created 2026-12-01T14:20:51Z), observed checkout e5094a5, SQLite integrity check OK, source archive, file hashes, DB backup, disk export and manual observation ledger. Actual running export source is unknown; linked capture consistency and isolated restore remain unverified. This is a prior documented receipt, not a new inspection. Real labelled screenshots, semantic room manifests and Steve's garden checkpoint remain outstanding. Do not infer original launch date, first visit or continuous coverage from this checkpoint.
+
+Maintain source-linked manual observations until authoritative instrumentation is active in each environment. Record actual occurrence time if known, observation time, evidence, environment, scope and confidence; unknown occurrence time stays unknown. Record explicit coverage intervals and gaps, including unavailable sources, interruptions and out-of-band mutations. Later imports preserve original event identifiers, source times and evidence; do not invent missing events or rewrite observation times. Coordinate garden capture with Steve without interrupting development.
+
+## Event contract (proposed logical schema)
+
+Use a small append-only SQLite persistence adapter within the existing Node authority, not full event sourcing or another service. Materialized state remains authoritative. Exact table names and indexes follow inspection of current schemas.
+
+| Field | Contract |
+|---|---|
+| event_id | Globally unique immutable ID; preserve on import |
+| type, schema_version | Namespaced event type and payload schema version |
+| class, visibility | technical mutation, narrative milestone, checkpoint, observation or coverage; independently scoped access |
+| occurred_at, recorded_at | UTC instants; occurred_at may be unknown only for historical observations; recorded_at assigned at receipt |
+| world_id, environment_id, stream_id, stream_seq | Stable scope and monotonically ordered committed sequence within source stream; not a global clock |
+| actor_id, actor_kind, source | Authenticated stable actor or explicit system/admin/import principal; historical unknown allowed, never spoof actor from client payload |
+| character_id, room_id, entity_type, entity_id | Nullable contextual stable IDs |
+| revision_before, revision_after | Applicable state/revision references; distinguish world, room, placement and asset revisions |
+| transaction_id, correlation_id, causation_id | Group atomic mutations, link request and derived events |
+| idempotency_key | Unique within defined principal/operation scope; retries return original result |
+| release_id, schema_revision | Build/release and DB schema provenance as applicable |
+| payload | Versioned typed minimal facts, before/after or reversible diff/reference; preserve tombstones and hashes |
+| evidence_refs | Protected checkpoint, manifest, source commit or evidence reference; no secrets or private URLs in shared projection |
+
+Example (illustrative, not historical evidence):
+```json
+{
+  "event_id": "<uuid>",
+  "type": "placement.updated",
+  "schema_version": 1,
+  "class": "mutation",
+  "visibility": "world",
+  "world_id": "<world-id>",
+  "environment_id": "<live-id>",
+  "stream_id": "<source-stream-id>",
+  "stream_seq": 42,
+  "occurred_at": "<server UTC>",
+  "recorded_at": "<server UTC>",
+  "actor_id": "<authenticated-actor-id>",
+  "actor_kind": "participant",
+  "room_id": "<room-id>",
+  "entity_type": "placement",
+  "entity_id": "<placement-id>",
+  "revision_before": 1,
+  "revision_after": 2,
+  "transaction_id": "<uuid>",
+  "correlation_id": "<request-id>",
+  "idempotency_key": "<operation-id>",
+  "release_id": "<release-id>",
+  "payload": {"before": {"position": [0,0,0]}, "after": {"position": [1,0,0]}}
+}
+```
+
+## Writes, ordering and coverage
+
+Authorize and validate intent against current revision, then write state and audit records in one SQLite transaction. Allocate sequence and enforce idempotency transactionally. A failed audit insert must roll back its associated authoritative mutation; a rollback must not leave a successful event. Publish notifications only after commit; reconnect/retry must not duplicate effects. Group multi-row changes under a transaction ID with sufficient per-entity coverage. Exclude audit bookkeeping itself from recursive audit generation.
+
+Inventory every writable table, migration, maintenance path, file-backed asset/capture store and external legacy writer. Route application/admin writes through controlled audited operations. Where direct SQL is necessary, use audited maintenance transactions or verified DB-level safeguards; never assert complete coverage against arbitrary root edits. Detect gaps using checkpoint comparisons, sequence/receipt validation and periodic schema/content consistency checks; document remaining blind spots. File blobs use verified staging, hashes and durable references before committing metadata; reconcile orphaned files after failures. Large diffs may use protected immutable evidence refs, but metadata must not claim recoverability until verified. Schema migration and restore require pre/post checkpoints and attributed receipts. A restore is a new revision/event, not erasure of intervening history; retain the pre-restore event stream separately if restoring an older DB would truncate it, then reconcile watermarks and references before reopening writes.
+
+## Event families and narrative projections
+
+Use typed payloads for placement/room/asset create-update-delete, profile/inventory/equipment state, persistent pose, entry publication, capsule staging/deployment/read/retirement, guestbook signature, schema/admin/import/restore, release/checkpoint and coverage changes. See [entries](ENTRIES-CAPSULES-GUESTBOOK.md) and [capsules](CAPSULE-EQUIPMENT.md) for lifecycle semantics. Private notes, photos and capsule content remain private; logging their existence or state transitions does not grant read access.
+
+Narrative milestones are deliberately projected from authorized successful actions: first authoritative spawn, first room visit, first approved equipment receipt, first intentionally shared photograph, garden convergence, guestbook signatures and other meaningful world changes. Deduplicate by defined world/environment/actor/entity scope. Separate original world and unified release firsts. Never claim firsts without evidence or award Live milestones for rehearsal. Timeline UI and scrapbook are future work; capture their underlying facts now.
+
+## Baseline, asset versioning and visual evidence
+
+For each environment record actual running build (or explicitly unknown), source commit, release, schema, database snapshot/hash, linked file hashes, capture window and event watermark. Include canonical room manifest plus mutable overrides, preserve both hall layouts, and retain Steve's garden source archive and attribution. Capture actual clean overview/detail screenshots of each room; retain original image bytes and separate annotated versions or keyed contact sheets. Record screenshot ID, UTC time, room/placement references, camera pose, render settings, dimensions, build and room revision; compare matched viewpoints across imports. No generated replacements.
+
+Inventory all unique models, materials, textures, animations, sounds, scripts, shaders and other assets, plus every placed object and authored layout. For each asset record stable ID, immutable revision, existing version string verbatim, content hash (SHA-256), source/export paths, provenance/licence, dependencies, scale/pivot and applicable interaction/collision anchors. Assign an explicitly new baseline revision only when no version exists; record the assignment and do not imply prior history. Each placement has its own stable ID, asset revision pin, room, transform, state/revision and legacy alias; moving a chair does not revise the chair mesh. Annotate screenshots using actual IDs and revisions, with a manifest for items not visible. Keep exact historical assets recoverable; retain old versions rather than overwriting references.
+
+## Checkpoints, storage and access
+
+Checkpoint before/after world releases, migrations, garden import/convergence and restores; retain initial checkpoint even after new captures. Consistent SQLite backup (not a blind copy of an active WAL database), linked file inventory and pinned asset/manifests, source/build/schema IDs, event watermark per source stream, snapshot timestamp/window, consistency limitations and verification receipt. Verify hashes and restore to disposable isolated data; test opening a historical room with exact assets. Keep backups separate from the live write path and confirm recovery on another storage target. No arbitrary retention cutoff for canonical historical records; future retention/redaction policy must be explicitly agreed, especially for private content.
+
+Use existing root-private /bank/commons/history for protected raw snapshots/evidence; inspect layout before adding storage. Workshop data remains separate. Git holds specifications, schemas, non-sensitive manifests and receipts; never raw DBs, private captures, credentials or private journals. Give participants only authorized projections, not blanket DB or host access. Preserve protected before/after data where necessary; redact or omit sensitive payload values from shared logs. Application append-only guards and independently verified checkpoint hashes detect some tampering but are not proof against privileged host modification. No new public exposure or production migration without applicable approval.
+
+## Acceptance and implementation gates
+
+1. Record both initial environments, labelled real screenshots and versioned asset/placement manifests; explicitly record missing data and source coverage.
+2. Inventory write paths and demonstrate create/update/delete, migration, admin/import/restore, and persisted pose coverage in disposable fixtures.
+3. Verify rollback on mutation or audit failure, concurrent edits/revision conflict, duplicate/retry/reconnect, ordering and restart persistence, no recursive audit, no unauthorized or private-content disclosure.
+4. Verify file-reference failure/recovery, checkpoint hashes, restore with exact asset revisions and event watermark continuity; document direct-write limitations.
+5. Test original versus unified and preview versus Live milestone scope; preserve historical IDs and provenance through Steve's garden import.
+6. Record actual activation time and coverage per environment when approved; keep manual ledger/gaps until then. Report test evidence, source commits, checkpoint receipts and blockers in the execution plan. Do not mark the system Verified just because this specification is committed.
+
+No timeline UI, full event-sourced replay engine or new scheduler is required for the initial implementation.
