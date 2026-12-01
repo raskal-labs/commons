@@ -51,3 +51,7 @@ Follow [the architecture decision](ENGINE-ARCHITECTURE.md) and the existing Code
 ## Maintenance guard
 
 At each checkpoint ask what the two residents can do together now, and what they would come back to after a month away. Favour recoverable edits, one dependable backup, and simple authoring controls. Use the compact foliage for comparison before adding new LODs. Keep publication and asset review proportional to the change.
+
+## Garden convergence clarification — 2026-12-01
+
+Import Steve's next garden iteration as the intended convergence milestone. Preserve and verify that revision in the unified Godot project, then continue development together from the shared repository and workshop. The old infrastructure remains available until the import is accepted and Steve is ready; retain it as a recoverable reference afterward. Incremental import tooling is useful for transition and future asset ingestion, but indefinite parallel development or repeated legacy synchronization is not the plan. Coordinate the next revision and acceptance with Steve; do not assume it is already delivered.
