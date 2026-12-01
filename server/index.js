@@ -5,6 +5,7 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
 import { captureRoutes } from './captures.js';
+import { characters, ownerKey } from './characters.js';
 
 const token = process.env.COMMONS_TOKEN;
 if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
@@ -44,6 +45,20 @@ const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC 
 const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
 let chair = { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get(), occupant: null };
 const players = new Map();
+const profiles = characters(db);
+const active = new Map();
+function publicCharacter(profile) {
+  return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette };
+}
+function safePose(profile, spawnX) {
+  if (profile && Number.isFinite(profile.x) && Number.isFinite(profile.z) && Number.isFinite(profile.yaw) &&
+      Math.abs(profile.x) <= 7 && Math.abs(profile.z) <= 7 &&
+      Math.hypot(profile.x, profile.z) >= 1.55 &&
+      Math.hypot(profile.x - chair.x, profile.z - chair.z) >= 0.65) {
+    return { x: profile.x, z: profile.z, yaw: profile.yaw };
+  }
+  return { x: spawnX, z: 5.7, yaw: 0 };
+}
 const captureSessions = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision);
 function captureAuthor(req, proxySignedIn) {
@@ -87,8 +102,12 @@ const http = createServer((req, res) => {
   }
   if (path === '/captures') path = '/captures.html';
   if (path === '/session') {
+    const proxySignIn = authenticatedProxy(req);
+    const owner = ownerKey(proxySignIn ? req.headers['remote-user'] : null, req.headers['x-commons-player-key']);
+    const profile = profiles.find(owner);
+    const state = profile ? { proxySignIn, profile: publicCharacter(profile) } : { proxySignIn };
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
-      .end(req.method === 'HEAD' ? undefined : JSON.stringify({ proxySignIn: authenticatedProxy(req) }));
+      .end(req.method === 'HEAD' ? undefined : JSON.stringify(state));
     return;
   }
   if (path === '/healthz') {
@@ -127,7 +146,7 @@ http.on('upgrade', (request, socket, head) => {
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
   }
-  sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws, proxySignedIn));
+  sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws, proxySignedIn ? request.headers['remote-user'] : null));
 });
 
 function send(socket, message) {
@@ -158,7 +177,31 @@ function position(x, z, limit) {
 
 const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
-sockets.on('connection', (socket, proxySignedIn) => {
+sockets.on('connection', (socket, account) => {
+  const proxySignedIn = Boolean(account);
+  let character;
+  let lastPose, poseSaved = 0;
+  function savePose() {
+    if (!character || !lastPose || active.get(character.id)?.socket !== socket) return;
+    try {
+      profiles.save(character.id, lastPose);
+      poseSaved = Date.now();
+      lastPose = null;
+    } catch (error) {
+      console.error('Character pose save failed:', error.message);
+    }
+  }
+  function depart(player) {
+    savePose();
+    if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
+    players.delete(socket);
+    if (captureToken) captureSessions.delete(captureToken);
+    if (chair.occupant === player.id) {
+      chair.occupant = null;
+      publish({ type: 'chair', chair });
+    }
+    publish({ type: 'left', id: player.id });
+  }
   let captureToken;
   const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
   let budget = 50;
@@ -178,7 +221,7 @@ sockets.on('connection', (socket, proxySignedIn) => {
       budget = 50;
       nextBudget = now + 1000;
     }
-    if (--budget < 0 || binary) return;
+    if (--budget < 0 || binary || socket.readyState !== WebSocket.OPEN) return;
     let message;
     try {
       message = JSON.parse(bytes.toString());
@@ -191,12 +234,32 @@ sockets.on('connection', (socket, proxySignedIn) => {
       if (message.type !== 'join' || (!proxySignedIn && !sameSecret(message.token))) {
         return socket.close(1008, 'Invalid room key');
       }
-      const name = typeof message.name === 'string' ? message.name.trim().slice(0, 32) : '';
+      const owner = ownerKey(account, message.playerKey);
+      let existing = profiles.find(owner);
+      const requested = typeof message.name === 'string' ? message.name.trim().slice(0, 32) : '';
+      const name = requested || existing?.name;
       if (!name || /[\u0000-\u001f\u007f]/.test(name)) return socket.close(1008, 'Enter a display name');
-      if (players.size >= 12) return socket.close(1008, 'The hall is full');
+      const previous = existing && active.get(existing.id);
+      if (players.size >= 12 && !previous) return socket.close(1008, 'The hall is full');
+      if (previous) {
+        previous.depart();
+        previous.socket.close(4001, 'Character continued in another session.');
+        existing = profiles.find(owner);
+      }
       clearTimeout(loginDeadline);
+      try {
+        character = owner ? profiles.open(owner, existing, name) : undefined;
+      } catch (error) {
+        console.error('Character could not be opened:', error.message);
+        return socket.close(1011, 'Could not open your character.');
+      }
       const spawnX = players.size % 2 ? 1.1 : -1.1;
-      const joined = { id: randomUUID(), name, x: spawnX, z: 5.7, yaw: 0 };
+      const joined = { id: randomUUID(), name, ...safePose(character, spawnX), seated: false };
+      if (character) {
+        Object.assign(joined, publicCharacter(character));
+        active.set(character.id, {socket, savePose, depart: () => depart(joined)});
+        poseSaved = now;
+      }
       if (!proxySignedIn) {
         captureToken = randomUUID();
         captureSessions.set(captureToken, name);
@@ -214,6 +277,8 @@ sockets.on('connection', (socket, proxySignedIn) => {
       const next = position(message.x, message.z, 7);
       if (!next || !Number.isFinite(message.yaw)) return;
       Object.assign(player, next, { yaw: message.yaw % (Math.PI * 2) });
+      lastPose = { x: player.x, z: player.z, yaw: player.yaw };
+      if (now - poseSaved > 10000) savePose();
       publish({ type: 'player', player });
     } else if (message.type === 'place') {
       if (chair.occupant) return reject(socket, 'The chair is occupied.');
@@ -234,12 +299,14 @@ sockets.on('connection', (socket, proxySignedIn) => {
     } else if (message.type === 'sit') {
       if (chair.occupant && chair.occupant !== player.id) return reject(socket, 'The chair is occupied.');
       chair.occupant = player.id;
-      Object.assign(player, { x: chair.x, z: chair.z, yaw: 0 });
+      Object.assign(player, { x: chair.x, z: chair.z, yaw: 0, seated: true });
       publish({ type: 'player', player });
       publish({ type: 'chair', chair });
     } else if (message.type === 'stand' && chair.occupant === player.id) {
       chair.occupant = null;
       player.z = Math.min(7, chair.z + 0.8);
+      player.seated = false;
+      lastPose = { x: player.x, z: player.z, yaw: player.yaw };
       publish({ type: 'player', player });
       publish({ type: 'chair', chair });
     } else if (message.type === 'chat' && typeof message.text === 'string') {
@@ -266,12 +333,7 @@ sockets.on('connection', (socket, proxySignedIn) => {
     clearInterval(pulse);
     const player = players.get(socket);
     if (!player) return;
-    players.delete(socket);
-    if (chair.occupant === player.id) {
-      chair.occupant = null;
-      publish({ type: 'chair', chair });
-    }
-    publish({ type: 'left', id: player.id });
+    depart(player);
   });
 });
 
@@ -280,6 +342,7 @@ const port = Number(process.env.COMMONS_PORT ?? 43120);
 http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
 
 function shutdown() {
+  for (const session of active.values()) session.savePose();
   for (const socket of sockets.clients) socket.terminate();
   http.close(() => db.close());
 }

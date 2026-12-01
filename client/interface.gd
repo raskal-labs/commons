@@ -126,6 +126,11 @@ func _build_lobby() -> void:
 	key_field.text_submitted.connect(func(_value: String) -> void: _submit_join())
 	name_field.text_submitted.connect(_submit_name)
 
+func remember_character(display_name: String) -> void:
+	if name_field.text.is_empty():
+		name_field.text = display_name
+	join_button.text = "Return to hall"
+
 func enable_proxy_sign_in() -> void:
 	proxy_sign_in = true
 	key_field.hide()

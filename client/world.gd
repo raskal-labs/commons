@@ -10,6 +10,9 @@ const SEATED_HEIGHT := 1.03
 @onready var ui: CanvasLayer = $Interface
 @onready var avatars: Node3D = $Visitors
 
+const AVATAR = preload("res://avatar.gd")
+
+var browser_key := ""
 var photos := preload("res://capture.gd").new()
 var peer := WebSocketPeer.new()
 var visitor_id := ""
@@ -41,18 +44,33 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_configure_web_display()
 		get_viewport().size_changed.connect(_configure_web_display)
+		browser_key = str(JavaScriptBridge.eval("""(() => {
+			try {
+				const storage = window.localStorage;
+				let key = storage.getItem('commons.character-key.v1');
+				if (!key) {
+					key = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
+					storage.setItem('commons.character-key.v1', key);
+				}
+				return key;
+			} catch { return ''; }
+		})()"""))
 		var request := HTTPRequest.new()
 		add_child(request)
 		request.timeout = 6.0
 		request.request_completed.connect(func(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 			if code == 200:
 				var session = JSON.parse_string(body.get_string_from_utf8())
-				if session is Dictionary and session.get("proxySignIn") == true:
-					ui.enable_proxy_sign_in()
+				if session is Dictionary:
+					if session.get("proxySignIn") == true:
+						ui.enable_proxy_sign_in()
+					var profile = session.get("profile")
+					if profile is Dictionary:
+						ui.remember_character(str(profile.name))
 			request.queue_free()
 		)
 		var origin := str(JavaScriptBridge.eval("window.location.origin"))
-		if request.request(origin + "/session") != OK:
+		if request.request(origin + "/session", ["X-Commons-Player-Key: " + browser_key] if not browser_key.is_empty() else []) != OK:
 			request.queue_free()
 
 func _configure_web_display() -> void:
@@ -99,7 +117,7 @@ func _process(delta: float) -> void:
 	match peer.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
 			if not join_sent:
-				_send({"type": "join", "name": name_to_send, "token": key_to_send})
+				_send({"type": "join", "name": name_to_send, "token": key_to_send, "playerKey": browser_key})
 				key_to_send = ""
 				join_sent = true
 			while peer.get_available_packet_count() > 0:
@@ -118,8 +136,11 @@ func _process(delta: float) -> void:
 	_move(delta)
 	photos.step(delta)
 	for entry in visitors.values():
-		var avatar: Node3D = entry.node
+		var avatar = entry.node
+		var distance: float = avatar.position.distance_to(entry.target)
 		avatar.position = avatar.position.lerp(entry.target, minf(1.0, delta * 14.0))
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, entry.yaw, minf(1.0, delta * 14.0))
+		avatar.pose(entry.seated, distance * 14.0, delta)
 
 func _leave(reason: String) -> void:
 	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
@@ -148,7 +169,9 @@ func _receive(message: Dictionary) -> void:
 			for player in message.players:
 				_show_player(player)
 			ui.show_world(message.chat)
-			photos.enter_world(str(message.get("captureToken", "")))
+			if message.self.has("characterId"):
+				ui.remember_character(str(message.self.name))
+			photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)))
 			_refresh_ui()
 		"chair":
 			var was_seated := occupant == visitor_id
@@ -189,29 +212,16 @@ func _apply_chair(state: Dictionary) -> void:
 func _show_player(player: Dictionary) -> void:
 	var target := Vector3(player.x, 0, player.z)
 	if not visitors.has(player.id):
-		var avatar := Node3D.new()
-		var body := MeshInstance3D.new()
-		var shape := CapsuleMesh.new()
-		shape.radius = 0.29
-		shape.height = 1.56
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.from_hsv(float(abs(player.id.hash()) % 360) / 360.0, 0.48, 0.85)
-		body.mesh = shape
-		body.material_override = material
-		body.position.y = 0.84
-		avatar.add_child(body)
-		var label := Label3D.new()
-		label.text = player.name
-		label.font_size = 44
-		label.outline_size = 9
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = 1.96
-		avatar.add_child(label)
+		var avatar := AVATAR.new()
 		avatars.add_child(avatar)
 		avatar.position = target
-		visitors[player.id] = {"node": avatar, "target": target, "name": str(player.name)}
-	else:
-		visitors[player.id].target = target
+		avatar.rotation.y = float(player.yaw)
+		avatar.style(str(player.name), int(player.get("palette", absi(str(player.id).hash()) % 6)))
+		visitors[player.id] = {"node": avatar, "name": str(player.name)}
+	var entry: Dictionary = visitors[player.id]
+	entry.target = target
+	entry.yaw = float(player.yaw)
+	entry.seated = bool(player.get("seated", false))
 
 func _refresh_ui() -> void:
 	var other_name := ""

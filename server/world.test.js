@@ -110,7 +110,13 @@ test('proxy-only access requires the trusted gateway credentials and rejects oth
   const crossSite = new WebSocket(service.url, { headers, origin: 'https://wrong.example' });
   assert.match((await once(crossSite, 'error'))[0].message, /403/);
   const visitor = await connect(service.url, 'Proxy visitor', '', { headers, origin: 'https://commons.example' });
-  assert.equal((await waitFor(visitor, event => event.type === 'welcome')).self.name, 'Proxy visitor');
+  const profile = (await waitFor(visitor, event => event.type === 'welcome')).self;
+  assert.equal(profile.name, 'Proxy visitor');
+  const state = await (await fetch(service.origin + '/session', { headers })).json();
+  assert.equal(state.profile.characterId, profile.characterId);
+  const anotherAccount = { ...headers, 'Remote-User': 'second-account' };
+  const other = await connect(service.url, 'Proxy visitor', '', { headers: anotherAccount, origin: 'https://commons.example' });
+  assert.notEqual((await waitFor(other, event => event.type === 'welcome')).self.characterId, profile.characterId);
 });
 
 test('captures are private, indexed by author and build, and survive restart', async t => {
@@ -162,4 +168,54 @@ test('captures are private, indexed by author and build, and survive restart', a
   assert.equal(items.length, 1);
   assert.equal(items[0].notes, 'Additional detail');
   assert.equal(items[0].status, 'In Progress');
+});
+
+test('the browser character returns after restart and sessions stay separate', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-character-test-'));
+  const db = join(directory, 'commons.sqlite');
+  const key = 'b'.repeat(64);
+  let service = await start(db);
+  t.after(async () => {
+    if (service.child.exitCode === null) await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  async function joinWithKey(name, playerKey, options = {}) {
+    const socket = new WebSocket(service.url, options);
+    const messages = [];
+    socket.on('message', bytes => messages.push(JSON.parse(bytes.toString())));
+    await once(socket, 'open', {signal: AbortSignal.timeout(3000)});
+    const send = message => socket.send(JSON.stringify(message));
+    send({type: 'join', name, token, playerKey});
+    return {socket, send, messages};
+  }
+  const one = await joinWithKey('Field visitor', key);
+  const first = (await waitFor(one, event => event.type === 'welcome')).self;
+  assert.ok(first.characterId);
+  assert.equal(first.model, 'court-visitor');
+  one.send({type: 'move', x: 3.2, z: 4.3, yaw: 0.8});
+  await waitFor(one, event => event.type === 'player' && event.player.x === 3.2);
+  const movedToAnotherTab = once(one.socket, 'close');
+  const duplicate = await joinWithKey('', key);
+  const second = (await waitFor(duplicate, event => event.type === 'welcome')).self;
+  assert.equal((await movedToAnotherTab)[0], 4001);
+  assert.equal(second.characterId, first.characterId);
+  assert.notEqual(second.id, first.id);
+  assert.equal(second.x, 3.2);
+  assert.equal(second.z, 4.3);
+  assert.equal(second.yaw, 0.8);
+  assert.equal(second.palette, first.palette);
+  const other = await joinWithKey('Field visitor', 'c'.repeat(64));
+  assert.notEqual((await waitFor(other, event => event.type === 'welcome')).self.characterId, first.characterId);
+  await stop(service);
+  service = await start(db);
+  const anonymous = await (await fetch(service.origin + '/session')).json();
+  assert.equal(anonymous.profile, undefined);
+  const session = await (await fetch(service.origin + '/session', {headers: {'X-Commons-Player-Key': key}})).json();
+  assert.equal(session.profile.name, 'Field visitor');
+  assert.equal(session.profile.characterId, first.characterId);
+  const returning = await joinWithKey('', key);
+  const restored = (await waitFor(returning, e => e.type === 'welcome')).self;
+  assert.equal(restored.characterId, first.characterId);
+  assert.equal(restored.x, 3.2);
+  assert.equal(restored.seated, false);
 });

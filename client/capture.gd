@@ -5,7 +5,8 @@ var callback: JavaScriptObject
 var player_camera: Camera3D
 var chair: Node3D
 var finder: Camera3D
-var local_avatar: MeshInstance3D
+const AVATAR = preload("res://avatar.gd")
+var local_avatar
 var mode := "player"
 var tripod: Variant
 var tripod_preview := false
@@ -22,21 +23,15 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 	finder = Camera3D.new()
 	finder.fov = player_camera.fov
 	player_camera.get_parent().add_child(finder)
-	local_avatar = MeshInstance3D.new()
-	var mesh_shape := CapsuleMesh.new()
-	mesh_shape.radius = 0.29
-	mesh_shape.height = 1.56
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color("#509882")
-	local_avatar.mesh = mesh_shape
-	local_avatar.material_override = material
-	local_avatar.hide()
+	local_avatar = AVATAR.new()
 	player_camera.get_parent().add_child(local_avatar)
+	local_avatar.hide()
 	callback = JavaScriptBridge.create_callback(_command)
 	bridge.bind(callback)
 
-func enter_world(token: String) -> void:
+func enter_world(token: String, palette: int) -> void:
 	if bridge != null:
+		local_avatar.style("", palette)
 		bridge.show(true, token)
 
 func leave_world() -> void:
@@ -54,10 +49,11 @@ func locked_view() -> bool:
 func flying() -> bool:
 	return mode == "debug"
 
-func step(_delta: float) -> void:
+func step(delta: float) -> void:
 	if is_instance_valid(local_avatar) and local_avatar.visible:
-		var height := 0.56 if player_camera.position.y < 1.3 else 0.83
-		local_avatar.global_position = Vector3(player_camera.position.x, height, player_camera.position.z)
+		local_avatar.global_position = Vector3(player_camera.position.x, 0, player_camera.position.z)
+		local_avatar.rotation.y = player_camera.rotation.y
+		local_avatar.pose(player_camera.position.y < 1.3, 0.0, delta)
 	if tripod_preview:
 		finder.global_transform = _tripod_transform()
 	if mode == "selfie":
@@ -159,7 +155,7 @@ func _capture(high: bool) -> void:
 	lens.global_transform = transform
 	lens.make_current()
 	capture_view.render_target_update_mode = SubViewport.UPDATE_ONCE
-	var restore_avatar := local_avatar.visible
+	var restore_avatar: bool = local_avatar.visible
 	local_avatar.visible = capture_mode != "player"
 	if local_avatar.visible:
 		step(0.0)

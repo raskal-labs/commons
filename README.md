@@ -45,3 +45,11 @@ The inbox lives at `/captures`. Filter by author, build, type, view, or status. 
 The JSON API is `GET /api/captures` and `GET /api/captures/{id}`. Each record links to its protected image. Use the query parameters `kind`, `mode`, `status`, `author`, `build` and `offset` when consuming the inbox from an authorized developer tool. The API can also accept an image from a compatible renderer via `POST /api/captures`. Send JPEG or PNG bytes (8 MiB max), with a matching Content-Type and a URI-encoded JSON `X-Commons-Capture` header containing `mode`, `kind`, and optional `notes`, `position`, `rotationRadians`, or `mount`. Hosted access uses the Commons authentication gateway. On loopback, the developer can use the room key as a Bearer credential; an active local visitor uses the scoped capture token returned on join.
 
 Set `COMMONS_WORLD_BUILD` to the deployed Git revision. The capture index is in the Commons SQLite database. Back it up with the adjacent `captures/<room>/<UTC date>/` tree. The GameCube service stores both under `/var/lib/commons`. Camera controls currently run in the Godot web client.
+
+## Returning characters
+
+The hall currently presents one character per signed-in account. The first visit creates a character with a name and an assigned coat and skin palette. The browser lobby remembers the name. The same authenticated account can continue the character on another device. Local web testing uses a browser-specific key alongside the room key. Private browsing or clearing web storage may reset that local association.
+
+The stored character ID is independent of the connected visitor ID. Name, appearance, and last standing position and facing persist in SQLite. Rejoining from a second tab continues the character there. Seats are released when the session ends. If the saved position is obstructed the hall uses its entry spawn.
+
+The original Court Visitor model is shared by remote visitors and the photo camera. Character records include an account and slot; this build uses slot zero.
