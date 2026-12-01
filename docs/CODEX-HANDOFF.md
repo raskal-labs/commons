@@ -10,7 +10,7 @@ Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supers
 
 ## Prompt to hand Codex
 
-> Prepare a private Godot rehearsal branch for Commons that brings Founding Hall and Stephen’s Stonehenge Court into one project. Preserve the two source builds, source assets, stable IDs, and the known live deployment. Port the existing camera into the combined project and scaffold notes, inventory capability checks, manifests, object state, and provenance using disposable fixtures. Create and test an isolated build. Leave new behaviours dormant by default and keep the current live service and its data outside the branch's verification. Read this handoff and deliver the report and review build together.
+> Prepare a private Godot rehearsal branch for Commons that brings Founding Hall and Stephen’s Stonehenge Court into one project. Preserve the two source builds, source assets, stable IDs, and the known live deployment. Carry forward the existing camera and the founding avatars listed below, and scaffold notes, inventory capability checks, manifests, object state, and provenance using disposable fixtures. Create and test an isolated build. Leave new behaviours dormant by default and keep the current live service and its data outside the branch's verification. Read this handoff and deliver the report and review build together.
 >
 > In parallel, prepare a project-scoped asset inventory and Gallery registration plan, look for an existing Skye placard before proposing a model, and document a least-privilege workspace for James, Steve, Debug, and Skye. Review the infrastructure plan and flag specific decisions. Run production, access, Gallery, and public-facing changes only as authorised in a follow-up. Work in small reviewable steps.
 
@@ -23,6 +23,24 @@ Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supers
 | Spatial and object data | [Commons object registry](https://chatgpt.com/library?file_id=libfile_86ac459f4fcc8191a8c179fed6adc0fb&account_id=personal). Match exact asset revisions and preserve Stonehenge piece names, placements, existing seat IDs and the cutting ID. |
 | Conversation concept | [Commons discussion capsule](https://chatgpt.com/library?file_id=libfile_a480c4bb572081919fec6e864f952786&account_id=personal). Use for broad Matrix intent. Keep individual identity sources and private memory outside shared or AI-generation inputs. |
 | Review with Steve | [Illustrated proposal](https://chatgpt.com/library?file_id=libfile_2d8be8b75e9c81919d83a0c18605a2d3&account_id=personal). Discussion material. Check feedback before treating design proposals as approved. |
+
+## Founding player avatars — 2026-12-01
+
+**Verified in the review build.** Use [`feature/founder-avatars` at `dd4dd72`](https://github.com/raskal-labs/commons/tree/dd4dd7215d299a0a8026e4c8883e0efca9b467d9) as the avatar and character baseline when reconciling the unified build. It descends from `feature/character-persistence` at `e5094a5`, which already includes the camera work. Carry its avatar and profile changes forward together.
+
+All paths are relative to the game repository root at that commit.
+
+| Resident | Model ID | Editable body and first-person scenes under `client/assets/avatars/` | Gallery-ready exports under `assets/avatars/` |
+|---|---|---|---|
+| Steve, taller Bridge Officer | `bridge-officer` | `bridge-officer.tscn`, `bridge-officer-hands.tscn` | `bridge-officer.glb`, `bridge-officer-hands.glb` |
+| James, shorter Flight Pilot | `flight-pilot` | `flight-pilot.tscn`, `flight-pilot-hands.tscn` | `flight-pilot.glb`, `flight-pilot-hands.glb` |
+
+- `client/assets/avatars/catalog.json` is the model catalog. It records stable IDs, revision 1, eye heights, scale, paired scene and export paths, and source notes. `assets/avatars/preview.jpg` shows both finished avatars. The original references are `IMG_5436.jpeg` through `IMG_5439.jpeg` in the private Commons conversation.
+- Preserve `client/avatar.gd`, `client/avatar_catalog.gd`, `client/first_person_hands.gd`, and the wiring in `client/world.gd`, `client/interface.gd` and `client/capture.gd`. The first-person camera uses the hands and sleeves. Selfie, debug and external tripod views render the full model.
+- For the next Codex pass, register the four portable GLBs in the **Commons** Asset Gallery project, under **Avatars**. Use the stable model IDs and revision from the catalog, link each first-person asset to its body model, and check existing entries and hashes before creating records. Keep the editable sources in Git. Regenerate the GLBs with `godot --headless --path client --script ../tools/export-avatar-assets.gd` after editing the source scenes.
+- Profile persistence and provisional bindings live in `server/characters.js` and `server/index.js`. The lobby exposes an editable display name, avatar, and palette. An authenticated owner currently opens slot zero. AI and human players use the same profile schema with separate authenticated identities. Keep directory usernames and stable character IDs out of peer-visible presence.
+- GameCube activation is pending. The review branch includes provisional defaults. To link them during deployment, set `COMMONS_STEVE_ACCOUNT` and `COMMONS_JAMES_ACCOUNT` to the exact existing Authelia directory usernames in the service environment. A first binding preserves the existing character ID, pose, and chosen name. Use disposable SQLite for rehearsal.
+- Five server tests passed. A local Chromium build verified both lobby selections, two-player presence, first-person rendering, and selfie upload. Physical-phone testing and Gallery registration are pending.
 
 ## Consolidation work
 
