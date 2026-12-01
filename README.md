@@ -8,6 +8,7 @@ A Godot hall for meeting, walking around, chatting, and rearranging one shared c
 
 ## Project documents
 
+- [Engine and architecture decision](docs/ENGINE-ARCHITECTURE.md)
 - [Scope and design](docs/SCOPE.md)
 - [Draft roadmap and tasks](docs/ROADMAP.md)
 - [Design decisions and open questions](docs/DECISIONS.md)
