@@ -2,6 +2,10 @@
 
 A Godot hall for meeting, walking around, chatting, and rearranging one shared chair. The scene and chair are editable in Godot. A Node service synchronizes visitors and owns the chair position, occupancy, revision, and chat.
 
+## One stone, one step
+
+Move a stone, then sit by the pool and see what comes to mind. Some days, sitting by the pool is the whole point.
+
 ## Run locally
 
 Use Node 22.16 or newer. If `public/index.html` is absent, install Godot 4.7.2 and its matching web export templates, then run `npm run build:web` to generate the web build.
