@@ -1,0 +1,45 @@
+# Commons control presets
+
+**Status** Proposed
+
+Commons should ship two built-in presets. Keep **Classic** as the existing keyboard, click-and-drag and on-screen arrow scheme. Add **Modern** as a selectable preset with touch and gamepad layouts. Leave existing players on their saved selection, or Classic if they have none. Keep keyboard and mouse usable in Modern. Save the preset and touch layout locally, show the active input's prompts, and make switching and resetting available through Controls. A controller connection alone should leave the selected preset in place.
+
+## Touch layout and gestures
+
+- Default to a fixed left circle pad and right-side drag to look. The pad returns to neutral on release. Keep its position within safe areas and away from chat, camera and system gestures. Use a small movement threshold before treating a world touch as a drag. Keep looking relative to finger motion and leave the camera still when the finger is lifted.
+- Offer a fixed right circle pad as an alternate layout within Modern. Use the same left pad for movement. Right-pad displacement controls look speed and returns to neutral on release. The extra pad makes sustained turns easier and takes up room that could otherwise be used to target objects. Keep a clear area available for taps and allow a separate look sensitivity for each layout.
+- Let a single tap run an object's safe default action, such as **Sit**. Highlight the target before or as the action is recognized. Use **Stand** as the seated player's primary action and keep a visible Stand button.
+- If the same object supports a default action and **Pick up**, wait a short recognition window before firing the single tap. Start at 250 ms and tune on a real phone. A second valid tap on the same object consumes the pair and begins placement, with no Sit event. When no double-tap action is available, run the single tap immediately on release. Two taps on different targets never form a pair. Keep explicit Sit and Pick up controls available so players can bypass the timing window. Test this especially on a chair, where the delay is most noticeable.
+- Long-press a target to open its radial menu. Start at 450 ms and cancel the hold if it turns into a drag, the target disappears, or UI takes focus. Show actions according to the object's capabilities and current state. Typical choices are **Sit**, **Pick up**, **Examine**, and **Close**. Offer **Rotate** and **Cancel placement** while placing. Opening or releasing the long-press must never select a wedge. Accept a separate tap to choose. Add a visible **Actions** button and expose the same options as focusable controls. Keep the menu on-screen near edges.
+- Show a placement ghost as soon as pickup begins. On touch, use the centre aim point to preview while moving or looking. A tap on open floor chooses and pins a candidate so the player can see the exact landing point. A tap on the pinned marker or the visible **Place** button confirms it. A tap elsewhere retargets it. The gamepad confirms the currently visible aim preview. Preserve the pinned position while using **Rotate left/right**, and provide a visible **Cancel** button. Consume placement taps so they cannot also sit or open an object's menu. Leave pinch and two-finger twist for a later experiment.
+
+## Controller defaults
+
+Use standard positional inputs and show device-specific labels or glyphs where the layout is known. The south face button is Xbox A, PlayStation Cross and Nintendo B. The east face button is Xbox B, PlayStation Circle and Nintendo A. Use the Input Glyph System assets when available and show text labels for an unidentified controller.
+
+| Input | Gameplay | Menus and placement |
+|---|---|---|
+| Left stick | Camera-relative analog movement | Movement continues during placement. In menus, select with stick or D-pad. |
+| Right stick | Look | Aim the placement ghost. |
+| South face | Default action on the aimed object, or Stand when seated | Confirm a menu action or place at the preview. |
+| East face | Back or close an open panel | Cancel placement or close the radial. |
+| North face | Open the aimed object's radial menu | Open the placement actions menu while placing. |
+| Left / right shoulder | Available for future bindings | Step rotation counterclockwise / clockwise while placing. |
+| Menu / Options / Plus | Open the options menu | Provide focusable access to Controls, Chat and Photo when available. Text entry can use the browser or platform keyboard. |
+
+Use a small radial stick dead zone as a starting point, then tune against actual drift. Keep separate look sensitivity and invert-Y settings. Use edge-triggered buttons for object actions and placement confirmation. Show connected-device prompts after meaningful input. Stick drift, connection events and synthetic mouse events must have no effect on prompt selection. Keep button mapping based on the controller's normalized layout and check at least one Xbox-style and one other available controller before claiming coverage. Account for browser activation and focus. Record any device that remains untested.
+
+## Placement and the grid
+
+The current chair is free-placed. The client projects a pointer onto the floor plane. The server validates finite coordinates, clamps room bounds and rounds X/Z to hundredths of a world unit, then checks table clearance and chair revision. The visible tiles do not define slots. The current chair record and placement message have no rotation field. [Client placement](../client/world.gd) · [Server validation](../server/index.js)
+
+Keep the chair and loose dressing stones free in X/Z. The 15° left/right steps are an initial rotation UI choice. Keep stored yaw in radians and preserve existing authored rotations. Apply yaw around a stable object pivot and update the interaction bounds and seat/stand anchors from that transform. Introduce a room-aligned snap rule only when an object needs it, such as a modular fixture. At that point, specify the surface, origin, spacing and orientation rule in its placement data and use the same canonical candidate in the client preview and server validation.
+
+Pickup starts a local preview. Leave the shared object at its committed transform until confirmation. The server validates allowed actions, occupied seats, current revision, allowed surface and bounds, and clearance before committing the position and rotation together. For Modern object interaction, use a bounded reach and line of sight to the object or landing point. A rejected or stale edit shows why and refreshes the preview against current state. A second player taking the seat, a disconnect or a room change must not leave an object claimed or displaced. Cancelling must leave position, yaw and revision intact. Use the existing capability rules for Live and Draft. Add Undo through a new valid revision wherever the edit history already supports it.
+
+## Implementation handoff
+
+1. Fetch and identify the Godot branch that combines the camera and character work. Read [the architecture decision](ENGINE-ARCHITECTURE.md). This document is based on the current chair client/server contract. Review the combined branch before editing. Preserve Classic and the existing web chat and Photo bridges.
+2. In an isolated review branch, route both presets through the same player intents for movement, look, target, primary action, action menu, pickup, rotate, confirm and cancel. Keep discrete actions edge-triggered and clear held input on focus loss, modal entry, touch cancellation and controller disconnect. When Chat, Photo text input or a menu owns focus, keep player input out of those controls. In Debug camera mode, route movement/look to the camera and suspend world editing. Keep player position and rotation steady. Reserve active touches by origin so a pad touch and a camera touch can be used together without either becoming an object gesture. Suppress duplicate mouse events synthesized from touch in Modern.
+3. First prove moving, looking, sitting and standing on touch and gamepad. Add the action menu and validate conflicting gestures on the chair. Then prove pickup, preview, rotate, cancel and place using one loose stone in Draft or a disposable development room. Reuse the existing chair placement path where it fits. Before enabling chair rotation, persist yaw with a backward-compatible default matching the current chair orientation, and verify rotated seat and exit positions. Skip production deployment for this handoff.
+4. Run the existing service tests and web export. Test Classic parity, simultaneous touch movement and look, long-press versus drag, same-target double tap versus tap-to-sit, retargeting before placement, UI focus and seated controls. Verify invalid, occupied and stale placements with two clients. Check that rejected or cancelled edits leave the saved state intact and that accepted transforms survive restart. Try a physical phone in browser and a controller in browser and native Godot where available. Record which devices, browser versions and build were actually tested.
