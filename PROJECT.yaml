@@ -5,7 +5,8 @@ projects:
     parent: atlas
     purpose: >-
       A private, player-built 3D world for James and Steve to gather, explore
-      and shape together, with potential opt-in AI participants.
+      and shape together with Debug and Skye as intended AI participants.
+      No external players or public beta are planned.
     status: In Progress
     lifecycle: active
     current: >-
@@ -15,7 +16,7 @@ projects:
       isolated browser and server checks. The object registry and draft-world
       design remain proposals.
     next_checkpoint: >-
-      Review Stephen's archive with Steve in a private two-room preview and try
+      Reconcile Git branches and consolidate Stephen's rooms into an isolated Godot preview; try
       one movable loose stone in Draft with a visible origin and touch undo.
     issues:
       - id: commons-room-baseline
@@ -31,6 +32,7 @@ projects:
         text: Verify entry, keyboard, seats, camera and the first editing slice on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/ENGINE-ARCHITECTURE.md
       - README.md
       - docs/SCOPE.md
       - docs/DECISIONS.md
