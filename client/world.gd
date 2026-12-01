@@ -10,6 +10,7 @@ const SEATED_HEIGHT := 1.03
 @onready var ui: CanvasLayer = $Interface
 @onready var avatars: Node3D = $Visitors
 
+var photos := preload("res://capture.gd").new()
 var peer := WebSocketPeer.new()
 var visitor_id := ""
 var chair_revision := 0
@@ -29,6 +30,8 @@ var dragging := false
 
 func _ready() -> void:
 	camera.rotation.x = pitch
+	add_child(photos)
+	photos.bind(camera, chair)
 	ui.join_requested.connect(_connect_to_world)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
@@ -113,6 +116,7 @@ func _process(delta: float) -> void:
 			_leave("The hall did not respond. Try again.")
 		return
 	_move(delta)
+	photos.step(delta)
 	for entry in visitors.values():
 		var avatar: Node3D = entry.node
 		avatar.position = avatar.position.lerp(entry.target, minf(1.0, delta * 14.0))
@@ -131,6 +135,7 @@ func _leave(reason: String) -> void:
 	for entry in visitors.values():
 		entry.node.queue_free()
 	visitors.clear()
+	photos.leave_world()
 	ui.show_login(reason)
 
 func _receive(message: Dictionary) -> void:
@@ -143,6 +148,7 @@ func _receive(message: Dictionary) -> void:
 			for player in message.players:
 				_show_player(player)
 			ui.show_world(message.chat)
+			photos.enter_world(str(message.get("captureToken", "")))
 			_refresh_ui()
 		"chair":
 			var was_seated := occupant == visitor_id
@@ -214,7 +220,7 @@ func _refresh_ui() -> void:
 	ui.update_room(visitors.size() + 1, placing, occupant == visitor_id, not occupant.is_empty(), other_name)
 
 func _toggle_place() -> void:
-	if visitor_id.is_empty() or not occupant.is_empty():
+	if visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
 		return
 	placing = not placing
 	$Footprint.hide()
@@ -260,18 +266,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			$Footprint.visible = point != null
 			if point != null:
 				$Footprint.position = point + Vector3(0, 0.025, 0)
-		elif dragging:
+		elif dragging and photos.flying():
+			photos.turn(event.relative)
+		elif dragging and not photos.locked_view():
 			yaw = wrapf(yaw - event.relative.x * 0.004, -PI, PI)
 			pitch = clampf(pitch - event.relative.y * 0.004, -1.25, 1.07)
 			camera.rotation = Vector3(pitch, yaw, 0)
 
 func _move(delta: float) -> void:
-	if occupant == visitor_id or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
+	if photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
 	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
 	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
 	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
+	if photos.flying():
+		photos.fly(Vector2(right, forward), delta)
+		return
+	if occupant == visitor_id:
+		return
 	if forward or right:
 		var direction := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)

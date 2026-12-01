@@ -112,3 +112,54 @@ test('proxy-only access requires the trusted gateway credentials and rejects oth
   const visitor = await connect(service.url, 'Proxy visitor', '', { headers, origin: 'https://commons.example' });
   assert.equal((await waitFor(visitor, event => event.type === 'welcome')).self.name, 'Proxy visitor');
 });
+
+test('captures are private, indexed by author and build, and survive restart', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-capture-test-'));
+  const db = join(directory, 'commons.sqlite');
+  let service = await start(db, { COMMONS_WORLD_BUILD: 'capture-test' });
+  t.after(async () => {
+    if (service.child.exitCode === null) await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  const capturePath = () => service.origin + '/api/captures';
+  assert.equal((await fetch(capturePath())).status, 401);
+  const visitor = await connect(service.url, 'Author');
+  const other = await connect(service.url, 'Reader');
+  const { captureToken } = await waitFor(visitor, e => e.type === 'welcome');
+  const reader = await waitFor(other, e => e.type === 'welcome');
+  assert.ok(captureToken);
+  const metadata = { mode: 'tripod', kind: 'bug', notes: 'Chair anchor', mount: 'founding-hall.chair' };
+  const image = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jXfcAAAAASUVORK5CYII=', 'base64');
+  const authorHeaders = { Authorization: 'Bearer ' + captureToken };
+  const readerHeaders = { Authorization: 'Bearer ' + reader.captureToken };
+  const res = await fetch(capturePath(), {
+    method: 'POST',
+    headers: { ...authorHeaders, 'Content-Type': 'image/png', 'X-Commons-Capture': encodeURIComponent(JSON.stringify(metadata)) },
+    body: image,
+  });
+  assert.equal(res.status, 201);
+  const shot = await res.json();
+  assert.equal(shot.author, 'Author');
+  assert.equal(shot.room, 'founding-hall');
+  assert.equal(shot.lens.mount, 'founding-hall.chair');
+  assert.equal(shot.build, 'capture-test');
+  assert.equal((await fetch(service.origin + shot.image)).status, 401);
+  const imageResponse = await fetch(service.origin + shot.image, { headers: readerHeaders });
+  assert.deepEqual(Buffer.from(await imageResponse.arrayBuffer()), image);
+  const patch = (headers, changes) => fetch(capturePath() + '/' + shot.id, {
+    method: 'PATCH', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(changes),
+  });
+  assert.equal((await patch(readerHeaders, { notes: 'Overwritten' })).status, 403);
+  assert.equal((await patch(authorHeaders, { notes: 'Additional detail' })).status, 200);
+  assert.equal((await patch(readerHeaders, { status: 'In Progress' })).status, 200);
+  await stop(service);
+  service = await start(db, { COMMONS_WORLD_BUILD: 'later-build' });
+  const response = await fetch(capturePath() + '?status=In+Progress&build=capture-test', {
+    headers: { Authorization: 'Bearer ' + token },
+  });
+  assert.equal(response.status, 200);
+  const { items } = await response.json();
+  assert.equal(items.length, 1);
+  assert.equal(items[0].notes, 'Additional detail');
+  assert.equal(items[0].status, 'In Progress');
+});

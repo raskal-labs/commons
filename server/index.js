@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
+import { captureRoutes } from './captures.js';
 
 const token = process.env.COMMONS_TOKEN;
 if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
@@ -43,6 +44,14 @@ const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC 
 const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
 let chair = { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get(), occupant: null };
 const players = new Map();
+const captureSessions = new Map();
+const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision);
+function captureAuthor(req, proxySignedIn) {
+  if (proxySignedIn) return String(req.headers['remote-user']).slice(0, 128);
+  const value = req.headers.authorization;
+  if (!value?.startsWith('Bearer ')) return null;
+  return captureSessions.get(value.slice(7)) ?? (sameSecret(value.slice(7)) ? 'local-editor' : null);
+}
 
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
@@ -54,17 +63,29 @@ const http = createServer((req, res) => {
     res.writeHead(403).end();
     return;
   }
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    res.writeHead(405, { Allow: 'GET, HEAD' }).end();
-    return;
-  }
-  let path;
+  let url, path;
   try {
-    path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+    url = new URL(req.url, 'http://localhost');
+    path = decodeURIComponent(url.pathname);
   } catch {
     res.writeHead(400).end();
     return;
   }
+  if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
+    const origin = req.headers.origin;
+    const allowedOrigin = publicOrigin ?? 'http://' + req.headers.host;
+    if (req.method !== 'GET' && req.method !== 'HEAD' && origin && origin !== allowedOrigin) {
+      res.writeHead(403).end();
+      return;
+    }
+    void captures(req, res, url, captureAuthor(req, authenticatedProxy(req)));
+    return;
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+  if (path === '/captures') path = '/captures.html';
   if (path === '/session') {
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
       .end(req.method === 'HEAD' ? undefined : JSON.stringify({ proxySignIn: authenticatedProxy(req) }));
@@ -138,6 +159,7 @@ function position(x, z, limit) {
 const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
 sockets.on('connection', (socket, proxySignedIn) => {
+  let captureToken;
   const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
   let budget = 50;
   let nextBudget = Date.now() + 1000;
@@ -175,8 +197,12 @@ sockets.on('connection', (socket, proxySignedIn) => {
       clearTimeout(loginDeadline);
       const spawnX = players.size % 2 ? 1.1 : -1.1;
       const joined = { id: randomUUID(), name, x: spawnX, z: 5.7, yaw: 0 };
+      if (!proxySignedIn) {
+        captureToken = randomUUID();
+        captureSessions.set(captureToken, name);
+      }
       send(socket, {
-        type: 'welcome', self: joined, players: [...players.values()], chair,
+        captureToken, type: 'welcome', self: joined, players: [...players.values()], chair,
         chat: readChat.all().reverse(),
       });
       players.set(socket, joined);
@@ -235,6 +261,7 @@ sockets.on('connection', (socket, proxySignedIn) => {
     }
   });
   socket.on('close', () => {
+    if (captureToken) captureSessions.delete(captureToken);
     clearTimeout(loginDeadline);
     clearInterval(pulse);
     const player = players.get(socket);
