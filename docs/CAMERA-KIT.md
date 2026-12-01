@@ -30,6 +30,12 @@ Expose Inventory in Options too. The object radial stays scoped to the object un
 
 Give each named character distinct **Visor** and **Drone** slots. Each accepts compatible owned items and can be changed or unequipped independently. Issue James and Steve their own starting pair in the preview. Keep authoring data portable with stable item definitions, owned item IDs and slot assignments on the character. The server checks ownership and slot compatibility and persists equipped IDs through reconnect. Keep a simple two-row equipment panel and owned alternatives list.
 
+### Inventory and Equipment presentation
+
+Use the same holographic UI as the visor and Chat. Inventory and Equipment share a translucent coloured glass panel with warm transparent yellow outlines, selection, and controls. Tint the glass from the equipped visor, pink for James's starter and teal for Stephen's. Use neutral smoked glass with the same yellow controls while no visor is equipped. Keep the world softly visible behind the panel and keep item text readable. Only the panel glass carries this tint. The 3D item preview uses neutral light so its material colours remain accurate.
+
+Use one compact layout for the owned items and the two equipped slots. Keep item descriptions to a few short sentences. Show the version and modular development status as item metadata. Applying a visor swap updates the tint after the server confirms it and keeps the current panel and focus in place.
+
 | Equipped item | Enables | What other players see |
 |---|---|---|
 | **Visor** | Open first-person framing, take and review photos, and receive the feed of the equipped drone. Works on its own for eye-level photos. | The earpiece stays fitted while equipped. The lens flips above the brow in ordinary play and lowers for framing or the drone feed. |
@@ -64,19 +70,19 @@ Display **Version 0.1** and **Modular upgrades in active development** on both i
 
 **James’s visor**
 
-> James built two visors with Deb’s help and gave the teal one to Steve. The idea was to stay in contact and document the mission. Steve suspects James also uses them to keep an eye on him. Skye hasn’t been able to prove it. Deb won’t say either way.
+> James and Deb built two for staying in touch and documenting the mission. James gave Steve the teal one.
 
 **Stephen’s visor**
 
-> A gift from James, who built it with Deb’s help. Handy for keeping in touch and making a record of the mission. Steve suspects James has found another use for the pair, namely keeping tabs on Steve. Skye can’t prove it. Deb declines to comment.
+> A gift from James. Steve suspects it’s for keeping tabs. Skye has no proof. Deb won’t say.
 
 Treat the suspicion as flavour text. The equipment mechanics described here use the established room chat and manual camera actions.
 
 **Camera drone** (shared description for both variants)
 
-> Developed by Deb alone and controlled through the paired scouter. Its full potential has yet to be realised, and it has a tendency to glitch. Handling it has been known to deliver a painful electrical shock. Deb insists this is a bug.
+> Deb’s glitchy scouter-controlled prototype. Untapped potential. May give a painful shock on contact. Deb calls it a bug.
 
-The electrical shock is item lore for this pass.
+Deb developed the drones independently. The electrical shock is item lore for this pass.
 
 ### Visor model uses
 
@@ -164,7 +170,7 @@ Keep player pose separate from lens pose. Retain existing capture values `player
 
 1. Use the reconciled Godot camera and character branch in a disposable preview. Read [Controls](CONTROL-PRESETS.md). Preserve the existing browser Photo route while adding character equipment and server checks.
 2. Implement the First Person/Third Person preference and verify view changes while walking, facing a wall and seated. Prove matching touch and gamepad interactions, including a target the orbit camera can see but the avatar cannot reach.
-3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. With a second client, verify the same drone remains visible while the owner toggles First Person and Third Person, enters free flight, opens a menu, takes a selfie, parks, recalls and recovers. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item. Check both worn lens shapes and transparency. Verify that the capped modular mount clears the hinge motion, each audio piece stays fitted as the lens flips, and the raised and lowered poses appear from a second client. Verify the two distinct descriptions and the shared Version 0.1 and modular development labels.
+3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. With a second client, verify the same drone remains visible while the owner toggles First Person and Third Person, enters free flight, opens a menu, takes a selfie, parks, recalls and recovers. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item. Check both worn lens shapes and transparency. Verify that the capped modular mount clears the hinge motion, each audio piece stays fitted as the lens flips, and the raised and lowered poses appear from a second client. Verify both short visor descriptions, the shared drone description and the visor version and modular development labels. Check Inventory and Equipment with pink, teal and neutral glass, including swapping the visor without losing focus.
 4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone follow and Recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Verify movement and look while taking photos, crop alignment at each zoom setting, glass tint changes when switching visors while the HUD stays yellow, and clean output with identical colours for the same scene and crop across both visors. Record the actual hardware and browser coverage. Keep deployment separate.
 5. On physical iOS and Android where available, verify that Camera and Chat can be found from play, that flight buttons appear only in manual flight, and that strafe preserves camera heading. Hold altitude, release it, cancel the touch, and then open Chat while piloting. Verify system keyboard focus, visible composer, Send, IME composition, landscape and return to the same view with neutral controls. Check that neither chat nor flight controls appear in the photo.
 6. Test normal follow through a doorway and around furniture, a blocked follow point and safe recovery, no clear recovery position, room travel, floor and ceiling clearance, radius edge, Recall during Hold, and an invalid piloted pose. Verify that two clients see the piloting pose and that the avatar stays seated or grounded throughout flight. Confirm that sudden recovery exits the feed before moving the drone and that the Drone HUD and tint stay out of captures.
