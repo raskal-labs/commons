@@ -57,7 +57,7 @@ The **Quartz Chamber** is a good independent contribution as a standalone room s
 | James | Resident author, drafts and publish under agreed rules, host administration separately | Human browser identity, personal GitHub identity and separate admin path |
 | Steve | Same Commons authoring capability as James, including his own drafts and normal review | Own GitHub collaborator and independent LLDAP/Authelia account. Scope file access to Commons. |
 | Debug | Named automation identity for permitted repo edits, build and review | Distinct revocable project credential and limited tools. |
-| Skye | Named automation identity that can propose/edit within Commons for Steve, with attributed commits and changes | Distinct, revocable repo/project credential or a task runner Steve authorises. Scope to Commons. Skye's home runtime and identity portability remain separate decisions. |
+| Skye | Steve’s ChatGPT assistant. Proposed access to edit within Commons for Steve, with attributed changes. | Verify which tools Steve can authorise from his ChatGPT setup. Scope any connection or handoff to Commons. |
 
 - Use existing **Authelia and LLDAP** for human browser sign-in, with a Commons access group and explicit service permissions. Use a separate service credential for each AI once its operating environment is agreed. Do not share Steve’s login, personal API tokens, recovery codes, or root access. No credential values belong in the handoff, repo, Gallery or chat. Use a password manager or approved secrets handoff. Human Linux accounts are only necessary if shell access is later requested; service processes still need least-privilege Unix identities.
 - Default to **GitHub for source and approvals, Gallery for authorised assets, and a small project-scoped browser workspace on GameCube for shared files**. Give the workspace its own writable area, separate from live SQLite, personal datasets, host configuration, service credentials, and backup administration. Connection from Steve’s phone needs a tested private route. Plan LAN and WireGuard first. Review the access method independently if he needs off-LAN access with no VPN.
@@ -71,5 +71,5 @@ The **Quartz Chamber** is a good independent contribution as a standalone room s
 - Which room and asset changes can either resident publish? Which decisions should be shared?
 - What should be on Skye’s placard, and where, if anywhere, should it appear?
 - Is meeting in the world on demand sufficient? Which files should Steve be able to upload or edit directly on GameCube?
-- Where is Skye actually running, and what delegated tooling can Steve use there?
+- What repository or file tools can Steve authorise Skye to use from his ChatGPT setup?
 - What does a device look like when you find it, and who should hand it to you? Start with a pocket field journal with an inset quartz viewfinder, a shutter and a pencil clip. Treat name, material, and handoff as open design choices.
