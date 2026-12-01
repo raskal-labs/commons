@@ -2,9 +2,9 @@
 
 A Godot hall for meeting, walking around, chatting, and rearranging one shared chair. The scene and chair are editable in Godot. A Node service synchronizes visitors and owns the chair position, occupancy, revision, and chat.
 
-## One stone, one step
+## How we build Commons
 
-Move a stone, then sit by the pool and see what comes to mind. Some days, sitting by the pool is the whole point.
+**One stone, one step.** Move a stone, then sit by the pool and see what comes to mind. Some days, sitting by the pool is the whole point.
 
 ## Run locally
 
