@@ -77,3 +77,15 @@ The **Quartz Chamber** is a good independent contribution as a standalone room s
 - Is meeting in the world on demand sufficient? Which files should Steve be able to upload or edit directly on GameCube?
 - What repository or file tools can Steve authorise Skye to use from his ChatGPT setup?
 - What does a device look like when you find it, and who should hand it to you? Start with a pocket field journal with an inset quartz viewfinder, a shutter and a pencil clip. Treat name, material, and handoff as open design choices.
+
+## Shared workshop infrastructure — 2026-12-01
+
+Use Fedora 44 Minimal in a dedicated unprivileged system container named commons-workshop. Proxmox LXC is the immediate provider on GameCube; Incus on Fedora Dolphin is the long-term provider. Proxmox is not part of Dolphin's target architecture. Verify actual Proxmox host access, template availability, storage, resource headroom and network configuration before provisioning; do not assume the current Debian guest is the hypervisor.
+
+First integrate camera and character branches into main in an isolated worktree, preserving documentation and testing the combined web build. Local and remote branch refs were synchronized at main 4ec0a40, camera 0e3b281, character e5094a5; live checkout remains detached at e5094a5. Do not switch or restart live deployment as part of integration.
+
+Workshop: independent participant identities (James, Steve, Debug, Skye), project-scoped permissions, individual worktrees, shared assets/staging, isolated draft world and development database. AI access requires scoped credentials and agreed capabilities, not unrestricted host shell or shared human credentials. Keep live world separate. Use existing identity gateway where appropriate.
+
+Prefer native systemd services inside the LXC for Godot build tooling, Node and SQLite. Audit any Docker/Compose usage: use native services for simple workloads, Podman for justified OCI workloads, Quadlet for persistent container services. No Docker daemon, privileged nesting, or broad host mounts by default. Rootless nested Podman is conditional on verified compatibility; otherwise use native services or separately isolated host-managed containers. Pin dependencies and document actual Fedora compatibility.
+
+Version-control provisioning, package versions, service definitions, permission model, network/storage requirements and backup/restore procedures. Separate persistent project data from OS; migration to Incus may require rebuilding and transferring data with UID/GID mapping, ACL, network and mount adjustments rather than direct import. Verify restore before cutover. Record the migration dependency in Dolphin's plan. No production deployment, permission changes or provisioning are authorized by this documentation update alone.
