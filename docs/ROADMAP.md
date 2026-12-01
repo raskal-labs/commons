@@ -13,12 +13,30 @@ This is a proposal for discussion and sequencing. The first milestone should fit
 | Forge and reusable assets | Proposed | Place one existing Gallery model at scale, duplicate it as a second instance, and keep revisions traceable. |
 | Matrix, AI participation and generated models | Proposed | Each has a concrete use case for the residents and an agreed access boundary before implementation. |
 
+## Execution order and outstanding tasks (2026-12-01)
+
+This is the canonical implementation queue; the architecture decision governs technical choices. All unchecked work is Proposed unless a specific blocker is recorded. Workshop setup is the intended next task, using host root when needed; confirm any new access grants with the relevant participant. Production cutover, public exposure and Gallery registration remain separate approval gates.
+
+- [ ] COM-integrate: fetch all refs; inspect ancestry and active deployment; integrate founder avatars (includes camera and character persistence), modern controls and current main in an isolated worktree. Preserve all branches until tests and review pass. Run npm ci/test/build:web, native smoke and record actual phone coverage; merge verified baseline and sync refs without switching live checkout.
+- [ ] COM-workshop: inspect Proxmox host access, Fedora 44 template, storage, networking and resource limits; provision unprivileged commons-workshop with reproducible configuration. Prefer native systemd, audit Docker usage and use Podman/Quadlet only when justified. Keep live service separate.
+- [ ] COM-storage: inspect /bank; establish dedicated project subtree and narrow bind mounts for assets, shared materials, drafts, state and staging. Validate UID/GID mappings, ACLs, SQLite-consistent backups and restore; do not expose unrelated data.
+- [ ] COM-identity: map raskal, silvratik, debug, skye to LLDAP and stable game actors; establish separate homes, shared commons group, worktrees, scoped permissions and individual SSH public keys. Verify private network access and recovery before disabling password/root SSH. Missing keys or AI connection authorization block only the affected identity; document actual access methods.
+- [ ] COM-garden: coordinate with Steve, identify active old-infrastructure garden source and revision, preserve checksummed baseline and attribution; implement repeatable incremental import with stable IDs, conflict detection and parity review. Keep his existing workspace operational and accept subsequent revisions until agreed cutover.
+- [ ] COM-preview: consolidate both rooms and garden into isolated Godot review build, preserve original sources and compare layouts, collision, navigation, camera and touch. Review with Steve.
+- [ ] COM-controls: reconcile modern controls and founder avatar handoffs, retain first-person assets and existing camera/inbox. Preserve latest control decisions; verify dormant defaults and avoid silently enabling unfinished features.
+- [ ] COM-stone: prove one reversible attributed placement edit with disposable data, revision history and restore.
+- [ ] COM-release: report tests, source mappings, known differences, access verification and open decisions; obtain separate approval before production cutover.
+
+### Future planning note: Dolphin
+
+Proxmox is temporary. Recreate or migrate the Fedora workshop under Incus on Dolphin; carry provisioning, persistent /bank data, ACL/UID mappings, network configuration and backups. Verify restore before cutover. Quadlet remains an option for application services. This is a migration note, not an immediate Dolphin implementation dependency.
+
 ## Next visit
 
 Follow [the architecture decision](ENGINE-ARCHITECTURE.md) and the existing Codex handoff. These checkpoints are for the four intended participants, not a beta programme.
 
-- [ ] **COM-preview** Preserve Stephen’s exact 0.3.1 reference. Reconcile Git branches and consolidate both rooms into an isolated Godot preview with its own data and compare the hall and court with Steve. Check actual iPhone and Steve’s phone for entry, chat keyboard, seating, and camera/navigation comfort.
-- [ ] **COM-stone** Pick one loose dressing stone and preserve its stable ID, source model, original transform and collision. Try one place operation, a silver outline and a direct undo on touch and desktop.
+- [ ] **COM-preview-review** Preserve Stephen’s exact 0.3.1 reference. Reconcile Git branches and consolidate both rooms into an isolated Godot preview with its own data and compare the hall and court with Steve. Check actual iPhone and Steve’s phone for entry, chat keyboard, seating, and camera/navigation comfort.
+- [ ] **COM-stone-review** Pick one loose dressing stone and preserve its stable ID, source model, original transform and collision. Try one place operation, a silver outline and a direct undo on touch and desktop.
 - [ ] **COM-review** Ask Steve which parts of the court should stay fixed, what can be casually changed, and what deserves a shared review. Record the answers in [decisions](DECISIONS.md).
 
 ## After the first visit
