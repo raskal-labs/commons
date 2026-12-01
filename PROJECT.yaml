@@ -14,7 +14,9 @@ projects:
       at deployment commit 0e3b281. Stephen's separate Three.js 0.3.1 package
       includes the hall and Stonehenge Court. Its two-room behaviour passed
       isolated browser and server checks. The object registry and draft-world
-      design remain proposals.
+      design remain proposals. The founding avatar review branch has editable
+      Godot scenes, first-person hands, and portable GLBs ready for Gallery.
+      GameCube profile binding is pending.
     next_checkpoint: >-
       Reconcile Git branches and consolidate Stephen's rooms into an isolated Godot preview; try
       one movable loose stone in Draft with a visible origin and touch undo.
@@ -33,6 +35,8 @@ projects:
         source: docs/ROADMAP.md
     evidence:
       - docs/ENGINE-ARCHITECTURE.md
+      - docs/CODEX-HANDOFF.md
+      - https://github.com/raskal-labs/commons/tree/feature/founder-avatars
       - README.md
       - docs/SCOPE.md
       - docs/DECISIONS.md
