@@ -1,12 +1,14 @@
 # Commons reconciliation handoff
 
+**Current sequencing:** [EXECUTION-PLAN.md](EXECUTION-PLAN.md) is the single canonical queue. The broad proposal experience is deferred; preserve existing worlds immediately and implement minimal event/manifest/checkpoint contracts before new feature persistence. The detailed historical handoffs below are specifications and evidence, not additional dispatches. Where their ordering or scope conflicts with the canonical queue, the queue wins. Founder avatar baseline includes the latest beard correction.
+
 **Proposed · for James and Steve to review**
 
 Start with [scope](SCOPE.md), [decisions](DECISIONS.md), [roadmap](ROADMAP.md), and [AGENTS.md](../AGENTS.md). This handoff records James’s request to prepare a unified Godot build. It updates the earlier renderer experiment for this specific branch. The existing releases and the shared live world remain distinct sources of evidence.
 
 ## Architecture direction — 2026-12-01
 
-Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supersedes inconsistent earlier Three.js-first sequencing. Continue Godot + Node/WebSocket/SQLite; consolidate the two rooms. Commons is for James, Steve, Debug and Skye only, with no public beta or external players. Follow the canonical [execution queue](ROADMAP.md#execution-order-and-outstanding-tasks-2026-12-01). Integrate the founder-avatar descendant of camera/character work and modern-controls with current main before implementation. Preserve the existing isolated rehearsal and production safeguards.
+Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supersedes inconsistent earlier Three.js-first sequencing. Continue Godot + Node/WebSocket/SQLite; consolidate the two rooms. Commons is for James, Steve, Debug and Skye only, with no public beta or external players. Follow the canonical [execution queue](EXECUTION-PLAN.md). Integrate the founder-avatar descendant of camera/character work and modern-controls with current main before implementation. Preserve the existing isolated rehearsal and production safeguards.
 
 ## Prompt to hand Codex
 
@@ -26,7 +28,7 @@ Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supers
 
 ## Founding player avatars — 2026-12-01
 
-**Verified in the review build.** Use [`feature/founder-avatars` at `dd4dd72`](https://github.com/raskal-labs/commons/tree/dd4dd7215d299a0a8026e4c8883e0efca9b467d9) as the avatar and character baseline when reconciling the unified build. It descends from `feature/character-persistence` at `e5094a5`, which already includes the camera work. Carry its avatar and profile changes forward together.
+**Verified in the review build.** Use [`feature/founder-avatars` at `69e501b`](https://github.com/raskal-labs/commons/tree/69e501bf66940bd061c069ad677cd0262cfc548a) as the avatar and character baseline when reconciling the unified build. It descends from `feature/character-persistence` at `e5094a5`, which already includes the camera work. Carry its avatar and profile changes forward together.
 
 All paths are relative to the game repository root at that commit.
 

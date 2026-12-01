@@ -1,5 +1,7 @@
 # Commons scope and design
 
+**Scope clarification — 2026-12-01:** The broader proposal experience below is deferred. Current work plants historical, identity, manifest and event foundations, preserves the initial worlds, and delivers the shared playable foundation and equipment. See [canonical execution plan](EXECUTION-PLAN.md) for immediate versus future scope.
+
 **One stone, one step.** Set a stone where it feels right, then settle by the pool. The next step can wait.
 
 Commons is a private place James and Steve build together and spend time in together. It should be easy to visit, satisfying to change in small ways, and safe to come back to after a few weeks away. Debug and Skye are the intended AI participants with their own identities and explicitly granted access. These four are the only planned participants; there is no public beta or external player population.

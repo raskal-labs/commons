@@ -1,5 +1,7 @@
 # Engine and architecture decision
 
+**2026-12-01 sequencing clarification:** [EXECUTION-PLAN.md](EXECUTION-PLAN.md) governs dependency order. Preserve historical baselines before changes; add small atomic event and checkpoint contracts now. Defer the broad timeline/scrapbook, history viewer, rich authoring and other proposal experience. No event-sourcing rewrite. Existing later sections are design/reference detail, not separate task queues.
+
 Date: 2026-12-01 · Status: Proposed
 
 ## Direction

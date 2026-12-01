@@ -18,9 +18,10 @@ projects:
       Godot scenes, first-person hands, and portable GLBs ready for Gallery.
       GameCube profile binding is pending.
     next_checkpoint: >-
-      Integrate founder avatars and modern controls, provision the Fedora workshop,
-      verify /bank mounts and individual SSH access, and incrementally import Steve's
-      ongoing garden work into the isolated Godot preview. See docs/ROADMAP.md.
+      Preserve current world baselines; reconcile branches and provision workshop
+      in independent lanes; establish minimal events, manifests and checkpoints,
+      then consolidate rooms and Steve's next garden iteration. Broader proposal
+      experience deferred. See docs/EXECUTION-PLAN.md.
     issues:
       - id: commons-room-baseline
         kind: question
@@ -35,6 +36,7 @@ projects:
         text: Verify entry, keyboard, seats, camera and the first editing slice on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/EXECUTION-PLAN.md
       - docs/ENGINE-ARCHITECTURE.md
       - docs/CODEX-HANDOFF.md
       - https://github.com/raskal-labs/commons/tree/feature/founder-avatars
