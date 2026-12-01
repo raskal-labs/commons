@@ -4,7 +4,7 @@ A Godot hall for meeting, walking around, chatting, and rearranging one shared c
 
 ## How we build Commons
 
-**One stone, one step.** Move a stone, then sit by the pool and see what comes to mind. Some days, sitting by the pool is the whole point.
+**One stone, one step.** Set a stone where it feels right, then settle by the pool. The next step can wait.
 
 ## Run locally
 
