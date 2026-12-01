@@ -5,7 +5,7 @@ import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
 import { captureRoutes } from './captures.js';
-import { characters, ownerKey } from './characters.js';
+import { appearance, characters, ownerKey } from './characters.js';
 
 const token = process.env.COMMONS_TOKEN;
 if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
@@ -62,10 +62,14 @@ function safePose(profile, spawnX) {
 const captureSessions = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision);
 function captureAuthor(req, proxySignedIn) {
-  if (proxySignedIn) return String(req.headers['remote-user']).slice(0, 128);
+  if (proxySignedIn) {
+    const subject = String(req.headers['remote-user']);
+    const owner = ownerKey(subject);
+    return { id: owner, name: profiles.find(owner)?.name ?? 'Commons visitor', legacy: subject.slice(0, 128) };
+  }
   const value = req.headers.authorization;
   if (!value?.startsWith('Bearer ')) return null;
-  return captureSessions.get(value.slice(7)) ?? (sameSecret(value.slice(7)) ? 'local-editor' : null);
+  return captureSessions.get(value.slice(7)) ?? (sameSecret(value.slice(7)) ? { id: 'local-editor', name: 'local-editor' } : null);
 }
 
 const types = new Map([
@@ -153,6 +157,10 @@ function send(socket, message) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
 
+function presence({ characterId, ...player }) {
+  return player;
+}
+
 function publish(message) {
   const payload = JSON.stringify(message);
   for (const socket of players.keys()) {
@@ -235,6 +243,10 @@ sockets.on('connection', (socket, account) => {
         return socket.close(1008, 'Invalid room key');
       }
       const owner = ownerKey(account, message.playerKey);
+      const outfit = message.model === undefined && message.palette === undefined ? null : appearance(message.model, message.palette);
+      if ((message.model !== undefined || message.palette !== undefined) && !outfit) {
+        return socket.close(1008, 'Choose a valid avatar and colour palette');
+      }
       let existing = profiles.find(owner);
       const requested = typeof message.name === 'string' ? message.name.trim().slice(0, 32) : '';
       const name = requested || existing?.name;
@@ -248,13 +260,14 @@ sockets.on('connection', (socket, account) => {
       }
       clearTimeout(loginDeadline);
       try {
-        character = owner ? profiles.open(owner, existing, name) : undefined;
+        character = owner ? profiles.open(owner, existing, name, outfit) : undefined;
       } catch (error) {
         console.error('Character could not be opened:', error.message);
         return socket.close(1011, 'Could not open your character.');
       }
       const spawnX = players.size % 2 ? 1.1 : -1.1;
       const joined = { id: randomUUID(), name, ...safePose(character, spawnX), seated: false };
+      if (outfit) Object.assign(joined, outfit);
       if (character) {
         Object.assign(joined, publicCharacter(character));
         active.set(character.id, {socket, savePose, depart: () => depart(joined)});
@@ -262,14 +275,14 @@ sockets.on('connection', (socket, account) => {
       }
       if (!proxySignedIn) {
         captureToken = randomUUID();
-        captureSessions.set(captureToken, name);
+        captureSessions.set(captureToken, { id: owner ?? joined.id, name, legacy: name });
       }
       send(socket, {
-        captureToken, type: 'welcome', self: joined, players: [...players.values()], chair,
+        captureToken, type: 'welcome', self: joined, players: [...players.values()].map(presence), chair,
         chat: readChat.all().reverse(),
       });
       players.set(socket, joined);
-      publish({ type: 'player', player: joined });
+      publish({ type: 'player', player: presence(joined) });
       return;
     }
 
@@ -279,7 +292,7 @@ sockets.on('connection', (socket, account) => {
       Object.assign(player, next, { yaw: message.yaw % (Math.PI * 2) });
       lastPose = { x: player.x, z: player.z, yaw: player.yaw };
       if (now - poseSaved > 10000) savePose();
-      publish({ type: 'player', player });
+      publish({ type: 'player', player: presence(player) });
     } else if (message.type === 'place') {
       if (chair.occupant) return reject(socket, 'The chair is occupied.');
       if (message.revision !== chair.revision) return reject(socket, 'The chair changed. Pick a spot again.');
@@ -300,14 +313,14 @@ sockets.on('connection', (socket, account) => {
       if (chair.occupant && chair.occupant !== player.id) return reject(socket, 'The chair is occupied.');
       chair.occupant = player.id;
       Object.assign(player, { x: chair.x, z: chair.z, yaw: 0, seated: true });
-      publish({ type: 'player', player });
+      publish({ type: 'player', player: presence(player) });
       publish({ type: 'chair', chair });
     } else if (message.type === 'stand' && chair.occupant === player.id) {
       chair.occupant = null;
       player.z = Math.min(7, chair.z + 0.8);
       player.seated = false;
       lastPose = { x: player.x, z: player.z, yaw: player.yaw };
-      publish({ type: 'player', player });
+      publish({ type: 'player', player: presence(player) });
       publish({ type: 'chair', chair });
     } else if (message.type === 'chat' && typeof message.text === 'string') {
       const text = message.text.trim().slice(0, 1000);

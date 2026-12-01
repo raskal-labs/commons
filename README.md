@@ -34,9 +34,9 @@ This milestone includes one editable chair and one shared room. AI participants,
 
 ## Camera and capture inbox
 
-In the browser, join the hall and select **Photo**. The shutter saves a JPEG with a 1280-pixel long edge by default. Choose **High quality PNG** for a 1920-pixel long edge. A capture includes the room, world build, layout revision, server timestamp, signed-in account or local display name, camera pose, category, and optional note. With the deployed gateway, all signed-in Commons collaborators can see captures.
+In the browser, join the hall and select **Photo**. The shutter saves a JPEG with a 1280-pixel long edge by default. Choose **High quality PNG** for a 1920-pixel long edge. A capture includes the room, world build, layout revision, server timestamp, in-world display name, camera pose, category, and optional note. With the deployed gateway, all signed-in Commons collaborators can see captures.
 
-- **Player view** uses the active player viewpoint. **Selfie** includes the player's capsule.
+- **Player view** uses the active player viewpoint. **Selfie** includes the player's avatar.
 - **Debug camera** is a separate visual viewpoint. Use the usual look and movement controls and the Raise and Lower buttons. The player stays in place.
 - **Fix camera here** locks the lens at the current player or debug viewpoint. Walk back into the frame, let others get into place, use **Check framing**, and select **Save shot**. **Mount on chair** follows the movable chair's position.
 
@@ -52,4 +52,14 @@ The hall currently presents one character per signed-in account. The first visit
 
 The stored character ID is independent of the connected visitor ID. Name, appearance, and last standing position and facing persist in SQLite. Rejoining from a second tab continues the character there. Seats are released when the session ends. If the saved position is obstructed the hall uses its entry spawn.
 
-The original Court Visitor model is shared by remote visitors and the photo camera. Character records include an account and slot; this build uses slot zero.
+Character records support separate slots per owner. The hall opens slot zero.
+
+Change the lobby’s display name, avatar or colour palette before entering. The next visit uses the saved choices. The Bridge Officer and Flight Pilot use the same hall movement and camera controls as the Court Visitor. The avatar sets the standing eye height, and the first-person view uses matching hands and sleeves. External photo views render the full avatar.
+
+### Provisional residents
+
+Commons creates private provisional records for Steve and James. Set `COMMONS_STEVE_ACCOUNT` and `COMMONS_JAMES_ACCOUNT` in the service environment to their exact directory usernames when ready to bind them through the existing trusted sign-in gateway. Steve gets the taller Bridge Officer and James gets the shorter Flight Pilot. A binding preserves an existing character’s identity, position and chosen name. It replaces the previous generic outfit once, then leaves later player edits intact. A lobby name cannot claim a binding. Use distinct authenticated sign-ins for additional participants, human or AI. Commons does not create directory credentials or grant access.
+
+Persistent character IDs are returned to the owning session. Peers see the current display name and appearance with a session ID. New captures use the display name for attribution and a separate private owner reference. Older captures keep their historical attribution.
+
+Editable Godot scenes are under `client/assets/avatars/`. The catalog maps the stable model IDs to those scenes and to the portable GLBs in `assets/avatars/`. The GLBs are for Gallery import and preserve the original outfit colours. After editing the scenes, regenerate them with `godot --headless --path client --script ../tools/export-avatar-assets.gd` from the repository root.

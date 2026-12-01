@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "project": "Commons",
+  "defaultModel": "court-visitor",
+  "palettes": ["Original colours", "Fern", "Heather", "Ochre", "Slate", "Clay", "Olive"],
+  "models": {
+    "court-visitor": {
+      "label": "Court Visitor",
+      "hands": "bridge-officer-hands.tscn",
+      "scale": 1.0,
+      "eyeHeight": 1.62
+    },
+    "bridge-officer": {
+      "label": "Bridge Officer",
+      "body": "bridge-officer.tscn",
+      "portableBody": "assets/avatars/bridge-officer.glb",
+      "portableHands": "assets/avatars/bridge-officer-hands.glb",
+      "hands": "bridge-officer-hands.tscn",
+      "scale": 1.17,
+      "eyeHeight": 1.71,
+      "assetRevision": 1,
+      "source": "Original low-poly Commons asset based on the supplied character references"
+    },
+    "flight-pilot": {
+      "label": "Flight Pilot",
+      "body": "flight-pilot.tscn",
+      "portableBody": "assets/avatars/flight-pilot.glb",
+      "portableHands": "assets/avatars/flight-pilot-hands.glb",
+      "hands": "flight-pilot-hands.tscn",
+      "scale": 1.03,
+      "eyeHeight": 1.51,
+      "assetRevision": 1,
+      "source": "Original low-poly Commons asset based on the supplied character references"
+    }
+  }
+}

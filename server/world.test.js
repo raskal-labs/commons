@@ -219,3 +219,60 @@ test('the browser character returns after restart and sessions stay separate', a
   assert.equal(restored.x, 3.2);
   assert.equal(restored.seated, false);
 });
+
+test('provisional residents keep separate editable characters and private sign-in values', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-founders-'));
+  const db = join(directory, 'commons.sqlite');
+  const origin = 'https://commons.example';
+  const headers = user => ({ 'X-Commons-Proxy-Key': 'test-proxy-credential', 'Remote-User': user });
+  const env = {
+    COMMONS_PROXY_ONLY: '1', COMMONS_PROXY_ADDRESS: '127.0.0.1',
+    COMMONS_PROXY_KEY: 'test-proxy-credential', COMMONS_ORIGIN: origin,
+    COMMONS_STEVE_ACCOUNT: 'private-steve-login', COMMONS_JAMES_ACCOUNT: 'private-james-login',
+  };
+  let service = await start(db, env);
+  t.after(async () => {
+    if (service.child.exitCode === null) await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  const session = async user => (await fetch(service.origin + '/session', { headers: headers(user) })).json();
+  const steve = (await session('private-steve-login')).profile;
+  const james = (await session('private-james-login')).profile;
+  assert.equal(steve.model, 'bridge-officer');
+  assert.equal(james.model, 'flight-pilot');
+  assert.equal(james.palette, -1);
+  assert.notEqual(james.characterId, steve.characterId);
+  assert.equal((await session('unbound')).profile, undefined);
+  const other = await connect(service.url, 'James', '', { headers: headers('unbound'), origin });
+  const otherWelcome = await waitFor(other, event => event.type === 'welcome');
+  assert.equal(otherWelcome.self.model, 'court-visitor');
+
+  const owner = new WebSocket(service.url, { headers: headers('private-james-login'), origin });
+  const messages = [];
+  owner.on('message', payload => messages.push(JSON.parse(payload)));
+  await once(owner, 'open', { signal: AbortSignal.timeout(3000) });
+  owner.send(JSON.stringify({ type: 'join', name: 'Pilot', model: 'bridge-officer', palette: 3 }));
+  const changed = (await waitFor({ messages }, event => event.type === 'welcome')).self;
+  assert.equal(changed.name, 'Pilot');
+  assert.equal(changed.model, 'bridge-officer');
+  assert.equal(changed.palette, 3);
+  assert.equal(changed.characterId, james.characterId);
+  const { player } = await waitFor(other, event => event.type === 'player' && event.player.name === 'Pilot');
+  assert.equal(player.characterId, undefined);
+  assert.equal(JSON.stringify(player).includes('private-james-login'), false);
+  assert.equal((await (await fetch(service.origin + '/api/captures', {
+    headers: headers('private-james-login'),
+  })).json()).author, 'Pilot');
+
+  await stop(service);
+  service = await start(db, env);
+  assert.deepEqual((await session('private-james-login')).profile, {
+    name: 'Pilot', model: 'bridge-officer', palette: 3, characterId: james.characterId,
+  });
+  assert.deepEqual((await session('private-steve-login')).profile, steve);
+
+  const invalid = new WebSocket(service.url, { headers: headers('private-steve-login'), origin });
+  await once(invalid, 'open', { signal: AbortSignal.timeout(3000) });
+  invalid.send(JSON.stringify({ type: 'join', model: 'toString', palette: 1 }));
+  assert.equal((await once(invalid, 'close'))[0], 1008);
+});

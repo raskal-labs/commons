@@ -14,7 +14,7 @@
     return fetch(path, { ...options, headers });
   }
 
-  function render(shot, author) {
+  function render(shot) {
     const card = document.createElement('article');
     const imageLink = document.createElement('a');
     const image = document.createElement('img');
@@ -49,7 +49,7 @@
     note.maxLength = 1000;
     note.value = shot.notes;
     note.setAttribute('aria-label', 'Capture note');
-    const editable = shot.author === author;
+    const editable = shot.canEditNotes === true;
     const update = document.createElement('button');
     update.textContent = 'Save update';
     const updateStatus = document.createElement('span');
@@ -99,7 +99,7 @@
         const shot = await request(shotPath);
         if (current !== nextLoad) return;
         if (!shot.ok) throw Error('Capture not found.');
-        render(await shot.json(), data.author);
+        render(await shot.json());
         message.textContent = '';
         more.hidden = true;
         const link = document.createElement('a');
@@ -108,7 +108,7 @@
         message.append(link);
         return;
       }
-      for (const shot of data.items) render(shot, data.author);
+      for (const shot of data.items) render(shot);
       message.textContent = gallery.children.length ? '' : 'No captures match.';
       offset += data.items.length;
       more.hidden = data.items.length < 60;

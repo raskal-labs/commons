@@ -6,6 +6,7 @@ var player_camera: Camera3D
 var chair: Node3D
 var finder: Camera3D
 const AVATAR = preload("res://avatar.gd")
+const AVATARS = preload("res://avatar_catalog.gd")
 var local_avatar
 var mode := "player"
 var tripod: Variant
@@ -22,6 +23,7 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 	chair = mount
 	finder = Camera3D.new()
 	finder.fov = player_camera.fov
+	finder.cull_mask = player_camera.cull_mask & ~AVATARS.VIEW_LAYER
 	player_camera.get_parent().add_child(finder)
 	local_avatar = AVATAR.new()
 	player_camera.get_parent().add_child(local_avatar)
@@ -29,9 +31,9 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 	callback = JavaScriptBridge.create_callback(_command)
 	bridge.bind(callback)
 
-func enter_world(token: String, palette: int) -> void:
+func enter_world(token: String, palette: int, model: String) -> void:
 	if bridge != null:
-		local_avatar.style("", palette)
+		local_avatar.style("", palette, model)
 		bridge.show(true, token)
 
 func leave_world() -> void:
@@ -149,6 +151,9 @@ func _capture(high: bool) -> void:
 	add_child(capture_view)
 	var lens := Camera3D.new()
 	lens.fov = player_camera.fov
+	lens.cull_mask = finder.cull_mask
+	if capture_mode == "player":
+		lens.cull_mask = player_camera.cull_mask
 	lens.near = player_camera.near
 	lens.far = player_camera.far
 	capture_view.add_child(lens)

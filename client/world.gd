@@ -2,7 +2,6 @@ extends Node3D
 
 const SPEED := 3.6
 const BOUNDS := 7.0
-const EYE_HEIGHT := 1.62
 const SEATED_HEIGHT := 1.03
 
 @onready var camera: Camera3D = $Camera
@@ -11,6 +10,11 @@ const SEATED_HEIGHT := 1.03
 @onready var avatars: Node3D = $Visitors
 
 const AVATAR = preload("res://avatar.gd")
+const AVATARS = preload("res://avatar_catalog.gd")
+var view_hands := preload("res://first_person_hands.gd").new()
+var eye_height := 1.62
+var outfit_to_send := {}
+
 
 var browser_key := ""
 var photos := preload("res://capture.gd").new()
@@ -35,6 +39,8 @@ func _ready() -> void:
 	camera.rotation.x = pitch
 	add_child(photos)
 	photos.bind(camera, chair)
+	camera.add_child(view_hands)
+	view_hands.hide()
 	ui.join_requested.connect(_connect_to_world)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
@@ -66,7 +72,7 @@ func _ready() -> void:
 						ui.enable_proxy_sign_in()
 					var profile = session.get("profile")
 					if profile is Dictionary:
-						ui.remember_character(str(profile.name))
+						ui.remember_character(str(profile.name), str(profile.model), int(profile.palette))
 			request.queue_free()
 		)
 		var origin := str(JavaScriptBridge.eval("window.location.origin"))
@@ -82,11 +88,12 @@ func _configure_web_display() -> void:
 	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
 	window.scaling_3d_scale = 0.75 if window.size.x > width * 1.5 else 1.0
 
-func _connect_to_world(display_name: String, room_key: String) -> void:
+func _connect_to_world(display_name: String, room_key: String, outfit: Dictionary) -> void:
 	if waiting_for_join or not visitor_id.is_empty():
 		return
 	name_to_send = display_name
 	key_to_send = room_key
+	outfit_to_send = outfit
 	join_sent = false
 	joining_elapsed = 0.0
 	peer = WebSocketPeer.new()
@@ -117,7 +124,9 @@ func _process(delta: float) -> void:
 	match peer.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
 			if not join_sent:
-				_send({"type": "join", "name": name_to_send, "token": key_to_send, "playerKey": browser_key})
+				var join := {"type": "join", "name": name_to_send, "token": key_to_send, "playerKey": browser_key}
+				join.merge(outfit_to_send)
+				_send(join)
 				key_to_send = ""
 				join_sent = true
 			while peer.get_available_packet_count() > 0:
@@ -133,8 +142,11 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
+	var start := camera.position
 	_move(delta)
 	photos.step(delta)
+	var size := get_viewport().get_visible_rect().size
+	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), occupant == visitor_id, size.x / maxf(1, size.y))
 	for entry in visitors.values():
 		var avatar = entry.node
 		var distance: float = avatar.position.distance_to(entry.target)
@@ -156,6 +168,7 @@ func _leave(reason: String) -> void:
 	for entry in visitors.values():
 		entry.node.queue_free()
 	visitors.clear()
+	view_hands.hide()
 	photos.leave_world()
 	ui.show_login(reason)
 
@@ -169,17 +182,22 @@ func _receive(message: Dictionary) -> void:
 			for player in message.players:
 				_show_player(player)
 			ui.show_world(message.chat)
+			var model := str(message.self.get("model", "court-visitor"))
+			var palette := int(message.self.get("palette", 0))
+			ui.outfit_changed = false
 			if message.self.has("characterId"):
-				ui.remember_character(str(message.self.name))
-			photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)))
+				ui.remember_character(str(message.self.name), model, palette)
+			view_hands.style(model, palette)
+			view_hands.show()
+			photos.enter_world(str(message.get("captureToken", "")), palette, model)
 			_refresh_ui()
 		"chair":
 			var was_seated := occupant == visitor_id
 			_apply_chair(message.chair)
 			if occupant == visitor_id:
-				camera.position = Vector3(chair.position.x, SEATED_HEIGHT, chair.position.z)
+				camera.position = Vector3(chair.position.x, SEATED_HEIGHT + (eye_height - 1.62) * .65, chair.position.z)
 			elif was_seated:
-				camera.position = Vector3(chair.position.x, EYE_HEIGHT, minf(BOUNDS, chair.position.z + 0.8))
+				camera.position = Vector3(chair.position.x, eye_height, minf(BOUNDS, chair.position.z + 0.8))
 			_refresh_ui()
 		"player":
 			if message.player.id != visitor_id:
@@ -196,7 +214,8 @@ func _receive(message: Dictionary) -> void:
 			ui.show_notice(message.reason)
 
 func _set_camera(player: Dictionary) -> void:
-	camera.position = Vector3(player.x, EYE_HEIGHT, player.z)
+	eye_height = float(AVATARS.model(str(player.get("model", "court-visitor"))).eyeHeight)
+	camera.position = Vector3(player.x, eye_height, player.z)
 	yaw = player.yaw
 	pitch = -0.09
 	camera.rotation = Vector3(pitch, yaw, 0)
@@ -216,7 +235,7 @@ func _show_player(player: Dictionary) -> void:
 		avatars.add_child(avatar)
 		avatar.position = target
 		avatar.rotation.y = float(player.yaw)
-		avatar.style(str(player.name), int(player.get("palette", absi(str(player.id).hash()) % 6)))
+		avatar.style(str(player.name), int(player.get("palette", absi(str(player.id).hash()) % 6)), str(player.get("model", "court-visitor")))
 		visitors[player.id] = {"node": avatar, "name": str(player.name)}
 	var entry: Dictionary = visitors[player.id]
 	entry.target = target

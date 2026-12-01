@@ -1,10 +1,12 @@
 extends CanvasLayer
 
-signal join_requested(display_name: String, room_key: String)
+signal join_requested(display_name: String, room_key: String, outfit: Dictionary)
 signal place_requested
 signal seat_requested
 signal chat_requested(message: String)
 signal direction_changed(key: String, pressed: bool)
+
+const AVATARS = preload("res://avatar_catalog.gd")
 
 const INK := Color("#f1e6cf")
 const BRASS := Color("#dbb985")
@@ -17,6 +19,9 @@ var status: Label
 var join_button: Button
 var name_field: LineEdit
 var key_field: LineEdit
+var model_select: OptionButton
+var palette_select: OptionButton
+var outfit_changed := false
 var connection_note: Label
 var room_status: Label
 var place_button: Button
@@ -112,6 +117,24 @@ func _build_lobby() -> void:
 	name_field.placeholder_text = "Display name"
 	name_field.max_length = 32
 	column.add_child(name_field)
+	model_select = OptionButton.new()
+	model_select.tooltip_text = "Avatar"
+	model_select.custom_minimum_size.y = 40
+	column.add_child(model_select)
+	for id in AVATARS.CATALOG.data.models:
+		model_select.add_item(str(AVATARS.model(id).label))
+		model_select.set_item_metadata(model_select.item_count - 1, id)
+	model_select.item_selected.connect(func(_index: int) -> void:
+		palette_select.select(0)
+		outfit_changed = true
+	)
+	palette_select = OptionButton.new()
+	palette_select.tooltip_text = "Coat and skin palette"
+	palette_select.custom_minimum_size.y = 40
+	column.add_child(palette_select)
+	for description in AVATARS.CATALOG.data.palettes:
+		palette_select.add_item(str(description))
+	palette_select.item_selected.connect(func(_index: int) -> void: outfit_changed = true)
 	key_field = LineEdit.new()
 	key_field.placeholder_text = "Room key"
 	key_field.secret = true
@@ -126,9 +149,15 @@ func _build_lobby() -> void:
 	key_field.text_submitted.connect(func(_value: String) -> void: _submit_join())
 	name_field.text_submitted.connect(_submit_name)
 
-func remember_character(display_name: String) -> void:
+func remember_character(display_name: String, model: String, palette: int) -> void:
 	if name_field.text.is_empty():
 		name_field.text = display_name
+	if not outfit_changed:
+		for index in model_select.item_count:
+			if model_select.get_item_metadata(index) == model:
+				model_select.select(index)
+				break
+		palette_select.select(clampi(palette + 1, 0, palette_select.item_count - 1))
 	join_button.text = "Return to hall"
 
 func enable_proxy_sign_in() -> void:
@@ -149,7 +178,10 @@ func _submit_join() -> void:
 		return
 	key_field.release_focus()
 	name_field.release_focus()
-	join_requested.emit(name_field.text.strip_edges(), key_field.text)
+	var outfit := {}
+	if outfit_changed:
+		outfit = {"model": model_select.get_selected_metadata(), "palette": palette_select.selected - 1}
+	join_requested.emit(name_field.text.strip_edges(), key_field.text, outfit)
 
 func _build_hud() -> void:
 	hud = Control.new()

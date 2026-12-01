@@ -46,7 +46,10 @@ export function captureRoutes(db, directory, getRevision) {
     );
     CREATE INDEX IF NOT EXISTS captures_created ON captures(created DESC);
   `);
-  const insert = db.prepare('INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
+  if (!db.prepare('PRAGMA table_info(captures)').all().some(column => column.name === 'author_id')) {
+    db.exec('ALTER TABLE captures ADD COLUMN author_id TEXT');
+  }
+  const insert = db.prepare('INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const lookup = db.prepare('SELECT * FROM captures WHERE id = ?');
   const update = db.prepare('UPDATE captures SET notes = ?, status = ? WHERE id = ?');
   const list = db.prepare(`SELECT * FROM captures
@@ -54,9 +57,10 @@ export function captureRoutes(db, directory, getRevision) {
       AND (? = '' OR author LIKE '%' || ? || '%') AND (? = '' OR build = ?)
     ORDER BY created DESC, id DESC LIMIT 60 OFFSET ?`);
   const recent = new Map();
-  const expose = row => {
-    const { asset, lens, ...record } = row;
-    return { ...record, lens: JSON.parse(lens), image: '/api/captures/' + record.id + '/image' };
+  const canEditNotes = (row, author) => row.author_id ? row.author_id === author.id : row.author === author.legacy;
+  const expose = (row, author) => {
+    const { asset, lens, author_id, ...record } = row;
+    return { ...record, canEditNotes: canEditNotes(row, author), lens: JSON.parse(lens), image: '/api/captures/' + record.id + '/image' };
   };
 
   return async function route(req, res, url, author) {
@@ -70,13 +74,13 @@ export function captureRoutes(db, directory, getRevision) {
           const offset = Math.max(0, Math.min(100000, Number.parseInt(url.searchParams.get('offset'), 10) || 0));
           const byAuthor = (url.searchParams.get('author') ?? '').slice(0, 128);
           const build = (url.searchParams.get('build') ?? '').slice(0, 128);
-          return json(res, 200, { author, items: list.all(kind, kind, mode, mode, status, status,
-            byAuthor, byAuthor, build, build, offset).map(expose) });
+          return json(res, 200, { author: author.name, items: list.all(kind, kind, mode, mode, status, status,
+            byAuthor, byAuthor, build, build, offset).map(row => expose(row, author)) });
         }
         if (req.method !== 'POST') return json(res, 405, { error: 'Use GET or POST.' });
         if (recent.size > 200) for (const [name, time] of recent) if (Date.now() - time > 30000) recent.delete(name);
-        if (Date.now() - (recent.get(author) ?? 0) < 900) return json(res, 429, { error: 'Wait a moment before saving another shot.' });
-        recent.set(author, Date.now());
+        if (Date.now() - (recent.get(author.id) ?? 0) < 900) return json(res, 429, { error: 'Wait a moment before saving another shot.' });
+        recent.set(author.id, Date.now());
 
         let metadata;
         try {
@@ -105,19 +109,19 @@ export function captureRoutes(db, directory, getRevision) {
         await mkdir(dirname(target), { recursive: true, mode: 0o750 });
         await writeFile(target, bytes, { flag: 'wx', mode: 0o640, flush: true });
         try {
-          insert.run(id, created, ROOM, BUILD, revision, author, metadata.mode, metadata.kind,
-                     'Mentioned', notes, lens, asset);
+          insert.run(id, created, ROOM, BUILD, revision, author.name, metadata.mode, metadata.kind,
+                     'Mentioned', notes, lens, asset, author.id);
         } catch (error) {
           await unlink(target).catch(() => {});
           throw error;
         }
-        return json(res, 201, expose(lookup.get(id)));
+        return json(res, 201, expose(lookup.get(id), author));
       }
 
       const match = /^\/api\/captures\/([a-f0-9-]{36})(\/image)?$/.exec(url.pathname);
       const record = match && lookup.get(match[1]);
       if (!record) return json(res, 404, { error: 'Capture not found.' });
-      if (!match[2] && req.method === 'GET') return json(res, 200, expose(record));
+      if (!match[2] && req.method === 'GET') return json(res, 200, expose(record, author));
       if (!match[2] && req.method === 'PATCH') {
         let changes;
         try {
@@ -128,12 +132,12 @@ export function captureRoutes(db, directory, getRevision) {
         } catch {
           return json(res, 400, { error: 'Invalid capture update.' });
         }
-        if (changes.notes !== undefined && author !== record.author) {
+        if (changes.notes !== undefined && !canEditNotes(record, author)) {
           return json(res, 403, { error: 'Only the capture author can edit its note.' });
         }
         const latest = lookup.get(record.id);
         update.run(changes.notes?.trim().slice(0, 1000) ?? latest.notes, changes.status ?? latest.status, record.id);
-        return json(res, 200, expose(lookup.get(record.id)));
+        return json(res, 200, expose(lookup.get(record.id), author));
       }
       if (match[2] && (req.method === 'GET' || req.method === 'HEAD')) {
         const path = join(directory, record.asset);

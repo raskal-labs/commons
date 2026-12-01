@@ -1,7 +1,9 @@
 extends Node3D
 
-const COATS := ["#486f65", "#7c5b72", "#8a674a", "#536e86", "#7a665d", "#687447"]
-const HEADS := ["#cba385", "#ab795c", "#e1b89b", "#b78c72", "#9b694e", "#d7ad8e"]
+const AVATARS = preload("res://avatar_catalog.gd")
+var model := ""
+var styled_palette := -2
+var model_root: Node3D
 var upper: Node3D
 var legs: Array[Node3D] = []
 var arms: Array[Node3D] = []
@@ -11,6 +13,14 @@ var skin: StandardMaterial3D
 var stride := 0.0
 
 func _ready() -> void:
+	label = Label3D.new()
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.font_size = 44
+	label.outline_size = 8
+	add_child(label)
+	style("", 0)
+
+func _build_visitor() -> void:
 	coat = _material("#486f65")
 	skin = _material("#cba385")
 	var trousers := _material("#35373c")
@@ -18,7 +28,7 @@ func _ready() -> void:
 	var trim := _material("#b39358")
 	var hair := _material("#39302f")
 	upper = Node3D.new()
-	add_child(upper)
+	model_root.add_child(upper)
 	var tunic := CylinderMesh.new()
 	tunic.radial_segments = 6
 	tunic.rings = 0
@@ -47,28 +57,44 @@ func _ready() -> void:
 		_box(arm, Vector3(.10,.10,.105), Vector3(s*.026,-.34,0), skin)
 		var leg := Node3D.new()
 		leg.position.x = s*.115
-		add_child(leg)
+		model_root.add_child(leg)
 		legs.append(leg)
 		_box(leg, Vector3(.172,.625,.177), Vector3(0,-.302,0), trousers)
 		_box(leg, Vector3(.179,.126,.253), Vector3(0,-.626,-.043), boots)
-	label = Label3D.new()
-	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	label.font_size = 44
-	label.outline_size = 8
-	add_child(label)
-	pose(false, 0.0, 0.0)
-
-func style(display_name: String, palette: int) -> void:
-	var index := posmod(palette, COATS.size())
-	coat.albedo_color = Color(COATS[index])
-	skin.albedo_color = Color(HEADS[index])
+func style(display_name: String, palette: int, model_id := "court-visitor") -> void:
+	if model != model_id or styled_palette != palette or not is_instance_valid(model_root):
+		if is_instance_valid(model_root):
+			remove_child(model_root)
+			model_root.queue_free()
+		arms.clear()
+		legs.clear()
+		model = model_id
+		styled_palette = palette
+		var scene: PackedScene = AVATARS.BODIES.get(model_id)
+		if scene == null:
+			model_root = Node3D.new()
+			add_child(model_root)
+			_build_visitor()
+		else:
+			model_root = scene.instantiate()
+			add_child(model_root)
+			model_root.scale = Vector3.ONE * float(AVATARS.model(model_id).scale)
+			upper = model_root.get_node("Upper")
+			arms.assign([upper.get_node("LeftArm"), upper.get_node("RightArm")])
+			legs.assign([model_root.get_node("LeftLeg"), model_root.get_node("RightLeg")])
+			AVATARS.tint(model_root, palette)
+		pose(false, 0.0, 0.0)
+	if not AVATARS.BODIES.has(model_id):
+		var index := clampi(palette, 0, AVATARS.COATS.size() - 1)
+		coat.albedo_color = Color(AVATARS.COATS[index])
+		skin.albedo_color = Color(AVATARS.HEADS[index])
 	label.text = display_name
 	label.visible = not display_name.is_empty()
 
 func pose(seated: bool, speed: float, delta: float) -> void:
 	var hip := .48 if seated else .69
 	upper.position.y = hip
-	label.position.y = hip + 1.08
+	label.position.y = (hip + 1.09) * model_root.scale.y
 	var walking := clampf(speed / 2.5, 0.0, 1.0) if not seated else 0.0
 	stride += delta * (4.0 + 6.0 * walking)
 	for index in range(2):
