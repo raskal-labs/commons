@@ -2,7 +2,7 @@
 
 **One stone, one step.** Set a stone where it feels right, then settle by the pool. The next step can wait.
 
-Commons is a private place James and Steve build together and spend time in together. It should be easy to visit, satisfying to change in small ways, and safe to come back to after a few weeks away. Debug and Skye are potential participants with their own identities and explicitly granted access.
+Commons is a private place James and Steve build together and spend time in together. It should be easy to visit, satisfying to change in small ways, and safe to come back to after a few weeks away. Debug and Skye are the intended AI participants with their own identities and explicitly granted access. These four are the only planned participants; there is no public beta or external player population.
 
 ## What exists
 
@@ -19,7 +19,7 @@ Commons is a private place James and Steve build together and spend time in toge
 - Make both baseline rooms easy for James and Steve to enter, sit in, and revisit together.
 - Try one marked, loose garden stone in Draft. Place it, rotate it, and try restoring it from a silver outline. Compare the feel on desktop and a physical phone.
 - Keep one canonical published world and preserve its history. Make a draft private until its owner shares it. Let either resident undo a published change by creating a new revision.
-- Keep asset identity, permission rules, inventory, capture metadata and world state portable between renderers. Use the existing Three.js rooms for the first two-room authoring pass if the private preview works for both people. The Godot deployment still serves the camera prototype.
+- Keep asset identity, permission rules, inventory, capture metadata and world state portable between renderers. Consolidate the existing Three.js rooms into the Godot project for the first two-room authoring pass; preserve the originals as references. See [architecture decision](ENGINE-ARCHITECTURE.md).
 
 ## Proposed world modes
 
