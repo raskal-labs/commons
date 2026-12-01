@@ -11,6 +11,7 @@ A Godot hall for meeting, walking around, chatting, and rearranging one shared c
 - [Scope and design](docs/SCOPE.md)
 - [Draft roadmap and tasks](docs/ROADMAP.md)
 - [Design decisions and open questions](docs/DECISIONS.md)
+- [Codex handoff and infrastructure review](docs/CODEX-HANDOFF.md)
 - [Contributor guidance](AGENTS.md) and [Atlas project profile](PROJECT.yaml)
 
 ## Run locally
