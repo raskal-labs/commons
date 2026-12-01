@@ -51,6 +51,16 @@ Offer **Equip**, **Stow** and **Inspect** where relevant. The server rejects rem
 
 ## Starter art direction
 
+### Character art direction
+
+Use Stephen’s Stonehenge Court as the environment reference and move the founder avatars toward believable human proportions and materials. Keep faces deliberately simplified. The current Flight Pilot and Bridge Officer are useful baselines for identity and gameplay. Compare against Stephen’s next garden revision when it is available. [Stonehenge Court 0.3.1](https://chatgpt.com/library?file_id=libfile_77db5fffe4848191a62b1e9c78e06757&account_id=personal) · [Current avatar render](https://github.com/raskal-labs/commons/blob/69e501bf66940bd061c069ad677cd0262cfc548a/assets/avatars/preview.jpg)
+
+- Start with natural shoulder, elbow, hand and boot proportions, softer transitions at joints, and enough cloth folds and seams to show how each garment is made. Preserve the height difference, recognizable outfits, James’s short full beard and each character’s equipment silhouette.
+- Give cloth, leather and metal distinct roughness and restrained texture. Use simple, readable eyes, broad facial planes and matte skin. Keep detailed skin, wet-looking eyes and close-up facial animation outside this pass.
+- Compare the current models and one refinement pass at gameplay distance under the actual hall and garden lights. Check standing beside the pool, sitting on a bench and a typical selfie. Check close views for simplified eyes and natural posture. Keep first-person hands and sleeves consistent with the revised bodies and verify seat, eye-height and visor fit. Save the comparison for James and Stephen before choosing the final level of detail.
+
+### Camera equipment
+
 Use sparse, space-age visor hardware that reads alongside the simple low-poly Founding Hall props. Model a thin satin-metal frame, compact temple housing, integrated audio earpiece, discreet hinge and a single transparent coloured lens per visor. Use a few clean curves or planes. The eyes should remain visible through the worn lens. Give the rim a subtle specular edge so tinted glass reads under warm lighting. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens and hinge detail. A brief turn toward the resident when flight control begins gives the little device character.
 
 | Character | Visor | Drone |
