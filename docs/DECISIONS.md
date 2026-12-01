@@ -10,6 +10,10 @@
 | Asset provenance | Proposed | Stable asset and placement IDs with immutable asset revisions. Record derivation separately from scene attachment. Retrieve one existing Gallery asset before using generator services. |
 | Scheduling and AI | Proposed | Record meaningful world changes as they happen. Consider daily portraits and Matrix or AI participation when the two residents have a concrete use for them. AI participation requires distinct identities and agreed access. |
 
+| Workshop | Proposed | Fedora 44 unprivileged Proxmox LXC now, Incus on Dolphin later; native services preferred, Podman/Quadlet when justified. |
+| Identities and storage | Proposed | raskal, silvratik, debug, skye; individual SSH keys, LLDAP/game mapping, scoped /bank bind mounts. |
+| Concurrent garden work | In Progress | Steve continues in old infrastructure; incremental import and agreed cutover, no forced freeze. |
+
 ## Open discussion with Steve
 
 - What makes the court feel like Commons, and which elements should keep their current place and character?
