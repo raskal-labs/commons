@@ -1,44 +1,62 @@
-# Camera kit and inventory
+# Commons views, inventory and camera equipment
 
 **Status** Proposed
 
-Commons currently exposes **Photo** after joining the browser build. There is no inventory screen or binding in the reviewed code. [Camera branch](https://github.com/raskal-labs/commons/blob/feature/capture-inbox/README.md#camera-and-capture-inbox) · [Scope](SCOPE.md)
+The current browser build exposes **Photo** after joining. It has player-view, selfie, debug flight and tripod capture modes. Inventory, independent equipment slots, third-person play and visible camera equipment are proposed here. [Camera branch](https://github.com/raskal-labs/commons/blob/feature/capture-inbox/README.md#camera-and-capture-inbox) · [Scope](SCOPE.md)
 
-## Inventory
+## Play views and controls
+
+**First Person** is the first-run default. It fits precise reach and placement in the Founding Hall, especially when two people are near the table or chair. Keep **Third Person** one menu action away and remember the last play view separately from equipment and the Classic/Modern control preset. A new player should be able to find **View** in Options on every input. Also expose a touch View toggle in that menu and offer a keyboard shortcut through the existing binding system when available. Keep gamepad face buttons for their current proposed actions. Reconsider the default after a visit in both rooms.
+
+| View | Movement and look | Actions and return |
+|---|---|---|
+| **First Person** | Move relative to the view. Drag, right circle pad or right stick looks from the avatar's eyes. | Gamepad uses the centre reticle. Touch uses the visible object under the finger. |
+| **Third Person** | Use the same movement inputs. Look orbits a close camera above and behind the avatar. The avatar turns with movement. Orbiting alone leaves the avatar's heading and position steady. | Keep tap and reticle targeting. Check reach and obstruction from the avatar before acting, so an offset camera cannot interact around corners. |
+| **Visor framing** | Temporarily use the avatar's eye camera and the usual walking and look controls. | Show a manual shutter and a clear lens-source label. Back restores the previous play view. |
+| **Drone feed** | Route movement and look to the drone. The avatar stays still, including when seated. | Use dedicated altitude, shutter and return controls. Show the drone source throughout. Back restores the previous play view. **Recall** explicitly docks the drone. |
+| **Selfie or fixed camera** | Selfie frames from in front. A locked drone pose lets the resident walk into the shot in their chosen play view. | **Check framing** temporarily previews the lens. Back returns to play. Keep the existing chair mount as an option. |
+
+Give Third Person a collision-aware boom that shortens quickly near walls and eases back as clearance returns. Keep a stable horizon, avoid camera bob on the first pass and settle the framing lower when seated. Fade the local body or gear only when the camera is too close, and preserve its visibility to others. In First Person, keep head and visor meshes clear of the local eye camera. Switching views preserves ground position, seat, and basic viewing direction. Capture always uses the explicitly selected lens. The orbit camera remains a gameplay view for the first pass.
+
+## Inventory and two equipment slots
 
 | Input | Open Inventory | Close or go back |
 |---|---|---|
 | Keyboard and mouse | **I** or the visible bag button | **I**, **Esc**, or Close |
 | Touch | Tap the bag icon with an **Inventory** label | Tap Close or Back |
 | Gamepad | West face button while exploring | East face button |
- 
-Expose Inventory through the options menu as a second route. The object radial stays scoped to the object under the finger or reticle. Opening inventory moves focus into the panel and clears held gameplay inputs. Typing in Chat or a note takes priority over shortcuts. Return focus to the opener or game canvas on close. Keep the touch bag clear of the circle pad, chat and camera controls. Use an actual label or accessible name, with device glyphs once verified.
 
-Start with a short list of owned items and a tool action. Selecting the kit can open its controls immediately. Keep **Photo** as a shortcut once the kit is available. Give James and Steve one kit each in the isolated preview so they can try the interaction. Use capability ownership on the named character. Defer grids, capacity, crafting, equipment slots, trading and a physical pickup sequence until there is a use for them.
+Expose Inventory in Options too. The object radial stays scoped to the object under the finger or reticle. Opening Inventory transfers focus and clears held inputs. Chat, notes and modal controls take priority over shortcuts. Return focus to the opener or game canvas on close.
 
-## One kit, two pieces
+Give each named character distinct **Visor** and **Drone** slots. Each accepts compatible owned items and can be changed or unequipped independently. Issue James and Steve their own starting pair in the preview. Keep authoring data portable with stable item definitions, owned item IDs and slot assignments on the character. The server checks ownership and slot compatibility and persists equipped IDs through reconnect. Keep a simple two-row equipment panel and owned alternatives list.
 
-The visor is a small, flip-down smoked-glass eyepiece worn on one side. Give it a brass hinge, a dark green housing and a narrow frame indicator. It frames the resident's own view and receives the drone feed. When carried, the lens folds against the housing. Use the same hardware details on both player models, with an attachment that can accommodate their different shapes.
-
-The drone is a palm-sized, flattened oval with one lens in a recessed swivel, an off-centre brass seam and a small status light. Give it a charcoal shell and a warm ceramic lens surround that will read against the hall's dark surfaces. A brief tilt toward the resident when called and a small hover shift when it takes over framing can give it the feel of a companion you send ahead to look. Use the silhouette and materials to identify it at room scale. Give the player a steady camera horizon. Keep the visor overlay light, with a short source label, framing marks and a shutter pulse. Let framing marks be hidden.
-
-| Camera action | What you see and control | Existing capture mode |
+| Equipped item | Enables | What other players see |
 |---|---|---|
-| **Visor** | Frame from your own eyes. You can still walk and look while framing. | Player view |
-| **Launch drone** | Look through its lens. Move and look as usual to pilot it, with separate altitude controls. Your avatar stays where it was, including when seated. | Debug camera |
-| **Selfie** | The drone moves to a framing position facing you. Capture uses the resident's avatar when available. | Selfie |
-| **Hold here** | Lock the lens pose where the drone is. Return to your own eyes, then walk into the shot or check framing before taking it. Preserve the existing chair mount as an optional action. | Tripod / mounted |
+| **Visor** | Open first-person framing, take and review photos, and receive the feed of the equipped drone. Works on its own for eye-level photos. | Eyepiece folded at the temple in ordinary play and lowered while framing or using the drone feed. |
+| **Drone** | Deploy to a nearby hover or recall from the equipment action. With a visor equipped, pilot remotely, frame selfies, hold a viewpoint and shoot from it. | Docked at the upper back when stowed. A visible drone hovers or moves in the room once launched. |
 
-During drone piloting, give touch a visible **Up**, **Down**, shutter and **Return to visor**. On gamepad, use the left stick to fly, right stick to aim, shoulders for altitude, south face for the shutter, north face for camera actions, and east face to return to the visor. On keyboard and mouse, keep the existing flight and look controls and visible altitude and shutter buttons in the first pass. If keyboard shortcuts are added, bind them only in the camera context and keep them out of text fields. Return to visor leaves a stationary lens so the resident can enter the shot. **Recall** ends the remote view and docks the drone. Leaving the room, disconnecting, or losing device access clears the active camera state. Keep piloting local to the first prototype and reuse existing bounds in Founding Hall. Test that both the initial spawn and travel stay within the room. Suspend avatar movement, world actions and selection hotkeys while piloting.
+Return to play leaves the device holding its pose. Recall docks it. If a visor is unequipped during flight, stop piloting and return to play with the drone holding an allowed pose. Recall a drone before swapping or unequipping it. Leaving the room, disconnecting or losing drone access clears deployed state. Replicate equipment appearance and the drone's in-room pose and state. Camera feed and unsent image previews stay local to the owner. Start with bounded room flight and blocking walls. Keep drone piloting separate from world editing, object manipulation, and any future unrestricted staff camera.
 
-## Capture, privacy and persistence
+## Starter art direction
 
-Keep separate player and lens poses. Preserve the existing capture mode values and include room, build, layout revision and optional mount identity where supported. The current capture inbox is shared with signed-in collaborators. Preserve its existing access rules and label the existing save path **Send to capture inbox** so the destination is clear. Default to an on-device review of the unsent frame. Add a durable private library only when private storage and access checks exist. Make notes optional and keep the journal's access policy separate from shared developer reports. Manual shutter only.
+Match the current low-poly, matte Founding Hall props and character palette. Use a few broad planes, shallow bevels, flat colours and a small glass face. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens, hinge detail and upper-back docking silhouette. A brief turn toward the resident on launch gives the little device character.
 
-Persist ownership against the character once inventory capability checks are available. Keep the visor and drone as one item with views and actions. Drone pose, piloting and hover state are session state. Use an owner-only local drone first so photos and flight can be evaluated before adding replicated drone presence. If shared presence proves useful, add a visible pose and status indicator without sharing a camera feed. Keep staff/debug freecam access a separate capability if unrestricted inspection is needed later.
+| Character | Visor | Drone |
+|---|---|---|
+| **James** | Compact, rounded one-eye smoked lens. Muted teal housing with a small warm brass hinge. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
+| **Steve** | Broad, shallow rectangular smoked lens. Slate housing, a pale ceramic brow and warm brass pivot. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
+
+The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Use head/temple and upper-back attachments that fit each provisional avatar. Check folds and docked clearance while seated. Model each visor with one hinge pivot, each drone with a body and lens pivot, and include regular, folded/docked and deployed states in the review. Keep shutter feedback subtle and allow framing marks to be hidden.
+
+## Camera input, capture and privacy
+
+Touch drone view has visible **Up**, **Down**, shutter and **Return to play**. Gamepad uses left stick for flight, right stick for aim, shoulders for altitude, south face for the shutter, north face for camera actions and east face for return. Keyboard and mouse can use existing movement and look with visible altitude and shutter controls in the first pass. Keep a camera label and contextual prompts wherever gameplay bindings are redirected. Clear held inputs when entering or exiting a camera mode.
+
+Keep player pose separate from lens pose. Retain existing capture values `player`, `selfie`, `debug` and `tripod` and map the new equipment UI onto them. Include room, build, layout revision and optional mount identity where supported. Review unsent frames locally and label the existing shared upload **Send to capture inbox**. A durable private library needs its own storage and access checks. Use manual shutter actions.
 
 ## Codex handoff
 
-1. Use the reconciled Godot camera and character branch in a disposable preview. Read [Controls](CONTROL-PRESETS.md). Keep current Photo and capture API behavior accessible in the existing preview while prototyping inventory, and gate grants with server-checked character ownership before relying on inventory for access.
-2. Add one inventory entry and the visor-to-drone transition around the existing Godot finder camera. Use simple original meshes for the visor and drone, with attachment and lens origins that can later take exported art. Reuse the existing modes, shutter, capture inbox and browser text controls.
-3. Prove one complete pass on keyboard and touch and then gamepad. Open Inventory, select the kit, use the visor, launch, fly above the table, lock the shot, return to the resident, walk into frame, review and explicitly send. Check that piloting stays available while seated, transitions never move the avatar, input stays out of typing, and exiting or disconnecting clears flight. Verify the existing player, selfie, and mounted modes. Record actual browser and device coverage. Leave deployment and shared drone presence for a later decision.
+1. Use the reconciled Godot camera and character branch in a disposable preview. Read [Controls](CONTROL-PRESETS.md). Preserve the existing browser Photo route while adding character equipment and server checks.
+2. Implement the First Person/Third Person preference and verify view changes while walking, facing a wall and seated. Prove matching touch and gamepad interactions, including a target the orbit camera can see but the avatar cannot reach.
+3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both player accounts observing each other's visor changes and docked/deployed drone. Clear equipment visuals and deployed state correctly on swap, recall, reconnect and room exit.
+4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone deployment and recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Record the actual hardware and browser coverage. Keep deployment separate.
