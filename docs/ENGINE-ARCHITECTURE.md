@@ -28,6 +28,8 @@ Retain client/world.gd, interface.gd, capture.gd, avatar.gd, existing scenes, we
 
 One canonical Live world; Draft is a private or invited revision-based experiment, Offline is a cached revision with local changes, History is read-only, Reconciliation compares proposed changes against current Live. Restore creates a new revision. Commit changes and attribution atomically. Keep private journals and credentials outside Git and shared AI inputs.
 
+The [event logging and historical preservation specification](EVENT-LOGGING.md) governs atomic audit records, historical evidence, asset versioning and checkpoints. The canonical execution plan determines sequencing.
+
 ## Alternatives
 
 Godot: continue (existing investment, MIT engine, native/web export, scene tooling). Three.js: preserve as design/runtime reference; reconsider as a client only if actual phone performance warrants it. Babylon.js and PlayCanvas: capable web-first alternatives but duplicate current effort. Unity and Unreal: unnecessary migration, tooling and licensing complexity. Colyseus or distributed infrastructure: no demonstrated need for four participants. Verify exact third-party asset and dependency licenses independently.
