@@ -1,0 +1,19 @@
+config_version=5
+
+[application]
+config/name="Commons — Founding Hall"
+boot_splash/show_image=false
+run/main_scene="res://hall.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[display]
+window/size/viewport_width=1152
+window/size/viewport_height=720
+
+[input_devices]
+pointing/emulate_mouse_from_touch=true
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.075, 0.079, 1)

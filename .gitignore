@@ -1,0 +1,6 @@
+/client/.godot/
+/node_modules/
+/data/
+/public/
+.env
+.env.*

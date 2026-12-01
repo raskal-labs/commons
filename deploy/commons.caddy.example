@@ -1,0 +1,12 @@
+commons.rsk.al {
+    import sovereign_tls
+    route {
+        request_header -Remote-User
+        request_header -X-Commons-Proxy-Key
+        import auth_gate
+        header Strict-Transport-Security "max-age=31536000"
+        reverse_proxy 10.64.0.4:43120 {
+            header_up X-Commons-Proxy-Key REPLACE_WITH_COMMONS_PROXY_KEY
+        }
+    }
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+output_dir=${1:-"$PWD/public"}
+mkdir -p "$output_dir"
+output_dir=$(cd "$output_dir" && pwd)
+godot --headless --path client --export-release Web "$output_dir/index.html"
+cp client/web/chat.js client/web/chat.css "$output_dir/"
+for asset in "$output_dir/index.wasm" "$output_dir/index.pck" "$output_dir/index.js"; do
+    gzip -n -k -f "$asset"
+done

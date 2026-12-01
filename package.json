@@ -1,0 +1,17 @@
+{
+  "name": "commons-founding-hall",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test server/world.test.js",
+    "build:web": "sh deploy/build-web.sh"
+  },
+  "dependencies": {
+    "ws": "8.23.1"
+  }
+}

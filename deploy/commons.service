@@ -1,0 +1,21 @@
+[Unit]
+Description=Commons Founding Hall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=true
+StateDirectory=commons
+StateDirectoryMode=0700
+EnvironmentFile=/etc/commons.env
+Environment=COMMONS_DB=/var/lib/commons/commons.sqlite
+WorkingDirectory=/lab/commons
+ExecStart=/usr/bin/node /lab/commons/server/index.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

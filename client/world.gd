@@ -1,0 +1,285 @@
+extends Node3D
+
+const SPEED := 3.6
+const BOUNDS := 7.0
+const EYE_HEIGHT := 1.62
+const SEATED_HEIGHT := 1.03
+
+@onready var camera: Camera3D = $Camera
+@onready var chair: Node3D = $Chair
+@onready var ui: CanvasLayer = $Interface
+@onready var avatars: Node3D = $Visitors
+
+var peer := WebSocketPeer.new()
+var visitor_id := ""
+var chair_revision := 0
+var occupant := ""
+var visitors: Dictionary = {}
+var touch_keys: Dictionary = {}
+var name_to_send := ""
+var key_to_send := ""
+var waiting_for_join := false
+var join_sent := false
+var joining_elapsed := 0.0
+var send_elapsed := 0.0
+var yaw := 0.0
+var pitch := -0.09
+var placing := false
+var dragging := false
+
+func _ready() -> void:
+	camera.rotation.x = pitch
+	ui.join_requested.connect(_connect_to_world)
+	ui.place_requested.connect(_toggle_place)
+	ui.seat_requested.connect(_toggle_seat)
+	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
+	ui.direction_changed.connect(func(key: String, pressed: bool) -> void: touch_keys[key] = pressed)
+	$Footprint.hide()
+	if OS.has_feature("web"):
+		_configure_web_display()
+		get_viewport().size_changed.connect(_configure_web_display)
+		var request := HTTPRequest.new()
+		add_child(request)
+		request.timeout = 6.0
+		request.request_completed.connect(func(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
+			if code == 200:
+				var session = JSON.parse_string(body.get_string_from_utf8())
+				if session is Dictionary and session.get("proxySignIn") == true:
+					ui.enable_proxy_sign_in()
+			request.queue_free()
+		)
+		var origin := str(JavaScriptBridge.eval("window.location.origin"))
+		if request.request(origin + "/session") != OK:
+			request.queue_free()
+
+func _configure_web_display() -> void:
+	var width := int(JavaScriptBridge.eval("window.innerWidth"))
+	var height := int(JavaScriptBridge.eval("window.innerHeight"))
+	var window := get_window()
+	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
+	window.scaling_3d_scale = 0.75 if window.size.x > width * 1.5 else 1.0
+
+func _connect_to_world(display_name: String, room_key: String) -> void:
+	if waiting_for_join or not visitor_id.is_empty():
+		return
+	name_to_send = display_name
+	key_to_send = room_key
+	join_sent = false
+	joining_elapsed = 0.0
+	peer = WebSocketPeer.new()
+	peer.inbound_buffer_size = 262144
+	var endpoint := "ws://127.0.0.1:43120/world"
+	if OS.has_feature("web"):
+		var origin := str(JavaScriptBridge.eval("window.location.origin"))
+		endpoint = origin.replace("https://", "wss://").replace("http://", "ws://") + "/world"
+	else:
+		var configured := OS.get_environment("COMMONS_WS_URL").strip_edges()
+		if not configured.is_empty():
+			endpoint = configured
+	if peer.connect_to_url(endpoint) != OK:
+		key_to_send = ""
+		ui.show_login("Cannot open a connection.")
+		return
+	waiting_for_join = true
+	ui.set_connecting()
+
+func _send(data: Dictionary) -> void:
+	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		peer.send_text(JSON.stringify(data))
+
+func _process(delta: float) -> void:
+	if not waiting_for_join and visitor_id.is_empty():
+		return
+	peer.poll()
+	match peer.get_ready_state():
+		WebSocketPeer.STATE_OPEN:
+			if not join_sent:
+				_send({"type": "join", "name": name_to_send, "token": key_to_send})
+				key_to_send = ""
+				join_sent = true
+			while peer.get_available_packet_count() > 0:
+				var message = JSON.parse_string(peer.get_packet().get_string_from_utf8())
+				if message is Dictionary:
+					_receive(message)
+		WebSocketPeer.STATE_CLOSED:
+			var reason := peer.get_close_reason()
+			_leave(reason if not reason.is_empty() else "Connection ended. Join again to reconnect.")
+			return
+	if waiting_for_join:
+		joining_elapsed += delta
+		if joining_elapsed > 12.0:
+			_leave("The hall did not respond. Try again.")
+		return
+	_move(delta)
+	for entry in visitors.values():
+		var avatar: Node3D = entry.node
+		avatar.position = avatar.position.lerp(entry.target, minf(1.0, delta * 14.0))
+
+func _leave(reason: String) -> void:
+	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+		peer.close()
+	waiting_for_join = false
+	visitor_id = ""
+	key_to_send = ""
+	occupant = ""
+	placing = false
+	dragging = false
+	touch_keys.clear()
+	$Footprint.hide()
+	for entry in visitors.values():
+		entry.node.queue_free()
+	visitors.clear()
+	ui.show_login(reason)
+
+func _receive(message: Dictionary) -> void:
+	match message.get("type"):
+		"welcome":
+			visitor_id = message.self.id
+			waiting_for_join = false
+			_apply_chair(message.chair)
+			_set_camera(message.self)
+			for player in message.players:
+				_show_player(player)
+			ui.show_world(message.chat)
+			_refresh_ui()
+		"chair":
+			var was_seated := occupant == visitor_id
+			_apply_chair(message.chair)
+			if occupant == visitor_id:
+				camera.position = Vector3(chair.position.x, SEATED_HEIGHT, chair.position.z)
+			elif was_seated:
+				camera.position = Vector3(chair.position.x, EYE_HEIGHT, minf(BOUNDS, chair.position.z + 0.8))
+			_refresh_ui()
+		"player":
+			if message.player.id != visitor_id:
+				_show_player(message.player)
+				_refresh_ui()
+		"left":
+			if visitors.has(message.id):
+				visitors[message.id].node.queue_free()
+				visitors.erase(message.id)
+				_refresh_ui()
+		"chat":
+			ui.add_message(message.entry)
+		"notice":
+			ui.show_notice(message.reason)
+
+func _set_camera(player: Dictionary) -> void:
+	camera.position = Vector3(player.x, EYE_HEIGHT, player.z)
+	yaw = player.yaw
+	pitch = -0.09
+	camera.rotation = Vector3(pitch, yaw, 0)
+
+func _apply_chair(state: Dictionary) -> void:
+	chair.position = Vector3(state.x, 0, state.z)
+	chair_revision = int(state.revision)
+	occupant = "" if state.occupant == null else str(state.occupant)
+	if not occupant.is_empty():
+		placing = false
+		$Footprint.hide()
+
+func _show_player(player: Dictionary) -> void:
+	var target := Vector3(player.x, 0, player.z)
+	if not visitors.has(player.id):
+		var avatar := Node3D.new()
+		var body := MeshInstance3D.new()
+		var shape := CapsuleMesh.new()
+		shape.radius = 0.29
+		shape.height = 1.56
+		var material := StandardMaterial3D.new()
+		material.albedo_color = Color.from_hsv(float(abs(player.id.hash()) % 360) / 360.0, 0.48, 0.85)
+		body.mesh = shape
+		body.material_override = material
+		body.position.y = 0.84
+		avatar.add_child(body)
+		var label := Label3D.new()
+		label.text = player.name
+		label.font_size = 44
+		label.outline_size = 9
+		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		label.position.y = 1.96
+		avatar.add_child(label)
+		avatars.add_child(avatar)
+		avatar.position = target
+		visitors[player.id] = {"node": avatar, "target": target, "name": str(player.name)}
+	else:
+		visitors[player.id].target = target
+
+func _refresh_ui() -> void:
+	var other_name := ""
+	if visitors.has(occupant):
+		other_name = visitors[occupant].name
+	ui.update_room(visitors.size() + 1, placing, occupant == visitor_id, not occupant.is_empty(), other_name)
+
+func _toggle_place() -> void:
+	if visitor_id.is_empty() or not occupant.is_empty():
+		return
+	placing = not placing
+	$Footprint.hide()
+	_refresh_ui()
+
+func _toggle_seat() -> void:
+	if visitor_id.is_empty():
+		return
+	if occupant == visitor_id:
+		_send({"type": "stand"})
+	else:
+		_send({"type": "sit"})
+
+func _floor_point(screen: Vector2) -> Variant:
+	var origin := camera.project_ray_origin(screen)
+	var direction := camera.project_ray_normal(screen)
+	var point = Plane(Vector3.UP, 0).intersects_ray(origin, direction)
+	if point == null or absf(point.x) > 6.4 or absf(point.z) > 6.4 or Vector2(point.x, point.z).length() < 2.1:
+		return null
+	return point
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visitor_id.is_empty():
+		return
+	if event.is_action_pressed("ui_cancel") and placing:
+		_toggle_place()
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if placing and event.pressed:
+			var point = _floor_point(event.position)
+			if point != null:
+				_send({"type": "place", "x": point.x, "z": point.z, "revision": chair_revision})
+				_toggle_place()
+			else:
+				ui.show_notice("Choose open floor inside the hall.")
+		elif not placing:
+			dragging = event.pressed
+	elif event is InputEventMouseMotion:
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			dragging = false
+		if placing:
+			var point = _floor_point(event.position)
+			$Footprint.visible = point != null
+			if point != null:
+				$Footprint.position = point + Vector3(0, 0.025, 0)
+		elif dragging:
+			yaw = wrapf(yaw - event.relative.x * 0.004, -PI, PI)
+			pitch = clampf(pitch - event.relative.y * 0.004, -1.25, 1.07)
+			camera.rotation = Vector3(pitch, yaw, 0)
+
+func _move(delta: float) -> void:
+	if occupant == visitor_id or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
+		return
+	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
+	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
+	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
+	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
+	if forward or right:
+		var direction := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw)
+		var next := camera.position + direction * SPEED * minf(delta, 0.05)
+		next.x = clampf(next.x, -BOUNDS, BOUNDS)
+		next.z = clampf(next.z, -BOUNDS, BOUNDS)
+		if Vector2(next.x, next.z).length() > 1.55:
+			camera.position = next
+	send_elapsed += delta
+	if send_elapsed >= 0.09 and (forward or right or dragging):
+		send_elapsed = 0.0
+		_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})

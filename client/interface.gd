@@ -1,0 +1,336 @@
+extends CanvasLayer
+
+signal join_requested(display_name: String, room_key: String)
+signal place_requested
+signal seat_requested
+signal chat_requested(message: String)
+signal direction_changed(key: String, pressed: bool)
+
+const INK := Color("#f1e6cf")
+const BRASS := Color("#dbb985")
+const MUTED := Color("#b3c4ba")
+
+var overlay: Control
+var lobby: PanelContainer
+var hud: Control
+var status: Label
+var join_button: Button
+var name_field: LineEdit
+var key_field: LineEdit
+var connection_note: Label
+var room_status: Label
+var place_button: Button
+var sit_button: Button
+var instruction: Label
+var log: RichTextLabel
+var chat_field: LineEdit
+var chat_drawer: PanelContainer
+var messages: Array[String] = []
+var notice_timer: Timer
+var proxy_sign_in := false
+var web_chat: JavaScriptObject
+var web_chat_send: JavaScriptObject
+
+func _ready() -> void:
+	overlay = Control.new()
+	add_child(overlay)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.theme = _theme()
+	if OS.has_feature("web"):
+		web_chat = JavaScriptBridge.get_interface("commonsChat")
+		if web_chat != null:
+			web_chat_send = JavaScriptBridge.create_callback(_submit_web_chat)
+			web_chat.bind(web_chat_send)
+	_build_lobby()
+	_build_hud()
+	notice_timer = Timer.new()
+	notice_timer.one_shot = true
+	notice_timer.timeout.connect(func() -> void: status.text = "")
+	add_child(notice_timer)
+	show_login("")
+
+func _style(background: Color, border: Color, radius: int, padding: int) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = background
+	box.border_color = border
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(radius)
+	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
+		box.set_content_margin(side, padding)
+	return box
+
+func _theme() -> Theme:
+	var theme := Theme.new()
+	theme.default_font_size = 17
+	theme.set_color("font_color", "Label", INK)
+	theme.set_color("default_color", "RichTextLabel", INK)
+	theme.set_stylebox("panel", "PanelContainer", _style(Color("#132624ef"), Color("#9c7d4d"), 14, 17))
+	theme.set_stylebox("normal", "LineEdit", _style(Color("#0b1718"), Color("#647c6d"), 7, 10))
+	theme.set_stylebox("focus", "LineEdit", _style(Color("#0b1718"), BRASS, 7, 10))
+	theme.set_color("font_color", "LineEdit", INK)
+	theme.set_color("font_placeholder_color", "LineEdit", MUTED)
+	theme.set_stylebox("normal", "Button", _style(Color("#263e38"), Color("#9c7d4d"), 7, 9))
+	theme.set_stylebox("hover", "Button", _style(Color("#34554a"), BRASS, 7, 9))
+	theme.set_stylebox("pressed", "Button", _style(Color("#705834"), BRASS, 7, 9))
+	theme.set_stylebox("disabled", "Button", _style(Color("#27302b"), Color("#50584c"), 7, 9))
+	theme.set_color("font_color", "Button", INK)
+	return theme
+
+func _label(value: String, size: int, color: Color = INK) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_color", color)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label
+
+func _button(value: String) -> Button:
+	var button := Button.new()
+	button.text = value
+	button.custom_minimum_size.y = 44
+	return button
+
+func _column(parent: Control, spacing: int) -> VBoxContainer:
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", spacing)
+	parent.add_child(column)
+	return column
+
+func _build_lobby() -> void:
+	var center := CenterContainer.new()
+	overlay.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lobby = PanelContainer.new()
+	lobby.custom_minimum_size.x = 324
+	center.add_child(lobby)
+	var column := _column(lobby, 10)
+	column.add_child(_label("COMMONS", 15, BRASS))
+	column.add_child(_label("Founding Hall", 34))
+	name_field = LineEdit.new()
+	name_field.placeholder_text = "Display name"
+	name_field.max_length = 32
+	column.add_child(name_field)
+	key_field = LineEdit.new()
+	key_field.placeholder_text = "Room key"
+	key_field.secret = true
+	key_field.max_length = 256
+	column.add_child(key_field)
+	join_button = _button("Enter hall")
+	column.add_child(join_button)
+	connection_note = _label("", 14, MUTED)
+	connection_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(connection_note)
+	join_button.pressed.connect(_submit_join)
+	key_field.text_submitted.connect(func(_value: String) -> void: _submit_join())
+	name_field.text_submitted.connect(_submit_name)
+
+func enable_proxy_sign_in() -> void:
+	proxy_sign_in = true
+	key_field.hide()
+
+func _submit_name(_value: String) -> void:
+	if proxy_sign_in:
+		_submit_join()
+	else:
+		key_field.grab_focus()
+
+func _submit_join() -> void:
+	if join_button.disabled:
+		return
+	if name_field.text.strip_edges().is_empty() or (not proxy_sign_in and key_field.text.is_empty()):
+		connection_note.text = "Enter a display name and room key."
+		return
+	key_field.release_focus()
+	name_field.release_focus()
+	join_requested.emit(name_field.text.strip_edges(), key_field.text)
+
+func _build_hud() -> void:
+	hud = Control.new()
+	overlay.add_child(hud)
+	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var top := PanelContainer.new()
+	hud.add_child(top)
+	top.position = Vector2(12, 12)
+	var title := _column(top, 0)
+	title.add_child(_label("Founding Hall", 23))
+	room_status = _label("", 14, MUTED)
+	title.add_child(room_status)
+
+	var actions := HBoxContainer.new()
+	hud.add_child(actions)
+	actions.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	actions.offset_left = -184
+	actions.offset_right = -12
+	actions.offset_top = 15
+	actions.add_theme_constant_override("separation", 6)
+	place_button = _button("Move chair")
+	sit_button = _button("Sit")
+	actions.add_child(place_button)
+	actions.add_child(sit_button)
+	place_button.pressed.connect(func() -> void: place_requested.emit())
+	sit_button.pressed.connect(func() -> void: seat_requested.emit())
+
+	var footer := VBoxContainer.new()
+	hud.add_child(footer)
+	footer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	footer.offset_left = 12
+	footer.offset_right = -12
+	footer.offset_top = -170
+	footer.offset_bottom = -12
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status = _label("", 17, BRASS)
+	status.add_theme_color_override("font_shadow_color", Color.BLACK)
+	status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.add_child(status)
+	instruction = _label("", 15)
+	instruction.add_theme_color_override("font_shadow_color", Color.BLACK)
+	instruction.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	instruction.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	footer.add_child(instruction)
+	var lower := HBoxContainer.new()
+	lower.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_child(lower)
+	var arrows := GridContainer.new()
+	arrows.columns = 3
+	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lower.add_child(arrows)
+	for key in ["", "forward", "", "left", "back", "right"]:
+		if key.is_empty():
+			arrows.add_child(Control.new())
+		else:
+			arrows.add_child(_direction_button(key))
+	var spacer := Control.new()
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lower.add_child(spacer)
+	if web_chat != null:
+		return
+	var chat_toggle := _button("Chat")
+	chat_toggle.size_flags_vertical = Control.SIZE_SHRINK_END
+	lower.add_child(chat_toggle)
+	chat_toggle.pressed.connect(_toggle_chat)
+
+	chat_drawer = PanelContainer.new()
+	hud.add_child(chat_drawer)
+	chat_drawer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	chat_drawer.offset_left = -326
+	chat_drawer.offset_right = -12
+	chat_drawer.offset_top = -311
+	chat_drawer.offset_bottom = -94
+	var chat_column := _column(chat_drawer, 6)
+	log = RichTextLabel.new()
+	log.fit_content = false
+	log.scroll_following = true
+	log.custom_minimum_size.y = 140
+	chat_column.add_child(log)
+	var chat_row := HBoxContainer.new()
+	chat_column.add_child(chat_row)
+	chat_field = LineEdit.new()
+	chat_field.placeholder_text = "Message"
+	chat_field.max_length = 1000
+	chat_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_row.add_child(chat_field)
+	var send_button := _button("Send")
+	chat_row.add_child(send_button)
+	send_button.pressed.connect(_submit_chat)
+	chat_field.text_submitted.connect(func(_value: String) -> void: _submit_chat())
+
+func _direction_button(key: String) -> Button:
+	var button := _button("")
+	button.custom_minimum_size = Vector2(49, 49)
+	button.focus_mode = Control.FOCUS_NONE
+	button.tooltip_text = "Walk " + key
+	var axis: Vector2 = {
+		"forward": Vector2.UP, "left": Vector2.LEFT,
+		"back": Vector2.DOWN, "right": Vector2.RIGHT,
+	}[key]
+	button.draw.connect(func() -> void:
+		var center := button.size * 0.5
+		var side := axis.orthogonal()
+		button.draw_line(center - axis * 8, center + axis * 8, INK, 2.2, true)
+		button.draw_polyline(PackedVector2Array([
+			center + side * 5, center + axis * 8, center - side * 5,
+		]), INK, 2.2, true)
+	)
+	button.button_down.connect(func() -> void: direction_changed.emit(key, true))
+	button.button_up.connect(func() -> void: direction_changed.emit(key, false))
+	return button
+
+func _toggle_chat() -> void:
+	chat_drawer.visible = not chat_drawer.visible
+	if not chat_drawer.visible:
+		chat_field.release_focus()
+
+func _submit_web_chat(arguments: Array) -> void:
+	if not arguments.is_empty():
+		chat_requested.emit(str(arguments[0]))
+
+func is_chat_open() -> bool:
+	return web_chat != null and bool(web_chat.isOpen())
+
+func _submit_chat() -> void:
+	var message := chat_field.text.strip_edges()
+	if not message.is_empty():
+		chat_requested.emit(message)
+		chat_field.clear()
+	chat_field.release_focus()
+
+func set_connecting() -> void:
+	join_button.disabled = true
+	connection_note.text = "Connecting…"
+
+func show_login(reason: String) -> void:
+	hud.hide()
+	if web_chat != null:
+		web_chat.show(false)
+	else:
+		chat_drawer.hide()
+	lobby.show()
+	join_button.disabled = false
+	connection_note.text = reason
+
+func show_world(history: Array) -> void:
+	lobby.hide()
+	key_field.clear()
+	hud.show()
+	status.text = ""
+	if web_chat != null:
+		web_chat.show(true)
+	else:
+		chat_drawer.hide()
+		messages.clear()
+		log.clear()
+	for entry in history:
+		add_message(entry)
+
+func add_message(entry: Dictionary) -> void:
+	if web_chat != null:
+		web_chat.append(entry.name, entry.text)
+		return
+	messages.append("%s: %s" % [entry.name, entry.text])
+	if messages.size() > 100:
+		messages.pop_front()
+	log.text = "\n".join(messages)
+
+func update_room(count: int, placing: bool, seated: bool, occupied: bool, other_name: String) -> void:
+	room_status.text = "%d present" % count
+	place_button.disabled = occupied
+	place_button.text = "Cancel move" if placing else "Move chair"
+	sit_button.disabled = occupied and not seated
+	sit_button.text = "Stand" if seated else "Sit"
+	if placing:
+		instruction.text = "Tap a clear spot on the floor."
+	elif seated:
+		instruction.text = "Seated"
+	elif not other_name.is_empty():
+		instruction.text = "%s is seated" % other_name
+	else:
+		instruction.text = "Arrows to walk · drag to look"
+
+func show_notice(message: String) -> void:
+	status.text = message
+	notice_timer.start(3.5)

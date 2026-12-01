@@ -1,0 +1,260 @@
+import { timingSafeEqual, randomUUID } from 'node:crypto';
+import { createReadStream, mkdirSync, statSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { dirname, extname, resolve, sep } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { WebSocket, WebSocketServer } from 'ws';
+
+const token = process.env.COMMONS_TOKEN;
+if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
+
+const proxyKey = process.env.COMMONS_PROXY_KEY;
+const proxyAddress = process.env.COMMONS_PROXY_ADDRESS;
+const publicOrigin = process.env.COMMONS_ORIGIN;
+const proxyOnly = process.env.COMMONS_PROXY_ONLY === '1';
+if (proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
+  throw new Error('Proxy-only mode requires a proxy key, address, and public origin.');
+}
+
+function authenticatedProxy(request) {
+  return Boolean(proxyKey && request.socket.remoteAddress === proxyAddress &&
+    sameSecret(request.headers['x-commons-proxy-key'], proxyKey) &&
+    request.headers['remote-user']);
+}
+
+const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
+const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
+mkdirSync(dirname(database), { recursive: true });
+const db = new DatabaseSync(database);
+db.exec(`
+  PRAGMA journal_mode = WAL;
+  CREATE TABLE IF NOT EXISTS chair (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    x REAL NOT NULL, z REAL NOT NULL, revision INTEGER NOT NULL
+  );
+  INSERT OR IGNORE INTO chair VALUES (1, 1.9, 1.7, 0);
+  CREATE TABLE IF NOT EXISTS chat (
+    id INTEGER PRIMARY KEY, name TEXT NOT NULL, text TEXT NOT NULL, time TEXT NOT NULL
+  );
+`);
+const updateChair = db.prepare('UPDATE chair SET x = ?, z = ?, revision = ? WHERE id = 1');
+const insertChat = db.prepare('INSERT INTO chat (name, text, time) VALUES (?, ?, ?)');
+const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC LIMIT 100');
+const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
+let chair = { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get(), occupant: null };
+const players = new Map();
+
+const types = new Map([
+  ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
+  ['.css', 'text/css; charset=utf-8'], ['.wasm', 'application/wasm'], ['.pck', 'application/octet-stream'], ['.png', 'image/png'],
+  ['.svg', 'image/svg+xml'], ['.ico', 'image/x-icon'],
+]);
+const http = createServer((req, res) => {
+  if (proxyOnly && !authenticatedProxy(req)) {
+    res.writeHead(403).end();
+    return;
+  }
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+    return;
+  }
+  let path;
+  try {
+    path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
+  } catch {
+    res.writeHead(400).end();
+    return;
+  }
+  if (path === '/session') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' })
+      .end(req.method === 'HEAD' ? undefined : JSON.stringify({ proxySignIn: authenticatedProxy(req) }));
+    return;
+  }
+  if (path === '/healthz') {
+    res.writeHead(200, { 'Content-Type': 'text/plain' }).end(req.method === 'HEAD' ? undefined : 'ok');
+    return;
+  }
+  const target = resolve(webRoot, '.' + (path === '/' ? '/index.html' : path));
+  const contentType = types.get(extname(target));
+  if (!target.startsWith(webRoot + sep) || !contentType) {
+    res.writeHead(404).end();
+    return;
+  }
+  try {
+    const compressed = ['.wasm', '.pck', '.js'].includes(extname(target)) &&
+      /(?:^|,|\s)gzip(?:,|\s|$)/.test(req.headers['accept-encoding'] ?? '') &&
+      statSync(target + '.gz', { throwIfNoEntry: false })?.isFile();
+    const source = compressed ? target + '.gz' : target;
+    const file = statSync(source);
+    if (!file.isFile()) throw new Error('Not a file');
+    res.writeHead(200, {
+      'Content-Type': contentType, 'Content-Length': file.size,
+      'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache',
+      'Vary': 'Accept-Encoding', ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
+    });
+    if (req.method === 'HEAD') res.end();
+    else createReadStream(source).on('error', () => res.destroy()).pipe(res);
+  } catch {
+    res.writeHead(404).end();
+  }
+});
+const sockets = new WebSocketServer({ noServer: true, path: '/world', maxPayload: 8192 });
+http.on('upgrade', (request, socket, head) => {
+  const proxySignedIn = authenticatedProxy(request);
+  const origin = request.headers.origin;
+  if ((proxyOnly && !proxySignedIn) || (publicOrigin && origin && origin !== publicOrigin)) {
+    socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+    return;
+  }
+  sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws, proxySignedIn));
+});
+
+function send(socket, message) {
+  if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
+}
+
+function publish(message) {
+  const payload = JSON.stringify(message);
+  for (const socket of players.keys()) {
+    if (socket.readyState === WebSocket.OPEN) socket.send(payload);
+  }
+}
+
+function sameSecret(value, secret = token) {
+  if (typeof value !== 'string') return false;
+  const supplied = Buffer.from(value);
+  const expected = Buffer.from(secret);
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+
+function position(x, z, limit) {
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return null;
+  return {
+    x: Math.round(Math.max(-limit, Math.min(limit, x)) * 100) / 100,
+    z: Math.round(Math.max(-limit, Math.min(limit, z)) * 100) / 100,
+  };
+}
+
+const reject = (socket, reason) => send(socket, { type: 'notice', reason });
+
+sockets.on('connection', (socket, proxySignedIn) => {
+  const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
+  let budget = 50;
+  let nextBudget = Date.now() + 1000;
+  let alive = true;
+  const pulse = setInterval(() => {
+    if (!alive) return socket.terminate();
+    alive = false;
+    socket.ping();
+  }, 20000);
+
+  socket.on('pong', () => { alive = true; });
+  socket.on('error', () => socket.terminate());
+  socket.on('message', (bytes, binary) => {
+    const now = Date.now();
+    if (now >= nextBudget) {
+      budget = 50;
+      nextBudget = now + 1000;
+    }
+    if (--budget < 0 || binary) return;
+    let message;
+    try {
+      message = JSON.parse(bytes.toString());
+    } catch {
+      return;
+    }
+    if (!message || typeof message !== 'object') return;
+    const player = players.get(socket);
+    if (!player) {
+      if (message.type !== 'join' || (!proxySignedIn && !sameSecret(message.token))) {
+        return socket.close(1008, 'Invalid room key');
+      }
+      const name = typeof message.name === 'string' ? message.name.trim().slice(0, 32) : '';
+      if (!name || /[\u0000-\u001f\u007f]/.test(name)) return socket.close(1008, 'Enter a display name');
+      if (players.size >= 12) return socket.close(1008, 'The hall is full');
+      clearTimeout(loginDeadline);
+      const spawnX = players.size % 2 ? 1.1 : -1.1;
+      const joined = { id: randomUUID(), name, x: spawnX, z: 5.7, yaw: 0 };
+      send(socket, {
+        type: 'welcome', self: joined, players: [...players.values()], chair,
+        chat: readChat.all().reverse(),
+      });
+      players.set(socket, joined);
+      publish({ type: 'player', player: joined });
+      return;
+    }
+
+    if (message.type === 'move' && chair.occupant !== player.id) {
+      const next = position(message.x, message.z, 7);
+      if (!next || !Number.isFinite(message.yaw)) return;
+      Object.assign(player, next, { yaw: message.yaw % (Math.PI * 2) });
+      publish({ type: 'player', player });
+    } else if (message.type === 'place') {
+      if (chair.occupant) return reject(socket, 'The chair is occupied.');
+      if (message.revision !== chair.revision) return reject(socket, 'The chair changed. Pick a spot again.');
+      const next = position(message.x, message.z, 6.4);
+      if (!next) return;
+      if (Math.hypot(next.x, next.z) < 2.1) return reject(socket, 'Leave room around the table.');
+      if (next.x === chair.x && next.z === chair.z) return;
+      const revision = chair.revision + 1;
+      try {
+        updateChair.run(next.x, next.z, revision);
+      } catch (error) {
+        console.error('Chair save failed:', error.message);
+        return reject(socket, 'Could not save the chair position.');
+      }
+      chair = { ...next, revision, occupant: null };
+      publish({ type: 'chair', chair });
+    } else if (message.type === 'sit') {
+      if (chair.occupant && chair.occupant !== player.id) return reject(socket, 'The chair is occupied.');
+      chair.occupant = player.id;
+      Object.assign(player, { x: chair.x, z: chair.z, yaw: 0 });
+      publish({ type: 'player', player });
+      publish({ type: 'chair', chair });
+    } else if (message.type === 'stand' && chair.occupant === player.id) {
+      chair.occupant = null;
+      player.z = Math.min(7, chair.z + 0.8);
+      publish({ type: 'player', player });
+      publish({ type: 'chair', chair });
+    } else if (message.type === 'chat' && typeof message.text === 'string') {
+      const text = message.text.trim().slice(0, 1000);
+      if (!text) return;
+      const entry = { name: player.name, text, time: new Date().toISOString() };
+      try {
+        insertChat.run(entry.name, entry.text, entry.time);
+      } catch (error) {
+        console.error('Chat save failed:', error.message);
+        return reject(socket, 'Could not save your message.');
+      }
+      try {
+        trimChat.run();
+      } catch (error) {
+        console.error('Chat retention cleanup failed:', error.message);
+      }
+      publish({ type: 'chat', entry });
+    }
+  });
+  socket.on('close', () => {
+    clearTimeout(loginDeadline);
+    clearInterval(pulse);
+    const player = players.get(socket);
+    if (!player) return;
+    players.delete(socket);
+    if (chair.occupant === player.id) {
+      chair.occupant = null;
+      publish({ type: 'chair', chair });
+    }
+    publish({ type: 'left', id: player.id });
+  });
+});
+
+const host = process.env.COMMONS_HOST ?? '127.0.0.1';
+const port = Number(process.env.COMMONS_PORT ?? 43120);
+http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
+
+function shutdown() {
+  for (const socket of sockets.clients) socket.terminate();
+  http.close(() => db.close());
+}
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
