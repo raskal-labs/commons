@@ -1,0 +1,40 @@
+version: 1
+projects:
+  commons:
+    title: Commons
+    parent: atlas
+    purpose: >-
+      A private, player-built 3D world for James and Steve to gather, explore
+      and shape together, with potential opt-in AI participants.
+    status: In Progress
+    lifecycle: active
+    current: >-
+      Godot Founding Hall is live on GameCube, including the capture inbox
+      at deployment commit 0e3b281. Stephen's separate Three.js 0.3.1 package
+      includes the hall and Stonehenge Court. Its two-room behaviour passed
+      isolated browser and server checks. The object registry and draft-world
+      design remain proposals.
+    next_checkpoint: >-
+      Review Stephen's archive with Steve in a private two-room preview and try
+      one movable loose stone in Draft with a visible origin and touch undo.
+    issues:
+      - id: commons-room-baseline
+        kind: question
+        text: Agree on the two-room preview and the first shared authoring reference.
+        source: docs/DECISIONS.md
+      - id: commons-live-publish
+        kind: question
+        text: Decide which placements and room changes either resident may publish alone.
+        source: docs/DECISIONS.md
+      - id: commons-phone-check
+        kind: question
+        text: Verify entry, keyboard, seats, camera and the first editing slice on physical phones.
+        source: docs/ROADMAP.md
+    evidence:
+      - README.md
+      - docs/SCOPE.md
+      - docs/DECISIONS.md
+      - docs/ROADMAP.md
+      - https://github.com/raskal-labs/commons/tree/feature/capture-inbox
+      - https://chatgpt.com/library?file_id=libfile_77db5fffe4848191a62b1e9c78e06757&account_id=personal
+      - https://chatgpt.com/library?file_id=libfile_86ac459f4fcc8191a8c179fed6adc0fb&account_id=personal

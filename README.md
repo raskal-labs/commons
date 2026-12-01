@@ -6,6 +6,13 @@ A Godot hall for meeting, walking around, chatting, and rearranging one shared c
 
 **One stone, one step.** Set a stone where it feels right, then settle by the pool. The next step can wait.
 
+## Project documents
+
+- [Scope and design](docs/SCOPE.md)
+- [Draft roadmap and tasks](docs/ROADMAP.md)
+- [Design decisions and open questions](docs/DECISIONS.md)
+- [Contributor guidance](AGENTS.md) and [Atlas project profile](PROJECT.yaml)
+
 ## Run locally
 
 Use Node 22.16 or newer. If `public/index.html` is absent, install Godot 4.7.2 and its matching web export templates, then run `npm run build:web` to generate the web build.
