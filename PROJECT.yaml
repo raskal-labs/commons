@@ -40,6 +40,7 @@ projects:
       - docs/EXECUTION-PLAN.md
       - docs/ENTRIES-CAPSULES-GUESTBOOK.md
       - docs/PLAYER-COLOUR.md
+      - docs/CAPSULE-EQUIPMENT.md
       - docs/ENGINE-ARCHITECTURE.md
       - docs/CODEX-HANDOFF.md
       - https://github.com/raskal-labs/commons/tree/feature/founder-avatars

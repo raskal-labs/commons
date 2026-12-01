@@ -1,6 +1,6 @@
 # Player colour and light capsules — 2026-12-01
 
-Latest user direction; supersedes fixed pink/teal tint assumptions in CAMERA-KIT.md on docs/modern-controls, earlier mockups and capsule-prop language. Preserve all unrelated controls/equipment specifications.
+Latest user direction; supersedes fixed pink/teal tint assumptions in CAMERA-KIT.md on docs/modern-controls, earlier mockups and capsule-prop language; [capsule equipment](CAPSULE-EQUIPMENT.md) now specifies physical empty/armed models before deployment. Preserve all unrelated controls/equipment specifications.
 
 ## Player colour
 
@@ -16,7 +16,7 @@ All UI text, text boxes, outlines, icons, viewfinder, holographic item models, l
 
 ## Capsule representation
 
-For now each capsule is a small glowing ball of light in its author's selected colour, not a bespoke physical container model. Use a simple reusable 3D sphere/light-orb asset or procedural mesh, emissive core and restrained soft halo (avoid requiring dynamic point lights or heavy bloom for mobile/web performance). World-space placement, stable capsule/placement ID and interaction bounds remain authoritative; provide clear target affordance, author label when appropriate, and no physical obstruction by default. Render only for authorized audience; do not reveal selected-recipient capsules through lighting, labels or presence messages. Lifecycle, discovery, collection, expiry, removal, payload and provenance remain unchanged. Future replacement by a physical model should not change capsule IDs or data contract.
+Only a deployed capsule is a small glowing ball of light in its author's selected colour. Empty consumables use a neutral basic physical capsule model and armed items use its coloured emissive material variant in hand, inventory and drone cargo. Use a simple reusable 3D sphere/light-orb asset or procedural mesh, emissive core and restrained soft halo (avoid requiring dynamic point lights or heavy bloom for mobile/web performance). World-space placement, stable capsule/placement ID and interaction bounds remain authoritative; provide clear target affordance, author label when appropriate, and no physical obstruction by default. Render only for authorized audience; do not reveal selected-recipient capsules through lighting, labels or presence messages. Lifecycle, discovery, collection, expiry, removal, payload and provenance remain unchanged. Future replacement by a physical model should not change capsule IDs or data contract.
 
 ## Acceptance
 

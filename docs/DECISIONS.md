@@ -36,3 +36,7 @@ Basic notes and photo entries, bug reports and placed discovery capsules are par
 ## Player colour and light capsules — 2026-12-01
 
 Capsules are glowing light balls for now. Choose a player colour at setup, editable anytime; Stephen defaults teal and James pink. The colour determines visor/scouter appearance and associated camera/device background tint. All UI text boxes and holograms remain yellow; use the selected accent as glass backdrop only when needed. See [player colour](PLAYER-COLOUR.md) for replication, provenance and visual acceptance. Active capsule recolouring is a proposed implementation rule, not a fixed design decision.
+
+## Capsule consumables and deployment — 2026-12-01
+
+Empty capsules use a basic physical model, armed capsules glow in the player's colour and persist privately under a unique UUID, and deployed capsules become authorized world light orbs. Disarm before deployment refunds the consumable; only successful placement/throw/drone-drop enters world history. Read-specific glow and retirement after reading, hard expiry or oldest-first capacity are in scope. Exact range/height/TTL/cap values and multi-recipient expiry interpretation are proposed tuning choices. See [capsule equipment](CAPSULE-EQUIPMENT.md), which supersedes earlier permanent default.
