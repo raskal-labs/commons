@@ -4,6 +4,8 @@
 
 Commons should ship two built-in presets. Keep **Classic** as the existing keyboard, click-and-drag and on-screen arrow scheme. Add **Modern** as a selectable preset with touch and gamepad layouts. Leave existing players on their saved selection, or Classic if they have none. Keep keyboard and mouse usable in Modern. Save the preset and touch layout locally, show the active input's prompts, and make switching and resetting available through Controls. A controller connection alone should leave the selected preset in place.
 
+The proposed [inventory and camera kit](CAMERA-KIT.md) use **I**, the on-screen bag button, or the west face button to open Inventory. The camera kit defines its own piloting controls while the drone view is active.
+
 ## Touch layout and gestures
 
 - Default to a fixed left circle pad and right-side drag to look. The pad returns to neutral on release. Keep its position within safe areas and away from chat, camera and system gestures. Use a small movement threshold before treating a world touch as a drag. Keep looking relative to finger motion and leave the camera still when the finger is lifted.
@@ -24,9 +26,10 @@ Use standard positional inputs and show device-specific labels or glyphs where t
 | Right stick | Look | Aim the placement ghost. |
 | South face | Default action on the aimed object, or Stand when seated | Confirm a menu action or place at the preview. |
 | East face | Back or close an open panel | Cancel placement or close the radial. |
+| West face | Open Inventory while exploring | Use the active panel's bindings. |
 | North face | Open the aimed object's radial menu | Open the placement actions menu while placing. |
 | Left / right shoulder | Available for future bindings | Step rotation counterclockwise / clockwise while placing. |
-| Menu / Options / Plus | Open the options menu | Provide focusable access to Controls, Chat and Photo when available. Text entry can use the browser or platform keyboard. |
+| Menu / Options / Plus | Open the options menu | Provide focusable access to Controls, Inventory, Chat and Photo when available. Text entry can use the browser or platform keyboard. |
 
 Use a small radial stick dead zone as a starting point, then tune against actual drift. Show a subtle reticle and an action label when a target is within reach. Aiming at an object should have no effect until a button is pressed. Keep east face as Back so cancellation stays predictable throughout the flow. Keep separate look sensitivity and invert-Y settings. Use edge-triggered buttons for object actions and placement confirmation. Show connected-device prompts after meaningful input. Stick drift, connection events and synthetic mouse events must have no effect on prompt selection. Keep button mapping based on the controller's normalized layout and check at least one Xbox-style and one other available controller before claiming coverage. Account for browser activation and focus. Record any device that remains untested.
 
