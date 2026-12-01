@@ -15,7 +15,9 @@ This is a proposal for discussion and sequencing. The first milestone should fit
 
 ## Next visit
 
-- [ ] **COM-preview** Preserve Stephen’s exact 0.3.1 reference. Set up an isolated private preview with its own data and compare the hall and court with Steve. Check actual iPhone and Steve’s phone for entry, chat keyboard, seating, and camera/navigation comfort.
+Follow [the architecture decision](ENGINE-ARCHITECTURE.md) and the existing Codex handoff. These checkpoints are for the four intended participants, not a beta programme.
+
+- [ ] **COM-preview** Preserve Stephen’s exact 0.3.1 reference. Reconcile Git branches and consolidate both rooms into an isolated Godot preview with its own data and compare the hall and court with Steve. Check actual iPhone and Steve’s phone for entry, chat keyboard, seating, and camera/navigation comfort.
 - [ ] **COM-stone** Pick one loose dressing stone and preserve its stable ID, source model, original transform and collision. Try one place operation, a silver outline and a direct undo on touch and desktop.
 - [ ] **COM-review** Ask Steve which parts of the court should stay fixed, what can be casually changed, and what deserves a shared review. Record the answers in [decisions](DECISIONS.md).
 
