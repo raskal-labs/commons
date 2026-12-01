@@ -70,6 +70,18 @@ Start from one source mesh and material set per visor variant. Give it a hinge p
 
 ![Worn, inventory and overworld visor mockups](mockups/visor-model-uses.webp)
 
+## Open Camera and select a mode
+
+| Input | Open Camera | Open Chat |
+|---|---|---|
+| Touch | Tap the visible **Camera** button with the visor icon in the upper utility strip | Tap the adjacent **Chat** button |
+| Keyboard and mouse | Click **Camera** or press **P** while the game has focus | Click **Chat** or press **T** while the game has focus |
+| Gamepad | Open **Options → Camera** in play. North face opens the camera actions while in a camera mode. | Open **Options → Chat** or select **Chat** from the camera actions |
+
+Show a compact holographic menu with text labels. Select **Take photo** for visor framing, **Fly drone** for manual freecam, or **Selfie** for the drone's automatic front-facing framing. Require the visor for the first action and both equipped items for the other two. Explain any missing equipment in the menu. Preserve the separate existing Photo entry point while transitioning. A tap on a world object, the world radial and the shutter keep their own actions. The shutter takes a shot only after a mode is active.
+
+Once flying, show **Hold here** to park the lens, **Recall** to bring the drone back into Follow, and **Back** to return to the saved play view. In Selfie, use the automatic composition and the shutter. To fly manually from that position, explicitly select **Fly drone**. Make mode names and Back visible and focusable on all inputs.
+
 ## Visor photo HUD
 
 Activating **Take Photo** lowers the equipped visor and opens a small holographic HUD while walking and looking remain active. Use a transparent yellow HUD on both visors. Take the sparse optical brackets and small readout ticks from the feel of DBZ scouters, and the grouping and thin translucent control surfaces from the Resonance projected menus. Use four light corner marks, a compact **− / zoom value / +** strip and a manual shutter. Keep the reticle free of targeting marks unrelated to taking photos. [Resonance 3.8 projected menus](https://chatgpt.com/library?file_id=libfile_336ec5dbce4c81918567f881c7e08d67&account_id=personal) Keep touch hit areas comfortably larger than their graphics and clear of the movement pad and system gesture areas. Touches on the controls must not move the camera. Other touch and movement inputs follow the usual gameplay path. For gamepad, use shoulder buttons for zoom only while visor framing is active. Keep flight altitude on the shoulders in Drone view. Use Back to exit the photo mode and restore the prior play view.
@@ -105,12 +117,22 @@ Use three translation axes and free yaw and pitch with a level horizon. Forward,
 | Input | Horizontal flight | Yaw and pitch | Rise / descend | Shot controls |
 |---|---|---|---|---|
 | Keyboard and mouse | WASD or arrow keys | Usual look gesture | Hold **Space / C** while the flight view has focus | Visible zoom, shutter, Hold here and Back |
-| Touch | Left circle pad | Drag or optional right circle pad | Hold visible **Up / Down** buttons outside the look area | Visible zoom, shutter, Hold here and Back |
+| Touch | Left circle pad. Push left or right to strafe. | Drag or optional right circle pad | Press and hold **Ascend ↑ / Descend ↓** on the drone HUD | Visible zoom, shutter, Hold here and Back |
 | Gamepad | Left stick | Right stick | Hold **right / left shoulder** | D-pad Up / Down zoom, south face shutter, north face camera actions, east face Back |
+
+On touch, the altitude controls are real on-screen buttons shown throughout manual flight. Stack them on the right above the zoom and shutter strip. Use the same transparent yellow holographic styling as the rest of the HUD, full-size touch hit areas and visible pressed feedback. Keep the rest of the right-side look area clear. Press and hold to climb or descend continuously. Release to stop changing altitude and hold the current height. A short press can make a small adjustment. Put horizontal forward/back and strafe on the same left pad so the pilot can slide parallel to a wall or reframe without turning the lens. Manual altitude remains available while moving on the left pad. With two thumbs, pressing altitude competes with looking on the right, so keep the controls close enough to alternate comfortably. Ordinary Selfie and Visor framing hide the flight controls.
 
 Let the drone turn all the way around and look near zenith or nadir. Keep roll level so the controls stay readable and the horizon steady. Respect analog stick magnitude and cap combined translation speed. Reserve touch controls by pointer and clear held directions on release, cancellation, focus loss or mode change. Menus take priority over flight bindings.
 
 Use the same translucent yellow viewfinder, zoom and shutter over a faint tint derived from the equipped visor. Label the feed **Drone** and add a small altitude cue with contextual range and recovery messages. Keep the label and flight feedback clear even when framing marks are hidden. The HUD sits above the tint. Captures use only the world render at the selected lens and crop.
+
+## Holographic room chat
+
+Use one room chat across play, visor framing and drone view. Render it as a transparent glass projection with thin yellow edges, readable text, subtle short transitions and a compact message log. Use the Resonance grouping and DBZ-style projected readout already used for the visor HUD. Anchor it above the visible keyboard and keep it away from the viewfinder centre when space allows. Use the same presentation if a visor slot is empty so chat remains available.
+
+Reuse the browser chat bridge and its real text input. Open and focus the input directly from a touch on **Chat** to bring up the normal iOS or Android keyboard. Keep the composer and **Send** reachable above the keyboard, including in landscape and after rotation. Respect keyboard IME composition so an Enter used to confirm a candidate never sends it. Native builds should use the platform text field and soft keyboard support. Keep the Chat panel available with a hardware keyboard and expose accessible names and focus order.
+
+While chat owns input, clear held movement, look, shutter and altitude controls. If opened in freecam, keep the drone hovering and the avatar in its piloting pose. Closing chat returns to the same camera context and requires fresh gameplay input. Do not show the chat projection or keyboard in captured images. Chat remains a room conversation. The drone is a presentation context for the same messages.
 
 ## Capture and privacy
 
@@ -122,4 +144,5 @@ Keep player pose separate from lens pose. Retain existing capture values `player
 2. Implement the First Person/Third Person preference and verify view changes while walking, facing a wall and seated. Prove matching touch and gamepad interactions, including a target the orbit camera can see but the avatar cannot reach.
 3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item. Check both worn lens shapes and transparency, and that the capped modular mount clears the raised and lowered poses.
 4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone follow and Recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Verify movement and look while taking photos, crop alignment at each zoom setting, glass tint changes when switching visors while the HUD stays yellow, and clean output with identical colours for the same scene and crop across both visors. Record the actual hardware and browser coverage. Keep deployment separate.
-5. Test normal follow through a doorway and around furniture, a blocked follow point and safe recovery, no clear recovery position, room travel, floor and ceiling clearance, radius edge, Recall during Hold, and an invalid piloted pose. Verify that two clients see the piloting pose and that the avatar stays seated or grounded throughout flight. Confirm that sudden recovery exits the feed before moving the drone and that the Drone HUD and tint stay out of captures.
+5. On physical iOS and Android where available, verify that Camera and Chat can be found from play, that flight buttons appear only in manual flight, and that strafe preserves camera heading. Hold altitude, release it, cancel the touch, and then open Chat while piloting. Verify system keyboard focus, visible composer, Send, IME composition, landscape and return to the same view with neutral controls. Check that neither chat nor flight controls appear in the photo.
+6. Test normal follow through a doorway and around furniture, a blocked follow point and safe recovery, no clear recovery position, room travel, floor and ceiling clearance, radius edge, Recall during Hold, and an invalid piloted pose. Verify that two clients see the piloting pose and that the avatar stays seated or grounded throughout flight. Confirm that sudden recovery exits the feed before moving the drone and that the Drone HUD and tint stay out of captures.
