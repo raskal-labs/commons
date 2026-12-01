@@ -29,7 +29,7 @@
       "hands": "flight-pilot-hands.tscn",
       "scale": 1.03,
       "eyeHeight": 1.51,
-      "assetRevision": 1,
+      "assetRevision": 2,
       "source": "Original low-poly Commons asset based on the supplied character references"
     }
   }
