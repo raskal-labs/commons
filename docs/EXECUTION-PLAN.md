@@ -4,6 +4,8 @@ Canonical dependency-ordered queue. The broader Commons proposal (timeline/scrap
 
 Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown. Mark only bounded work Verified with receipts. Do not mistake a committed handoff for a submitted Codex job.
 
+Event and checkpoint contract: [EVENT-LOGGING.md](EVENT-LOGGING.md). Applies to P0 preservation/audit and P2 event core/checkpoints; use its acceptance gates.
+
 ## P0 — preserve before changing anything
 
 - COM-history-now (In Progress): retain existing live GameCube and Steve legacy garden baselines separately. GameCube checkpoint /bank/commons/history/gamecube-founding-hall-20261201T142049Z/ created at 2026-12-01T14:20:51Z; SQLite integrity OK; observed checkout e5094a5, actual running export source unknown, disk export preserved; source archive, file hashes, database backup and initial observation ledger. Room semantic manifests, labelled real screenshots and garden checkpoint outstanding. Linked capture storage consistency and restore rehearsal still need verification. Do not claim earlier launch/visits without evidence.
