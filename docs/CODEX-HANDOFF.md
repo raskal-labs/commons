@@ -4,6 +4,10 @@
 
 Start with [scope](SCOPE.md), [decisions](DECISIONS.md), [roadmap](ROADMAP.md), and [AGENTS.md](../AGENTS.md). This handoff records James’s request to prepare a unified Godot build. It updates the earlier renderer experiment for this specific branch. The existing releases and the shared live world remain distinct sources of evidence.
 
+## Architecture direction — 2026-12-01
+
+Read [Engine and architecture decision](ENGINE-ARCHITECTURE.md) first. It supersedes inconsistent earlier Three.js-first sequencing. Continue Godot + Node/WebSocket/SQLite; consolidate the two rooms. Commons is for James, Steve, Debug and Skye only, with no public beta or external players. Reconcile main with the camera and character branches before implementation. Preserve the existing isolated rehearsal and production safeguards.
+
 ## Prompt to hand Codex
 
 > Prepare a private Godot rehearsal branch for Commons that brings Founding Hall and Stephen’s Stonehenge Court into one project. Preserve the two source builds, source assets, stable IDs, and the known live deployment. Port the existing camera into the combined project and scaffold notes, inventory capability checks, manifests, object state, and provenance using disposable fixtures. Create and test an isolated build. Leave new behaviours dormant by default and keep the current live service and its data outside the branch's verification. Read this handoff and deliver the report and review build together.
