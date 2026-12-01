@@ -18,7 +18,7 @@ The proposed [inventory and camera kit](CAMERA-KIT.md) uses **I**, the on-screen
 
 ## Controller defaults
 
-Use standard positional inputs and show device-specific labels or glyphs where the layout is known. The south face button is Xbox A, PlayStation Cross and Nintendo B. The east face button is Xbox B, PlayStation Circle and Nintendo A. Use the Input Glyph System assets when available and show text labels for an unidentified controller.
+Use standard positional inputs and show device-specific labels or glyphs where the layout is known. The south face button is Xbox A, PlayStation Cross and Nintendo B. The east face button is Xbox B, PlayStation Circle and Nintendo A. Use James’s Pocket input glyphs for HUD reminders, camera and interaction actions, and input tutorials. Start with the Pocket Symbols assets and shipped mapping in the [Pocket UI project](https://github.com/raskal-labs/pocket-ui), with the [Input Glyph System specification](https://chatgpt.com/space/page_340ea55043d88191aa4c101067c13b74) as the mapping reference. Confirm the font and manifest versions in the available project checkout. Resolve each action’s actual binding from the selected preset, active screen or mode, and last meaningful input device. Refresh on remap, preset, mode and device changes. Use keyboard, mouse, controller (including verified Joy-Con profiles), touch and gesture variants where mapped. Use plain accessible labels when a glyph or device profile is missing. HUD, pickup hints and tutorials should share the same resolver. Verify contrast on both tinted glass surfaces and check that the prompts teach the current bindings.
 
 | Input | Gameplay | Menus and placement |
 |---|---|---|
