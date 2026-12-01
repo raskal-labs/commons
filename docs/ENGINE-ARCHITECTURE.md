@@ -1,0 +1,46 @@
+# Engine and architecture decision
+
+Date: 2026-12-01 · Status: Proposed
+
+## Direction
+
+Continue the existing Godot client and Node.js / WebSocket / SQLite authoritative world service. Consolidate Stephen's Three.js 0.3.1 Founding Hall and Stonehenge Court into the existing Godot project. Preserve the original archive, authored layouts, Blender sources, GLBs, stable IDs and attribution. This is consolidation, not another engine rewrite.
+
+Commons is a private world for James, Steve, Debug and Skye only. No public beta, external players, matchmaking, commercial scaling or public launch is planned. AI access remains subject to individually agreed permissions; do not assume Skye's approval. One stone, one step.
+
+## Verified baseline (2026-12-01)
+
+- GitHub main: 6f0d92fdf316cfbeef084fb11feb1930e320d654 (project documentation and handoff).
+- Camera branch: 0e3b281bddd9e46ac8d15c9cb1a2aca0dbc48d65.
+- Character branch and clean detached GameCube checkout at /lab/commons: e5094a5c46d89c2adbf26ba84519694273c130f0.
+- GameCube commons.service active, working directory /lab/commons. Running process/build revision not independently confirmed.
+- npm test on that checkout: four passing tests (multiplayer and chair persistence, gateway authorization, captures, returning characters).
+- Local main and origin/main tracking ref were stale at 91758e9; fetch and reconcile before implementation.
+- Godot 4.7.2 per README, Compatibility web export, threads disabled; Node >=22.16, ws, SQLite. Physical phone coverage of combined build unknown.
+
+## Architecture
+
+Human clients (Godot web/native) and independently authenticated AI adapters use the same validated HTTP/WebSocket world API. Node owns authoritative object state, room revisions, permissions and interaction rules. Godot owns rendering, input, camera and spatial presentation. SQLite stores committed mutable state, character records, revision history and capture metadata; transient presence and occupancy remain in memory. Git stores software and authored manifests; Gallery or approved project storage holds exact versioned assets. Matrix is an optional conversation adapter, not the world authority.
+
+Retain client/world.gd, interface.gd, capture.gd, avatar.gd, existing scenes, web chat/capture bridges, server/index.js, characters.js, captures.js, tests and deployment scripts as working foundations. Generalize hardcoded room/chair assumptions, not the entire stack. Keep stable identities distinct for actors, characters, sessions, rooms, asset revisions and placed instances. Preserve camera and player poses separately.
+
+One canonical Live world; Draft is a private or invited revision-based experiment, Offline is a cached revision with local changes, History is read-only, Reconciliation compares proposed changes against current Live. Restore creates a new revision. Commit changes and attribution atomically. Keep private journals and credentials outside Git and shared AI inputs.
+
+## Alternatives
+
+Godot: continue (existing investment, MIT engine, native/web export, scene tooling). Three.js: preserve as design/runtime reference; reconsider as a client only if actual phone performance warrants it. Babylon.js and PlayCanvas: capable web-first alternatives but duplicate current effort. Unity and Unreal: unnecessary migration, tooling and licensing complexity. Colyseus or distributed infrastructure: no demonstrated need for four participants. Verify exact third-party asset and dependency licenses independently.
+
+## Codex execution sequence
+
+1. Fetch and inspect all branches/worktrees and active deployment; reconcile documentation main with camera and character implementation in an isolated review branch. Preserve sources and live data.
+2. Consolidate Founding Hall and Stonehenge Court into one Godot project. Preserve both hall layouts as references pending selection, court datum, scale, route, seat anchors, asset variants and provenance. Compare matched viewpoints, collision, navigation and touch controls.
+3. Establish versioned portable room/asset/object manifests and generalize chair state to placed objects. Demonstrate one reversible stone edit using disposable fixtures, with actor, UTC time, old/new state and revision recorded atomically.
+4. Retain camera modes and inbox. Scaffold text-only notes, optional images, inventory capability checks, draft checkpoints and history. Keep unfinished features dormant by default. No production migration.
+5. Add scoped AI observation/action and Matrix adapter contracts with fixtures. Real AI participation follows agreement on identities, credentials and capabilities; no shared human credentials or unrestricted execution.
+6. Later: shared authoring, offline reconciliation, Gallery/Forge, additional rooms and creative systems as useful.
+
+## Acceptance and guardrails
+
+Existing tests remain green; add tests for room isolation, stable IDs, authorization, conflict/revision handling, restart and restore, text/image entry round trips and dormant defaults. Build an isolated web export and native smoke test. Compare both rooms visually and record actual device/browser coverage, including physical phones when available. Deliver source-to-target map, review branch, test results, known differences and decisions required. Do not modify live deployment, production database, access permissions, Gallery or public-facing services without separate authorization.
+
+Open decisions: hall layout, ordinary publication rights, Skye placard and Quartz Chamber design, AI access boundaries, phone performance. See [existing handoff](CODEX-HANDOFF.md) for source archives, asset registry and infrastructure detail. This decision supersedes earlier Three.js-first sequencing where inconsistent; it does not approve unresolved creative or access decisions.
