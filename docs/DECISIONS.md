@@ -40,3 +40,5 @@ Capsules are glowing light balls for now. Choose a player colour at setup, edita
 ## Capsule consumables and deployment — 2026-12-01
 
 Empty capsules use a basic physical model, armed capsules glow in the player's colour and persist privately under a unique UUID, and deployed capsules become authorized world light orbs. Disarm before deployment refunds the consumable; only successful placement/throw/drone-drop enters world history. Read-specific glow and retirement after reading, hard expiry or oldest-first capacity are in scope. Exact range/height/TTL/cap values and multi-recipient expiry interpretation are proposed tuning choices. See [capsule equipment](CAPSULE-EQUIPMENT.md), which supersedes earlier permanent default.
+
+Capsule tuning update (2026-12-01): proposed implementation defaults selected by user: 7 days after all intended recipients read, maximum 30 days from deployment, 100 active capsules world-wide. Oldest-first capacity retirement and the earlier-of-deadlines rule remain. Not live settings.
