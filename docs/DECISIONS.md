@@ -28,3 +28,7 @@ Import Steve's next garden iteration as the intended convergence milestone. Pres
 ## Proposal deferral and history seeds — 2026-12-01
 
 Defer the broad proposal experience; record meaningful milestones and authoritative committed mutations now, and preserve recoverable world checkpoints before and after changes. Distinguish narrative events, technical audit and snapshots; never invent historical firsts. See [canonical execution plan](EXECUTION-PLAN.md).
+
+## Entries, capsules and guestbook — 2026-12-01
+
+Basic notes and photo entries, bug reports and placed discovery capsules are part of the scouter/drone milestone, not deferred with the broader proposal. Final tangible step after garden convergence: a shared actual 3D guestbook with optional prompts on login and explicit sign-out. Separate private mutation metadata, development history and shared narrative events. Lifetime/collection policies are independent; permanent read-in-place is the recommended starting default, subject to review. See [entry contract](ENTRIES-CAPSULES-GUESTBOOK.md).
