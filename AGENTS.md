@@ -2,6 +2,7 @@
 
 - Read [engine and architecture decision](docs/ENGINE-ARCHITECTURE.md) before implementation; it supersedes inconsistent earlier renderer sequencing.
 - Start with [scope](docs/SCOPE.md), [design decisions](docs/DECISIONS.md), [roadmap and tasks](docs/ROADMAP.md), and [the Atlas project profile](PROJECT.yaml). Keep the README's “One stone, one step” principle.
+- Read the [founding avatar and profile handoff](docs/CODEX-HANDOFF.md#founding-player-avatars--2026-12-01) before reconciling the character branch or registering avatar assets in Gallery.
 - Identify the target before changing code. The repository contains Godot Founding Hall. GameCube runs the camera branch commit `0e3b281` at the time of this baseline. Stephen’s Three.js 0.3.1 release is a separate reference with two rooms. Check the actual deployment and branch before runtime work.
 - Build and verify the smallest slice that someone can experience. Use `npm ci`, `npm test`, and `npm run build:web` for the Godot web project. Use the matching Godot export templates. Test prototypes and migrations with a disposable database. Record the physical device and browser when it was actually used.
 - Preserve stable room and object IDs, authored layout data, exact asset revisions, and capture provenance when importing or changing room data. Keep authoring sources recoverable. Respect the reference artwork and documented credits.
