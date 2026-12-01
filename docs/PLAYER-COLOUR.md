@@ -1,6 +1,6 @@
 # Player colour and light capsules — 2026-12-01
 
-Latest user direction; supersedes fixed pink/teal tint assumptions in CAMERA-KIT.md on docs/modern-controls, earlier mockups and capsule-prop language; [capsule equipment](CAPSULE-EQUIPMENT.md) now specifies physical empty/armed models before deployment. Preserve all unrelated controls/equipment specifications.
+This spec owns editable player accents and their presentation. See [camera equipment](CAMERA-KIT.md) for lenses and device modes and [capsule equipment](CAPSULE-EQUIPMENT.md) for physical empty and armed models before deployment.
 
 ## Player colour
 
@@ -16,7 +16,7 @@ All UI text, text boxes, outlines, icons, viewfinder, holographic item models, l
 
 ## Capsule representation
 
-Only a deployed capsule is a small glowing ball of light in its author's selected colour. Empty consumables use a neutral basic physical capsule model and armed items use its coloured emissive material variant in hand, inventory and drone cargo. Use a simple reusable 3D sphere/light-orb asset or procedural mesh, emissive core and restrained soft halo (avoid requiring dynamic point lights or heavy bloom for mobile/web performance). World-space placement, stable capsule/placement ID and interaction bounds remain authoritative; provide clear target affordance, author label when appropriate, and no physical obstruction by default. Render only for authorized audience; do not reveal selected-recipient capsules through lighting, labels or presence messages. Lifecycle, discovery, collection, expiry, removal, payload and provenance remain unchanged. Future replacement by a physical model should not change capsule IDs or data contract.
+Only a deployed capsule is a small glowing ball of light in its author's selected colour. Empty consumables use a neutral basic physical capsule model and armed items use its coloured emissive material variant in hand, inventory and drone cargo. Use a simple reusable 3D sphere/light-orb asset or procedural mesh, emissive core and restrained soft halo (avoid requiring dynamic point lights or heavy bloom for mobile/web performance). World-space placement, stable capsule/placement ID and interaction bounds remain authoritative; provide clear target affordance, author label when appropriate, and no physical obstruction by default. Render only for authorized audience; do not reveal selected-recipient capsules through lighting, labels or presence messages. The capsule equipment spec owns lifecycle, discovery, expiry, removal, payload and provenance. Collection is deferred. Future replacement by a physical model should not change capsule IDs or data contract.
 
 ## Acceptance
 

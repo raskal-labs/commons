@@ -10,13 +10,12 @@ projects:
     status: In Progress
     lifecycle: active
     current: >-
-      Godot Founding Hall is live on GameCube, including the capture inbox
-      with last observed checkout e5094a5 (running build revision unverified). Stephen's separate Three.js 0.3.1 package
-      includes the hall and Stonehenge Court. Its two-room behaviour passed
-      isolated browser and server checks. The object registry and draft-world
-      design remain proposals. The founding avatar review branch has editable
-      Godot scenes, first-person hands, and portable GLBs ready for Gallery.
-      GameCube profile binding is pending.
+      GameCube serves the single-room Godot Founding Hall with the capture
+      browser artifacts present and a clean detached source checkout at
+      e5094a5. Exact running build provenance and physical phone play remain
+      unverified. The founder review branch contains interim models, hands
+      and profile support. Stephen’s earlier Three.js 0.3.1 is a separate
+      reference. His next garden revision is the convergence input.
     next_checkpoint: >-
       Preserve current world baselines; reconcile branches and provision workshop
       in independent lanes; establish minimal events, manifests and checkpoints,
@@ -37,6 +36,8 @@ projects:
         text: Verify entry, keyboard, seats, camera and the first editing slice on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/README.md
+      - docs/CURRENT-STATE.md
       - docs/EXECUTION-PLAN.md
       - docs/ENTRIES-CAPSULES-GUESTBOOK.md
       - docs/PLAYER-COLOUR.md

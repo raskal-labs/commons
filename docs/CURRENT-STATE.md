@@ -1,0 +1,36 @@
+# Commons current state
+
+Evidence captured 1 December 2026. Status applies to the stated check, environment and revision. See the [execution plan](EXECUTION-PLAN.md) for upcoming work.
+
+## Source and deployment
+
+| Surface | Status | Observed evidence |
+|---|---|---|
+| GitHub default branch | Verified | Documentation baseline [`5f2ad18`](https://github.com/raskal-labs/commons/commit/5f2ad189315c07b723ebc7d5b950f22210e9fa17) has the Godot single-room client and baseline Node service. Two isolated server tests passed. |
+| GameCube live service | Verified | `commons.service` active with `/lab/commons/server/index.js`, clean detached checkout [`e5094a5`](https://github.com/raskal-labs/commons/commit/e5094a5c46d89c2adbf26ba84519694273c130f0), serving `/lab/commons/public`. Edge returned a 302 and unauthenticated origin `/healthz` returned a 403 in proxy-only mode. Signed-in play, current server-byte provenance and exact browser-export source commit remain Unknown. |
+| Live export and historical backup | Verified | Checkpoint `gamecube-founding-hall-20261201T142049Z` contains a SQLite backup, source tar, web-export tar and initial ledger. All three payload hashes match the receipt and SQLite integrity is OK. Current `index.html`, `index.pck`, `index.wasm` and `captures.html` match their archived bytes. The copied database has chair, chat, characters and captures. |
+| Feature ancestry | Verified | [Capture `0e3b281`](https://github.com/raskal-labs/commons/tree/0e3b281bddd9e46ac8d15c9cb1a2aca0dbc48d65) → [character `e5094a5`](https://github.com/raskal-labs/commons/tree/e5094a5c46d89c2adbf26ba84519694273c130f0) → [founder avatars `69e501b`](https://github.com/raskal-labs/commons/tree/69e501bf66940bd061c069ad677cd0262cfc548a). Founder passes five isolated server tests, including identity and captures. Godot 4.7.2 produced a fresh Web release export and the native project started headlessly. The pre-reconciliation default-branch/founder merge preview was clean. The three feature refs remain independently traceable. |
+| Controls design source | Verified | [`e018907`](https://github.com/raskal-labs/commons/commit/e018907f4dd1cfbab4cda81daa4fb987f44668c3) adds remap-aware Pocket glyphs. Six design files on that branch, including original mockup copies, are incorporated in this documentation change. |
+| Local branches and worktrees | Verified | Seven registered GameCube worktrees inspected. The capture and character staging trees had untracked dependency links. The live and other inspected staging trees had no reported edits. No issues or PRs were returned by GitHub search at discovery. |
+| Workshop | Proposed | GameCube `pct` inventory accessible. No named Commons workshop among the listed containers. Proxmox LXC is the immediate design, Incus on Dolphin is later. [Workshop](development/WORKSHOP.md) |
+| Garden source and handover | Blocked | Stephen’s next garden revision and its active environment were unavailable. The separate 0.3.1 archive is the earlier reference, with prior review reports for both rooms. Preserve its provenance, obtain the next revision and agree a matched preview before convergence. [Sources](SOURCES.md) |
+
+## Features
+
+| Workstream | Evidence and gap | Status |
+|---|---|---|
+| Founding Hall, movement, seats and chat | Main and founder tests verify two visitors, chat, exclusive occupancy and saved chair positions. One Godot scene with server bounds on reported player positions and transient occupancy. Chair manipulation and keyboard on a physical phone need current play checks. | Verified |
+| Capture modes and inbox | Capture descends into both character and founder branches. Branch source and tests cover capture authorization, provenance and restart. Current web artifact includes capture files. Confirm signed-in Photo, Selfie, Debug and Tripod, native keyboard and clean output on devices. | Verified |
+| Character resume | Character and founder source support stable saved characters and appearance. Founder tests verify browser resume, separate sessions and provisional resident profiles. Production founder binding, editable accent and room-specific resume are separate work. | Verified |
+| Interim avatars | Godot scene sources and body/hand exports at `69e501b`; Bridge Officer revision 1 and bearded Flight Pilot revision 2. Prior Chromium visual QA recorded in the Space. Actual two-room matching and Gallery ingestion await their tasks. | Verified |
+| Event and asset history | Initial manual ledger and archive exist. The current code has chair/chat/capture/character mutation paths and lacks the specified atomic audit across them. Capture-file consistency, semantic manifests, version-labelled real screenshots and restore rehearsal remain open. | In Progress |
+| Two-room Godot build, Modern controls, Pocket HUD | Documented for implementation. The reference Three.js release and the live single-room Godot build are separate. | Proposed |
+| Player accents, visor, drones, consumable capsules, shared entry composer and 3D guestbook | Specifications and visual concepts exist. Existing capture inbox is the reusable precursor. No runtime feature assets for drones or capsules were identified in the inspected Git branches. | Proposed |
+| AI participants and deferred proposal | Scoped AI access is open. Rich Live/Draft/Offline/History UI, scrapbook, Forge, Matrix and Quartz Chamber are later design tracks. | Proposed |
+
+## Checks still needed
+
+- Identify the running build revision from a deploy/build receipt. Record which physical phones, browsers and controller profiles actually pass the tested loop.
+- Rehearse a consistent database and linked-capture restore. Record exactly which audit history begins at instrumentation and which prior events are evidenced by the ledger.
+- Locate Stephen’s authoring source, authenticate its next revision, capture exact original room viewpoints and settle the Founding Hall layout and stone-edit permissions together.
+- Read missing original chat transcripts and unsupported attachments. [Source coverage](SOURCES.md)

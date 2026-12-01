@@ -8,12 +8,7 @@ A Godot hall for meeting, walking around, chatting, and rearranging one shared c
 
 ## Project documents
 
-- [Engine and architecture decision](docs/ENGINE-ARCHITECTURE.md)
-- [Scope and design](docs/SCOPE.md)
-- [Draft roadmap and tasks](docs/ROADMAP.md)
-- [Design decisions and open questions](docs/DECISIONS.md)
-- [Codex handoff and infrastructure review](docs/CODEX-HANDOFF.md)
-- [Contributor guidance](AGENTS.md) and [Atlas project profile](PROJECT.yaml)
+Start with the [documentation index](docs/README.md), [current state](docs/CURRENT-STATE.md) and [execution plan](docs/EXECUTION-PLAN.md). This README describes the default-branch prototype. Live and review builds carry separate revisions. [Commons Space](https://chatgpt.com/space/page_6b0eb2a160a88191bccfd5b2d2960383)
 
 ## Run locally
 

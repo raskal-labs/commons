@@ -1,44 +1,32 @@
-# Design decisions
+# Commons decisions and open questions
 
-| Topic | Status | Working position |
-|---|---|---|
-| Scope and tone | Verified | James chose **One stone, one step** as the project’s guiding phrase. Commons should remain a place for the two residents to relax and make small changes together. |
-| One published world | Proposed | Keep one canonical live timeline. Drafts are experiments based on a revision. Historical views come from published Live revisions. |
-| Baseline and renderer | Proposed | Preserve Steve’s 0.3.1 court and Founding Hall as reference. Consolidate into the existing Godot project with the Node/WebSocket/SQLite backend. Preserve Three.js as reference. See [architecture decision](ENGINE-ARCHITECTURE.md). |
-| Authoring permissions | Proposed | Named resident identity, equal authoring powers, one private active draft per resident initially, and separate publication checks. Which actions require both residents is open. |
-| Camera and notepad | Proposed | One lore device unlocks both capabilities. Journal entries are private by default. Explicitly shared reports have their own lifecycle. Existing deployed camera access currently follows sign-in. |
-| Asset provenance | Proposed | Stable asset and placement IDs with immutable asset revisions. Record derivation separately from scene attachment. Retrieve one existing Gallery asset before using generator services. |
-| Scheduling and AI | Proposed | Record meaningful world changes as they happen. Consider daily portraits and Matrix or AI participation when the two residents have a concrete use for them. AI participation requires distinct identities and agreed access. |
+The [execution plan](EXECUTION-PLAN.md) owns task status. [Current state](CURRENT-STATE.md) owns implementation and verification evidence.
 
-| Workshop | Proposed | Fedora 44 unprivileged Proxmox LXC now, Incus on Dolphin later; native services preferred, Podman/Quadlet when justified. |
-| Identities and storage | Proposed | raskal, silvratik, debug, skye; individual SSH keys, LLDAP/game mapping, scoped /bank bind mounts. |
-| Concurrent garden work | In Progress | Steve continues in old infrastructure; incremental import and agreed cutover, no forced freeze. |
+## Settled direction
 
-## Open discussion with Steve
+- Keep the project private to James and Stephen, with Debug and Skye as intended participants under distinct scoped identities. One stone, one step.
+- Continue Godot plus the Node/WebSocket/SQLite world service. Preserve both authored hall layouts and Stephen’s Three.js court. The next garden iteration is the convergence point into one repository and workshop. The earlier environment remains a recoverable reference after acceptance. [Architecture](ENGINE-ARCHITECTURE.md)
+- Preserve a single canonical Live history. Begin evidence-backed milestones, committed-mutation audit and recoverable checkpoints now. The richer timeline, Draft/Offline/History experience and shared authoring remain deferred. [Event logging](EVENT-LOGGING.md)
+- Basic notes, photos, reports and capsules ship with the scouter and drone. The final milestone is a shared 3D guestbook with optional entry and explicit sign-out prompts. [Entry lifecycle](ENTRIES-CAPSULES-GUESTBOOK.md)
+- James defaults pink and Stephen teal. Players can edit their accent. The active lens and background glass can carry it while holographic text and controls stay yellow. James’s raised and lowered scouter stays monocular. Stephen has the two-eye visor. [Colour](PLAYER-COLOUR.md) · [Camera equipment](CAMERA-KIT.md)
+- Capsules are physical consumables until successful deployment, then become recipient-visible light orbs. Read occurs in place. James selected proposed defaults of 7 days after all intended recipients read, 30 days maximum from deployment, and 100 active worldwide. The oldest active item retires at capacity. Placed-capsule collection and permanent persistence from the older concept are deferred. [Capsule spec](CAPSULE-EQUIPMENT.md)
+- Host administration can use James’s existing root account. The workshop uses four named, individually keyed LLDAP-mapped users with scoped access to `/bank` work areas. Proxmox comes first. Incus on Dolphin is future work. [Workshop](development/WORKSHOP.md)
 
-- What makes the court feel like Commons, and which elements should keep their current place and character?
-- Which changes should either resident publish on their own? Which would you both want to see first?
-- What should the in-world device feel like? What would you keep privately or leave for the other person?
-- Which one thing would be fun to try together the next time you open the room?
+## For James and Stephen to settle
 
-## Garden convergence clarification — 2026-12-01
+- Choose what to keep from each Founding Hall layout and what the garden handover needs to preserve. Set the guestbook location and look in the accepted two-room build.
+- Agree the shared publication boundary for ordinary props, structural/lore-sensitive content and restores. Start the reversible stone slice in review while that decision is open.
+- Agree author removal/redaction and restore rules for aged recipient-only captures and capsules, including how authorization should work after an account change.
+- Choose an initial source and quantity for empty capsules, tune hand reach, throw range, drone drop height and movement feel with play, and settle whether changing an accent recolours existing orbs.
+- Compare replacement avatar sketches in Stephen’s room lighting. Keep Stephen taller and James bearded. Retain hand and equipment fit, resolve desired proportions and avoid uncanny faces.
+- Confirm what Skye and Debug may see and do and where their scoped keys will live. Live access and personal context require distinct arrangements.
+- Decide how Skye’s placard, Quartz Chamber, richer Draft/History experiences and Matrix fit if those deferred ideas return. [Original handoff](archive/2026-12-01-reconciliation-handoff.md)
 
-Import Steve's next garden iteration as the intended convergence milestone. Preserve and verify that revision in the unified Godot project, then continue development together from the shared repository and workshop. The old infrastructure remains available until the import is accepted and Steve is ready; retain it as a recoverable reference afterward. Incremental import tooling is useful for transition and future asset ingestion, but indefinite parallel development or repeated legacy synchronization is not the plan. Coordinate the next revision and acceptance with Steve; do not assume it is already delivered.
+## Inferred dependencies
 
-## Proposal deferral and history seeds — 2026-12-01
-
-Defer the broad proposal experience; record meaningful milestones and authoritative committed mutations now, and preserve recoverable world checkpoints before and after changes. Distinguish narrative events, technical audit and snapshots; never invent historical firsts. See [canonical execution plan](EXECUTION-PLAN.md).
-
-## Entries, capsules and guestbook — 2026-12-01
-
-Basic notes and photo entries, bug reports and placed discovery capsules are part of the scouter/drone milestone, not deferred with the broader proposal. Final tangible step after garden convergence: a shared actual 3D guestbook with optional prompts on login and explicit sign-out. Separate private mutation metadata, development history and shared narrative events. Lifetime/collection policies are independent; permanent read-in-place is the recommended starting default, subject to review. See [entry contract](ENTRIES-CAPSULES-GUESTBOOK.md).
-
-## Player colour and light capsules — 2026-12-01
-
-Capsules are glowing light balls for now. Choose a player colour at setup, editable anytime; Stephen defaults teal and James pink. The colour determines visor/scouter appearance and associated camera/device background tint. All UI text boxes and holograms remain yellow; use the selected accent as glass backdrop only when needed. See [player colour](PLAYER-COLOUR.md) for replication, provenance and visual acceptance. Active capsule recolouring is a proposed implementation rule, not a fixed design decision.
-
-## Capsule consumables and deployment — 2026-12-01
-
-Empty capsules use a basic physical model, armed capsules glow in the player's colour and persist privately under a unique UUID, and deployed capsules become authorized world light orbs. Disarm before deployment refunds the consumable; only successful placement/throw/drone-drop enters world history. Read-specific glow and retirement after reading, hard expiry or oldest-first capacity are in scope. Exact range/height/TTL/cap values and multi-recipient expiry interpretation are proposed tuning choices. See [capsule equipment](CAPSULE-EQUIPMENT.md), which supersedes earlier permanent default.
-
-Capsule tuning update (2026-12-01): proposed implementation defaults selected by user: 7 days after all intended recipients read, maximum 30 days from deployment, 100 active capsules world-wide. Oldest-first capacity retirement and the earlier-of-deadlines rule remain. Not live settings.
+- A room now carries presence, chat, seat claims, capture provenance and drones. Use one room transition/reconnect contract across them and update visibility before streaming the next room.
+- Bindings drive glyphs, camera actions, chat focus and capsule throw. Use one action resolver and clear held inputs before changing modes or accepting device disconnect.
+- Profile identity is already split from connection identity on the review branch. Verify both that founder binding preserves character IDs and that public room presence cannot leak account IDs or recipient addresses.
+- Capsule custody, inventory, retirement and historic attachments need one transaction with monotonic server time policy and deterministic conflict handling. Define what a restored snapshot can re-project before enabling retirement history.
+- Audit implementation must inventory existing write paths, including startup/schema seeds, character edits and saved poses, chair placement, chat retention, captures and file cleanup. Treat blob writes and DB rows as a recoverable pair. Test old schema fixtures so migration can resume safely.
+- Distinguish semantic, source and browser-build revisions in every room image, asset receipt and restore. A matching web file hash establishes artifact identity. Exact source provenance needs a separate receipt.
