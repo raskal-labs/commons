@@ -1,0 +1,24 @@
+# Player colour and light capsules — 2026-12-01
+
+Latest user direction; supersedes fixed pink/teal tint assumptions in CAMERA-KIT.md on docs/modern-controls, earlier mockups and capsule-prop language. Preserve all unrelated controls/equipment specifications.
+
+## Player colour
+
+- A single persisted player/character accent colour is selected during first setup, editable at any time from profile/settings (including from play without restarting). Stephen defaults teal; James defaults pink. Other participants select their own colour; do not invent their defaults as final identity choices. Exact swatches and picker treatment remain adjustable. Keep existing avatar clothing palette separate.
+- Server owns the validated colour preference, with a backward-compatible default for existing profiles and an ordinary authorized profile update. Use a portable sRGB RGB/hex value or equivalent bounded representation; never use untrusted markup. Replicate appearance changes to relevant peers, persist on reconnect, record committed colour changes in technical audit; not a new equipment grant, item revision, or public narrative milestone.
+- The accent determines visor/scouter glass/lens appearance (raised and lowered), camera/visor/drone mode background tint, relevant glass panel backdrop, and the owner's placed light capsules. James's scouter remains monocular in every pose; colour selection does not change equipment shape or ownership. Both players can select any colour; avoid relying on colour alone for identity or action state.
+- Proposed implementation rule: active capsules resolve their author's current accent, so a preference change updates their appearance as well. Keep creation-time colour and resolved checkpoint colour in provenance so old snapshots do not recolour retroactively. Record the profile mutation once, not one artificial event per affected capsule. If frozen capsule colours are preferred later, the stored placement colour supports it.
+- The world render remains untinted outside the relevant device presentation. In camera/scouter/drone modes render world, subtle player-coloured glass wash, then shared yellow interface. Captured images exclude every HUD, tint and local viewfinder effect; actual world objects, including light capsules, remain visible in photographs. Gear preview uses neutral lighting, showing actual selected material colour.
+
+## Common holographic interface
+
+All UI text, text boxes, outlines, icons, viewfinder, holographic item models, labels, chat, inventory, equipment, entry composer, prompts and acquisition sequences use the shared warm yellow holographic visual language for now. Use the player's accent only for the glass/background layer where necessary, not a second foreground theme. When no visor is equipped use neutral smoked glass where needed. Maintain readability on bright/dark backgrounds, readable yellow text and clear focus/pressed affordances. Selection does not rely solely on hue. Pickup hologram stays fuzzy transparent yellow regardless of recipient. Preserve colour-independent accessibility labels and reduced-motion options. No new colour-specific mockup required before implementation.
+
+## Capsule representation
+
+For now each capsule is a small glowing ball of light in its author's selected colour, not a bespoke physical container model. Use a simple reusable 3D sphere/light-orb asset or procedural mesh, emissive core and restrained soft halo (avoid requiring dynamic point lights or heavy bloom for mobile/web performance). World-space placement, stable capsule/placement ID and interaction bounds remain authoritative; provide clear target affordance, author label when appropriate, and no physical obstruction by default. Render only for authorized audience; do not reveal selected-recipient capsules through lighting, labels or presence messages. Lifecycle, discovery, collection, expiry, removal, payload and provenance remain unchanged. Future replacement by a physical model should not change capsule IDs or data contract.
+
+## Acceptance
+
+Existing James and Stephen profiles default correctly without resetting user-selected colours; first setup and subsequent edits persist across reconnect/restart. Two clients observe updated worn lens and authorized active orbs; previously captured photos/checkpoints keep their actual historical colours. Test device mode transitions, raised/lowered lens, neutral glass without visor, both colour choices and arbitrary validated colours, clean image output and readable shared yellow UI. Verify a colour edit does not grant items, recreate capsules, expose restricted entries or emit duplicate milestone events. Test orb picking, placement, expiry and discovery on mobile/web and native where available. Exact default hex values, halo tuning and final model are implementation/visual review choices, not fixed user decisions.
+

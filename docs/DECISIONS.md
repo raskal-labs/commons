@@ -32,3 +32,7 @@ Defer the broad proposal experience; record meaningful milestones and authoritat
 ## Entries, capsules and guestbook — 2026-12-01
 
 Basic notes and photo entries, bug reports and placed discovery capsules are part of the scouter/drone milestone, not deferred with the broader proposal. Final tangible step after garden convergence: a shared actual 3D guestbook with optional prompts on login and explicit sign-out. Separate private mutation metadata, development history and shared narrative events. Lifetime/collection policies are independent; permanent read-in-place is the recommended starting default, subject to review. See [entry contract](ENTRIES-CAPSULES-GUESTBOOK.md).
+
+## Player colour and light capsules — 2026-12-01
+
+Capsules are glowing light balls for now. Choose a player colour at setup, editable anytime; Stephen defaults teal and James pink. The colour determines visor/scouter appearance and associated camera/device background tint. All UI text boxes and holograms remain yellow; use the selected accent as glass backdrop only when needed. See [player colour](PLAYER-COLOUR.md) for replication, provenance and visual acceptance. Active capsule recolouring is a proposed implementation rule, not a fixed design decision.
