@@ -32,7 +32,7 @@ Give each named character distinct **Visor** and **Drone** slots. Each accepts c
 
 | Equipped item | Enables | What other players see |
 |---|---|---|
-| **Visor** | Open first-person framing, take and review photos, and receive the feed of the equipped drone. Works on its own for eye-level photos. | Lens raised clear of the eye line in ordinary play and lowered while framing or using the drone feed. |
+| **Visor** | Open first-person framing, take and review photos, and receive the feed of the equipped drone. Works on its own for eye-level photos. | The earpiece stays fitted while equipped. The lens flips above the brow in ordinary play and lowers for framing or the drone feed. |
 | **Drone** | Follows while equipped. With a visor equipped, pilot remotely, frame selfies, hold a viewpoint and shoot from it. | A visible companion hovers near the avatar, flies under pilot control or holds at a framed viewpoint. Stowing returns it to Inventory. |
 
 **Recall** brings the equipped drone back to follow. **Stow** ends room presence and clears only the equipped slot. If a visor is removed during flight, exit the feed, restore the prior play view and resume follow. Swapping drones clears the old drone's session presence before the new one appears. Leaving the room or disconnecting clears the old room presence. The equipped drone finds a safe follow position on next entry. Replicate equipment appearance, the piloting pose and the drone's in-room pose and state. Camera feed and unsent image previews stay local to the owner. Drone piloting suspends world editing and object manipulation.
@@ -45,30 +45,44 @@ Offer **Equip**, **Stow** and **Inspect** where relevant. The server rejects rem
 
 ## Starter art direction
 
-Use sparse, space-age visor hardware that reads alongside the simple low-poly Founding Hall props. Model a thin satin-metal frame, compact temple housing, discreet hinge and a single transparent coloured lens per visor. Use a few clean curves or planes. The eyes should remain visible through the worn lens. Give the rim a subtle specular edge so tinted glass reads under warm lighting. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens and hinge detail. A brief turn toward the resident when flight control begins gives the little device character.
+Use sparse, space-age visor hardware that reads alongside the simple low-poly Founding Hall props. Model a thin satin-metal frame, compact temple housing, integrated audio earpiece, discreet hinge and a single transparent coloured lens per visor. Use a few clean curves or planes. The eyes should remain visible through the worn lens. Give the rim a subtle specular edge so tinted glass reads under warm lighting. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens and hinge detail. A brief turn toward the resident when flight control begins gives the little device character.
 
 | Character | Visor | Drone |
 |---|---|---|
-| **James** | Single-eye visor with a gently tapered transparent pink lens and a slim satin-metal temple mount. Keep the other eye completely clear. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
-| **Stephen** | Full continuous transparent teal visor spanning both eyes from temple to temple. Use a slim brow edge, open lower face and a slight wrap. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
+| **James** | Single-eye visor with a gently tapered transparent pink lens, slim satin-metal temple mount and a small integrated in-ear bud. Keep the other eye completely clear. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
+| **Stephen** | Full continuous transparent teal visor spanning both eyes from temple to temple. Use a slim brow edge, open lower face, a slight wrap and a low-profile audio pad over one ear. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
 
-The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Fit the visor's head/temple attachment to each provisional avatar and check folded clearance while seated. Model each visor with one hinge pivot and each drone with a body and lens pivot. Review raised and lowered visor poses alongside the drone's following and flight poses. Keep shutter feedback subtle and allow framing marks to be hidden.
+The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Fit a head/temple socket on each provisional avatar. Keep the visor as a swappable accessory on that socket. The temple support and audio piece stay fixed on the head. Only the lens assembly rotates on its hinge. In the raised pose, the glass sits above the brow and leaves both eyes clear. Lower it when visor framing or a drone lens preview begins, and flip it back up on return to play. Use the same visible poses in Third Person, for remote players and in selfies. Replicate raised or lowered as a simple equipment state and animate the hinge locally on each client. Check hair, brow and ear clearance through the hinge motion on both heads, including when seated. Model each drone with a body and lens pivot. Keep shutter feedback subtle and allow framing marks to be hidden.
 
 ### Modular attachment
 
 Reserve one flush, capped accessory receiver at the outside temple on each visor. Use the same keyed attachment dimensions and forward axis for both and give the model a named anchor such as `accessory_mount`. Leave room for a compact flashlight or scanner pod without covering the eye line or obstructing the hinge. Show the empty cap on the equipped, inventory and overworld versions. The first pass only needs the art and attachment point.
 
+### Inventory item descriptions
+
+Display **Version 0.1** and **Modular upgrades in active development** on both item cards. Use distinct flavour text.
+
+**James’s visor**
+
+> James built two visors with Deb’s help and gave the teal one to Steve. The idea was to stay in contact and document the mission. Steve suspects James also uses them to keep an eye on him. Skye hasn’t been able to prove it. Deb won’t say either way.
+
+**Stephen’s visor**
+
+> A gift from James, who built it with Deb’s help. Handy for keeping in touch and making a record of the mission. Steve suspects James has found another use for the pair, namely keeping tabs on Steve. Skye can’t prove it. Deb declines to comment.
+
+Treat the suspicion as flavour text. The equipment mechanics described here use the established room chat and manual camera actions.
+
 ### Visor model uses
 
 | Context | Model and placement |
 |---|---|
-| **Worn** | Fit the pink lens to one eye on James and the full teal lens across both eyes on Stephen. Use a small simplified mesh or share the base geometry if it reads clearly at that scale. Keep the silhouette, tint and hinge. Support raised and lowered poses. |
+| **Worn** | Fit the pink lens to one eye on James and the full teal lens across both eyes on Stephen. Use a small simplified mesh or share the base geometry if it reads clearly at that scale. Keep the silhouette, tint, hinge and fitted audio piece. Support raised and lowered poses on the character models. |
 | **Inventory and Equipment** | Use the full mesh in a neutral, close preview with the hinge and lens legible. Frame the item by moving the preview camera. Preserve its world scale in the source asset. |
 | **Overworld** | Use the full mesh on a shelf, pedestal or case as an authored display or a character's first acquisition. This scene prop is separate from the owned item. If it grants equipment, enforce per-character eligibility and prevent duplicate grants. Acquired key equipment never spawns a drop prop. |
 
 Start from one source mesh and material set per visor variant. Give it a hinge pivot and predictable temple and resting transforms. Derive a lighter worn version only if the full mesh is too bulky, clips the avatar or has excessive detail at room scale. The mockup heads illustrate fit. Fit the final geometry to the actual avatars.
 
-![Worn, inventory and overworld visor mockups](mockups/visor-model-uses.webp)
+![Visors worn down and up, in inventory and in the world](mockups/visor-model-uses.webp)
 
 ## Open Camera and select a mode
 
@@ -142,7 +156,7 @@ Keep player pose separate from lens pose. Retain existing capture values `player
 
 1. Use the reconciled Godot camera and character branch in a disposable preview. Read [Controls](CONTROL-PRESETS.md). Preserve the existing browser Photo route while adding character equipment and server checks.
 2. Implement the First Person/Third Person preference and verify view changes while walking, facing a wall and seated. Prove matching touch and gamepad interactions, including a target the orbit camera can see but the avatar cannot reach.
-3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item. Check both worn lens shapes and transparency, and that the capped modular mount clears the raised and lowered poses.
+3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item. Check both worn lens shapes and transparency. Verify that the capped modular mount clears the hinge motion, each audio piece stays fitted as the lens flips, and the raised and lowered poses appear from a second client. Verify the two distinct descriptions and the shared Version 0.1 and modular development labels.
 4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone follow and Recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Verify movement and look while taking photos, crop alignment at each zoom setting, glass tint changes when switching visors while the HUD stays yellow, and clean output with identical colours for the same scene and crop across both visors. Record the actual hardware and browser coverage. Keep deployment separate.
 5. On physical iOS and Android where available, verify that Camera and Chat can be found from play, that flight buttons appear only in manual flight, and that strafe preserves camera heading. Hold altitude, release it, cancel the touch, and then open Chat while piloting. Verify system keyboard focus, visible composer, Send, IME composition, landscape and return to the same view with neutral controls. Check that neither chat nor flight controls appear in the photo.
 6. Test normal follow through a doorway and around furniture, a blocked follow point and safe recovery, no clear recovery position, room travel, floor and ceiling clearance, radius edge, Recall during Hold, and an invalid piloted pose. Verify that two clients see the piloting pose and that the avatar stays seated or grounded throughout flight. Confirm that sudden recovery exits the feed before moving the drone and that the Drone HUD and tint stay out of captures.
