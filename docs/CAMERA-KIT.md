@@ -13,7 +13,7 @@ The current browser build exposes **Photo** after joining. It has player-view, s
 | **First Person** | Move relative to the view. Drag, right circle pad or right stick looks from the avatar's eyes. | Gamepad uses the centre reticle. Touch uses the visible object under the finger. |
 | **Third Person** | Use the same movement inputs. Look orbits a close camera above and behind the avatar. The avatar turns with movement. Orbiting alone leaves the avatar's heading and position steady. | Keep tap and reticle targeting. Check reach and obstruction from the avatar before acting, so an offset camera cannot interact around corners. |
 | **Visor framing** | Use the avatar's eye view and the usual walking and look controls. Entering from Third Person temporarily switches to the eye view. | Viewfinder, photo zoom and manual shutter. Back restores the previous play view. |
-| **Drone feed** | Route movement and look to the drone. The avatar stays still, including when seated. | Use dedicated altitude, shutter and return controls. Show the drone source throughout. Back restores the previous play view. **Recall** explicitly docks the drone. |
+| **Drone feed** | Route movement and look to the drone. The avatar holds position and heading in a visible piloting pose, with a seated variant. | Use dedicated altitude, shutter and return controls. Back restores the previous play view and the equipped drone resumes following. Use **Hold here** to leave the lens parked for a shot. |
 | **Selfie or fixed camera** | Selfie frames from in front. A locked drone pose lets the resident walk into the shot in their chosen play view. | **Check framing** temporarily previews the lens. Back returns to play. Keep the existing chair mount as an option. |
 
 Give Third Person a collision-aware boom that shortens quickly near walls and eases back as clearance returns. Keep a stable horizon, avoid camera bob on the first pass and settle the framing lower when seated. Fade the local body or gear only when the camera is too close, and preserve its visibility to others. In First Person, keep head and visor meshes clear of the local eye camera. Switching views preserves ground position, seat, and basic viewing direction. Capture always uses the explicitly selected lens. The orbit camera remains a gameplay view for the first pass.
@@ -33,26 +33,26 @@ Give each named character distinct **Visor** and **Drone** slots. Each accepts c
 | Equipped item | Enables | What other players see |
 |---|---|---|
 | **Visor** | Open first-person framing, take and review photos, and receive the feed of the equipped drone. Works on its own for eye-level photos. | Eyepiece folded at the temple in ordinary play and lowered while framing or using the drone feed. |
-| **Drone** | Deploy to a nearby hover or recall from the equipment action. With a visor equipped, pilot remotely, frame selfies, hold a viewpoint and shoot from it. | Docked at the upper back when stowed. A visible drone hovers or moves in the room once launched. |
+| **Drone** | Follows while equipped. With a visor equipped, pilot remotely, frame selfies, hold a viewpoint and shoot from it. | A visible companion hovers near the avatar, flies under pilot control or holds at a framed viewpoint. Stowing returns it to Inventory. |
 
-Return to play leaves the device holding its pose. Recall docks it. If a visor is unequipped during flight, stop piloting and return to play with the drone holding an allowed pose. Recall a drone before swapping or unequipping it. Leaving the room, disconnecting or losing drone access clears deployed state. Replicate equipment appearance and the drone's in-room pose and state. Camera feed and unsent image previews stay local to the owner. Start with bounded room flight and blocking walls. Keep drone piloting separate from world editing, object manipulation, and any future unrestricted staff camera.
+**Recall** brings the equipped drone back to follow. **Stow** ends room presence and clears only the equipped slot. If a visor is removed during flight, exit the feed, restore the prior play view and resume follow. Swapping drones clears the old drone's session presence before the new one appears. Leaving the room or disconnecting clears the old room presence. The equipped drone finds a safe follow position on next entry. Replicate equipment appearance, the piloting pose and the drone's in-room pose and state. Camera feed and unsent image previews stay local to the owner. Drone piloting suspends world editing and object manipulation.
 
 ## Protected equipment
 
 Mark both characters' starter visors and drones as key equipment on their owned item records. The character can stow an item or swap it for another compatible owned item. Its protected copy remains in that character's inventory across reconnects and normal inventory or world resets.
 
-Offer **Equip**, **Stow** and **Inspect** where relevant. The server rejects removal through any ordinary item action, including Drop, Delete, Discard, Sell, Trade, Transfer and consume or salvage paths if those are added. Applying a loadout or emptying a slot changes only the equipment reference. It leaves ownership intact. Drone launch is a session representation of the owned item. Recall, disconnect, flight cleanup and room exit clear that representation without removing the owned copy. Keep grants idempotent by character and starter item. Verify direct API requests and stale inventory actions as well as the panel.
+Offer **Equip**, **Stow** and **Inspect** where relevant. The server rejects removal through any ordinary item action, including Drop, Delete, Discard, Sell, Trade, Transfer and consume or salvage paths if those are added. Applying a loadout or emptying a slot changes only the equipment reference. It leaves ownership intact. The in-room drone is a session representation of the owned item. Recall changes its flight state to Follow. Stow, disconnect, flight cleanup and room exit can clear that representation while preserving the owned copy. Keep grants idempotent by character and starter item. Verify direct API requests and stale inventory actions as well as the panel.
 
 ## Starter art direction
 
-Match the current low-poly, matte Founding Hall props and character palette. Use a few broad planes, shallow bevels, flat colours and a small glass face. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens, hinge detail and upper-back docking silhouette. A brief turn toward the resident on launch gives the little device character.
+Match the current low-poly, matte Founding Hall props and character palette. Use a few broad planes, shallow bevels, flat colours and a small glass face. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens and hinge detail. A brief turn toward the resident when flight control begins gives the little device character.
 
 | Character | Visor | Drone |
 |---|---|---|
 | **James** | Compact, rounded one-eye smoked lens. Muted teal housing with a small warm brass hinge. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
 | **Steve** | Broad, shallow rectangular smoked lens. Slate housing, a pale ceramic brow and warm brass pivot. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
 
-The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Use head/temple and upper-back attachments that fit each provisional avatar. Check folds and docked clearance while seated. Model each visor with one hinge pivot, each drone with a body and lens pivot, and include regular, folded/docked and deployed states in the review. Keep shutter feedback subtle and allow framing marks to be hidden.
+The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Fit the visor's head/temple attachment to each provisional avatar and check folded clearance while seated. Model each visor with one hinge pivot and each drone with a body and lens pivot. Review folded and lowered visor poses alongside the drone's following and flight poses. Keep shutter feedback subtle and allow framing marks to be hidden.
 
 ### Visor model uses
 
@@ -82,9 +82,33 @@ Start at **1×** with bounded zoom-in and zoom-out steps. Change the centred cap
 
 The mockups describe visual placement and layering. Use the written zoom and crop behaviour for implementation.
 
-## Camera input, capture and privacy
+## Drone follow, piloting and recovery
 
-Touch drone view has visible **Up**, **Down**, shutter and **Return to play**. Gamepad uses left stick for flight, right stick for aim, shoulders for altitude, south face for the shutter, north face for camera actions and east face for return. Keyboard and mouse can use existing movement and look with visible altitude and shutter controls in the first pass. Keep a camera label and contextual prompts wherever gameplay bindings are redirected. Clear held inputs when entering or exiting a camera mode.
+| State | Drone | Avatar |
+|---|---|---|
+| **Follow** | Hover at a target offset behind and to the side of the avatar, around shoulder height. Start around 1.3 world units away. Keep a steady distance in open space and ease to a closer safe offset in tight spots. | Normal play. |
+| **Pilot** | Switch to the drone's lens and hand flight input to the drone at its current position. | Anchored at the current position and heading. Use a quiet piloting pose, such as one hand near the visor, with a seated version that keeps the seat claim. End the pose when piloting ends. |
+| **Hold here** | Park in place and retain the lens pose for a deliberate shot. **Recall** resumes follow. If the resident moves out of operating range, end the hold, show a brief status and resume follow. | Return to the selected play view and ordinary movement so the resident can walk into the frame. |
+
+Use swept collision for the drone body and check nearby safe offsets around the avatar when the ideal follow point is blocked. Glide around a doorway or corner when a clear path exists. Avoid hovering in front of the wearer's eyes or resting inside the avatar, furniture or walls. If the drone remains stuck or drifts too far behind, use a brief fade or lens blink and reappear at a tested, clear follow position near the avatar. If all nearby positions fail, wait and retry as the avatar moves. Keep one session drone per owner. During piloting, resolve ordinary collisions in place. If a recovery becomes necessary, exit the feed to the saved play view, then recover the drone. Avoid teleporting the player's live viewpoint.
+
+Give flight a tunable room-defined radius around the avatar. Start with **8 world units in Founding Hall** and adjust after testing useful shots. Also constrain the drone to room bounds, floor/ceiling clearance and solid geometry. Keep outward motion from crossing the range boundary while allowing inward or sideways motion. Show **Range limit** when the drone approaches the boundary or an input is blocked. Ordinary flight can round a corner within the room. A lost drone should be recoverable with Recall. Use the same limits for owner prediction and shared pose validation. Keep captures and ordinary flight within the current room in the first pass.
+
+## Drone flight controls and HUD
+
+Use three translation axes and free yaw and pitch with a level horizon. Forward, back and strafe use the drone's horizontal heading. Looking steeply up or down leaves flight on the horizontal plane unless the player also holds an altitude control. Give the pilot dedicated momentary rise and descend input. A persistent flight-mode toggle would make the same stick mean two different things and is unnecessary with available controls.
+
+| Input | Horizontal flight | Yaw and pitch | Rise / descend | Shot controls |
+|---|---|---|---|---|
+| Keyboard and mouse | WASD or arrow keys | Usual look gesture | Hold **Space / C** while the flight view has focus | Visible zoom, shutter, Hold here and Back |
+| Touch | Left circle pad | Drag or optional right circle pad | Hold visible **Up / Down** buttons outside the look area | Visible zoom, shutter, Hold here and Back |
+| Gamepad | Left stick | Right stick | Hold **right / left shoulder** | D-pad Up / Down zoom, south face shutter, north face camera actions, east face Back |
+
+Let the drone turn all the way around and look near zenith or nadir. Keep roll level so the controls stay readable and the horizon steady. Respect analog stick magnitude and cap combined translation speed. Reserve touch controls by pointer and clear held directions on release, cancellation, focus loss or mode change. Menus take priority over flight bindings.
+
+Use the visor HUD's sparse brackets, zoom and shutter over a faint tint derived from the equipped visor. Label the feed **Drone** and add a small altitude cue with contextual range and recovery messages. Keep the label and flight feedback clear even when framing marks are hidden. The HUD sits above the tint. Captures use only the world render at the selected lens and crop.
+
+## Capture and privacy
 
 Keep player pose separate from lens pose. Retain existing capture values `player`, `selfie`, `debug` and `tripod` and map the new equipment UI onto them. Include room, build, layout revision and optional mount identity where supported. Review unsent frames locally and label the existing shared upload **Send to capture inbox**. A durable private library needs its own storage and access checks. Use manual shutter actions.
 
@@ -92,5 +116,6 @@ Keep player pose separate from lens pose. Retain existing capture values `player
 
 1. Use the reconciled Godot camera and character branch in a disposable preview. Read [Controls](CONTROL-PRESETS.md). Preserve the existing browser Photo route while adding character equipment and server checks.
 2. Implement the First Person/Third Person preference and verify view changes while walking, facing a wall and seated. Prove matching touch and gamepad interactions, including a target the orbit camera can see but the avatar cannot reach.
-3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both player accounts observing each other's visor changes and docked/deployed drone. Clear equipment visuals and deployed state correctly on swap, recall, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item.
-4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone deployment and recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Verify movement and look while taking photos, crop alignment at each zoom setting, tint changes when switching visors, and clean output with identical colours for the same scene and crop across both visors. Record the actual hardware and browser coverage. Keep deployment separate.
+3. Prototype the two starter variants with simple Godot meshes or imported GLBs. Add and exercise both slots independently. Test both accounts observing each other's visor changes, following drone and seated/standing piloting poses. Clear old equipment visuals and room presence on swap, stow, reconnect and room exit. Verify that a swap or stow retains ownership, protected removal requests fail, and a scripted overworld grant cannot duplicate the item.
+4. Reuse the finder camera and capture bridge. Verify visor-only photos, drone follow and Recall without a visor, and piloting with both equipped. Prove that a seated player can launch, align a shot, hold it, return to their selected play view, then review and send. Check input focus on keyboard, touch and gamepad. Verify movement and look while taking photos, crop alignment at each zoom setting, tint changes when switching visors, and clean output with identical colours for the same scene and crop across both visors. Record the actual hardware and browser coverage. Keep deployment separate.
+5. Test normal follow through a doorway and around furniture, a blocked follow point and safe recovery, no clear recovery position, room travel, floor and ceiling clearance, radius edge, Recall during Hold, and an invalid piloted pose. Verify that two clients see the piloting pose and that the avatar stays seated or grounded throughout flight. Confirm that sudden recovery exits the feed before moving the drone and that the Drone HUD and tint stay out of captures.
