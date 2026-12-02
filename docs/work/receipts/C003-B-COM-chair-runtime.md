@@ -56,3 +56,7 @@ James reported moving the chair in the hosted preview. A read-only consistent SQ
 | 2 | caf3fe15-8ab6-4825-b5ca-af22faa863c1 | 2026-12-02T09:20:09.635Z | 1 → 2 | [0.560608863830566,0,3.37985563278198] |
 
 C003-B hosted human chair acceptance Verified. Initial baseline was revision 0, position [1.9,0,1.7]. Both preview and existing Commons services remained active. Device/input method not independently established; broader mobile input, unaudited mutation families, production activation, checkpoint and undo remain separate. No live milestone awarded.
+
+## Preview lifecycle — 2026-12-02 13:56 UTC
+
+C003-B human testing is complete; this older hosted build is no longer needed for the next offline implementation contracts. With no established connections on preview port 43121, the temporary commons-preview.service was stopped as requested. Verified inactive and already disabled; production commons.service remains active. The isolated database, two recorded events, release directory and authenticated gateway configuration are retained for later use. No data deletion or live changes.
