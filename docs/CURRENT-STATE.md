@@ -60,4 +60,8 @@ Verified after independent review. The local authenticated review runtime audits
 
 ## C003-E review workspace — 2 December 2026
 
-In Progress pending independent review. Opted-in authenticated review startup now validates known SQLite schema shapes and records the coverage boundary and actual schema, seed and founder-binding changes with a dedicated system actor. The [C003-E receipt](work/receipts/C003-E-COM-system-audit.md) records the offline suite, the disposable pre/post migration checks and the remaining detection limits. The run used local Node HTTP and WebSocket clients. Browser, physical phone and controller coverage for this increment are Unknown. Production migration requires separate approval and C004 checkpoint tooling.
+Verified after independent review. Opted-in authenticated review startup now validates known SQLite schema shapes and records the coverage boundary and actual schema, seed and founder-binding changes with a dedicated system actor. The [C003-E receipt](work/receipts/C003-E-COM-system-audit.md) records the offline suite, the disposable pre/post migration checks and the remaining detection limits. The run used local Node HTTP and WebSocket clients. Browser, physical phone and controller coverage for this increment are Unknown. Production migration requires separate approval and C004 checkpoint tooling.
+
+## C004 review workspace — 2 December 2026
+
+In Progress pending independent review of implementation `3e134a1`. The offline suite passed 32 tests, including both archived upgrade rehearsals. An audited synthetic WAL-backed world recovered to two separate directories, and an isolated working copy appended a chair action after the archived watermark. The room and asset manifest is partial, both destinations share a filesystem, and no Godot build, browser or physical device was exercised. [C004 receipt](work/receipts/C004-COM-checkpoints.md) · [Operator guide](work/C004-operator.md)
