@@ -49,8 +49,9 @@ const readChair = db.prepare('SELECT x, z, revision FROM chair WHERE id = 1');
 const previewChair = previewConfig && auditedChair(db, previewConfig, readChair);
 let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
-const profiles = characters(db);
+const profiles = characters(db, previewChair?.log, previewConfig);
 const active = new Map();
+let shuttingDown = false;
 function publicCharacter(profile) {
   return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette };
 }
@@ -191,21 +192,21 @@ const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
 sockets.on('connection', (socket, account) => {
   const proxySignedIn = Boolean(account);
-  let character;
+  let character, owner;
   let previewActor;
   let lastPose, poseSaved = 0;
   function savePose() {
     if (!character || !lastPose || active.get(character.id)?.socket !== socket) return;
     try {
-      profiles.save(character.id, lastPose);
+      profiles.save(character.id, lastPose, owner, previewActor);
       poseSaved = Date.now();
       lastPose = null;
     } catch (error) {
-      console.error('Character pose save failed:', error.message);
+      console.error('Character pose save failed:', previewChair ? error.code : error.message);
     }
   }
   function depart(player) {
-    savePose();
+    if (!previewChair || !shuttingDown) savePose();
     if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
     players.delete(socket);
     if (captureToken) captureSessions.delete(captureToken);
@@ -247,7 +248,7 @@ sockets.on('connection', (socket, account) => {
       if (message.type !== 'join' || (!proxySignedIn && !sameSecret(message.token))) {
         return socket.close(1008, 'Invalid room key');
       }
-      const owner = ownerKey(account, message.playerKey);
+      owner = ownerKey(account, message.playerKey);
       const outfit = message.model === undefined && message.palette === undefined ? null : appearance(message.model, message.palette);
       if ((message.model !== undefined || message.palette !== undefined) && !outfit) {
         return socket.close(1008, 'Choose a valid avatar and colour palette');
@@ -258,7 +259,7 @@ sockets.on('connection', (socket, account) => {
       if (!name || /[\u0000-\u001f\u007f]/.test(name)) return socket.close(1008, 'Enter a display name');
       const previous = existing && active.get(existing.id);
       if (players.size >= 12 && !previous) return socket.close(1008, 'The hall is full');
-      if (previous) {
+      if (previous && !previewChair) {
         previous.depart();
         previous.socket.close(4001, 'Character continued in another session.');
         existing = profiles.find(owner);
@@ -266,10 +267,15 @@ sockets.on('connection', (socket, account) => {
       clearTimeout(loginDeadline);
       try {
         if (previewChair) previewActor = previewChair.actorFor(account);
-        character = owner ? profiles.open(owner, existing, name, outfit) : undefined;
+        character = owner ? profiles.open(owner, existing, name, outfit, previewActor) : undefined;
       } catch (error) {
-        console.error('Character could not be opened:', error.message);
+        console.error('Character could not be opened:', previewChair ? error.code : error.message);
         return socket.close(1011, 'Could not open your character.');
+      }
+      if (previous && previewChair) {
+        previous.depart();
+        previous.socket.close(4001, 'Character continued in another session.');
+        character = profiles.find(owner);
       }
       const spawnX = players.size % 2 ? 1.1 : -1.1;
       const joined = { id: randomUUID(), name, ...safePose(character, spawnX), seated: false };
@@ -335,7 +341,7 @@ sockets.on('connection', (socket, account) => {
       chair.occupant = null;
       player.z = Math.min(7, chair.z + 0.8);
       player.seated = false;
-      lastPose = { x: player.x, z: player.z, yaw: player.yaw };
+      if (!previewChair) lastPose = { x: player.x, z: player.z, yaw: player.yaw };
       publish({ type: 'player', player: presence(player) });
       publish({ type: 'chair', chair });
     } else if (message.type === 'chat' && typeof message.text === 'string') {
@@ -371,6 +377,7 @@ const port = Number(process.env.COMMONS_PORT ?? 43120);
 http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
 
 function shutdown() {
+  shuttingDown = true;
   for (const session of active.values()) session.savePose();
   for (const socket of sockets.clients) socket.terminate();
   http.close(() => db.close());

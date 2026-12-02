@@ -48,6 +48,7 @@ export function auditedChair(db, config, readChair) {
   const { worldId, roomId, roomRevision, placementId } = config;
 
   return {
+    log,
     target: { roomId, roomRevision, placementId },
     actorFor(account) {
       if (typeof account !== 'string' || !account.trim()) throw new Error('Missing proxy account');

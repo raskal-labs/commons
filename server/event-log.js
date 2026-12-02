@@ -4,6 +4,21 @@ import { validateId, validatePlacementIntent, validateTransform } from './contra
 const MAX_BATCH = 32;
 const MAX_PAGE = 100;
 
+const fingerprintFor = value => createHash('sha256').update(JSON.stringify([1, value])).digest('hex');
+
+function outfitOf({ model, palette }) {
+  validateId('asset', model);
+  if (!Number.isSafeInteger(palette)) throw new TypeError('Invalid character palette');
+  return { model, palette };
+}
+
+function poseOf({ x, z, yaw }, persisted = false) {
+  if (![x, z, yaw].every(value => Number.isFinite(value) || (persisted && value === null))) {
+    throw new TypeError('Invalid character pose');
+  }
+  return { x, z, yaw };
+}
+
 function copyTransform(transform) {
   validateTransform(transform);
   const { position, rotationRadians, scale } = transform;
@@ -72,7 +87,45 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
     (event_id, world_id, environment_id, stream_id, stream_seq, actor_kind, actor_id, type,
      schema_version, class, visibility, occurred_at, recorded_at, transaction_id, correlation_id,
      request_id, fingerprint, ordinal, payload)
-    VALUES (?, ?, ?, ?, ?, ?, ?, 'placement.updated', 1, 'mutation', 'internal', ?, ?, ?, ?, ?, ?, ?, ?)`);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'mutation', 'internal', ?, ?, ?, ?, ?, ?, ?, ?)`);
+
+  function transact(operation) {
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      const value = operation();
+      db.exec('COMMIT');
+      return value;
+    } catch (error) {
+      // A SQLite ROLLBACK conflict may already have ended the transaction.
+      if (db.isTransaction) db.exec('ROLLBACK');
+      throw error;
+    }
+  }
+
+  function writer(actorKind, actorId, requestId, correlationId, fingerprint, count) {
+    const transactionId = randomUUID();
+    let seq = watermark.get(...scope).seq;
+    if (!Number.isSafeInteger(seq + count)) throw new RangeError('Audit sequence exhausted');
+    return (type, ordinal, payload, writeState) => {
+      const encoded = JSON.stringify(payload);
+      const occurredAt = new Date().toISOString();
+      if (writeState() !== 1) reject('state_write_failed');
+      insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, type, occurredAt, new Date().toISOString(),
+        transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
+      return encoded;
+    };
+  }
+
+  function characterScope({ actorId, roomId, roomRevision }) {
+    validateId('actor', actorId);
+    return { roomId: validateId('room', roomId), roomRevision: validateId('session', roomRevision) };
+  }
+
+  function writeCharacter(actorId, type, payload, writeState) {
+    const operationId = randomUUID();
+    const append = writer('participant', actorId, operationId, operationId, fingerprintFor(payload), 1);
+    append(type, 0, payload, writeState);
+  }
 
   // The command result can be projected separately from private audit rows.
   const result = ({ roomId, roomRevision, placementId, after: { revision, transform } }) =>
@@ -104,41 +157,70 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       if (new Set(changes.map(change => change.placementId)).size !== changes.length) {
         throw new TypeError('Duplicate placement in batch');
       }
-      const fingerprint = createHash('sha256').update(JSON.stringify([1, changes])).digest('hex');
-
-      db.exec('BEGIN IMMEDIATE');
-      try {
+      const fingerprint = fingerprintFor(changes);
+      return transact(() => {
         const prior = request.get(worldId, environmentId, actorKind, actorId, requestId);
-        let results;
         if (prior) {
           if (prior.fingerprint !== fingerprint) reject('idempotency_conflict');
-          results = transaction.all(prior.transaction_id).map(row => result(JSON.parse(row.payload)));
-        } else {
-          const transactionId = randomUUID();
-          let seq = watermark.get(...scope).seq;
-          if (!Number.isSafeInteger(seq + changes.length)) throw new RangeError('Audit sequence exhausted');
-          results = changes.map((change, ordinal) => {
-            const { roomId, roomRevision, placementId, expectedRevision, transform } = change;
-            const current = readState(change);
-            if (current?.revision !== expectedRevision || current.roomRevision !== roomRevision) reject('stale_revision');
-            const before = { revision: expectedRevision, transform: copyTransform(current.transform) };
-            const after = { revision: expectedRevision + 1, transform };
-            const payload = { roomId, roomRevision, placementId, before, after };
-            const encoded = JSON.stringify(payload);
-            const occurredAt = new Date().toISOString();
-            if (writeState(change, after) !== 1) reject('state_write_failed');
-            insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, occurredAt, new Date().toISOString(),
-              transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
-            return result(JSON.parse(encoded));
-          });
+          return transaction.all(prior.transaction_id).map(row => result(JSON.parse(row.payload)));
         }
-        db.exec('COMMIT');
-        return results;
-      } catch (error) {
-        // A SQLite ROLLBACK conflict may already have ended the transaction.
-        if (db.isTransaction) db.exec('ROLLBACK');
-        throw error;
-      }
+
+        const append = writer(actorKind, actorId, requestId, correlationId, fingerprint, changes.length);
+        return changes.map((change, ordinal) => {
+          const { roomId, roomRevision, placementId, expectedRevision, transform } = change;
+          const current = readState(change);
+          if (current?.revision !== expectedRevision || current.roomRevision !== roomRevision) reject('stale_revision');
+          const before = { revision: expectedRevision, transform: copyTransform(current.transform) };
+          const after = { revision: expectedRevision + 1, transform };
+          const payload = { roomId, roomRevision, placementId, before, after };
+          const encoded = append('placement.updated', ordinal, payload, () => writeState(change, after));
+          return result(JSON.parse(encoded));
+        });
+      });
+    },
+
+    commitCharacterProfile(context, { id, name, outfit, defaultOutfit }, { readState, createState, editState }) {
+      const room = characterScope(context);
+      return transact(() => {
+        const current = readState();
+        const characterId = validateId('character', current?.id ?? id);
+        const after = outfitOf(outfit ?? current ?? defaultOutfit);
+        const target = { ...room, characterId };
+        if (!current) {
+          writeCharacter(context.actorId, 'character.created', { ...target, appearance: after },
+            () => createState(characterId, name, after));
+          return readState();
+        }
+
+        const before = outfitOf(current);
+        const changedFields = [];
+        if (current.name !== name) changedFields.push('name');
+        if (before.model !== after.model) changedFields.push('model');
+        if (before.palette !== after.palette) changedFields.push('palette');
+        if (!changedFields.length) return current;
+
+        const payload = { ...target, changedFields };
+        if (before.model !== after.model || before.palette !== after.palette) {
+          payload.appearance = { before, after };
+        }
+        writeCharacter(context.actorId, 'character.updated', payload,
+          () => editState(characterId, name, after));
+        return readState();
+      });
+    },
+
+    commitCharacterPose(context, characterId, pose, { readState, writeState }) {
+      const room = characterScope(context);
+      validateId('character', characterId);
+      const after = poseOf(pose);
+      return transact(() => {
+        const current = readState();
+        if (!current || current.id !== characterId) reject('state_write_failed');
+        const before = poseOf(current, true);
+        if (before.x === after.x && before.z === after.z && before.yaw === after.yaw) return;
+        writeCharacter(context.actorId, 'character.pose_saved', { ...room, characterId, before, after },
+          () => writeState(after));
+      });
     },
   };
 }

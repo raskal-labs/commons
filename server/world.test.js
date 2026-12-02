@@ -7,12 +7,14 @@ import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket } from 'ws';
+import { characters, ownerKey } from './characters.js';
+import { auditedChair, previewChairConfig } from './preview-chair.js';
 
 const token = 'local-test-room-key-2026';
 
-async function start(db, extraEnv = {}) {
+async function start(db, extraEnv = {}, root = '.') {
   const env = { ...process.env, COMMONS_DB: db, COMMONS_PORT: '0', COMMONS_TOKEN: token, ...extraEnv };
-  const child = spawn(process.execPath, [resolve('server/index.js')], { env });
+  const child = spawn(process.execPath, [resolve(root, 'server/index.js')], { env });
   child.stderr.pipe(process.stderr);
   const [buffer] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(5000) });
   const port = /:(\d+)/.exec(buffer.toString())[1];
@@ -26,13 +28,13 @@ async function stop({ child }) {
   assert.equal(code, 0);
 }
 
-async function connect(url, name, roomKey = token, options = {}) {
+async function connect(url, name, roomKey = token, options = {}, fields = {}) {
   const socket = new WebSocket(url, options);
   const messages = [];
   socket.on('message', bytes => messages.push(JSON.parse(bytes.toString())));
   await once(socket, 'open', { signal: AbortSignal.timeout(3000) });
   const send = message => socket.send(JSON.stringify(message));
-  send({ type: 'join', name, token: roomKey });
+  send({ type: 'join', name, token: roomKey, ...fields });
   return { socket, send, messages };
 }
 
@@ -316,15 +318,16 @@ async function previewFixture(t) {
   db.exec(`CREATE TABLE chair (id INTEGER PRIMARY KEY CHECK (id = 1),
     x REAL NOT NULL, z REAL NOT NULL, revision INTEGER NOT NULL);
     INSERT INTO chair VALUES (1, -3, 4, 4);`);
-  const restart = async () => {
-    if (service) await stop(service);
-    service = await start(path, previewEnv);
+  const restart = async (root, env = {}) => {
+    if (service?.child.exitCode === null) await stop(service);
+    service = await start(path, { ...previewEnv, ...env }, root);
     return service;
   };
   return {
-    db, restart,
+    db, path, restart,
     state: () => ({ ...db.prepare('SELECT x, z, revision FROM chair').get() }),
     events: () => db.prepare('SELECT * FROM audit_events ORDER BY stream_seq').all(),
+    chairEvents: () => db.prepare("SELECT * FROM audit_events WHERE type = 'placement.updated' ORDER BY stream_seq").all(),
   };
 }
 
@@ -365,8 +368,8 @@ test('authenticated preview publishes a committed chair and privately acknowledg
       type: 'chair', chair: { x: 3, z: 4, revision: 5, occupant: null },
     });
   }
-  const [event] = fixture.events();
-  assert.equal(fixture.events().length, 1);
+  const [event] = fixture.chairEvents();
+  assert.equal(fixture.chairEvents().length, 1);
   assert.equal(event.actor_id, fixture.db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?')
     .get('private-first-account').actor_id);
   assert.match(event.actor_id, /^[a-f0-9-]{36}$/);
@@ -381,10 +384,10 @@ test('authenticated preview publishes a committed chair and privately acknowledg
   first.send(previewMove);
   assert.equal((await msg(first, 'chairAck')).status, 'replayed');
   await assertNoChairBroadcast(first, second);
-  assert.equal(fixture.events().length, 1);
+  assert.equal(fixture.chairEvents().length, 1);
   second.send({ ...previewMove, revision: 5, x: -4 });
   assert.equal((await msg(second, 'chairAck')).status, 'committed');
-  assert.equal(fixture.events().length, 2);
+  assert.equal(fixture.chairEvents().length, 2);
 
   const resumed = await previewPeers(await fixture.restart());
   assert.deepEqual(resumed.welcome.chair, { x: -4, z: 4, revision: 6, occupant: null });
@@ -396,7 +399,7 @@ test('authenticated preview publishes a committed chair and privately acknowledg
   assert.equal((await msg(resumed.first, 'chairAck')).status, 'idempotency_conflict');
   await assertNoChairBroadcast(resumed.first, resumed.second);
   assert.deepEqual(fixture.state(), { x: -4, z: 4, revision: 6 });
-  assert.equal(fixture.events().length, 2);
+  assert.equal(fixture.chairEvents().length, 2);
 });
 
 test('preview rejects invalid actions and rolls back chair state when event insertion fails', async t => {
@@ -432,12 +435,265 @@ test('preview rejects invalid actions and rolls back chair state when event inse
   first.send(previewMove);
   assert.equal((await msg(first, 'chairAck')).status, 'save_failed');
   await assertNoChairBroadcast(first, second);
-  assert.equal(fixture.events().length, 0);
+  assert.equal(fixture.chairEvents().length, 0);
   assert.deepEqual(fixture.state(), { x: -3, z: 4, revision: 4 });
 
   fixture.db.exec('DROP TRIGGER test_audit_failure');
   first.send(previewMove);
   assert.equal((await msg(first, 'chairAck')).status, 'committed');
   assert.equal((await msg(second, 'chair')).chair.revision, 5);
+  assert.equal(fixture.chairEvents().length, 1);
+});
+
+const auditSubject = 'synthetic-audit-subject';
+const peerSubject = 'synthetic-peer-subject';
+const playerKey = 'e'.repeat(64);
+const joinPreview = (service, name, fields, subject = auditSubject) =>
+  connect(service.url, name, token, previewOptions(subject), { playerKey, ...fields });
+const savedCharacter = ({ db }) =>
+  db.prepare('SELECT * FROM characters WHERE owner = ?').get('account:' + auditSubject);
+
+async function movePlayer(client, pose) {
+  client.send({ type: 'move', ...pose });
+  await waitFor(client, e => e.type === 'player' && e.player.x === pose.x &&
+    e.player.z === pose.z && e.player.yaw === pose.yaw);
+}
+
+async function leave(client, peer, self) {
+  client.socket.close();
+  await waitFor(peer, e => e.type === 'left' && e.id === self.id);
+}
+
+test('preview audits actual character edits and pose checkpoints in the chair stream', async t => {
+  const fixture = await previewFixture(t);
+  const service = await fixture.restart();
+  const peer = await joinPreview(service, 'Synthetic peer', {}, peerSubject);
+  await msg(peer, 'welcome');
+  const first = await joinPreview(service, 'Initial synthetic name',
+    { model: 'flight-pilot', palette: 2, actorId: 'forged-actor', requestId: 'forged-request' });
+  const { self, captureToken } = await msg(first, 'welcome');
+  assert.equal(captureToken, undefined);
+  const observed = await waitFor(peer, e => e.type === 'player' && e.player.id === self.id);
+  assert.deepEqual(Object.keys(observed.player).sort(), ['id', 'model', 'name', 'palette', 'seated', 'x', 'yaw', 'z']);
+  const actor = fixture.db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?').get(auditSubject).actor_id;
+  const target = { roomId: 'hall', roomRevision: 'layout-1', characterId: self.characterId };
+  assert.deepEqual(JSON.parse(fixture.events()[1].payload), {
+    ...target, appearance: { model: 'flight-pilot', palette: 2 },
+  });
+  first.send(previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'committed');
+
+  // Seat-only activity leaves the durable pose untouched.
+  first.send({ type: 'sit' });
+  await waitFor(peer, e => e.type === 'chair' && e.chair.occupant === self.id);
+  first.send({ type: 'stand' });
+  await waitFor(peer, e => e.type === 'chair' && e.chair.occupant === null);
+  await leave(first, peer, self);
+  assert.equal(fixture.events().length, 3);
+  assert.equal(savedCharacter(fixture).x, null);
+
+  const renamed = await joinPreview(service, 'Updated synthetic name');
+  const renamedSelf = (await msg(renamed, 'welcome')).self;
+  assert.equal(renamedSelf.characterId, self.characterId);
+  assert.equal(savedCharacter(fixture).name, 'Updated synthetic name');
+  assert.deepEqual(JSON.parse(fixture.events()[3].payload), { ...target, changedFields: ['name'] });
+
+  const edited = await joinPreview(service, '', { model: 'bridge-officer', palette: 3 });
+  const editedSelf = (await msg(edited, 'welcome')).self;
+  assert.deepEqual(JSON.parse(fixture.events()[4].payload), {
+    ...target, changedFields: ['model', 'palette'],
+    appearance: { before: { model: 'flight-pilot', palette: 2 }, after: { model: 'bridge-officer', palette: 3 } },
+  });
+  const departure = { x: -4, z: 5, yaw: 1.5 };
+  await movePlayer(edited, departure);
+  assert.equal(savedCharacter(fixture).x, null);
+  await leave(edited, peer, editedSelf);
+  assert.deepEqual(JSON.parse(fixture.events()[5].payload), {
+    ...target, before: { x: null, z: null, yaw: null }, after: departure,
+  });
+
+  const restarted = await fixture.restart();
+  const same = await joinPreview(restarted, 'Updated synthetic name', { model: 'bridge-officer', palette: 3 });
+  const resumed = (await msg(same, 'welcome')).self;
+  assert.equal(resumed.characterId, self.characterId);
+  assert.deepEqual({ x: resumed.x, z: resumed.z, yaw: resumed.yaw }, departure);
+  await movePlayer(same, departure);
+  await stop(restarted);
+  const events = fixture.events();
+  assert.deepEqual(events.map(e => [e.stream_seq, e.type]), [
+    [1, 'character.created'], [2, 'character.created'], [3, 'placement.updated'],
+    [4, 'character.updated'], [5, 'character.updated'], [6, 'character.pose_saved'],
+  ]);
+  for (const event of events.slice(1)) {
+    assert.equal(event.actor_id, actor);
+    assert.equal(event.actor_kind, 'participant');
+    assert.equal(event.visibility, 'internal');
+    assert.equal(event.class, 'mutation');
+    assert.equal(event.schema_version, 1);
+    assert.equal(event.occurred_at, new Date(event.occurred_at).toISOString());
+    assert.equal(event.recorded_at, new Date(event.recorded_at).toISOString());
+    assert.match(event.transaction_id, /^[a-f0-9-]{36}$/);
+    if (event.type !== 'placement.updated') {
+      assert.match(event.request_id, /^[a-f0-9-]{36}$/);
+      assert.equal(event.correlation_id, event.request_id);
+    }
+  }
+  assert.equal(new Set(events.map(e => e.request_id)).size, events.length);
+  for (const value of [JSON.stringify(events), JSON.stringify([observed, ...peer.messages])]) {
+    assert.doesNotMatch(value, /synthetic-(audit|peer)-subject|account:|forged-|captureToken/);
+    for (const secret of [playerKey, token, previewKey]) assert.equal(value.includes(secret), false);
+  }
+  assert.doesNotMatch(JSON.stringify([observed, ...peer.messages]), /characterId|actor_id|transaction_id|request_id|fingerprint/);
+  assert.doesNotMatch(JSON.stringify(events), /Initial synthetic name|Updated synthetic name|Synthetic peer/);
+});
+
+test('preview audit failures roll back character creation, name, appearance and departure pose', async t => {
+  const fixture = await previewFixture(t);
+  const service = await fixture.restart();
+  const peer = await joinPreview(service, 'Observer', {}, peerSubject);
+  await msg(peer, 'welcome');
+  const inject = () => fixture.db.exec(`CREATE TRIGGER test_character_failure BEFORE INSERT ON audit_events
+    WHEN NEW.type LIKE 'character.%' BEGIN SELECT RAISE(ABORT, 'Synthetic audit failure'); END;`);
+  const recover = () => fixture.db.exec('DROP TRIGGER test_character_failure');
+  const rejectedJoin = async (name, fields) => {
+    const client = await joinPreview(service, name, fields);
+    assert.equal((await once(client.socket, 'close', { signal: AbortSignal.timeout(3000) }))[0], 1011);
+    assert.deepEqual(client.messages, []);
+  };
+
+  inject();
+  await rejectedJoin('Rejected synthetic creation');
+  assert.equal(savedCharacter(fixture), undefined);
   assert.equal(fixture.events().length, 1);
+  recover();
+
+  const first = await joinPreview(service, 'Unchanged original', { model: 'court-visitor', palette: 0 });
+  const { self } = await msg(first, 'welcome');
+  await waitFor(peer, e => e.type === 'player' && e.player.id === self.id);
+  const before = savedCharacter(fixture);
+  const eventsBefore = fixture.events();
+  inject();
+  await rejectedJoin('Rejected synthetic rename');
+  await rejectedJoin('', { model: 'flight-pilot', palette: 3 });
+  assert.deepEqual(savedCharacter(fixture), before);
+  assert.equal(first.socket.readyState, WebSocket.OPEN);
+
+  await movePlayer(first, { x: -5, z: 4, yaw: 1 });
+  await leave(first, peer, self);
+  assert.deepEqual(savedCharacter(fixture), before);
+  assert.deepEqual(fixture.events(), eventsBefore);
+  assert.equal(peer.messages.some(e => e.type === 'player' && e.player.id !== self.id &&
+    e.player.name !== 'Observer'), false);
+
+  recover();
+  const retry = await joinPreview(service, 'Accepted synthetic rename', { model: 'flight-pilot', palette: 3 });
+  const resumed = (await msg(retry, 'welcome')).self;
+  assert.equal(resumed.characterId, self.characterId);
+  assert.equal(savedCharacter(fixture).name, 'Accepted synthetic rename');
+  assert.equal(savedCharacter(fixture).model, 'flight-pilot');
+  assert.deepEqual(JSON.parse(fixture.events().at(-1).payload).changedFields, ['name', 'model', 'palette']);
+  const lastPose = { x: -5, z: 4, yaw: 1 };
+  await movePlayer(retry, lastPose);
+  await stop(service);
+  assert.deepEqual(JSON.parse(fixture.events().at(-1).payload).after, lastPose);
+});
+
+test('preview checkpoints motion at the existing periodic cadence and suppresses identical saves', async t => {
+  const fixture = await previewFixture(t);
+  const service = await fixture.restart();
+  const first = await joinPreview(service, 'Periodic synthetic participant');
+  await msg(first, 'welcome');
+  t.after(() => first.socket.terminate());
+  const inject = () => fixture.db.exec(`CREATE TRIGGER test_pose_failure BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'character.pose_saved' BEGIN SELECT RAISE(ABORT, 'Synthetic pose failure'); END;`);
+  inject();
+  await new Promise(resolve => setTimeout(resolve, 10100));
+  await movePlayer(first, { x: -3, z: 5, yaw: 0.5 });
+  assert.equal(savedCharacter(fixture).x, null);
+  assert.equal(fixture.events().length, 1);
+
+  fixture.db.exec('DROP TRIGGER test_pose_failure');
+  const pose = { x: -4, z: 5, yaw: 0.5 };
+  await movePlayer(first, pose);
+  assert.deepEqual(JSON.parse(fixture.events().at(-1).payload).after, pose);
+  assert.equal(savedCharacter(fixture).x, pose.x);
+  const events = fixture.events();
+  await movePlayer(first, pose);
+  await stop(service);
+  assert.deepEqual(fixture.events(), events);
+
+  const restarted = await fixture.restart();
+  const resumed = await joinPreview(restarted, '');
+  await msg(resumed, 'welcome');
+  inject();
+  await movePlayer(resumed, { x: -5, z: 5, yaw: 0.5 });
+  await stop(restarted);
+  assert.equal(savedCharacter(fixture).x, pose.x);
+  assert.deepEqual(fixture.events(), events);
+});
+
+test('upgrade retains C003-B audit rows, scope, actor, character and chair state', async t => {
+  const fixture = await previewFixture(t);
+  const pose = { x: -5, z: 5, yaw: 0.75 };
+  const name = 'Preexisting synthetic character';
+  const baseline = process.env.COMMONS_TEST_C003_B_ROOT;
+  if (baseline) {
+    const priorService = await fixture.restart(baseline);
+    const prior = await joinPreview(priorService, name, { model: 'flight-pilot', palette: 2 });
+    await msg(prior, 'welcome');
+    prior.send(previewMove);
+    assert.equal((await msg(prior, 'chairAck')).status, 'committed');
+    await movePlayer(prior, pose);
+    await stop(priorService);
+  } else {
+    // Use the unchanged C003-B chair path and legacy profile writers to build the prior state.
+    const config = previewChairConfig({ ...previewEnv, COMMONS_DB: fixture.path }, true);
+    const chair = auditedChair(fixture.db, config, fixture.db.prepare('SELECT x, z, revision FROM chair'));
+    const owner = ownerKey(auditSubject);
+    const profiles = characters(fixture.db);
+    const { id } = profiles.open(owner, undefined, name, { model: 'flight-pilot', palette: 2 });
+    profiles.save(id, pose);
+    assert.equal(chair.place(previewMove, chair.actorFor(auditSubject), null).ack.status, 'committed');
+  }
+  const priorEvents = fixture.events();
+  assert.deepEqual(priorEvents.map(e => e.type), ['placement.updated']);
+  const before = savedCharacter(fixture);
+  const readScope = fixture.db.prepare('SELECT config FROM preview_chair_scope WHERE id = 1');
+  const scopeBefore = readScope.get().config;
+  const readBindings = fixture.db.prepare('SELECT * FROM provisional_players ORDER BY id');
+  const bindingsBefore = readBindings.all();
+  const auditSchema = fixture.db.prepare("SELECT sql FROM sqlite_master WHERE tbl_name = 'audit_events' ORDER BY name");
+  const schemaBefore = auditSchema.all();
+  const service = await fixture.restart();
+  const client = await joinPreview(service, '');
+  const { self, chair } = await msg(client, 'welcome');
+  assert.equal(self.characterId, before.id);
+  assert.equal(self.name, name);
+  assert.deepEqual({ x: self.x, z: self.z, yaw: self.yaw }, pose);
+  assert.deepEqual(chair, { x: 3, z: 4, revision: 5, occupant: null });
+  assert.deepEqual(savedCharacter(fixture), before);
+  assert.deepEqual(fixture.events(), priorEvents);
+  assert.equal(readScope.get().config, scopeBefore);
+  assert.deepEqual(readBindings.all(), bindingsBefore);
+  assert.deepEqual(auditSchema.all(), schemaBefore);
+  client.send(previewMove);
+  assert.equal((await msg(client, 'chairAck')).status, 'replayed');
+  const edited = await joinPreview(service, '', { model: 'bridge-officer', palette: 1 });
+  assert.equal((await msg(edited, 'welcome')).self.characterId, before.id);
+  const [prior, next] = fixture.events();
+  assert.deepEqual(prior, priorEvents[0]);
+  assert.equal(next.actor_id, prior.actor_id);
+  assert.equal(next.stream_seq, prior.stream_seq + 1);
+  assert.equal(next.type, 'character.updated');
+  assert.equal(fixture.db.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+
+  const legacy = await fixture.restart(undefined, { COMMONS_AUDITED_CHAIR_PREVIEW: '0' });
+  const off = await joinPreview(legacy, 'Legacy synthetic rename');
+  assert.equal((await msg(off, 'welcome')).self.characterId, before.id);
+  const legacyPose = { x: -6, z: 5, yaw: 0.8 };
+  await movePlayer(off, legacyPose);
+  await stop(legacy);
+  assert.equal(savedCharacter(fixture).name, 'Legacy synthetic rename');
+  assert.equal(savedCharacter(fixture).x, legacyPose.x);
+  assert.deepEqual(fixture.events(), [prior, next]);
 });

@@ -47,3 +47,8 @@ JS
 ```
 
 The first run may show a chair row with empty event fields. Compare the two runs for a one-step stream sequence increase, counting the empty sequence as zero. The new event's `payload.before.revision` should equal the first stored revision. Its `payload.after.revision` and `payload.after.transform.position` should match the second stored revision and `[stored_x, 0, stored_z]`. Keep the raw output private. Record the event ID, revision comparison, build, device and input method in the review result.
+
+
+## C003-C isolated upgrade
+
+C003-C uses the same settings and review database scope. Existing audit rows, actor IDs, character UUIDs and hall-local pose survive reopening with the same scope. No schema migration or history backfill is required for this slice. Keep the database and audit rows private. Founder seeding and configured bindings remain unaudited startup operations. See the [event spec](../EVENT-LOGGING.md#c003-c-character-and-pose-events) for activation scope and failure behavior.

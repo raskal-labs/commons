@@ -19,7 +19,7 @@ export function appearance(model, palette) {
   return { model, palette };
 }
 
-export function characters(db) {
+export function characters(db, log, room) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS characters (
       id TEXT PRIMARY KEY, owner TEXT NOT NULL, slot INTEGER NOT NULL,
@@ -60,9 +60,18 @@ export function characters(db) {
     db.exec('ROLLBACK');
     throw error;
   }
+  const defaultOutfit = id => ({ model: catalog.defaultModel, palette: parseInt(id.slice(0, 2), 16) % 6 });
   return {
     find: owner => owner ? find.get(owner) : undefined,
-    open(owner, existing, name, outfit) {
+    open(owner, existing, name, outfit, actorId) {
+      if (log) {
+        const id = existing?.id ?? randomUUID();
+        return log.commitCharacterProfile({ ...room, actorId }, { id, name, outfit, defaultOutfit: defaultOutfit(id) }, {
+          readState: () => find.get(owner),
+          createState: (id, name, { model, palette }) => create.run(id, owner, name, model, palette).changes,
+          editState: (id, name, { model, palette }) => edit.run(name, model, palette, id).changes,
+        });
+      }
       if (existing) {
         const { model, palette } = outfit ?? existing;
         if (name !== existing.name || model !== existing.model || palette !== existing.palette) {
@@ -70,13 +79,20 @@ export function characters(db) {
         }
       } else {
         const id = randomUUID();
-        const { model, palette } = outfit ?? { model: catalog.defaultModel, palette: parseInt(id.slice(0, 2), 16) % 6 };
+        const { model, palette } = outfit ?? defaultOutfit(id);
         create.run(id, owner, name, model, palette);
       }
       return find.get(owner);
     },
-    save(id, {x, z, yaw}) {
-      updatePose.run(x, z, yaw, id);
+    save(id, pose, owner, actorId) {
+      const writeState = ({ x, z, yaw }) => updatePose.run(x, z, yaw, id).changes;
+      if (log) {
+        log.commitCharacterPose({ ...room, actorId }, id, pose, {
+          readState: () => find.get(owner), writeState,
+        });
+      } else {
+        writeState(pose);
+      }
     },
   };
 }

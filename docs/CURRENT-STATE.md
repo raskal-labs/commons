@@ -41,8 +41,13 @@ Verified for standalone foundation: [portable world contract v001](WORLD-CONTRAC
 
 ## C003 review workspace — 2 December 2026
 
-Verified for C003 increment A; runtime integration remains In Progress. The internal SQLite audit adapter and disposable placement fixture exercise atomic state/event writes, request replay and protected stream reads. See the [C003 receipt](work/receipts/C003-COM-event-core.md) for the tested revision, environment and remaining coverage. The legacy server has no adapter call site.
+Verified for C003 increment A; runtime integration remains In Progress. The internal SQLite audit adapter and disposable placement fixture exercise atomic state/event writes, request replay and protected stream reads. See the [C003 receipt](work/receipts/C003-COM-event-core.md) for the tested revision, environment and remaining coverage. Increment A had no runtime call site.
 
 ## C003-B review workspace — 2 December 2026
 
-Verified in the scoped runner for authenticated preview chair placement on `6e9871f`. All 17 offline tests passed, and Godot 4.7.2 Web export and native headless startup exited 0. Independent hosted acceptance is In Progress. Browser play, physical phone and controller coverage are Unknown. See the [C003-B receipt](work/receipts/C003-B-COM-chair-runtime.md) for artifact location, hashes, preview configuration and verification limits.
+Verified in the scoped runner for authenticated preview chair placement on `6e9871f`. All 17 offline tests passed, and Godot 4.7.2 Web export and native headless startup exited 0. Independent hosted review and two human chair moves are Verified. Device and input method for those moves were not independently established. See the [C003-B receipt](work/receipts/C003-B-COM-chair-runtime.md) for artifact location, hashes, preview configuration and verification limits.
+
+
+## C003-C review workspace — 2 December 2026
+
+In Progress pending independent review. The isolated authenticated preview now audits participant creation, changed name/appearance fields and persisted room-local poses in the existing chair stream. The offline suite and synthetic C003-B upgrade rehearsal are recorded in the [C003-C receipt](work/receipts/C003-C-COM-character-audit.md). Startup seeds/bindings, general schema migration and checkpoint/restore, chat and capture writes remain separate. C003-C has no hosted activation or client build change. Browser, physical phone and controller coverage for this increment are Unknown.
