@@ -34,3 +34,7 @@ Evidence captured 1 December 2026. Status applies to the stated check, environme
 - Rehearse a consistent database and linked-capture restore. Record exactly which audit history begins at instrumentation and which prior events are evidenced by the ledger.
 - Locate Stephen’s authoring source, authenticate its next revision, capture exact original room viewpoints and settle the Founding Hall layout and stone-edit permissions together.
 - Read missing original chat transcripts and unsupported attachments. [Source coverage](SOURCES.md)
+
+## C002 review workspace — 2 December 2026
+
+Verified for standalone foundation: [portable world contract v001](WORLD-CONTRACTS.md), standalone validators and a partial fixture are prepared on base `1196676` in the existing isolated workspace. Five focused contract tests passed; the existing five server tests are Blocked by sandbox loopback `listen EPERM`. Godot 4.7.2 Web export and native headless startup exited 0; the export logged denied editor socket creation. No browser or physical device was exercised. Git staging is Blocked by read-only `.git`; implementation and receipt remain uncommitted. Independent host review subsequently passed all 10 tests; implementation and receipt committed. Original sandbox failures retained in receipt. See the [C002 receipt](work/receipts/C002-COM-contracts.md) for commands, hashes, limitations and the contract boundary. No active protocol, database, deployment or garden change.
