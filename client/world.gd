@@ -5,9 +5,17 @@ const BOUNDS := 7.0
 const SEATED_HEIGHT := 1.03
 
 @onready var camera: Camera3D = $Camera
-@onready var chair: Node3D = $Chair
+@onready var hall: Node3D = $HallRoom
+@onready var chair: Node3D = $HallRoom/Chair
+@onready var footprint: Node3D = $HallRoom/Footprint
 @onready var ui: CanvasLayer = $Interface
 @onready var avatars: Node3D = $Visitors
+
+const TEST_ROOM = preload("res://c006-a-test-room.tscn")
+var test_room: Node3D
+var room: Dictionary = {}
+var room_change_elapsed := 0.0
+var wait_for_keys_up := false
 
 const AVATAR = preload("res://avatar.gd")
 const AVATARS = preload("res://avatar_catalog.gd")
@@ -51,11 +59,12 @@ func _ready() -> void:
 		if placing:
 			_toggle_place()
 	)
+	ui.room_requested.connect(_request_room)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
 	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
 	ui.direction_changed.connect(func(key: String, pressed: bool) -> void: touch_keys[key] = pressed)
-	$Footprint.hide()
+	footprint.hide()
 	if OS.has_feature("web"):
 		_configure_web_display()
 		get_viewport().size_changed.connect(_configure_web_display)
@@ -123,6 +132,10 @@ func _connect_to_world(display_name: String, room_key: String, outfit: Dictionar
 	ui.set_connecting()
 
 func _send(data: Dictionary) -> void:
+	if room_change_elapsed > 0.0 and data.type != "changeRoom":
+		return
+	if not room.is_empty() and data.type != "join":
+		data.visit = room.visit
 	if peer.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		peer.send_text(JSON.stringify(data))
 
@@ -151,6 +164,11 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
+	if room_change_elapsed > 0.0:
+		room_change_elapsed += delta
+		if room_change_elapsed > 8.0:
+			_leave("Room change timed out. Join again to return to the Hall.")
+		return
 	var start := camera.position
 	_move(delta)
 	photos.step(delta)
@@ -169,11 +187,14 @@ func _leave(reason: String) -> void:
 	waiting_for_join = false
 	visitor_id = ""
 	key_to_send = ""
+	room = {}
+	room_change_elapsed = 0.0
+	_restore_hall()
 	occupant = ""
 	placing = false
 	dragging = false
 	touch_keys.clear()
-	$Footprint.hide()
+	footprint.hide()
 	for entry in visitors.values():
 		entry.node.queue_free()
 	visitors.clear()
@@ -181,18 +202,71 @@ func _leave(reason: String) -> void:
 	photos.leave_world()
 	ui.show_login(reason)
 
+func _request_room() -> void:
+	if room.is_empty() or room_change_elapsed > 0.0:
+		return
+	room_change_elapsed = 0.001
+	ui.show_room_loading()
+	_send({"type": "changeRoom", "roomId": room.exit.roomId, "roomRevision": room.exit.roomRevision})
+
+func _restore_hall() -> void:
+	if test_room != null:
+		remove_child(test_room)
+		test_room.queue_free()
+		test_room = null
+		add_child(hall)
+
+func _exit_tree() -> void:
+	if is_instance_valid(hall) and hall.get_parent() == null:
+		hall.free()
+
+func _apply_room(message: Dictionary) -> bool:
+	var next: Dictionary = message.get("room", {})
+	match next.get("scene", "res://hall-room.tscn"):
+		"res://hall-room.tscn":
+			_restore_hall()
+		"res://c006-a-test-room.tscn":
+			if test_room != null or next.get("roomId") != "c006-a-test-only" or next.get("roomRevision") != "layout-1":
+				_leave("The test room revision is unavailable.")
+				return false
+			test_room = TEST_ROOM.instantiate()
+			remove_child(hall)
+			add_child(test_room)
+		_:
+			_leave("This room scene is unavailable.")
+			return false
+	room = next
+	room_change_elapsed = 0.0
+	placing = false
+	dragging = false
+	occupant = ""
+	chair_request_id = ""
+	touch_keys.clear()
+	wait_for_keys_up = true
+	send_elapsed = 0.0
+	footprint.hide()
+	for entry in visitors.values():
+		avatars.remove_child(entry.node)
+		entry.node.queue_free()
+	visitors.clear()
+	chair_preview = message.get("chairPreview", {})
+	if message.chair is Dictionary:
+		_apply_chair(message.chair)
+	_set_camera(message.self)
+	for player in message.players:
+		_show_player(player)
+	ui.configure_room(room, test_room != null)
+	ui.show_world(message.chat)
+	_refresh_ui()
+	return true
+
 func _receive(message: Dictionary) -> void:
 	match message.get("type"):
 		"welcome":
 			visitor_id = message.self.id
 			waiting_for_join = false
-			chair_preview = message.get("chairPreview", {})
-			chair_request_id = ""
-			_apply_chair(message.chair)
-			_set_camera(message.self)
-			for player in message.players:
-				_show_player(player)
-			ui.show_world(message.chat)
+			if not _apply_room(message):
+				return
 			ui.setup_accent(message.get("profileAccent") == 1, message.self.get("accent"))
 			var model := str(message.self.get("model", "court-visitor"))
 			var palette := int(message.self.get("palette", 0))
@@ -201,8 +275,18 @@ func _receive(message: Dictionary) -> void:
 				ui.remember_character(str(message.self.name), model, palette)
 			view_hands.style(model, palette)
 			view_hands.show()
-			photos.enter_world(str(message.get("captureToken", "")), palette, model)
+			if room.is_empty():
+				photos.enter_world(str(message.get("captureToken", "")), palette, model)
 			_refresh_ui()
+		"roomChanged":
+			if room_change_elapsed > 0.0:
+				photos.leave_world()
+				_apply_room(message)
+		"roomChangeRejected":
+			if room_change_elapsed > 0.0:
+				room_change_elapsed = 0.0
+				ui.finish_room_loading()
+			ui.show_notice(message.reason)
 		"chair":
 			var was_seated := occupant == visitor_id
 			_apply_chair(message.chair)
@@ -255,7 +339,7 @@ func _apply_chair(state: Dictionary) -> void:
 	occupant = "" if state.occupant == null else str(state.occupant)
 	if not occupant.is_empty():
 		placing = false
-		$Footprint.hide()
+		footprint.hide()
 
 func _show_player(player: Dictionary) -> void:
 	var target := Vector3(player.x, 0, player.z)
@@ -278,14 +362,14 @@ func _refresh_ui() -> void:
 	ui.update_room(visitors.size() + 1, placing, occupant == visitor_id, not occupant.is_empty(), other_name)
 
 func _toggle_place() -> void:
-	if visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
+	if test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
 		return
 	placing = not placing
-	$Footprint.hide()
+	footprint.hide()
 	_refresh_ui()
 
 func _toggle_seat() -> void:
-	if visitor_id.is_empty():
+	if test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty():
 		return
 	if occupant == visitor_id:
 		_send({"type": "stand"})
@@ -301,7 +385,7 @@ func _floor_point(screen: Vector2) -> Variant:
 	return point
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visitor_id.is_empty() or ui.accent_is_open():
+	if visitor_id.is_empty() or room_change_elapsed > 0.0 or ui.accent_is_open():
 		return
 	if event.is_action_pressed("ui_cancel") and placing:
 		_toggle_place()
@@ -326,9 +410,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			dragging = false
 		if placing:
 			var point = _floor_point(event.position)
-			$Footprint.visible = point != null
+			footprint.visible = point != null
 			if point != null:
-				$Footprint.position = point + Vector3(0, 0.025, 0)
+				footprint.position = point + Vector3(0, 0.025, 0)
 		elif dragging and photos.flying():
 			photos.turn(event.relative)
 		elif dragging and not photos.locked_view():
@@ -337,6 +421,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.rotation = Vector3(pitch, yaw, 0)
 
 func _move(delta: float) -> void:
+	if wait_for_keys_up:
+		for key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]:
+			if Input.is_physical_key_pressed(key):
+				return
+		wait_for_keys_up = false
 	if ui.accent_is_open() or photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
@@ -351,9 +440,10 @@ func _move(delta: float) -> void:
 	if forward or right:
 		var direction := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)
-		next.x = clampf(next.x, -BOUNDS, BOUNDS)
-		next.z = clampf(next.z, -BOUNDS, BOUNDS)
-		if Vector2(next.x, next.z).length() > 1.55:
+		var bounds := BOUNDS if test_room == null else 4.0
+		next.x = clampf(next.x, -bounds, bounds)
+		next.z = clampf(next.z, -bounds, bounds)
+		if test_room != null or Vector2(next.x, next.z).length() > 1.55:
 			camera.position = next
 	send_elapsed += delta
 	if send_elapsed >= 0.09 and (forward or right or dragging):

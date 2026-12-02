@@ -6,6 +6,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
+import { rehearsalRooms, roomOffer } from './rehearsal-rooms.js';
 import { roomSpawn } from './room-spawns.js';
 import { CHAT_RETENTION_BATCH, validAccent } from './event-log.js';
 import { captureRoutes } from './captures.js';
@@ -33,6 +34,8 @@ const previewConfig = previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
 const profileMode = process.env.COMMONS_REVIEW_PROFILES === '1';
 if (profileMode && !startupActor) throw new Error('Review profiles require audited startup.');
+const rehearsalMode = process.env.COMMONS_REVIEW_ROOM_REHEARSAL === '1';
+if (rehearsalMode && !profileMode) throw new Error('Room rehearsal requires authenticated review profiles.');
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
 mkdirSync(dirname(database), { recursive: true });
@@ -79,6 +82,7 @@ function safePose(profile, spawnX) {
   if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
   return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
+const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts);
 const captureSessions = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
   log: previewChair.log,
@@ -114,6 +118,10 @@ const http = createServer((req, res) => {
     return;
   }
   if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
+    if (rooms) {
+      res.writeHead(403).end('Captures are disabled during the room rehearsal.');
+      return;
+    }
     const origin = req.headers.origin;
     const allowedOrigin = publicOrigin ?? 'http://' + req.headers.host;
     if (req.method !== 'GET' && req.method !== 'HEAD' && origin && origin !== allowedOrigin) {
@@ -180,15 +188,26 @@ function send(socket, message) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
 
-function presence({ characterId, ...player }) {
+function presence({ characterId, room, ...player }) {
   return player;
 }
 
-function publish(message) {
+function publish(message, room) {
   const payload = JSON.stringify(message);
-  for (const socket of players.keys()) {
-    if (socket.readyState === WebSocket.OPEN) socket.send(payload);
+  for (const [socket, player] of players) {
+    if (player.room === room && socket.readyState === WebSocket.OPEN) socket.send(payload);
   }
+}
+
+function snapshot(room, socket) {
+  const inHall = !rooms || room === rooms.hall;
+  return {
+    players: [...players].filter(([peer, player]) => peer !== socket && player.room === room)
+      .map(([, player]) => presence(player)),
+    chair: inHall ? chair : null,
+    chat: inHall ? readChat.all().reverse() : [],
+    ...(previewChair && inHall && { chairPreview: previewChair.target }),
+  };
 }
 
 function sameSecret(value, secret = token) {
@@ -206,17 +225,28 @@ function position(x, z, limit) {
   };
 }
 
+const roomActions = ['move', 'place', 'sit', 'stand', 'chat', 'profileAccent', 'changeRoom'];
+const rejectRoom = (socket, reason) => send(socket, { type: 'roomChangeRejected', reason });
 const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
 sockets.on('connection', (socket, account) => {
   const proxySignedIn = Boolean(account);
   let character, owner;
   let previewActor;
+  let room = rooms ? rooms.hall : undefined;
+  let visit = rooms ? randomUUID() : undefined;
   let lastPose, poseSaved = 0;
   function savePose() {
     if (!character || !lastPose || active.get(character.id)?.socket !== socket) return;
     try {
-      profiles.save(character.id, lastPose, owner, previewActor);
+      if (rooms) {
+        previewChair.log.commitCharacterPose({ ...room.scope, actorId: previewActor }, character.id, lastPose, {
+          readState: () => room.spawns.read(character.id),
+          writeState: pose => room.spawns.save(character.id, pose),
+        });
+      } else {
+        profiles.save(character.id, lastPose, owner, previewActor);
+      }
       poseSaved = Date.now();
       lastPose = null;
     } catch (error) {
@@ -228,11 +258,14 @@ sockets.on('connection', (socket, account) => {
     if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
     players.delete(socket);
     if (captureToken) captureSessions.delete(captureToken);
+    leaveRoom(player);
+  }
+  function leaveRoom(player) {
     if (chair.occupant === player.id) {
       chair.occupant = null;
-      publish({ type: 'chair', chair });
+      publish({ type: 'chair', chair }, room);
     }
-    publish({ type: 'left', id: player.id });
+    publish({ type: 'left', id: player.id }, room);
   }
   let captureToken;
   const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
@@ -311,14 +344,53 @@ sockets.on('connection', (socket, account) => {
         captureSessions.set(captureToken, { id: owner ?? joined.id, name, legacy: name });
       }
       send(socket, {
-        captureToken, type: 'welcome', self: joined, players: [...players.values()].map(presence), chair,
-        chat: readChat.all().reverse(),
-        ...(previewChair && { chairPreview: previewChair.target }),
+        captureToken, type: 'welcome', self: joined, ...snapshot(room, socket),
+        ...(rooms && { room: roomOffer(room, visit) }),
         ...(profileMode && { profileAccent: 1 }),
       });
+      joined.room = room;
       players.set(socket, joined);
-      publish({ type: 'player', player: presence(joined) });
+      publish({ type: 'player', player: presence(joined) }, room);
       return;
+    }
+
+    if (rooms && roomActions.includes(message.type)) {
+      if (message.visit !== visit) {
+        const reply = message.type === 'changeRoom' ? rejectRoom : reject;
+        return reply(socket, 'This room visit has ended.');
+      }
+      delete message.visit;
+      if (message.type === 'changeRoom') {
+        const target = room.exit;
+        if (Object.keys(message).length !== 3 || message.roomId !== target.scope.roomId ||
+            message.roomRevision !== target.scope.roomRevision) {
+          return rejectRoom(socket, 'That room exit is unavailable.');
+        }
+        let spawn;
+        try {
+          spawn = previewChair.log.commitRoomChange(previewActor, character.id, room, target, lastPose);
+        } catch (error) {
+          console.error('Room change failed:', error.code);
+          return rejectRoom(socket, 'Could not change rooms. Try again.');
+        }
+        players.delete(socket);
+        leaveRoom(player);
+        room = target;
+        visit = randomUUID();
+        lastPose = null;
+        poseSaved = now;
+        Object.assign(player, spawn, { room, seated: false });
+        send(socket, {
+          type: 'roomChanged', room: roomOffer(room, visit),
+          self: { ...presence(player), characterId: character.id }, ...snapshot(room, socket),
+        });
+        players.set(socket, player);
+        publish({ type: 'player', player: presence(player) }, room);
+        return;
+      }
+      if (room === rooms.fixture && ['place', 'sit', 'stand', 'chat'].includes(message.type)) {
+        return reject(socket, 'Chat and chair actions are disabled in the test room.');
+      }
     }
 
     if (profileMode && message.type === 'profileAccent') {
@@ -326,10 +398,10 @@ sockets.on('connection', (socket, account) => {
         return send(socket, { type: 'profileAccentAck', status: 'invalid' });
       }
       try {
-        const changed = profiles.accent(owner, character.id, message.accent, previewActor);
+        const changed = profiles.accent(owner, character.id, message.accent, previewActor, room?.scope);
         player.accent = message.accent;
         send(socket, { type: 'profileAccentAck', status: changed ? 'committed' : 'unchanged', accent: player.accent });
-        if (changed) publish({ type: 'player', player: presence(player) });
+        if (changed) publish({ type: 'player', player: presence(player) }, room);
       } catch (error) {
         console.error('Character accent save failed:', error.code);
         send(socket, { type: 'profileAccentAck', status: 'save_failed' });
@@ -337,16 +409,20 @@ sockets.on('connection', (socket, account) => {
     } else if (message.type === 'move' && chair.occupant !== player.id) {
       const next = position(message.x, message.z, 7);
       if (!next || !Number.isFinite(message.yaw)) return;
-      Object.assign(player, next, { yaw: message.yaw % (Math.PI * 2) });
+      const pose = { ...next, yaw: message.yaw % (Math.PI * 2) };
+      if (rooms && (!Number.isFinite(message.x) || !Number.isFinite(message.z) ||
+          Math.abs(message.x) > 7 || Math.abs(message.z) > 7 ||
+          (room === rooms.fixture && !room.accepts(pose)))) return;
+      Object.assign(player, pose);
       lastPose = { x: player.x, z: player.z, yaw: player.yaw };
       if (now - poseSaved > 10000) savePose();
-      publish({ type: 'player', player: presence(player) });
+      publish({ type: 'player', player: presence(player) }, room);
     } else if (message.type === 'place') {
       if (previewChair) {
         const result = previewChair.place(message, previewActor, chair.occupant);
         if (result.chair) {
           chair = result.chair;
-          publish({ type: 'chair', chair });
+          publish({ type: 'chair', chair }, room);
         }
         send(socket, result.ack);
         return;
@@ -365,20 +441,20 @@ sockets.on('connection', (socket, account) => {
         return reject(socket, 'Could not save the chair position.');
       }
       chair = { ...next, revision, occupant: null };
-      publish({ type: 'chair', chair });
+      publish({ type: 'chair', chair }, room);
     } else if (message.type === 'sit') {
       if (chair.occupant && chair.occupant !== player.id) return reject(socket, 'The chair is occupied.');
       chair.occupant = player.id;
       Object.assign(player, { x: chair.x, z: chair.z, yaw: 0, seated: true });
-      publish({ type: 'player', player: presence(player) });
-      publish({ type: 'chair', chair });
+      publish({ type: 'player', player: presence(player) }, room);
+      publish({ type: 'chair', chair }, room);
     } else if (message.type === 'stand' && chair.occupant === player.id) {
       chair.occupant = null;
       player.z = Math.min(7, chair.z + 0.8);
       player.seated = false;
       if (!previewChair) lastPose = { x: player.x, z: player.z, yaw: player.yaw };
-      publish({ type: 'player', player: presence(player) });
-      publish({ type: 'chair', chair });
+      publish({ type: 'player', player: presence(player) }, room);
+      publish({ type: 'chair', chair }, room);
     } else if (message.type === 'chat' && typeof message.text === 'string') {
       const text = message.text.trim().slice(0, 1000);
       if (!text) return;
@@ -401,7 +477,7 @@ sockets.on('connection', (socket, account) => {
       } catch (error) {
         console.error('Chat retention cleanup failed:', error.message);
       }
-      publish({ type: 'chat', entry });
+      publish({ type: 'chat', entry }, room);
     }
   });
   socket.on('close', () => {

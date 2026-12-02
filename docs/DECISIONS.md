@@ -54,3 +54,7 @@ Address mode clarification (2026-12-02): All players is a distinct broadcast int
 ### 2026-12-02 — C005 review profile and entry boundary
 
 C005 uses provisional sRGB pink `#ef78ad` for James, teal `#39b8ae` for Stephen, and an unset preference for other accounts. A later founder binding preserves any existing accent and outfit. The room and layout key defines both pose compatibility and first accepted entry dedupe. Review entry events stay internal. [Player colour](PLAYER-COLOUR.md) · [Event logging](EVENT-LOGGING.md#c005-profiles-and-room-entry)
+
+### 2026-12-02 — C006-A room rehearsal
+
+Use native Godot room subtrees and the existing authenticated Node session. Keep the rehearsal in the existing audited stream with C005 room-scoped poses and visit markers. Gate fixture chat and chair actions and gate the capture API across the rehearsal until requests can be authorized to a specific visit. Stephen's authored room intake depends on a verified source revision and dependencies. [C006-A contract](work/contracts/C006-A-COM-room-lifecycle.md)

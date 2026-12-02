@@ -29,3 +29,7 @@ One published Live revisitable world is the direction. Rich Draft, Offline, Hist
 ## Alternatives and evidence
 
 Godot retains the existing implementation and supplies an editable scene pipeline. Keep the Three.js browser prototypes for design and behavior comparison. Revisit the browser client only if measured device performance or a concrete publishing constraint warrants it. Unity, web-first renderer replacements, and a different multiplayer stack add a port with no demonstrated advantage for the current four participants. The [original engine comparison](https://chatgpt.com/space/page_4ede45ef616c8191a16a597a85340cb7) preserves the comparative work. Verify licenses and attribution per imported asset in the [source register](SOURCES.md).
+
+### Review room lifecycle
+
+The root of `hall.tscn` keeps the WebSocket, camera, visitors and interface. Its initial room subtree contains actual Hall geometry from `hall-room.tscn`. During the opt-in rehearsal Godot detaches that subtree and instantiates the pinned test scene from the authoritative snapshot. Returning reattaches the Hall subtree. Arrival clears the previous room's visitors, chat, seat and placement state and applies the new camera pose. A loading timeout resets the connection so joining can establish a fresh Hall visit.

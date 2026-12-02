@@ -5,6 +5,7 @@ signal accent_requested(accent: String)
 signal accent_opened
 signal place_requested
 signal seat_requested
+signal room_requested
 signal chat_requested(message: String)
 signal direction_changed(key: String, pressed: bool)
 
@@ -37,6 +38,11 @@ var place_button: Button
 var sit_button: Button
 var instruction: Label
 var log: RichTextLabel
+var room_title: Label
+var room_button: Button
+var room_confirm: ConfirmationDialog
+var chat_toggle: Button
+var test_room := false
 var chat_field: LineEdit
 var chat_drawer: PanelContainer
 var messages: Array[String] = []
@@ -201,7 +207,16 @@ func _build_hud() -> void:
 	hud.add_child(top)
 	top.position = Vector2(12, 12)
 	var title := _column(top, 0)
-	title.add_child(_label("Founding Hall", 23))
+	room_title = _label("Founding Hall", 23)
+	title.add_child(room_title)
+	room_button = _button("")
+	room_button.hide()
+	title.add_child(room_button)
+	room_confirm = ConfirmationDialog.new()
+	room_confirm.title = "Change room"
+	add_child(room_confirm)
+	room_button.pressed.connect(func() -> void: room_confirm.popup_centered())
+	room_confirm.confirmed.connect(func() -> void: room_requested.emit())
 	room_status = _label("", 14, MUTED)
 	title.add_child(room_status)
 	accent_button = _button("Player accent")
@@ -287,7 +302,7 @@ func _build_hud() -> void:
 	lower.add_child(spacer)
 	if web_chat != null:
 		return
-	var chat_toggle := _button("Chat")
+	chat_toggle = _button("Chat")
 	chat_toggle.size_flags_vertical = Control.SIZE_SHRINK_END
 	lower.add_child(chat_toggle)
 	chat_toggle.pressed.connect(_toggle_chat)
@@ -411,6 +426,7 @@ func set_connecting() -> void:
 	connection_note.text = "Connecting…"
 
 func show_login(reason: String) -> void:
+	room_confirm.hide()
 	_close_accent()
 	hud.hide()
 	if web_chat != null:
@@ -421,15 +437,37 @@ func show_login(reason: String) -> void:
 	join_button.disabled = false
 	connection_note.text = reason
 
+func configure_room(room: Dictionary, in_test_room: bool) -> void:
+	test_room = in_test_room
+	room_title.text = str(room.get("title", "Founding Hall"))
+	room_button.visible = not room.is_empty()
+	if room_button.visible:
+		room_button.text = "Go to " + str(room.exit.title)
+		room_confirm.dialog_text = room_button.text + "?"
+	room_button.disabled = false
+	place_button.visible = not test_room
+	sit_button.visible = not test_room
+	if chat_toggle != null:
+		chat_toggle.visible = not test_room
+
+func show_room_loading() -> void:
+	room_button.disabled = true
+	show_notice("Changing rooms…")
+
+func finish_room_loading() -> void:
+	room_button.disabled = false
+
 func show_world(history: Array) -> void:
+	_close_accent()
 	lobby.hide()
 	key_field.clear()
 	hud.show()
 	status.text = ""
 	if web_chat != null:
-		web_chat.show(true)
+		web_chat.show(not test_room)
 	else:
 		chat_drawer.hide()
+		chat_field.clear()
 		messages.clear()
 		log.clear()
 	for entry in history:

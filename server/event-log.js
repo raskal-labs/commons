@@ -180,6 +180,18 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
     append(type, 0, payload, writeState);
   }
 
+  function savePose(context, characterId, pose, { readState, writeState }) {
+    const room = participantRoom(context);
+    validateId('character', characterId);
+    const after = poseOf(pose);
+    const current = readState();
+    if (!current || current.id !== characterId) reject('state_write_failed');
+    const before = poseOf(current, true);
+    if (before.x === after.x && before.z === after.z && before.yaw === after.yaw) return;
+    writeParticipant(context.actorId, 'character.pose_saved', { ...room, characterId, before, after },
+      () => writeState(after));
+  }
+
   // The command result can be projected separately from private audit rows.
   const result = ({ roomId, roomRevision, placementId, after: { revision, transform } }) =>
     ({ roomId, roomRevision, placementId, revision, transform });
@@ -337,17 +349,28 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       });
     },
 
-    commitCharacterPose(context, characterId, pose, { readState, writeState }) {
-      const room = participantRoom(context);
+    commitCharacterPose(context, characterId, pose, state) {
+      return transact(() => savePose(context, characterId, pose, state));
+    },
+
+    commitRoomChange(actorId, characterId, from, to, pendingPose) {
+      const source = participantRoom({ ...from.scope, actorId });
+      const destination = participantRoom({ ...to.scope, actorId });
       validateId('character', characterId);
-      const after = poseOf(pose);
       return transact(() => {
-        const current = readState();
-        if (!current || current.id !== characterId) reject('state_write_failed');
-        const before = poseOf(current, true);
-        if (before.x === after.x && before.z === after.z && before.yaw === after.yaw) return;
-        writeParticipant(context.actorId, 'character.pose_saved', { ...room, characterId, before, after },
-          () => writeState(after));
+        const spawn = to.spawn(characterId);
+        if (pendingPose) {
+          savePose({ ...source, actorId }, characterId, pendingPose, {
+            readState: () => from.spawns.read(characterId),
+            writeState: pose => from.spawns.save(characterId, pose),
+          });
+        }
+        if (!to.spawns.read(characterId)?.visited) {
+          writeParticipant(actorId, 'character.room_entered', { ...destination, characterId },
+            () => to.spawns.enter(characterId));
+        }
+        writeParticipant(actorId, 'character.room_changed', { characterId, from: source, to: destination });
+        return spawn;
       });
     },
   };

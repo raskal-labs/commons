@@ -79,8 +79,8 @@ export function characters(db, log, room, startupAudited, profileMode) {
   const defaultOutfit = id => ({ model: catalog.defaultModel, palette: parseInt(id.slice(0, 2), 16) % 6 });
   return {
     spawn: id => spawns.read(id),
-    accent(owner, id, accent, actorId) {
-      return log.commitAccent({ ...room, actorId }, id, accent, {
+    accent(owner, id, accent, actorId, scope = room) {
+      return log.commitAccent({ ...scope, actorId }, id, accent, {
         readState: () => find(owner),
         writeState: () => writeAccent.run(id, accent).changes,
       });

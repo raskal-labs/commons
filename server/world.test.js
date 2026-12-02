@@ -1134,12 +1134,12 @@ test('startup rolls back actual DDL and founder writes on audit or seed failure'
 const checkpointSha = bytes => createHash('sha256').update(bytes).digest('hex');
 const checkpointAsset = 'client/chair.tscn';
 
-async function checkpointFixture(t, { baseline, savePose = false, keepEvidence = false } = {}) {
+async function checkpointFixture(t, { baseline, savePose = false, keepEvidence = false, startup = startupEnv } = {}) {
   const fixture = await previewFixture(t);
   const trackedRoot = resolve('server/..');
   const room = JSON.parse(await readFile('server/fixtures/contracts/room-v1.json', 'utf8'));
   const env = {
-    ...previewEnv, ...startupEnv,
+    ...previewEnv, ...startup,
     COMMONS_PREVIEW_WORLD_ID: room.worldId, COMMONS_PREVIEW_ROOM_ID: room.roomId,
     COMMONS_PREVIEW_LAYOUT_REVISION: room.revision,
     COMMONS_PREVIEW_CHAIR_ID: room.placements[0].placementId,
@@ -1586,4 +1586,171 @@ test('C005 founder binding preserves prior choices, and unscoped migration leave
     [self.characterId, self.model, self.palette, '#887766', 4, 4, 0.8]);
   assert.equal(eventCount(f, 'startup.founder_accent_initialized'), 0);
   assert.equal(eventCount(f, 'character.room_entered'), 1);
+});
+
+const rehearsalEnv = { ...profileEnv, COMMONS_REVIEW_ROOM_REHEARSAL: '1' };
+const roomIntent = ({ room }) => ({ type: 'changeRoom', visit: room.visit,
+  roomId: room.exit.roomId, roomRevision: room.exit.roomRevision });
+const inRoom = (client, { room }, message) => client.send({ ...message, visit: room.visit });
+
+test('C006-A authenticated room visits isolate snapshots, actions and peers on the same socket', async t => {
+  const f = await previewFixture(t);
+  const service = await f.restart(undefined, rehearsalEnv);
+  const unsigned = new WebSocket(service.url, { origin: previewOrigin });
+  assert.match((await once(unsigned, 'error'))[0].message, /403/);
+  const first = await connect(service.url, 'First', '', previewOptions('rehearsal-first'));
+  const hall = await msg(first, 'welcome');
+  const second = await connect(service.url, 'Second', '', previewOptions('rehearsal-second'));
+  const secondHall = await msg(second, 'welcome');
+  assert.equal(hall.room.scene, 'res://hall-room.tscn');
+  assert.deepEqual(secondHall.players.map(player => player.id), [hall.self.id]);
+  inRoom(first, hall, { type: 'chat', text: 'Hall only' });
+  assert.equal((await msg(second, 'chat')).entry.text, 'Hall only');
+  inRoom(first, hall, previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'committed');
+  assert.equal((await msg(second, 'chair')).chair.revision, 5);
+  inRoom(first, hall, { type: 'move', x: -2, z: 5, yaw: 1 });
+  await waitFor(second, event => event.type === 'player' && event.player.x === -2);
+  inRoom(first, hall, { type: 'sit' });
+  assert.equal((await msg(second, 'chair')).chair.occupant, hall.self.id);
+
+  const enter = roomIntent(hall);
+  for (const invalid of [
+    { ...enter, roomId: 'unknown' }, { ...enter, roomRevision: 'old' },
+    { ...enter, x: 500 }, { ...enter, visit: undefined },
+  ]) {
+    first.send(invalid);
+    await msg(first, 'roomChangeRejected');
+  }
+  const before = f.events();
+  const beforeSpawns = f.db.prepare('SELECT * FROM room_spawns').all();
+  f.db.exec(`CREATE TRIGGER fail_room_change BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'character.room_changed' BEGIN SELECT RAISE(ABORT, 'rehearsal failure'); END;`);
+  first.send(enter);
+  assert.match((await msg(first, 'roomChangeRejected')).reason, /Could not/);
+  assert.deepEqual(f.events(), before);
+  assert.deepEqual(f.db.prepare('SELECT * FROM room_spawns').all(), beforeSpawns);
+  assert.equal(second.messages.some(event => event.type === 'left'), false);
+  f.db.exec('DROP TRIGGER fail_room_change');
+
+  first.send(enter);
+  const fixture = await msg(first, 'roomChanged');
+  assert.equal(fixture.room.scene, 'res://c006-a-test-room.tscn');
+  assert.equal(fixture.self.characterId, hall.self.characterId);
+  assert.equal(fixture.self.id, hall.self.id);
+  assert.deepEqual([fixture.self.x, fixture.self.z, fixture.self.yaw, fixture.self.seated], [0, 2, 0, false]);
+  assert.deepEqual([fixture.chair, fixture.chairPreview, fixture.chat, fixture.players], [null, undefined, [], []]);
+  assert.equal((await msg(second, 'chair')).chair.occupant, null);
+  assert.equal((await msg(second, 'left')).id, hall.self.id);
+  first.messages.length = 0;
+  first.send(enter);
+  assert.match((await msg(first, 'roomChangeRejected')).reason, /ended/);
+  for (const action of [{ type: 'move', x: 2, z: 2, yaw: 0 }, previewMove,
+    { type: 'sit' }, { type: 'stand' }, { type: 'chat', text: 'Old visit' }]) {
+    inRoom(first, hall, action);
+    assert.match((await msg(first, 'notice')).reason, /ended/);
+  }
+  for (const action of [previewMove, { type: 'sit' }, { type: 'stand' }, { type: 'chat', text: 'Gated' }]) {
+    inRoom(first, fixture, action);
+    assert.match((await msg(first, 'notice')).reason, /disabled/);
+  }
+  for (const method of ['GET', 'POST', 'PATCH', 'HEAD']) {
+    const response = await fetch(service.origin + '/api/captures', {
+      method, headers: previewOptions('rehearsal-first').headers,
+    });
+    assert.equal(response.status, 403);
+  }
+  inRoom(second, secondHall, { type: 'chat', text: 'Invisible from fixture' });
+  await msg(second, 'chat');
+  inRoom(second, secondHall, { type: 'sit' });
+  await msg(second, 'chair');
+  inRoom(first, fixture, accentEdit('#345678'));
+  assert.equal((await msg(first, 'profileAccentAck')).status, 'committed');
+  assert.equal(first.messages.some(event => ['chair', 'chat', 'left'].includes(event.type) ||
+    (event.type === 'player' && event.player.id !== fixture.self.id)), false);
+
+  second.send(roomIntent(secondHall));
+  const secondFixture = await msg(second, 'roomChanged');
+  assert.deepEqual(secondFixture.players.map(player => player.id), [fixture.self.id]);
+  await waitFor(first, event => event.type === 'player' && event.player.id === secondFixture.self.id);
+  second.messages.length = 0;
+  inRoom(first, fixture, { type: 'move', x: 7, z: 2, yaw: 0 });
+  inRoom(first, fixture, { type: 'move', x: 2, z: -2, yaw: 0.5 });
+  const moved = await waitFor(second, event => event.type === 'player' && event.player.id === fixture.self.id);
+  assert.deepEqual([moved.player.x, moved.player.z, moved.player.yaw], [2, -2, 0.5]);
+  first.send(roomIntent(fixture));
+  const returned = await msg(first, 'roomChanged');
+  assert.deepEqual([returned.self.x, returned.self.z, returned.self.yaw], [-2, 5, 1]);
+  assert.equal(returned.self.accent, '#345678');
+  assert.equal(returned.players.length, 0);
+  assert.deepEqual(returned.chat.map(entry => entry.text), ['Hall only', 'Invisible from fixture']);
+  await msg(second, 'left');
+  inRoom(first, hall, { type: 'sit' });
+  assert.match((await msg(first, 'notice')).reason, /ended/);
+
+  first.send(roomIntent(returned));
+  const revisited = await msg(first, 'roomChanged');
+  assert.deepEqual([revisited.self.x, revisited.self.z, revisited.self.yaw], [2, -2, 0.5]);
+  const closed = once(first.socket, 'close');
+  const replacement = await connect(service.url, 'First', '', previewOptions('rehearsal-first'));
+  const rejoined = await msg(replacement, 'welcome');
+  assert.equal((await closed)[0], 4001);
+  assert.equal((await msg(second, 'left')).id, hall.self.id);
+  assert.equal(rejoined.self.characterId, hall.self.characterId);
+  assert.equal(rejoined.room.roomId, hall.room.roomId);
+  assert.deepEqual([rejoined.self.x, rejoined.self.z], [-2, 5]);
+  replacement.send(roomIntent(revisited));
+  await msg(replacement, 'roomChangeRejected');
+  assert.equal(eventCount(f, 'character.room_entered'), 4);
+  assert.equal(eventCount(f, 'character.room_changed'), 4);
+  assert.deepEqual(f.events().slice(0, before.length), before);
+  assert.equal(f.db.prepare('PRAGMA user_version').get().user_version, 2);
+  assert.deepEqual(f.db.prepare('SELECT version FROM startup_migrations ORDER BY run').all().map(row => row.version), [2]);
+  const restarted = await f.restart(undefined, profileEnv);
+  const compatible = await connect(restarted.url, 'First', '', previewOptions('rehearsal-first'));
+  const normal = await msg(compatible, 'welcome');
+  assert.equal(normal.room, undefined);
+  assert.equal(normal.self.characterId, hall.self.characterId);
+  compatible.send({ type: 'chat', text: 'Normal mode' });
+  assert.equal((await msg(compatible, 'chat')).entry.text, 'Normal mode');
+  assert.equal((await fetch(restarted.origin + '/api/captures', {
+    headers: previewOptions('rehearsal-first').headers,
+  })).status, 200);
+});
+
+test('C006-A preserves earlier seals and recovers the appended single-stream rehearsal', async t => {
+  const baseline = process.env.COMMONS_TEST_C005_ROOT;
+  const f = await checkpointFixture(t, { baseline, startup: profileEnv });
+  const oldCheckpoint = baseline ?
+    await import(pathToFileURL(join(baseline, 'server/checkpoint.js')).href) : { createCheckpoint };
+  const before = await oldCheckpoint.createCheckpoint(f.options);
+  const prefix = f.fixture.events();
+  const service = await f.fixture.restart(undefined, { ...f.env, ...rehearsalEnv });
+  const client = await joinPreview(service, 'Synthetic checkpoint author');
+  client.send(roomIntent(await msg(client, 'welcome')));
+  client.send(roomIntent(await msg(client, 'roomChanged')));
+  await msg(client, 'roomChanged');
+  await stop(service);
+  assert.deepEqual(f.fixture.events().slice(0, prefix.length), prefix);
+  await verifyCheckpoint(f.options.destination, before.manifestSha256);
+  const postPath = join(f.root, 'rehearsal-checkpoint');
+  const post = await f.create({ destination: postPath, spec: { ...f.spec, id: 'synthetic-c006-a',
+    watermark: f.fixture.events().length } });
+  const recovered = join(f.root, 'rehearsal-recovered');
+  await recoverCheckpoint(postPath, post.manifestSha256, recovered);
+  await verifyCheckpoint(recovered, post.manifestSha256);
+});
+
+test('C006-A Godot scene and session harness', {
+  skip: !process.env.COMMONS_TEST_GODOT && 'Set COMMONS_TEST_GODOT to the pinned Godot executable for the native rehearsal',
+}, async t => {
+  const f = await previewFixture(t);
+  const service = await f.restart(undefined, rehearsalEnv);
+  const output = execFileSync(process.env.COMMONS_TEST_GODOT, [
+    '--headless', '--path', 'client', '--script', resolve('tools/rehearse-c006-a.gd'),
+    '--', service.url, previewKey,
+  ], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] });
+  assert.match(output, /C006-A native rehearsal passed/);
+  t.diagnostic(output.trim());
+  assert.equal(eventCount(f, 'character.room_changed'), 2);
 });
