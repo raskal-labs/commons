@@ -1,7 +1,7 @@
 # Work receipt — C003 / COM-event-core, increment A
 
 - **Contract / issuing commit.** [C003](../contracts/C003-COM-event-core.md), `ceb485c70273b593d676747cbffff8a53dd21ff2`.
-- **Status.** In Progress pending independent review.
+- **Status.** Verified for increment A after independent review; runtime integration remains In Progress.
 - **Start and finish UTC.** 2026-12-02, approximately 08:47–08:51 UTC. First recorded clock check 08:47:53 UTC.
 - **Agent / environment / branch.** Codex under the documented scoped runner, Linux x86-64, Node v24.22.1, npm 11.19.1, existing installed dependencies, isolated `/lab/commons-codex-20261202` on `work/codex-foundation-20261202`.
 - **Base and input revisions.** Clean checkout at issuing commit `ceb485c`, on runner base `c569a78`, with C002 implementation `c580951` and independent receipt `a81425b`. Reviewed runner instructions, C002 receipt, repository queue, architecture, and owning event and portable-world specs before implementation.
@@ -44,3 +44,7 @@ env -i PATH="$PATH" TMPDIR="$run_dir/tmp" COMMONS_WEB_ROOT="$run_dir/web-root" \
 **Next actionable step.** Independently review and rerun C003 under the scoped runner. A separately authorized integration can define the review identity/alias and request contract for legacy chair placement, then verify post-commit broadcast and peer visibility through the actual handler. C004 checkpoint work also requires a separate reviewed contract.
 
 **Independent verification.** Pending a separate reviewer receipt.
+
+## Independent review — 2026-12-02 UTC
+
+Reviewed implementation and receipt; independently ran offline npm suite with a cleared environment and disposable TMPDIR and web root. Exit 0, 15 passed, 0 failed. Evidence: /var/tmp/commons-c003-review.XBY1S6/npm-test.log. Both commits passed Git whitespace checks. Increment A Verified for its bounded adapter/fixture; actual runtime instrumentation remains In Progress. Caller must enforce authority, current state and same-connection callback invariants. No live or production changes. Next: C003-B review-only chair handler.

@@ -41,4 +41,4 @@ Verified for standalone foundation: [portable world contract v001](WORLD-CONTRAC
 
 ## C003 review workspace — 2 December 2026
 
-In Progress pending independent review. The internal SQLite audit adapter and disposable placement fixture exercise atomic state/event writes, request replay and protected stream reads. See the [C003 receipt](work/receipts/C003-COM-event-core.md) for the tested revision, environment and remaining coverage. The legacy server has no adapter call site.
+Verified for C003 increment A; runtime integration remains In Progress. The internal SQLite audit adapter and disposable placement fixture exercise atomic state/event writes, request replay and protected stream reads. See the [C003 receipt](work/receipts/C003-COM-event-core.md) for the tested revision, environment and remaining coverage. The legacy server has no adapter call site.
