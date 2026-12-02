@@ -1,0 +1,177 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Mat_coat"]
+albedo_color = Color(0.58431, 0.31765, 0.21569, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_lining"]
+albedo_color = Color(0.38039, 0.22353, 0.17255, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_trim"]
+albedo_color = Color(0.25882, 0.26667, 0.25098, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_metal"]
+albedo_color = Color(0.66667, 0.56471, 0.44314, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_trousers"]
+albedo_color = Color(0.23922, 0.20784, 0.19608, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_boots"]
+albedo_color = Color(0.13333, 0.15686, 0.17255, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.73725, 0.51373, 0.39216, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_shade"]
+albedo_color = Color(0.58431, 0.39216, 0.27843, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_hair"]
+albedo_color = Color(0.23922, 0.18824, 0.16863, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_grey"]
+albedo_color = Color(0.45490, 0.40000, 0.36471, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_beard"]
+albedo_color = Color(0.33333, 0.25098, 0.22353, 1)
+roughness = 0.88
+
+[sub_resource type="StandardMaterial3D" id="Mat_eyes"]
+albedo_color = Color(0.18824, 0.21569, 0.23529, 1)
+roughness = 0.88
+
+[sub_resource type="CylinderMesh" id="Mesh_1"]
+top_radius = 0.066
+bottom_radius = 0.077
+height = 0.241
+radial_segments = 6
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_2"]
+size = Vector3(0.112, 0.095, 0.034)
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+size = Vector3(0.107, 0.067, 0.124)
+
+[sub_resource type="BoxMesh" id="Mesh_4"]
+size = Vector3(0.049, 0.045, 0.083)
+
+[sub_resource type="BoxMesh" id="Mesh_5"]
+size = Vector3(0.023, 0.043, 0.052)
+
+[sub_resource type="BoxMesh" id="Mesh_6"]
+size = Vector3(0.092, 0.014, 0.032)
+
+[node name="FlightPilotHands" type="Node3D"]
+
+[node name="LeftHand" type="Node3D" parent="."]
+position = Vector3(-0.203, -0.262, -0.445)
+rotation = Vector3(0.3142, 0.2094, -0.1222)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="CoatSleeve" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0, -0.019, 0.105)
+rotation = Vector3(1.501, 0, 0)
+material_override = SubResource("Mat_coat")
+mesh = SubResource("Mesh_1")
+
+[node name="CoatCuff" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0, -0.01, -0.002)
+material_override = SubResource("Mat_trim")
+mesh = SubResource("Mesh_2")
+
+[node name="Palm" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0, 0, -0.068)
+material_override = SubResource("Mat_lining")
+mesh = SubResource("Mesh_3")
+
+[node name="Thumb" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0.05, -0.006, -0.079)
+rotation = Vector3(0, 0.3316, 0)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_4")
+
+[node name="Finger1" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(-0.0375, -0.004, -0.12)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger2" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(-0.0125, -0.004, -0.128)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger3" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0.0125, -0.004, -0.128)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger4" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0.0375, -0.004, -0.12)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="GloveBand" type="MeshInstance3D" parent="LeftHand"]
+position = Vector3(0, 0.034, -0.043)
+material_override = SubResource("Mat_metal")
+mesh = SubResource("Mesh_6")
+
+[node name="RightHand" type="Node3D" parent="."]
+position = Vector3(0.203, -0.262, -0.445)
+rotation = Vector3(0.3142, -0.2094, 0.1222)
+scale = Vector3(0.84, 0.84, 0.84)
+
+[node name="CoatSleeve" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0, -0.019, 0.105)
+rotation = Vector3(1.501, 0, 0)
+material_override = SubResource("Mat_coat")
+mesh = SubResource("Mesh_1")
+
+[node name="CoatCuff" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0, -0.01, -0.002)
+material_override = SubResource("Mat_trim")
+mesh = SubResource("Mesh_2")
+
+[node name="Palm" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0, 0, -0.068)
+material_override = SubResource("Mat_lining")
+mesh = SubResource("Mesh_3")
+
+[node name="Thumb" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(-0.05, -0.006, -0.079)
+rotation = Vector3(0, -0.3316, 0)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_4")
+
+[node name="Finger1" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(-0.0375, -0.004, -0.12)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger2" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(-0.0125, -0.004, -0.128)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger3" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0.0125, -0.004, -0.128)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="Finger4" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0.0375, -0.004, -0.12)
+material_override = SubResource("Mat_skin")
+mesh = SubResource("Mesh_5")
+
+[node name="GloveBand" type="MeshInstance3D" parent="RightHand"]
+position = Vector3(0, 0.034, -0.043)
+material_override = SubResource("Mat_metal")
+mesh = SubResource("Mesh_6")

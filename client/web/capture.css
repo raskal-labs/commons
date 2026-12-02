@@ -1,0 +1,59 @@
+#commons-capture, .capture-inbox {
+  color: #f1e6cf;
+  font: 16px system-ui, sans-serif;
+}
+#commons-capture {
+  position: fixed;
+  bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard, 0px));
+  right: calc(max(12px, env(safe-area-inset-right)) + 64px);
+  z-index: 3;
+  text-align: left;
+}
+#commons-capture .photo-panel {
+  position: absolute;
+  right: -64px;
+  bottom: 0;
+  box-sizing: border-box;
+  display: grid;
+  gap: 8px;
+  width: min(350px, calc(100vw - 24px));
+  max-height: min(70dvh, calc(100dvh - var(--keyboard, 0px) - 20px));
+  overflow: auto;
+  border: 1px solid #9c7d4d;
+  border-radius: 13px;
+  padding: 10px;
+  background: #132624;
+}
+#commons-capture [hidden] { display: none !important; }
+#commons-capture header, #commons-capture .photo-options,
+#commons-capture .photo-commit, .capture-inbox form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+#commons-capture input, #commons-capture select, #commons-capture button,
+#commons-capture textarea, .capture-inbox input, .capture-inbox select,
+.capture-inbox button, .capture-inbox textarea {
+  font: inherit;
+  color: inherit;
+  background: #263e38;
+  box-sizing: border-box;
+  border: 1px solid #9c7d4d;
+  padding: 7px 9px;
+  border-radius: 7px;
+}
+#commons-capture button, #commons-capture select { min-height: 42px; }
+#commons-capture label { display: inline-flex; align-items: center; gap: 6px; }
+#commons-capture .photo-message { min-height: 1.2em; }
+#commons-capture a, .capture-inbox a { color: #ecc591; }
+#commons-capture textarea { width: 100%; }
+#commons-capture summary { cursor: pointer; margin: 5px 0; }
+.capture-inbox { max-width: 1120px; padding: 16px; margin: auto; background: #0b1718; }
+.capture-inbox form { justify-content: flex-start; }
+.capture-inbox textarea { width: 100%; }
+.capture-inbox .captures { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.capture-inbox article { min-width: 0; border: 1px solid #9c7d4d; border-radius: 9px; padding: 9px; background: #132624; }
+.capture-inbox img { display: block; width: 100%; height: 200px; object-fit: cover; border-radius: 4px; }
+.capture-inbox p { overflow-wrap: anywhere; white-space: pre-wrap; }

@@ -2,7 +2,6 @@ extends Node3D
 
 const SPEED := 3.6
 const BOUNDS := 7.0
-const EYE_HEIGHT := 1.62
 const SEATED_HEIGHT := 1.03
 
 @onready var camera: Camera3D = $Camera
@@ -10,6 +9,15 @@ const SEATED_HEIGHT := 1.03
 @onready var ui: CanvasLayer = $Interface
 @onready var avatars: Node3D = $Visitors
 
+const AVATAR = preload("res://avatar.gd")
+const AVATARS = preload("res://avatar_catalog.gd")
+var view_hands := preload("res://first_person_hands.gd").new()
+var eye_height := 1.62
+var outfit_to_send := {}
+
+
+var browser_key := ""
+var photos := preload("res://capture.gd").new()
 var peer := WebSocketPeer.new()
 var visitor_id := ""
 var chair_revision := 0
@@ -29,6 +37,10 @@ var dragging := false
 
 func _ready() -> void:
 	camera.rotation.x = pitch
+	add_child(photos)
+	photos.bind(camera, chair)
+	camera.add_child(view_hands)
+	view_hands.hide()
 	ui.join_requested.connect(_connect_to_world)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
@@ -38,18 +50,33 @@ func _ready() -> void:
 	if OS.has_feature("web"):
 		_configure_web_display()
 		get_viewport().size_changed.connect(_configure_web_display)
+		browser_key = str(JavaScriptBridge.eval("""(() => {
+			try {
+				const storage = window.localStorage;
+				let key = storage.getItem('commons.character-key.v1');
+				if (!key) {
+					key = Array.from(crypto.getRandomValues(new Uint8Array(32)), n => n.toString(16).padStart(2, '0')).join('');
+					storage.setItem('commons.character-key.v1', key);
+				}
+				return key;
+			} catch { return ''; }
+		})()"""))
 		var request := HTTPRequest.new()
 		add_child(request)
 		request.timeout = 6.0
 		request.request_completed.connect(func(_result: int, code: int, _headers: PackedStringArray, body: PackedByteArray) -> void:
 			if code == 200:
 				var session = JSON.parse_string(body.get_string_from_utf8())
-				if session is Dictionary and session.get("proxySignIn") == true:
-					ui.enable_proxy_sign_in()
+				if session is Dictionary:
+					if session.get("proxySignIn") == true:
+						ui.enable_proxy_sign_in()
+					var profile = session.get("profile")
+					if profile is Dictionary:
+						ui.remember_character(str(profile.name), str(profile.model), int(profile.palette))
 			request.queue_free()
 		)
 		var origin := str(JavaScriptBridge.eval("window.location.origin"))
-		if request.request(origin + "/session") != OK:
+		if request.request(origin + "/session", ["X-Commons-Player-Key: " + browser_key] if not browser_key.is_empty() else []) != OK:
 			request.queue_free()
 
 func _configure_web_display() -> void:
@@ -61,11 +88,12 @@ func _configure_web_display() -> void:
 	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
 	window.scaling_3d_scale = 0.75 if window.size.x > width * 1.5 else 1.0
 
-func _connect_to_world(display_name: String, room_key: String) -> void:
+func _connect_to_world(display_name: String, room_key: String, outfit: Dictionary) -> void:
 	if waiting_for_join or not visitor_id.is_empty():
 		return
 	name_to_send = display_name
 	key_to_send = room_key
+	outfit_to_send = outfit
 	join_sent = false
 	joining_elapsed = 0.0
 	peer = WebSocketPeer.new()
@@ -96,7 +124,9 @@ func _process(delta: float) -> void:
 	match peer.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
 			if not join_sent:
-				_send({"type": "join", "name": name_to_send, "token": key_to_send})
+				var join := {"type": "join", "name": name_to_send, "token": key_to_send, "playerKey": browser_key}
+				join.merge(outfit_to_send)
+				_send(join)
 				key_to_send = ""
 				join_sent = true
 			while peer.get_available_packet_count() > 0:
@@ -112,10 +142,17 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
+	var start := camera.position
 	_move(delta)
+	photos.step(delta)
+	var size := get_viewport().get_visible_rect().size
+	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), occupant == visitor_id, size.x / maxf(1, size.y))
 	for entry in visitors.values():
-		var avatar: Node3D = entry.node
+		var avatar = entry.node
+		var distance: float = avatar.position.distance_to(entry.target)
 		avatar.position = avatar.position.lerp(entry.target, minf(1.0, delta * 14.0))
+		avatar.rotation.y = lerp_angle(avatar.rotation.y, entry.yaw, minf(1.0, delta * 14.0))
+		avatar.pose(entry.seated, distance * 14.0, delta)
 
 func _leave(reason: String) -> void:
 	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
@@ -131,6 +168,8 @@ func _leave(reason: String) -> void:
 	for entry in visitors.values():
 		entry.node.queue_free()
 	visitors.clear()
+	view_hands.hide()
+	photos.leave_world()
 	ui.show_login(reason)
 
 func _receive(message: Dictionary) -> void:
@@ -143,14 +182,22 @@ func _receive(message: Dictionary) -> void:
 			for player in message.players:
 				_show_player(player)
 			ui.show_world(message.chat)
+			var model := str(message.self.get("model", "court-visitor"))
+			var palette := int(message.self.get("palette", 0))
+			ui.outfit_changed = false
+			if message.self.has("characterId"):
+				ui.remember_character(str(message.self.name), model, palette)
+			view_hands.style(model, palette)
+			view_hands.show()
+			photos.enter_world(str(message.get("captureToken", "")), palette, model)
 			_refresh_ui()
 		"chair":
 			var was_seated := occupant == visitor_id
 			_apply_chair(message.chair)
 			if occupant == visitor_id:
-				camera.position = Vector3(chair.position.x, SEATED_HEIGHT, chair.position.z)
+				camera.position = Vector3(chair.position.x, SEATED_HEIGHT + (eye_height - 1.62) * .65, chair.position.z)
 			elif was_seated:
-				camera.position = Vector3(chair.position.x, EYE_HEIGHT, minf(BOUNDS, chair.position.z + 0.8))
+				camera.position = Vector3(chair.position.x, eye_height, minf(BOUNDS, chair.position.z + 0.8))
 			_refresh_ui()
 		"player":
 			if message.player.id != visitor_id:
@@ -167,7 +214,8 @@ func _receive(message: Dictionary) -> void:
 			ui.show_notice(message.reason)
 
 func _set_camera(player: Dictionary) -> void:
-	camera.position = Vector3(player.x, EYE_HEIGHT, player.z)
+	eye_height = float(AVATARS.model(str(player.get("model", "court-visitor"))).eyeHeight)
+	camera.position = Vector3(player.x, eye_height, player.z)
 	yaw = player.yaw
 	pitch = -0.09
 	camera.rotation = Vector3(pitch, yaw, 0)
@@ -183,29 +231,16 @@ func _apply_chair(state: Dictionary) -> void:
 func _show_player(player: Dictionary) -> void:
 	var target := Vector3(player.x, 0, player.z)
 	if not visitors.has(player.id):
-		var avatar := Node3D.new()
-		var body := MeshInstance3D.new()
-		var shape := CapsuleMesh.new()
-		shape.radius = 0.29
-		shape.height = 1.56
-		var material := StandardMaterial3D.new()
-		material.albedo_color = Color.from_hsv(float(abs(player.id.hash()) % 360) / 360.0, 0.48, 0.85)
-		body.mesh = shape
-		body.material_override = material
-		body.position.y = 0.84
-		avatar.add_child(body)
-		var label := Label3D.new()
-		label.text = player.name
-		label.font_size = 44
-		label.outline_size = 9
-		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.position.y = 1.96
-		avatar.add_child(label)
+		var avatar := AVATAR.new()
 		avatars.add_child(avatar)
 		avatar.position = target
-		visitors[player.id] = {"node": avatar, "target": target, "name": str(player.name)}
-	else:
-		visitors[player.id].target = target
+		avatar.rotation.y = float(player.yaw)
+		avatar.style(str(player.name), int(player.get("palette", absi(str(player.id).hash()) % 6)), str(player.get("model", "court-visitor")))
+		visitors[player.id] = {"node": avatar, "name": str(player.name)}
+	var entry: Dictionary = visitors[player.id]
+	entry.target = target
+	entry.yaw = float(player.yaw)
+	entry.seated = bool(player.get("seated", false))
 
 func _refresh_ui() -> void:
 	var other_name := ""
@@ -214,7 +249,7 @@ func _refresh_ui() -> void:
 	ui.update_room(visitors.size() + 1, placing, occupant == visitor_id, not occupant.is_empty(), other_name)
 
 func _toggle_place() -> void:
-	if visitor_id.is_empty() or not occupant.is_empty():
+	if visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
 		return
 	placing = not placing
 	$Footprint.hide()
@@ -260,18 +295,25 @@ func _unhandled_input(event: InputEvent) -> void:
 			$Footprint.visible = point != null
 			if point != null:
 				$Footprint.position = point + Vector3(0, 0.025, 0)
-		elif dragging:
+		elif dragging and photos.flying():
+			photos.turn(event.relative)
+		elif dragging and not photos.locked_view():
 			yaw = wrapf(yaw - event.relative.x * 0.004, -PI, PI)
 			pitch = clampf(pitch - event.relative.y * 0.004, -1.25, 1.07)
 			camera.rotation = Vector3(pitch, yaw, 0)
 
 func _move(delta: float) -> void:
-	if occupant == visitor_id or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
+	if photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
 	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
 	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
 	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
+	if photos.flying():
+		photos.fly(Vector2(right, forward), delta)
+		return
+	if occupant == visitor_id:
+		return
 	if forward or right:
 		var direction := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Commons Capture Inbox</title>
+<link rel="stylesheet" href="/capture.css?v=1">
+<script defer src="/inbox.js?v=1"></script>
+<body class="capture-inbox">
+  <a href="/">Founding Hall</a>
+  <h1>Capture inbox</h1>
+  <form id="capture-key" hidden>
+    <label>Local room key <input type="password" autocomplete="off" required></label>
+    <button>Open inbox</button>
+  </form>
+  <form id="capture-filters">
+    <label>Category <select name="kind">
+      <option value="">All</option><option value="bug">Bug</option><option value="idea">Idea</option>
+      <option value="lore">Lore</option><option value="photo">Photo</option>
+    </select></label>
+    <label>View <select name="mode">
+      <option value="">All</option><option value="player">Player</option><option value="selfie">Selfie</option>
+      <option value="debug">Debug</option><option value="tripod">Tripod</option>
+    </select></label>
+    <label>Status <select name="status">
+      <option value="">All</option><option>Mentioned</option><option>In Progress</option><option>Verified</option>
+    </select></label>
+    <label>Author <input name="author" type="search"></label>
+    <label>World build <input name="build" type="search"></label>
+    <button>Filter</button>
+  </form>
+  <p id="inbox-status" role="status"></p>
+  <main class="captures"></main>
+  <button id="capture-more" hidden>Load more</button>
+</body>
+</html>
