@@ -14,6 +14,8 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 
 ## Specifications
 
+- [Upstream reuse and candidate register](UPSTREAM-REUSE.md) owns dependency research, compatibility spikes and provenance for future implementation contracts.
+
 - [Portable world contracts](WORLD-CONTRACTS.md) owns v1 identities, room manifests, transforms, compatibility and the bounded wire/authority seam.
 - [Event logging and preservation](EVENT-LOGGING.md) owns audit, milestone visibility, manifests and recovery.
 - [Controls](CONTROL-PRESETS.md) owns input mappings, the Classic and Modern presets, Pocket glyphs and gestures.

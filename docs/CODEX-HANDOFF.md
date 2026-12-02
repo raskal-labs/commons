@@ -7,7 +7,8 @@ Read the [current state](CURRENT-STATE.md), [architecture](ENGINE-ARCHITECTURE.m
 1. Pick a COM task and read its owning spec from the [documentation index](README.md). Check its dependencies and actual room/build receipts.
 2. For unified runtime work, use latest documentation main plus the full `feature/founder-avatars` descendant. It already contains the capture and character commits. Use its code as one integration input instead of replaying overlapping feature ancestors.
 3. Preserve the current world checkpoint and begin the durable audit alongside foundational contracts. Preserve stable IDs, source and content versions. Keep world database, captures, raw logs and credentials outside Git.
-4. Submit the smallest useful review increment and record commit, checks, build, actual devices, remaining issues and next work. The [execution plan](EXECUTION-PLAN.md) has the single task queue.
+4. Follow [upstream reuse policy](UPSTREAM-REUSE.md): research existing code, built-ins and suitable upstream candidates before conventional feature implementation; put the preflight and adoption decision in the contract and receipt. Do not bypass offline runner or import dependencies without approval.
+5. Submit the smallest useful review increment and record commit, checks, build, actual devices, remaining issues and next work. The [execution plan](EXECUTION-PLAN.md) has the single task queue.
 
 ## Founding player avatars — 2026-12-01
 
