@@ -39,3 +39,7 @@ Proposed v001 [portable contracts](WORLD-CONTRACTS.md) preserve opaque stable ID
 ## 2026-12-02 — Review startup coverage begins at explicit adoption
 
 C003-E uses a separate opt-in and a stable system UUID bound to the existing authenticated review scope. A versioned startup ledger points to the events committed with each actual startup change. Adoption preserves the previous stream and records unknown earlier startup coverage. Current code requires the same startup opt-in to reopen a stamped database. This keeps ordinary unadopted startup compatible and prevents accidental uninstrumented startup against an adopted review database. Production adoption requires approved C004 pre/post checkpoints. [Event logging](EVENT-LOGGING.md#c003-e-startup-and-system-audit)
+
+## C004 checkpoint publication — 2026-12-02
+
+Use an operator-fenced SQLite backup and private file inventory for the first checkpoint format. Require an independently retained manifest hash for verification and recovery. Publish to an exclusively claimed fresh directory and preserve original event identity. The historical file copy and the disposable writable continuation rehearsal have distinct lifetimes. Real rollback requires a separately authorized attributed revision that carries intervening history forward. [Operator guide](work/C004-operator.md)

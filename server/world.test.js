@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -11,6 +11,7 @@ import { WebSocket } from 'ws';
 import { characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
 import { auditStartup } from './startup-audit.js';
+import { createCheckpoint, recoverCheckpoint, verifyCheckpoint } from './checkpoint.js';
 import { LEGACY_CAPTURES } from './startup-schema.js';
 
 const token = 'local-test-room-key-2026';
@@ -1126,4 +1127,248 @@ test('startup rolls back actual DDL and founder writes on audit or seed failure'
   assert.equal(db.prepare('PRAGMA table_info(captures)').all().length, 13);
   assert.equal(db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'startup_migrations'").get(), undefined);
   assert.deepEqual(fixture.events(), []);
+});
+
+const checkpointSha = bytes => createHash('sha256').update(bytes).digest('hex');
+const checkpointAsset = 'client/chair.tscn';
+
+async function checkpointFixture(t) {
+  const fixture = await previewFixture(t);
+  const trackedRoot = resolve('server/..');
+  const room = JSON.parse(await readFile('server/fixtures/contracts/room-v1.json', 'utf8'));
+  const env = {
+    ...previewEnv, ...startupEnv,
+    COMMONS_PREVIEW_WORLD_ID: room.worldId, COMMONS_PREVIEW_ROOM_ID: room.roomId,
+    COMMONS_PREVIEW_LAYOUT_REVISION: room.revision,
+    COMMONS_PREVIEW_CHAIR_ID: room.placements[0].placementId,
+  };
+  // Keep an idle connection open so shutdown leaves committed frames in WAL.
+  fixture.db.exec('PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0');
+  fixture.db.prepare('SELECT * FROM chair').get();
+  const service = await fixture.restart(undefined, env);
+  const client = await joinPreview(service, 'Synthetic checkpoint author');
+  const welcome = await msg(client, 'welcome');
+  client.send({ ...previewMove, ...welcome.chairPreview });
+  assert.equal((await msg(client, 'chairAck')).status, 'committed');
+  client.send({ type: 'chat', text: 'Synthetic checkpoint chat' });
+  await msg(client, 'chat');
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
+  const upload = await fetch(service.origin + '/api/captures', {
+    method: 'POST', body: png, headers: {
+      ...previewOptions(auditSubject).headers, 'Content-Type': 'image/png',
+      'X-Commons-Capture': encodeURIComponent(JSON.stringify({ mode: 'player', kind: 'photo' })),
+    },
+  });
+  assert.equal(upload.status, 201);
+  await upload.json();
+  await stop(service);
+  const root = await mkdtemp(join(tmpdir(), 'commons-c004-'));
+  const keep = process.env.COMMONS_TEST_KEEP_C004 === '1' &&
+    t.name === 'C004 recovers two exact copies and continues only on a disposable working copy';
+  if (!keep) t.after(() => rm(root, { recursive: true, force: true }));
+  const rows = handle => ['chair', 'characters', 'captures', 'chat', 'preview_chair_actors',
+    'preview_chair_scope', 'provisional_players', 'startup_migrations', 'audit_events']
+    .map(table => handle.prepare('SELECT * FROM ' + table + ' ORDER BY 1').all());
+  const spec = {
+    id: 'synthetic-c004',
+    scope: previewChairConfig({ ...env, COMMONS_DB: fixture.path }, true),
+    systemActor,
+    source: { revision: process.env.COMMONS_TEST_C004_SOURCE ?? null, build: null, release: null },
+    watermark: fixture.events().length,
+    room,
+  };
+  const destination = join(root, 'checkpoint');
+  const options = { database: fixture.path, assetRoot: trackedRoot, destination, spec, offline: true };
+  const capture = fixture.db.prepare('SELECT * FROM captures').get();
+  return { fixture, png, capture, options, spec, root, env, rows, keep,
+    media: join(dirname(fixture.path), 'captures', capture.asset),
+    create: overrides => createCheckpoint({ ...options, ...overrides }) };
+}
+
+test('C004 recovers two exact copies and continues only on a disposable working copy', async t => {
+  const f = await checkpointFixture(t);
+  assert.ok((await stat(f.options.database + '-wal')).size > 0);
+  const sourceDb = await readFile(f.options.database);
+  const sourceWal = await readFile(f.options.database + '-wal');
+  const sourceRows = f.rows(f.fixture.db);
+  const sourceEvents = f.fixture.events();
+  const { manifest, manifestSha256 } = await f.create();
+  const checkpoint = f.options.destination;
+  const historical = join(f.root, 'historical');
+  const second = join(f.root, 'second');
+  await recoverCheckpoint(checkpoint, manifestSha256, historical);
+  await recoverCheckpoint(checkpoint, manifestSha256, second);
+  const specPath = join(f.root, 'spec.json');
+  await writeFile(specPath, JSON.stringify(f.spec), { mode: 0o600 });
+  const cli = (...args) => JSON.parse(execFileSync(process.execPath, ['server/checkpoint-cli.js', ...args]));
+  const cliCheckpoint = join(f.root, 'cli-checkpoint');
+  const cliSeal = cli('capture', '--offline', f.options.database, f.options.assetRoot, cliCheckpoint, specPath).manifestSha256;
+  assert.equal(cli('verify', cliCheckpoint, cliSeal).stream.watermark, f.spec.watermark);
+  const cliRecovery = join(f.root, 'cli-recovery');
+  assert.equal(cli('recover', cliCheckpoint, cliSeal, cliRecovery).manifestSha256, cliSeal);
+  assert.deepEqual(cli('compare', cliCheckpoint, cliSeal, cliRecovery, cliSeal), {
+    identicalSeal: true, sameScope: true, sameEventPrefix: true, sameMaterializedState: true, sameAuthoredPins: true,
+  });
+  for (const copy of [checkpoint, historical, second]) {
+    const verified = await verifyCheckpoint(copy, manifestSha256);
+    assert.deepEqual(verified.manifest, manifest);
+    const db = new DatabaseSync(join(copy, 'sealed/world.sqlite'), { readOnly: true });
+    try {
+      assert.deepEqual(f.rows(db), sourceRows);
+    } finally {
+      db.close();
+    }
+    assert.deepEqual(await readFile(join(copy, 'sealed/captures', f.capture.asset)), f.png);
+    for (const asset of f.spec.room.assets) {
+      assert.deepEqual(await readFile(join(copy, 'sealed/assets', asset.path)), await readFile(asset.path));
+    }
+  }
+  assert.equal((await stat(join(historical, 'sealed/world.sqlite'))).mode & 0o777, 0o400);
+  const work = join(f.root, 'work');
+  await cp(join(second, 'sealed'), work, { recursive: true });
+  const workDb = join(work, 'world.sqlite');
+  await chmod(workDb, 0o600);
+  const resumed = await start(workDb, f.env);
+  try {
+    const client = await joinPreview(resumed, '');
+    const welcome = await msg(client, 'welcome');
+    client.send({ ...previewMove, ...welcome.chairPreview, requestId: 'continued',
+      x: 4, revision: manifest.state.chair.revision });
+    assert.equal((await msg(client, 'chairAck')).status, 'committed');
+  } finally {
+    await stop(resumed);
+  }
+  const db = new DatabaseSync(workDb, { readOnly: true });
+  try {
+    const rows = db.prepare('SELECT * FROM audit_events ORDER BY stream_seq').all();
+    assert.deepEqual(rows.slice(0, f.spec.watermark), sourceEvents);
+    assert.equal(rows.length, f.spec.watermark + 1);
+    assert.equal(rows.at(-1).stream_seq, f.spec.watermark + 1);
+    assert.equal(rows.at(-1).type, 'placement.updated');
+  } finally {
+    db.close();
+  }
+  assert.deepEqual(await readFile(f.options.database), sourceDb);
+  assert.deepEqual(await readFile(f.options.database + '-wal'), sourceWal);
+  assert.deepEqual(await readFile(f.media), f.png);
+  await verifyCheckpoint(checkpoint, manifestSha256);
+  await verifyCheckpoint(historical, manifestSha256);
+  await verifyCheckpoint(second, manifestSha256);
+  if (f.keep) t.diagnostic(JSON.stringify({ root: f.root, manifestSha256,
+    files: manifest.files.filter(entry => entry.path === 'world.sqlite' || entry.path === 'assets/' + checkpointAsset),
+    stream: manifest.stream, watermarkAfter: f.spec.watermark + 1 }));
+});
+
+test('C004 refuses stale scope, bad references, schema drift and interrupted staging', async t => {
+  const f = await checkpointFixture(t);
+  const { spec, destination, database } = f.options;
+  const capture = f.create;
+  const before = await readFile(database);
+  await assert.rejects(capture({ offline: false }), /offline/);
+  await assert.rejects(capture({ spec: { ...spec, watermark: spec.watermark - 1 } }), /watermark/);
+  await assert.rejects(capture({ spec: { ...spec, scope: { ...spec.scope, streamId: 'other' } } }), /SQLite/);
+  await assert.rejects(capture({ spec: { ...spec, room: { ...spec.room,
+    assets: [{ ...spec.room.assets[0], path: '../unsafe' }, ...spec.room.assets.slice(1)] } } }), /path/i);
+  const [first, second, ...remaining] = spec.room.assets;
+  await assert.rejects(capture({ spec: { ...spec, room: { ...spec.room,
+    assets: [first, { ...second, path: first.path }, ...remaining] } } }), /Conflicting asset paths/);
+  await writeFile(f.media + '.stage', f.png);
+  await assert.rejects(capture(), /orphan or staged/);
+  await rm(f.media + '.stage');
+  await writeFile(f.media + '.orphan', f.png);
+  await assert.rejects(capture(), /orphan or staged/);
+  await rm(f.media + '.orphan');
+  await rm(f.media);
+  await assert.rejects(capture(), /missing/);
+  await symlink(resolve(checkpointAsset), f.media);
+  await assert.rejects(capture(), /file type/);
+  await rm(f.media);
+  await writeFile(f.media, Buffer.alloc(f.png.length));
+  await assert.rejects(capture(), /bytes do not match/);
+  await writeFile(f.media, f.png);
+  // Missing asset is encountered after the SQLite backup and capture staging.
+  const emptyAssetRoot = join(f.root, 'empty-assets');
+  await mkdir(emptyAssetRoot);
+  await assert.rejects(capture({ assetRoot: emptyAssetRoot }), /Missing/);
+  assert.deepEqual(await readdir(f.root), ['empty-assets']);
+  assert.deepEqual(await readFile(database), before);
+  assert.deepEqual(await readFile(f.media), f.png);
+  f.fixture.db.exec('PRAGMA user_version = 42');
+  await assert.rejects(capture(), /incompatible SQLite/);
+  f.fixture.db.exec('PRAGMA user_version = 0');
+  await mkdir(destination);
+  await assert.rejects(capture(), /already exists/);
+  assert.deepEqual(await readdir(destination), []);
+});
+
+test('C004 verification rejects untrusted manifests, tampered payload and existing recovery targets', async t => {
+  const f = await checkpointFixture(t);
+  const { manifest, manifestSha256 } = await f.create();
+  const target = f.options.destination;
+  const manifestPath = join(target, 'sealed/manifest.json');
+  const original = await readFile(manifestPath);
+  await assert.rejects(verifyCheckpoint(target, '0'.repeat(64)), /seal mismatch/);
+  await assert.rejects(recoverCheckpoint(target, manifestSha256, target), /already exists/);
+  const changed = structuredClone(manifest);
+  changed.files[0].path = '../outside';
+  const bytes = Buffer.from(JSON.stringify(changed, null, 2) + '\n');
+  await writeFile(manifestPath, bytes);
+  await assert.rejects(verifyCheckpoint(target, checkpointSha(bytes)), /metadata differs/);
+  await writeFile(manifestPath, original);
+  const asset = join(target, 'sealed/assets', checkpointAsset);
+  await rm(asset);
+  await symlink(resolve(checkpointAsset), asset);
+  await assert.rejects(verifyCheckpoint(target, manifestSha256), /file type/);
+  await rm(asset);
+  await writeFile(asset, 'changed');
+  await assert.rejects(verifyCheckpoint(target, manifestSha256), /bytes do not match/);
+  await cp(checkpointAsset, asset);
+  await writeFile(join(target, 'sealed/extra'), 'extra');
+  await assert.rejects(verifyCheckpoint(target, manifestSha256), /inventory/);
+  await rm(join(target, 'sealed/extra'));
+  await verifyCheckpoint(target, manifestSha256);
+  const databasePath = join(target, 'sealed/world.sqlite');
+  const databaseBytes = await readFile(databasePath);
+  await writeFile(databasePath, Buffer.concat([databaseBytes, Buffer.from('extra')]));
+  await assert.rejects(verifyCheckpoint(target, manifestSha256), /Database hash/);
+  await writeFile(databasePath, databaseBytes);
+  const output = join(f.root, 'exclusive');
+  const attempts = await Promise.allSettled([
+    recoverCheckpoint(target, manifestSha256, output),
+    recoverCheckpoint(target, manifestSha256, output),
+  ]);
+  assert.deepEqual(attempts.map(attempt => attempt.status).sort(), ['fulfilled', 'rejected']);
+  await verifyCheckpoint(output, manifestSha256);
+  const incomplete = join(f.root, 'interrupted');
+  await mkdir(incomplete);
+  assert.throws(() => verifyCheckpoint(incomplete, manifestSha256), /Incomplete/);
+  await assert.rejects(recoverCheckpoint(target, manifestSha256, incomplete), /already exists/);
+});
+
+test('C004 keeps pre-audit bytes with an explicit provenance gap and handles clean WAL shutdown', async t => {
+  const f = await checkpointFixture(t);
+  const oldId = '308ee138-73b1-43af-82c5-e357ed191c94';
+  const oldAsset = f.capture.asset.replace(f.capture.id, oldId);
+  const columns = Object.keys(f.capture);
+  const legacy = { ...f.capture, id: oldId, asset: oldAsset, author_id: null };
+  f.fixture.db.prepare(`INSERT INTO captures (${columns.join(',')}) VALUES (${columns.map(() => '?').join(',')})`)
+    .run(...Object.values(legacy));
+  await writeFile(join(dirname(f.options.database), 'captures', oldAsset), f.png);
+  // Create a clean standalone WAL-mode source with no sidecars.
+  const cleanRoot = join(f.root, 'clean-source');
+  await mkdir(cleanRoot);
+  const clean = join(cleanRoot, 'db.sqlite');
+  await backup(f.fixture.db, clean);
+  const db = new DatabaseSync(clean);
+  db.exec('PRAGMA journal_mode = WAL');
+  db.close();
+  await cp(join(dirname(f.options.database), 'captures'), join(cleanRoot, 'captures'), { recursive: true });
+  const output = join(f.root, 'output');
+  await mkdir(output);
+  const { manifest, manifestSha256 } = await f.create({ database: clean, destination: join(output, 'saved') });
+  assert.equal(manifest.coverage.captures, 'unknown-prior-provenance');
+  assert.equal(manifest.coverage.recovery, 'bounded-historical-copy');
+  assert.ok(manifest.files.some(entry => entry.path === 'captures/' + oldAsset));
+  assert.deepEqual((await readdir(cleanRoot)).sort(), ['captures', 'db.sqlite']);
+  await verifyCheckpoint(join(f.root, 'output', 'saved'), manifestSha256);
 });
