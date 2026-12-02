@@ -1,0 +1,98 @@
+[gd_scene load_steps=17 format=3]
+
+[ext_resource type="Script" path="res://garden/genesis_garden.gd" id="1"]
+[ext_resource type="PackedScene" path="res://garden/assets/court.glb" id="2"]
+[ext_resource type="PackedScene" path="res://garden/assets/stonehenge.glb" id="3"]
+[ext_resource type="PackedScene" path="res://garden/assets/ivy.glb" id="4"]
+[ext_resource type="PackedScene" path="res://garden/assets/planting-0.glb" id="5"]
+[ext_resource type="PackedScene" path="res://garden/assets/moss.glb" id="6"]
+[ext_resource type="Texture2D" path="res://garden/assets/evening.webp" id="7"]
+
+[ext_resource type="PackedScene" path="res://garden/assets/planting-1.glb" id="8"]
+[ext_resource type="PackedScene" path="res://garden/assets/planting-2.glb" id="9"]
+[ext_resource type="PackedScene" path="res://garden/assets/planting-3.glb" id="10"]
+
+[ext_resource type="Shader" path="res://garden/pool_water.gdshader" id="11"]
+
+[sub_resource type="PanoramaSkyMaterial" id="Panorama"]
+panorama = ExtResource("7")
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("Panorama")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.79, 0.83, 0.94, 1)
+ambient_light_energy = 0.42
+reflected_light_source = 2
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.47, 0.48, 0.52, 1)
+fog_density = 0.004
+fog_sky_affect = 0.0
+
+[sub_resource type="ShaderMaterial" id="Water"]
+shader = ExtResource("11")
+
+[sub_resource type="CylinderMesh" id="WaterPlane"]
+material = SubResource("Water")
+top_radius = 2.255
+bottom_radius = 2.255
+height = 0.008
+radial_segments = 80
+rings = 0
+
+[node name="GenesisGarden" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Environment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Court" parent="." instance=ExtResource("2")]
+
+[node name="Stones" parent="." instance=ExtResource("3")]
+
+[node name="ArcadeIvy" parent="." instance=ExtResource("4")]
+
+[node name="RingPlanting" type="Node3D" parent="."]
+
+[node name="RingPlanting0" parent="RingPlanting" instance=ExtResource("5")]
+
+[node name="RingPlanting1" parent="RingPlanting" instance=ExtResource("8")]
+
+[node name="RingPlanting2" parent="RingPlanting" instance=ExtResource("9")]
+
+[node name="RingPlanting3" parent="RingPlanting" instance=ExtResource("10")]
+
+[node name="Moss" parent="." instance=ExtResource("6")]
+
+[node name="Water" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.181, 0)
+mesh = SubResource("WaterPlane")
+cast_shadow = 0
+
+[node name="Moon" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-49, -126, 0)
+light_color = Color(0.96, 0.92, 0.87, 1)
+light_energy = 0.64
+shadow_enabled = true
+directional_shadow_max_distance = 54.0
+
+[node name="Rim" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-29, 164, 0)
+light_color = Color(0.83, 0.83, 0.93, 1)
+light_energy = 0.27
+
+[node name="SeedLight" type="OmniLight3D" parent="."]
+position = Vector3(-0.1, 2.1, 0.3)
+light_color = Color(0.42, 0.95, 0.85, 1)
+light_energy = 1.7
+omni_range = 3.4
+
+[node name="Camera" type="Camera3D" parent="."]
+current = true
+fov = 54.0
+near = 0.045
+far = 220.0

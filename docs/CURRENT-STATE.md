@@ -13,7 +13,7 @@ Evidence captured 1 December 2026. Status applies to the stated check, environme
 | Controls design source | Verified | [`e018907`](https://github.com/raskal-labs/commons/commit/e018907f4dd1cfbab4cda81daa4fb987f44668c3) adds remap-aware Pocket glyphs. Six design files on that branch, including original mockup copies, are incorporated in this documentation change. |
 | Local branches and worktrees | Verified | Seven registered GameCube worktrees inspected. The capture and character staging trees had untracked dependency links. The live and other inspected staging trees had no reported edits. No issues or PRs were returned by GitHub search at discovery. |
 | Workshop | Proposed | GameCube `pct` inventory accessible. No named Commons workshop among the listed containers. Proxmox LXC is the immediate design, Incus on Dolphin is later. [Workshop](development/WORKSHOP.md) |
-| Garden source and handover | Blocked | Stephen’s next garden revision and its active environment were unavailable. The separate 0.3.1 archive is the earlier reference, with prior review reports for both rooms. Preserve its provenance, obtain the next revision and agree a matched preview before convergence. [Sources](SOURCES.md) |
+| Garden source and handover | In Progress | Stephen’s December 2 Object Snapshot Recovery 1 package was recovered and verified. The authored Genesis Garden is available as an isolated Godot review scene with source provenance, matched camera positions and a navigation check. Joint review and shared-room integration remain pending. [Garden review](GENESIS-GARDEN-REVIEW.md) |
 
 ## Features
 

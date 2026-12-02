@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "units": "metres",
+  "up": "Y",
+  "seats": [
+    {
+      "id": "southeast",
+      "x": 0.18212912772544454,
+      "z": 3.475230780945917
+    },
+    {
+      "id": "northeast",
+      "x": 2.4607,
+      "z": -2.4607
+    },
+    {
+      "id": "northwest",
+      "x": -2.4607,
+      "z": -2.4607
+    },
+    {
+      "id": "southwest",
+      "x": -2.6329,
+      "z": 2.4552
+    }
+  ],
+  "walkRadius": 89,
+  "poolRadius": 2.52,
+  "objects": [
+    {
+      "id": "genesis.cutting",
+      "stage": "three-leaf",
+      "growthSockets": [
+        {
+          "id": "east-bud",
+          "localPosition": [
+            0.61,
+            1.06,
+            0.1
+          ]
+        },
+        {
+          "id": "west-bud",
+          "localPosition": [
+            -0.45,
+            1.44,
+            0.07
+          ]
+        }
+      ],
+      "model": "cutting",
+      "position": [
+        0,
+        0.326,
+        0
+      ],
+      "growth": "unassigned"
+    }
+  ],
+  "connections": [
+    {
+      "to": "grand-atrium",
+      "position": [
+        0,
+        0,
+        5.6
+      ],
+      "state": "reserved"
+    }
+  ],
+  "roomRegistry": [
+    "genesis",
+    "founding-hall",
+    "grand-atrium",
+    "athenaeum",
+    "forge",
+    "resonatorium",
+    "observatory"
+  ]
+}
