@@ -3,7 +3,7 @@ Status: In Progress
 Issued: 2026-12-02 UTC
 Authority: user request to begin bounded Commons implementation.
 Canonical queue: docs/EXECUTION-PLAN.md (COM-integrate).
-Base: 516bfda9de708e86c0c69665b236d5b3b4b21275
+Base: 89024595bffc665af92557daf82414a58cd9017e (advanced during preparation; initial reconciliation 516bfda retained).
 Input runtime: origin/feature/founder-avatars at 69e501bf66940bd061c069ad677cd0262cfc548a.
 Controls documentation e018907 is already incorporated by reconciliation; do not blindly replay that branch.
 Workspace: /lab/commons-codex-20261202, work/codex-foundation-20261202.
