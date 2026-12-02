@@ -1,4 +1,4 @@
-import { DOMAIN_SCHEMA, STARTUP_VERSION } from './startup-schema.js';
+import { DOMAIN_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION } from './startup-schema.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { validateId, validatePlacementIntent, validateTransform } from './contracts.js';
 
@@ -102,15 +102,26 @@ const startupTypes = new Set([
   'founder_created', 'founder_appearance_replaced', 'founder_bound',
 ]);
 
-function startupEvent(version, { kind, object, baseline, characterId }) {
-  if (version !== STARTUP_VERSION) throw new Error('Unknown startup version.');
+export function validAccent(value) {
+  return typeof value === 'string' && value.length === 7 && /^#[0-9a-f]{6}$/.test(value);
+}
+
+function startupEvent(version, { kind, object, baseline, characterId, count, roomId, roomRevision, accent }) {
+  if (![STARTUP_VERSION, PROFILE_STARTUP_VERSION].includes(version)) throw new Error('Unknown startup version.');
   const payload = { version };
   if (kind === 'coverage_started') {
     if (!['fresh', 'legacy_adoption'].includes(baseline)) throw new Error('Invalid startup baseline.');
     Object.assign(payload, { baseline, priorStartupCoverage: baseline === 'fresh' ? 'none' : 'unknown' });
   } else if (kind === 'schema_created') {
-    if (!Object.hasOwn(DOMAIN_SCHEMA, object)) throw new Error('Unknown startup schema object.');
+    if (!Object.hasOwn(DOMAIN_SCHEMA, object) &&
+        !(version === PROFILE_STARTUP_VERSION && Object.hasOwn(PROFILE_SCHEMA, object))) throw new Error('Unknown startup schema object.');
     payload.object = object;
+  } else if (version === PROFILE_STARTUP_VERSION && kind === 'hall_poses_adopted') {
+    if (!Number.isSafeInteger(count) || count < 1) throw new Error('Invalid adopted pose count.');
+    Object.assign(payload, { count, roomId: validateId('room', roomId), roomRevision: validateId('session', roomRevision) });
+  } else if (version === PROFILE_STARTUP_VERSION && kind === 'founder_accent_initialized') {
+    if (!validAccent(accent)) throw new Error('Invalid founder accent.');
+    Object.assign(payload, { characterId: validateId('character', characterId), accent });
   } else {
     if (!startupTypes.has(kind)) throw new Error('Unknown startup operation.');
     if (kind.startsWith('founder_')) payload.characterId = validateId('character', characterId);
@@ -276,17 +287,23 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       });
     },
 
-    commitCharacterProfile(context, { id, name, outfit, defaultOutfit }, { readState, createState, editState }) {
+    commitCharacterProfile(context, { id, name, outfit, defaultOutfit }, { readState, createState, editState, enterRoom }) {
       const room = participantRoom(context);
       return transact(() => {
         const current = readState();
         const characterId = validateId('character', current?.id ?? id);
         const after = outfitOf(outfit ?? current ?? defaultOutfit);
         const target = { ...room, characterId };
+        const enter = () => {
+          if (enterRoom && !enterRoom.read(characterId)?.visited) {
+            writeParticipant(context.actorId, 'character.room_entered', target, () => enterRoom.enter(characterId));
+          }
+          return readState();
+        };
         if (!current) {
           writeParticipant(context.actorId, 'character.created', { ...target, appearance: after },
             () => createState(characterId, name, after));
-          return readState();
+          return enter();
         }
 
         const before = outfitOf(current);
@@ -294,7 +311,7 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         if (current.name !== name) changedFields.push('name');
         if (before.model !== after.model) changedFields.push('model');
         if (before.palette !== after.palette) changedFields.push('palette');
-        if (!changedFields.length) return current;
+        if (!changedFields.length) return enter();
 
         const payload = { ...target, changedFields };
         if (before.model !== after.model || before.palette !== after.palette) {
@@ -302,7 +319,21 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         }
         writeParticipant(context.actorId, 'character.updated', payload,
           () => editState(characterId, name, after));
-        return readState();
+        return enter();
+      });
+    },
+
+    commitAccent(context, characterId, accent, { readState, writeState }) {
+      const room = participantRoom(context);
+      validateId('character', characterId);
+      if (!validAccent(accent)) throw new TypeError('Invalid accent');
+      return transact(() => {
+        const current = readState();
+        if (!current || current.id !== characterId) reject('state_write_failed');
+        const before = current.accent;
+        if (before === accent) return false;
+        writeParticipant(context.actorId, 'character.accent_updated', { ...room, characterId, before, after: accent }, writeState);
+        return true;
       });
     },
 

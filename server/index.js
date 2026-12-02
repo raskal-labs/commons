@@ -6,7 +6,8 @@ import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
-import { CHAT_RETENTION_BATCH } from './event-log.js';
+import { roomSpawn } from './room-spawns.js';
+import { CHAT_RETENTION_BATCH, validAccent } from './event-log.js';
 import { captureRoutes } from './captures.js';
 import { appearance, characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
@@ -30,13 +31,15 @@ function authenticatedProxy(request) {
 
 const previewConfig = previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
+const profileMode = process.env.COMMONS_REVIEW_PROFILES === '1';
+if (profileMode && !startupActor) throw new Error('Review profiles require audited startup.');
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
 mkdirSync(dirname(database), { recursive: true });
 const db = new DatabaseSync(database);
 if (!startupActor && hasStartupLedger(db)) throw new Error('This database requires audited startup.');
 if (!startupActor) db.exec('PRAGMA journal_mode = WAL');
-const startupLog = startupActor && auditStartup(db, previewConfig, startupActor);
+const startupLog = startupActor && auditStartup(db, previewConfig, startupActor, profileMode);
 if (startupLog) {
   db.exec('PRAGMA journal_mode = WAL');
 } else {
@@ -58,20 +61,23 @@ insertPreviewChat?.setReadBigInts(true);
 trimPreviewChat?.setReadBigInts(true);
 let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
-const profiles = characters(db, previewChair?.log, previewConfig, startupLog);
+const profiles = characters(db, previewChair?.log, previewConfig, startupLog, profileMode);
 const active = new Map();
 let shuttingDown = false;
 function publicCharacter(profile) {
-  return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette };
+  return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette,
+    ...(profileMode && { accent: profile.accent }) };
+}
+function hallAccepts(pose) {
+  return Number.isFinite(pose.x) && Number.isFinite(pose.z) && Number.isFinite(pose.yaw) &&
+    Math.abs(pose.x) <= 7 && Math.abs(pose.z) <= 7 &&
+    Math.hypot(pose.x, pose.z) >= 1.55 &&
+    Math.hypot(pose.x - chair.x, pose.z - chair.z) >= 0.65;
 }
 function safePose(profile, spawnX) {
-  if (profile && Number.isFinite(profile.x) && Number.isFinite(profile.z) && Number.isFinite(profile.yaw) &&
-      Math.abs(profile.x) <= 7 && Math.abs(profile.z) <= 7 &&
-      Math.hypot(profile.x, profile.z) >= 1.55 &&
-      Math.hypot(profile.x - chair.x, profile.z - chair.z) >= 0.65) {
-    return { x: profile.x, z: profile.z, yaw: profile.yaw };
-  }
-  return { x: spawnX, z: 5.7, yaw: 0 };
+  const fallback = { x: spawnX, z: 5.7, yaw: 0 };
+  if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
+  return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
 const captureSessions = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
@@ -260,6 +266,9 @@ sockets.on('connection', (socket, account) => {
       if (message.type !== 'join' || (!proxySignedIn && !sameSecret(message.token))) {
         return socket.close(1008, 'Invalid room key');
       }
+      if (profileMode && ['characterId', 'owner', 'actorId', 'roomId', 'roomRevision'].some(key => Object.hasOwn(message, key))) {
+        return socket.close(1008, 'Join scope is assigned by the server.');
+      }
       owner = ownerKey(account, message.playerKey);
       const outfit = message.model === undefined && message.palette === undefined ? null : appearance(message.model, message.palette);
       if ((message.model !== undefined || message.palette !== undefined) && !outfit) {
@@ -290,7 +299,7 @@ sockets.on('connection', (socket, account) => {
         character = profiles.find(owner);
       }
       const spawnX = players.size % 2 ? 1.1 : -1.1;
-      const joined = { id: randomUUID(), name, ...safePose(character, spawnX), seated: false };
+      const joined = { id: randomUUID(), name, ...safePose(profileMode ? profiles.spawn(character.id) : character, spawnX), seated: false };
       if (outfit) Object.assign(joined, outfit);
       if (character) {
         Object.assign(joined, publicCharacter(character));
@@ -305,13 +314,27 @@ sockets.on('connection', (socket, account) => {
         captureToken, type: 'welcome', self: joined, players: [...players.values()].map(presence), chair,
         chat: readChat.all().reverse(),
         ...(previewChair && { chairPreview: previewChair.target }),
+        ...(profileMode && { profileAccent: 1 }),
       });
       players.set(socket, joined);
       publish({ type: 'player', player: presence(joined) });
       return;
     }
 
-    if (message.type === 'move' && chair.occupant !== player.id) {
+    if (profileMode && message.type === 'profileAccent') {
+      if (!validAccent(message.accent) || Object.keys(message).some(key => key !== 'type' && key !== 'accent')) {
+        return send(socket, { type: 'profileAccentAck', status: 'invalid' });
+      }
+      try {
+        const changed = profiles.accent(owner, character.id, message.accent, previewActor);
+        player.accent = message.accent;
+        send(socket, { type: 'profileAccentAck', status: changed ? 'committed' : 'unchanged', accent: player.accent });
+        if (changed) publish({ type: 'player', player: presence(player) });
+      } catch (error) {
+        console.error('Character accent save failed:', error.code);
+        send(socket, { type: 'profileAccentAck', status: 'save_failed' });
+      }
+    } else if (message.type === 'move' && chair.occupant !== player.id) {
       const next = position(message.x, message.z, 7);
       if (!next || !Number.isFinite(message.yaw)) return;
       Object.assign(player, next, { yaw: message.yaw % (Math.PI * 2) });

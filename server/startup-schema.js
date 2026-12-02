@@ -38,3 +38,21 @@ export const PREVIEW_SCHEMA = `
   `;
 
 export const STARTUP_VERSION = 1;
+
+export const PROFILE_STARTUP_VERSION = 2;
+export const PROFILE_SCHEMA = Object.freeze({
+  player_accents: `CREATE TABLE player_accents (
+    character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id),
+    accent TEXT NOT NULL CHECK (length(accent) = 7 AND substr(accent, 1, 1) = '#'
+      AND substr(accent, 2) NOT GLOB '*[^0-9a-f]*')
+  ) STRICT;`,
+  room_spawns: `CREATE TABLE room_spawns (
+    character_id TEXT NOT NULL REFERENCES characters(id),
+    room_id TEXT NOT NULL, layout_id TEXT NOT NULL,
+    x REAL, z REAL, yaw REAL,
+    visited INTEGER NOT NULL CHECK (visited IN (0, 1)),
+    CHECK ((x IS NULL AND z IS NULL AND yaw IS NULL) OR
+      (x IS NOT NULL AND z IS NOT NULL AND yaw IS NOT NULL)),
+    PRIMARY KEY (character_id, room_id, layout_id)
+  ) STRICT;`,
+});

@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { seedFounders } from './characters.js';
 import { AUDIT_SCHEMA, openEventLog, sqliteTransaction } from './event-log.js';
 import { bindPreviewScope } from './preview-chair.js';
-import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, PREVIEW_SCHEMA, STARTUP_VERSION } from './startup-schema.js';
+import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, PREVIEW_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION } from './startup-schema.js';
 
 const LEDGER_SCHEMA = `
   CREATE TABLE startup_migrations (
@@ -16,7 +16,7 @@ const LEDGER_SCHEMA = `
 
 const normalize = sql => sql.trim().replace(/\s+/g, ' ').replace(/\s*([(),])\s*/g, '$1').replace(/;$/, '');
 
-function knownSchema() {
+function knownSchema(profileMode) {
   const reference = new DatabaseSync(':memory:');
   try {
     reference.exec(LEGACY_CAPTURES);
@@ -24,6 +24,7 @@ function knownSchema() {
     reference.exec(ADD_CAPTURE_AUTHOR);
     for (const ddl of Object.values(DOMAIN_SCHEMA)) reference.exec(ddl);
     reference.exec(PREVIEW_SCHEMA + AUDIT_SCHEMA + LEDGER_SCHEMA);
+    if (profileMode) for (const ddl of Object.values(PROFILE_SCHEMA)) reference.exec(ddl);
     const objects = reference.prepare('SELECT name, sql FROM sqlite_schema WHERE sql IS NOT NULL').all();
     return { legacy: normalize(legacy), objects };
   } finally {
@@ -45,8 +46,8 @@ export function hasStartupLedger(db) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'startup_migrations'").get());
 }
 
-function inspectSchema(db) {
-  const { legacy, objects } = knownSchema();
+function inspectSchema(db, profileMode) {
+  const { legacy, objects } = knownSchema(profileMode);
   const catalog = new Map(db.prepare('SELECT name, sql FROM sqlite_schema WHERE sql IS NOT NULL').all()
     .map(row => [row.name, row]));
   const schema = Object.fromEntries(objects.map(({ name, sql }) => {
@@ -78,22 +79,24 @@ function systemActorCollision(db, actorId) {
   return Boolean(db.prepare('SELECT 1 FROM preview_chair_actors WHERE actor_id = ?').get(actorId));
 }
 
-function ledgerSummary(db, actorId, watermark) {
+function ledgerSummary(db, actorId, watermark, version) {
   const { runs, invalid } = db.prepare(`
     WITH ordered AS (
       SELECT *, LAG(last_seq, 1, 0) OVER (ORDER BY run) AS prior,
+        LAG(version, 1, 1) OVER (ORDER BY run) AS prior_version,
         ROW_NUMBER() OVER (ORDER BY run) AS expected FROM startup_migrations
     )
-    SELECT COUNT(*) AS runs, COALESCE(SUM(run != expected OR version != ?
+    SELECT COUNT(*) AS runs, COALESCE(SUM(run != expected OR version NOT BETWEEN 1 AND ? OR version < prior_version
       OR system_actor != ? OR first_seq <= prior OR last_seq > ?), 0) AS invalid FROM ordered
-  `).get(STARTUP_VERSION, actorId, watermark);
+  `).get(version, actorId, watermark);
   const { mismatches } = db.prepare(`
     SELECT COUNT(*) AS mismatches FROM startup_migrations AS m
     WHERE NOT EXISTS (
       SELECT 1 FROM audit_events AS e WHERE e.stream_seq BETWEEN m.first_seq AND m.last_seq
       GROUP BY e.transaction_id HAVING COUNT(*) = m.last_seq - m.first_seq + 1
         AND MIN(e.actor_kind = 'system' AND e.actor_id = m.system_actor
-          AND substr(e.type, 1, 8) = 'startup.' AND e.ordinal = e.stream_seq - m.first_seq) = 1
+          AND substr(e.type, 1, 8) = 'startup.' AND json_extract(e.payload, '$.version') = m.version
+          AND e.ordinal = e.stream_seq - m.first_seq) = 1
         AND SUM(e.type = 'startup.coverage_started' AND e.ordinal = 0) = (m.run = 1)
     )
   `).get();
@@ -103,7 +106,7 @@ function ledgerSummary(db, actorId, watermark) {
   `).get();
   const bounds = db.prepare('SELECT MIN(version) AS firstVersion, MAX(version) AS lastVersion FROM startup_migrations').get();
   const coverageStartsAt = db.prepare('SELECT first_seq FROM startup_migrations WHERE run = 1').get()?.first_seq ?? null;
-  return { ...bounds, runs, coverageStartsAt, consistent: runs > 0 && !invalid && !mismatches && !unledgered };
+  return { ...bounds, runs, coverageStartsAt, consistent: runs > 0 && bounds.lastVersion === version && !invalid && !mismatches && !unledgered };
 }
 
 const validStream = stream => stream && stream.total === stream.scoped && stream.scoped === stream.watermark;
@@ -123,15 +126,20 @@ function domainState(db, schema) {
   return { chairSeedPresent, aliasesPresent, orphanedBindings };
 }
 
-export function auditStartup(db, config, actorId) {
+export function auditStartup(db, config, actorId, profileMode = false) {
   if (!config || !systemId.test(actorId)) throw new Error('Invalid system startup context.');
   return sqliteTransaction(db, () => {
-    const { schema, unexpected } = inspectSchema(db);
+    const { user_version } = db.prepare('PRAGMA user_version').get();
+    const version = user_version === 2 ? PROFILE_STARTUP_VERSION : STARTUP_VERSION;
+    const migrating = profileMode && user_version === 0;
+    const { schema, unexpected } = inspectSchema(db, user_version === 2);
     const adopted = schema.startup_migrations !== 'missing';
     const shapes = Object.values(schema);
-    const { user_version } = db.prepare('PRAGMA user_version').get();
-    if (user_version !== 0 || unexpected || shapes.includes('incompatible') || (adopted && shapes.some(shape => shape !== 'known'))) {
+    if ((user_version !== 0 && !(profileMode && user_version === 2 && adopted)) || unexpected || shapes.includes('incompatible') || (adopted && shapes.some(shape => shape !== 'known'))) {
       throw new Error('Unsupported startup schema.');
+    }
+    if (user_version === 2 && db.prepare('PRAGMA foreign_key_check').get()) {
+      throw new Error('Inconsistent review profile references.');
     }
     const hasPreview = ['preview_chair_scope', 'preview_chair_actors', 'audit_events']
       .some(name => schema[name] !== 'missing');
@@ -144,7 +152,7 @@ export function auditStartup(db, config, actorId) {
     }
     const stream = hasPreview ? streamSummary(db, config) : { watermark: 0, total: 0, scoped: 0 };
     if (!validStream(stream)) throw new Error('Inconsistent review audit stream.');
-    if (adopted && !ledgerSummary(db, actorId, stream.watermark).consistent) {
+    if (adopted && !ledgerSummary(db, actorId, stream.watermark, version).consistent) {
       throw new Error('Invalid startup migration history or system actor binding.');
     }
     if (!adopted && hasPreview && db.prepare("SELECT 1 FROM audit_events WHERE type GLOB 'startup.*' LIMIT 1").get()) {
@@ -179,11 +187,35 @@ export function auditStartup(db, config, actorId) {
       db.exec('INSERT INTO chair VALUES (1, 1.9, 1.7, 0)');
       changes.push({ kind: 'chair_seeded' });
     }
-    seedFounders(db, change => changes.push(change));
+    seedFounders(db, change => changes.push(change), profileMode);
+    if (migrating) {
+      for (const [object, ddl] of Object.entries(PROFILE_SCHEMA)) {
+        db.exec(ddl);
+        changes.push({ kind: 'schema_created', object });
+      }
+      // Only the pinned hall scope of the old audited runtime establishes a layout.
+      if (hasPreview && ['hall', 'founding-hall'].includes(config.roomId)) {
+        const { changes: count } = db.prepare(`INSERT INTO room_spawns
+          SELECT id, ?, ?, x, z, yaw, 0 FROM characters
+          WHERE x IS NOT NULL AND z IS NOT NULL AND yaw IS NOT NULL`).run(config.roomId, config.roomRevision);
+        if (count) changes.push({ ...config, kind: 'hall_poses_adopted', count });
+      }
+      db.exec('PRAGMA user_version = 2');
+    }
+    if (profileMode) {
+      const defaults = db.prepare(`INSERT INTO player_accents
+        SELECT c.id, ? FROM characters c JOIN provisional_players p ON p.owner = c.owner
+        WHERE p.id = ? AND c.slot = 0 ON CONFLICT (character_id) DO NOTHING RETURNING character_id`);
+      for (const [alias, accent] of [['james', '#ef78ad'], ['steve', '#39b8ae']]) {
+        const initialized = defaults.get(accent, alias);
+        if (initialized) changes.push({ kind: 'founder_accent_initialized', characterId: initialized.character_id, accent });
+      }
+    }
     if (changes.length) {
-      const { first, last } = log.recordStartup({ actorId, version: STARTUP_VERSION }, changes);
+      const nextVersion = profileMode ? PROFILE_STARTUP_VERSION : STARTUP_VERSION;
+      const { first, last } = log.recordStartup({ actorId, version: nextVersion }, changes);
       db.prepare(`INSERT INTO startup_migrations (run, version, system_actor, first_seq, last_seq)
-        SELECT COALESCE(MAX(run), 0) + 1, ?, ?, ?, ? FROM startup_migrations`).run(STARTUP_VERSION, actorId, first, last);
+        SELECT COALESCE(MAX(run), 0) + 1, ?, ?, ?, ? FROM startup_migrations`).run(nextVersion, actorId, first, last);
     }
     return log;
   });
@@ -191,16 +223,19 @@ export function auditStartup(db, config, actorId) {
 
 // Call inside a read transaction on an operator-controlled database handle.
 export function startupReport(db, config, actorId) {
-  const { schema, unexpected } = inspectSchema(db);
   const integrity = db.prepare('PRAGMA quick_check(1)').get()?.quick_check === 'ok';
   const { user_version: userVersion } = db.prepare('PRAGMA user_version').get();
+  const version = userVersion === 2 ? PROFILE_STARTUP_VERSION : STARTUP_VERSION;
+  const { schema, unexpected } = inspectSchema(db, userVersion === 2);
+  const referencesValid = userVersion !== 2 || (Object.keys(PROFILE_SCHEMA).every(key => schema[key] === 'known') &&
+    db.prepare('PRAGMA foreign_key_check').get() === undefined);
   const scopeMatches = schema.preview_chair_scope === 'known' && readScope(db) === JSON.stringify(config);
   const stream = schema.audit_events === 'known' && scopeMatches ? streamSummary(db, config) : null;
   const ledger = schema.startup_migrations === 'known' && stream
-    ? ledgerSummary(db, actorId, stream.watermark) : null;
+    ? ledgerSummary(db, actorId, stream.watermark, version) : null;
   const actorCollision = schema.preview_chair_actors === 'known' && systemActorCollision(db, actorId);
   const state = domainState(db, schema);
-  const consistent = integrity && userVersion === 0 && Object.values(schema).every(shape => shape === 'known') && !unexpected &&
+  const consistent = integrity && referencesValid && [0, 2].includes(userVersion) && Object.values(schema).every(shape => shape === 'known') && !unexpected &&
     scopeMatches && validStream(stream) && Boolean(ledger?.consistent) && !actorCollision &&
     state.chairSeedPresent && state.aliasesPresent && state.orphanedBindings === 0;
   return { consistent, integrity, userVersion, schema, unexpected, scopeMatches, stream, ledger, actorCollision, ...state };

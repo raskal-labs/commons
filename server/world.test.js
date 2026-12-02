@@ -3,6 +3,8 @@ import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { chmod, cp, mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { roomSpawn } from './room-spawns.js';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
@@ -1132,7 +1134,7 @@ test('startup rolls back actual DDL and founder writes on audit or seed failure'
 const checkpointSha = bytes => createHash('sha256').update(bytes).digest('hex');
 const checkpointAsset = 'client/chair.tscn';
 
-async function checkpointFixture(t) {
+async function checkpointFixture(t, { baseline, savePose = false, keepEvidence = false } = {}) {
   const fixture = await previewFixture(t);
   const trackedRoot = resolve('server/..');
   const room = JSON.parse(await readFile('server/fixtures/contracts/room-v1.json', 'utf8'));
@@ -1145,7 +1147,7 @@ async function checkpointFixture(t) {
   // Keep an idle connection open so shutdown leaves committed frames in WAL.
   fixture.db.exec('PRAGMA journal_mode = WAL; PRAGMA wal_autocheckpoint = 0');
   fixture.db.prepare('SELECT * FROM chair').get();
-  const service = await fixture.restart(undefined, env);
+  const service = await fixture.restart(baseline, env);
   const client = await joinPreview(service, 'Synthetic checkpoint author');
   const welcome = await msg(client, 'welcome');
   client.send({ ...previewMove, ...welcome.chairPreview });
@@ -1161,10 +1163,14 @@ async function checkpointFixture(t) {
   });
   assert.equal(upload.status, 201);
   await upload.json();
+  if (savePose) {
+    client.send({ type: 'move', x: 4, z: 5, yaw: 0.75 });
+    await waitFor(client, e => e.type === 'player' && e.player.x === 4);
+  }
   await stop(service);
   const root = await mkdtemp(join(tmpdir(), 'commons-c004-'));
-  const keep = process.env.COMMONS_TEST_KEEP_C004 === '1' &&
-    t.name === 'C004 recovers two exact copies and continues only on a disposable working copy';
+  const keep = keepEvidence || (process.env.COMMONS_TEST_KEEP_C004 === '1' &&
+    t.name === 'C004 recovers two exact copies and continues only on a disposable working copy');
   if (!keep) t.after(() => rm(root, { recursive: true, force: true }));
   const rows = handle => ['chair', 'characters', 'captures', 'chat', 'preview_chair_actors',
     'preview_chair_scope', 'provisional_players', 'startup_migrations', 'audit_events']
@@ -1371,4 +1377,213 @@ test('C004 keeps pre-audit bytes with an explicit provenance gap and handles cle
   assert.ok(manifest.files.some(entry => entry.path === 'captures/' + oldAsset));
   assert.deepEqual((await readdir(cleanRoot)).sort(), ['captures', 'db.sqlite']);
   await verifyCheckpoint(join(f.root, 'output', 'saved'), manifestSha256);
+});
+
+const profileEnv = { ...startupEnv, COMMONS_REVIEW_PROFILES: '1' };
+const accentEdit = accent => ({ type: 'profileAccent', accent });
+const eventCount = (fixture, type) => fixture.events().filter(event => event.type === type).length;
+
+test('C005 authenticated profiles initialize founders, edit live, and preserve the active owner and spawn', async t => {
+  const f = await previewFixture(t);
+  const james = 'synthetic-pink-founder';
+  const steve = 'synthetic-teal-founder';
+  const env = { ...profileEnv, COMMONS_JAMES_ACCOUNT: james, COMMONS_STEVE_ACCOUNT: steve };
+  let service = await f.restart(undefined, env);
+  const session = async account => (await fetch(service.origin + '/session', {
+    headers: previewOptions(account).headers,
+  })).json();
+  assert.equal((await fetch(service.origin + '/session')).status, 403);
+  const unsigned = new WebSocket(service.url, { origin: previewOrigin });
+  assert.match((await once(unsigned, 'error'))[0].message, /403/);
+  assert.equal((await session(james)).profile.accent, '#ef78ad');
+  assert.equal((await session(steve)).profile.accent, '#39b8ae');
+  const founder = await connect(service.url, '', '', previewOptions(james));
+  const { self: initial, profileAccent } = await msg(founder, 'welcome');
+  assert.equal(profileAccent, 1);
+  assert.equal(initial.model, 'flight-pilot');
+  const resident = await joinPreview(service, 'Synthetic resident');
+  const { self: other } = await msg(resident, 'welcome');
+  assert.equal(other.accent, null);
+  const edit = async (client, command, status) => {
+    client.send(command);
+    const ack = await msg(client, 'profileAccentAck');
+    assert.equal(ack.status, status);
+    return ack;
+  };
+  await edit(resident, accentEdit('#224466'), 'committed');
+  await edit(resident, accentEdit('#224466'), 'unchanged');
+  await edit(resident, accentEdit('#ABCDEF'), 'invalid');
+  await edit(resident, accentEdit('red'), 'invalid');
+  await edit(resident, accentEdit('#abcdef\n'), 'invalid');
+  await edit(resident, { ...accentEdit('#112233'), characterId: initial.characterId }, 'invalid');
+  assert.equal((await session(james)).profile.accent, initial.accent);
+  await edit(founder, accentEdit('#fedcba'), 'committed');
+  const replicated = await waitFor(resident, e => e.type === 'player' && e.player.accent === '#fedcba');
+  assert.deepEqual(Object.keys(replicated.player).sort(), ['accent', 'id', 'model', 'name', 'palette', 'seated', 'x', 'yaw', 'z']);
+  assert.equal(eventCount(f, 'character.accent_updated'), 2);
+  assert.doesNotMatch(JSON.stringify(f.events()), /synthetic-pink-founder|synthetic-teal-founder|Synthetic resident|account:/);
+
+  f.db.exec(`CREATE TRIGGER fail_accent BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'character.accent_updated' BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;`);
+  await edit(founder, accentEdit('#abcabc'), 'save_failed');
+  assert.equal((await session(james)).profile.accent, '#fedcba');
+  assert.equal(eventCount(f, 'character.accent_updated'), 2);
+  assert.ok(!resident.messages.some(e => e.player?.accent === '#abcabc'));
+  f.db.exec('DROP TRIGGER fail_accent');
+
+  founder.send({ type: 'move', x: 3, z: 5, yaw: 0.25 });
+  await waitFor(resident, e => e.type === 'player' && e.player.id === initial.id && e.player.x === 3);
+  const replaced = once(founder.socket, 'close');
+  const replacement = await connect(service.url, 'Synthetic rename', '', previewOptions(james), {
+    model: 'bridge-officer', palette: 1, x: -6, z: -6,
+  });
+  const { self: continued } = await msg(replacement, 'welcome');
+  assert.equal((await replaced)[0], 4001);
+  assert.deepEqual([continued.characterId, continued.accent, continued.x, continued.z, continued.yaw],
+    [initial.characterId, '#fedcba', 3, 5, 0.25]);
+  assert.equal(continued.model, 'bridge-officer');
+  assert.equal(continued.name, 'Synthetic rename');
+  assert.equal(eventCount(f, 'character.room_entered'), 2);
+  service = await f.restart(undefined, env);
+  const stableEvents = f.events();
+  const returning = await connect(service.url, '', '', previewOptions(james));
+  const { self: resumed } = await msg(returning, 'welcome');
+  for (const key of ['characterId', 'accent', 'x', 'z', 'yaw', 'name', 'model', 'palette']) {
+    assert.equal(resumed[key], continued[key]);
+  }
+  assert.equal((await session(auditSubject)).profile.accent, '#224466');
+  assert.deepEqual(f.events(), stableEvents);
+  assert.equal(eventCount(f, 'character.room_entered'), 2);
+  await stop(service);
+  await startupFailure(f.path, {}, /Unsupported startup schema/);
+  f.db.exec('PRAGMA user_version = 3');
+  await startupFailure(f.path, profileEnv, /Unsupported startup schema/);
+});
+
+test('C005 room visits and scoped spawn checkpoints are isolated and fail atomically', async t => {
+  const f = await previewFixture(t);
+  const service = await f.restart(undefined, profileEnv);
+  const spoof = await connect(service.url, 'Synthetic spoof', '', previewOptions('spoof'), { roomId: 'other-room' });
+  assert.equal((await once(spoof.socket, 'close'))[0], 1008);
+  f.db.exec(`CREATE TRIGGER fail_entry BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'character.room_entered' BEGIN SELECT RAISE(ABORT, 'synthetic failure'); END;`);
+  const failed = await joinPreview(service, 'Synthetic failed visit');
+  assert.equal((await once(failed.socket, 'close'))[0], 1011);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM characters').get().n, 0);
+  assert.equal(f.db.prepare('SELECT COUNT(*) AS n FROM room_spawns').get().n, 0);
+  assert.equal(eventCount(f, 'character.created'), 0);
+  f.db.exec('DROP TRIGGER fail_entry');
+  const client = await joinPreview(service, 'Synthetic hall visit');
+  const { self } = await msg(client, 'welcome');
+  await stop(service);
+
+  const scope = previewChairConfig({ ...previewEnv, COMMONS_DB: f.path }, true);
+  const log = auditStartup(f.db, scope, systemActor, true);
+  const actor = f.db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?').get(auditSubject).actor_id;
+  const owner = ownerKey(auditSubject);
+  const hall = characters(f.db, log, scope, true, true);
+  const otherRoom = characters(f.db, log, { ...scope, roomId: 'synthetic-room' }, true, true);
+  const otherLayout = characters(f.db, log, { ...scope, roomRevision: 'synthetic-layout' }, true, true);
+  const existing = hall.find(owner);
+  for (const room of [otherRoom, otherLayout]) {
+    assert.equal(room.spawn(self.characterId), undefined);
+    room.open(owner, existing, existing.name, null, actor);
+    room.save(self.characterId, { x: -5, z: -5, yaw: 1 }, owner, actor);
+    assert.equal(room.spawn(self.characterId).x, -5);
+  }
+  assert.equal(hall.spawn(self.characterId).x, null);
+  assert.equal(eventCount(f, 'character.room_entered'), 3);
+  hall.save(self.characterId, { x: 0, z: 0, yaw: 2 }, owner, actor);
+  assert.deepEqual(roomSpawn(otherRoom.spawn(self.characterId), p => p.x === -5, []), { x: -5, z: -5, yaw: 1 });
+  const restarted = await f.restart(undefined, profileEnv);
+  const returning = await joinPreview(restarted, 'Synthetic hall visit');
+  const { self: fallback } = await msg(returning, 'welcome');
+  assert.deepEqual([fallback.x, fallback.z, fallback.yaw], [-1.1, 5.7, 0]);
+  assert.equal(eventCount(f, 'character.room_entered'), 3);
+});
+
+test('C005 upgrades an archived C004 database and retains sealed pre/post checkpoints', async t => {
+  const baseline = process.env.COMMONS_TEST_C004_ROOT;
+  const keepEvidence = process.env.COMMONS_TEST_KEEP_C005 === '1';
+  const f = await checkpointFixture(t, { baseline, savePose: true, keepEvidence });
+  const oldCheckpoint = baseline ?
+    await import(pathToFileURL(join(baseline, 'server/checkpoint.js')).href) : { createCheckpoint };
+  const pre = await oldCheckpoint.createCheckpoint({
+    ...f.options, spec: { ...f.spec, source: { ...f.spec.source, revision: baseline ? '3e134a1c275e9715f56fa38edcc66106cafb9293' : null } },
+  });
+  await verifyCheckpoint(f.options.destination, pre.manifestSha256);
+  const existing = f.fixture.db.prepare('SELECT * FROM characters').get();
+  assert.equal(existing.x, 4, 'Run C005 migration acceptance with the archived C004 root');
+  const prior = f.fixture.events();
+  const setup = { ...f.env, ...profileEnv, COMMONS_JAMES_ACCOUNT: auditSubject };
+
+  f.fixture.db.exec(`CREATE TEMP TRIGGER fail_profile_migration BEFORE INSERT ON main.audit_events
+    WHEN NEW.type = 'startup.hall_poses_adopted' BEGIN SELECT RAISE(ABORT, 'synthetic migration failure'); END;`);
+  assert.throws(() => auditStartup(f.fixture.db, f.spec.scope, systemActor, true), /synthetic migration failure/);
+  f.fixture.db.exec('DROP TRIGGER temp.fail_profile_migration');
+  assert.equal(f.fixture.db.prepare('PRAGMA user_version').get().user_version, 0);
+  assert.equal(f.fixture.db.prepare("SELECT name FROM sqlite_schema WHERE name IN ('player_accents', 'room_spawns')").get(), undefined);
+  assert.deepEqual(f.fixture.events(), prior);
+
+  const service = await f.fixture.restart(undefined, setup);
+  const client = await joinPreview(service, existing.name);
+  const { self } = await msg(client, 'welcome');
+  assert.deepEqual([self.characterId, self.x, self.z, self.yaw, self.model, self.palette, self.accent],
+    [existing.id, 4, 5, 0.75, existing.model, existing.palette, '#ef78ad']);
+  client.send(accentEdit('#102030'));
+  assert.equal((await msg(client, 'profileAccentAck')).status, 'committed');
+  await stop(service);
+  assert.deepEqual(f.fixture.events().slice(0, prior.length), prior);
+  assert.deepEqual(f.fixture.db.prepare('SELECT * FROM characters').get(), existing);
+  assert.deepEqual(f.fixture.db.prepare('SELECT version FROM startup_migrations ORDER BY run').all().map(row => row.version), [1, 2]);
+  assert.equal(f.fixture.db.prepare('PRAGMA user_version').get().user_version, 2);
+  const postPath = join(f.root, 'post-checkpoint');
+  const post = await f.create({ destination: postPath, spec: { ...f.spec, id: 'synthetic-c005-post',
+    watermark: f.fixture.events().length, source: { ...f.spec.source,
+      revision: process.env.COMMONS_TEST_C005_SOURCE ?? null } } });
+  const readManifest = async path => JSON.parse(await readFile(join(path, 'sealed/manifest.json'), 'utf8'));
+  const oldManifest = await readManifest(f.options.destination);
+  const newManifest = await readManifest(postPath);
+  for (const table of ['chair', 'characters', 'chat', 'captures', 'preview_chair_actors']) {
+    assert.equal(newManifest.state.tables[table], oldManifest.state.tables[table]);
+  }
+  assert.deepEqual(newManifest.schema, { sqliteUserVersion: 2, startupLedgerVersion: 2 });
+  const recovered = join(f.root, 'post-recovered');
+  await recoverCheckpoint(postPath, post.manifestSha256, recovered);
+  await verifyCheckpoint(recovered, post.manifestSha256);
+  await verifyCheckpoint(f.options.destination, pre.manifestSha256);
+  if (keepEvidence) {
+    t.diagnostic(JSON.stringify({ root: f.root, pre: pre.manifestSha256, post: post.manifestSha256 }));
+  }
+});
+
+test('C005 founder binding preserves prior choices, and unscoped migration leaves pose provenance unset', async t => {
+  const f = await previewFixture(t);
+  let service = await f.restart(undefined, { COMMONS_AUDITED_CHAIR_PREVIEW: '0' });
+  const legacy = await joinPreview(service, 'Synthetic existing profile');
+  const { self: original, profileAccent } = await msg(legacy, 'welcome');
+  assert.equal(profileAccent, undefined);
+  assert.equal(original.accent, undefined);
+  legacy.send({ type: 'move', x: 3, z: 3, yaw: 1 });
+  await waitFor(legacy, e => e.type === 'player' && e.player.x === 3);
+  await stop(service);
+  service = await f.restart(undefined, profileEnv);
+  const first = await joinPreview(service, 'Synthetic existing profile');
+  const { self } = await msg(first, 'welcome');
+  assert.equal(self.characterId, original.characterId);
+  assert.equal(self.accent, null);
+  assert.equal(self.z, 5.7);
+  assert.equal(f.db.prepare('SELECT z FROM characters WHERE id = ?').get(self.characterId).z, 3);
+  assert.equal(eventCount(f, 'startup.hall_poses_adopted'), 0);
+  first.send(accentEdit('#887766'));
+  assert.equal((await msg(first, 'profileAccentAck')).status, 'committed');
+  first.send({ type: 'move', x: 4, z: 4, yaw: 0.8 });
+  await waitFor(first, e => e.type === 'player' && e.player.x === 4);
+  service = await f.restart(undefined, { ...profileEnv, COMMONS_JAMES_ACCOUNT: auditSubject });
+  const bound = await joinPreview(service, 'Synthetic existing profile');
+  const { self: current } = await msg(bound, 'welcome');
+  assert.deepEqual([current.characterId, current.model, current.palette, current.accent, current.x, current.z, current.yaw],
+    [self.characterId, self.model, self.palette, '#887766', 4, 4, 0.8]);
+  assert.equal(eventCount(f, 'startup.founder_accent_initialized'), 0);
+  assert.equal(eventCount(f, 'character.room_entered'), 1);
 });

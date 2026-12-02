@@ -1,4 +1,5 @@
 import { DOMAIN_SCHEMA } from './startup-schema.js';
+import { roomSpawns } from './room-spawns.js';
 import { sqliteTransaction } from './event-log.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ function profileStatements(db) {
   return { find, create, edit };
 }
 
-export function seedFounders(db, record = () => {}) {
+export function seedFounders(db, record = () => {}, preserveOutfit = false) {
   const { find, create, edit } = profileStatements(db);
   const provisional = db.prepare('INSERT INTO provisional_players (id) VALUES (?)');
   const binding = db.prepare('SELECT owner FROM provisional_players WHERE id = ?');
@@ -49,7 +50,7 @@ export function seedFounders(db, record = () => {}) {
     if (!prior) {
       create.run(characterId, owner, founder.name, founder.model, -1);
       record({ kind: 'founder_created', characterId });
-    } else if (prior.model === catalog.defaultModel) {
+    } else if (!preserveOutfit && prior.model === catalog.defaultModel) {
       edit.run(prior.name, founder.model, -1, prior.id);
       record({ kind: 'founder_appearance_replaced', characterId });
     }
@@ -58,22 +59,39 @@ export function seedFounders(db, record = () => {}) {
   }
 }
 
-export function characters(db, log, room, startupAudited) {
+export function characters(db, log, room, startupAudited, profileMode) {
   if (!startupAudited) {
     db.exec(DOMAIN_SCHEMA.characters);
     db.exec(DOMAIN_SCHEMA.provisional_players);
     sqliteTransaction(db, () => seedFounders(db));
   }
-  const { find, create, edit } = profileStatements(db);
+  const { find: findCharacter, create, edit } = profileStatements(db);
+  const spawns = profileMode && roomSpawns(db, room);
+  const readAccent = profileMode && db.prepare('SELECT accent FROM player_accents WHERE character_id = ?');
+  const writeAccent = profileMode && db.prepare(`INSERT INTO player_accents VALUES (?, ?)
+    ON CONFLICT (character_id) DO UPDATE SET accent = excluded.accent`);
+  const find = owner => {
+    const profile = findCharacter.get(owner);
+    if (profile && profileMode) profile.accent = readAccent.get(profile.id)?.accent ?? null;
+    return profile;
+  };
   const updatePose = db.prepare('UPDATE characters SET x = ?, z = ?, yaw = ? WHERE id = ?');
   const defaultOutfit = id => ({ model: catalog.defaultModel, palette: parseInt(id.slice(0, 2), 16) % 6 });
   return {
-    find: owner => owner ? find.get(owner) : undefined,
+    spawn: id => spawns.read(id),
+    accent(owner, id, accent, actorId) {
+      return log.commitAccent({ ...room, actorId }, id, accent, {
+        readState: () => find(owner),
+        writeState: () => writeAccent.run(id, accent).changes,
+      });
+    },
+    find: owner => owner ? find(owner) : undefined,
     open(owner, existing, name, outfit, actorId) {
       if (log) {
         const id = existing?.id ?? randomUUID();
         return log.commitCharacterProfile({ ...room, actorId }, { id, name, outfit, defaultOutfit: defaultOutfit(id) }, {
-          readState: () => find.get(owner),
+          readState: () => find(owner),
+          enterRoom: spawns,
           createState: (id, name, { model, palette }) => create.run(id, owner, name, model, palette).changes,
           editState: (id, name, { model, palette }) => edit.run(name, model, palette, id).changes,
         });
@@ -88,13 +106,16 @@ export function characters(db, log, room, startupAudited) {
         const { model, palette } = outfit ?? defaultOutfit(id);
         create.run(id, owner, name, model, palette);
       }
-      return find.get(owner);
+      return find(owner);
     },
     save(id, pose, owner, actorId) {
-      const writeState = ({ x, z, yaw }) => updatePose.run(x, z, yaw, id).changes;
+      const writeState = pose => spawns ? spawns.save(id, pose) : updatePose.run(pose.x, pose.z, pose.yaw, id).changes;
       if (log) {
         log.commitCharacterPose({ ...room, actorId }, id, pose, {
-          readState: () => find.get(owner), writeState,
+          readState: () => {
+            const current = find(owner);
+            return spawns && current?.id === id ? spawns.read(id) : current;
+          }, writeState,
         });
       } else {
         writeState(pose);

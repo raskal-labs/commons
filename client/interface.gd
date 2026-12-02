@@ -1,6 +1,8 @@
 extends CanvasLayer
 
 signal join_requested(display_name: String, room_key: String, outfit: Dictionary)
+signal accent_requested(accent: String)
+signal accent_opened
 signal place_requested
 signal seat_requested
 signal chat_requested(message: String)
@@ -24,6 +26,13 @@ var palette_select: OptionButton
 var outfit_changed := false
 var connection_note: Label
 var room_status: Label
+var accent_button: Button
+var accent_editor: VBoxContainer
+var accent_field: LineEdit
+var accent_preview: ColorRect
+var accent_status: Label
+var accent_save: Button
+var saved_accent := ""
 var place_button: Button
 var sit_button: Button
 var instruction: Label
@@ -195,6 +204,38 @@ func _build_hud() -> void:
 	title.add_child(_label("Founding Hall", 23))
 	room_status = _label("", 14, MUTED)
 	title.add_child(room_status)
+	accent_button = _button("Player accent")
+	accent_button.hide()
+	title.add_child(accent_button)
+	accent_editor = VBoxContainer.new()
+	accent_editor.hide()
+	title.add_child(accent_editor)
+	accent_status = _label("", 14, MUTED)
+	accent_editor.add_child(accent_status)
+	accent_preview = ColorRect.new()
+	accent_preview.custom_minimum_size.y = 10
+	accent_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	accent_editor.add_child(accent_preview)
+	accent_editor.add_child(_label("sRGB hex colour", 14))
+	accent_field = LineEdit.new()
+	accent_field.placeholder_text = "#rrggbb"
+	accent_field.max_length = 7
+	accent_field.accessibility_name = "Player accent sRGB hex colour"
+	accent_editor.add_child(accent_field)
+	accent_field.text_changed.connect(func(value: String) -> void:
+		if _valid_accent(value.to_lower()):
+			accent_preview.color = Color(value)
+		else:
+			accent_preview.color = Color("#66726f")
+	)
+	accent_field.text_submitted.connect(func(_value: String) -> void: _submit_accent())
+	accent_save = _button("Save accent")
+	accent_save.pressed.connect(_submit_accent)
+	accent_editor.add_child(accent_save)
+	var done := _button("Close")
+	done.pressed.connect(_close_accent)
+	accent_editor.add_child(done)
+	accent_button.pressed.connect(_open_accent)
 
 	var actions := HBoxContainer.new()
 	hud.add_child(actions)
@@ -276,6 +317,55 @@ func _build_hud() -> void:
 	send_button.pressed.connect(_submit_chat)
 	chat_field.text_submitted.connect(func(_value: String) -> void: _submit_chat())
 
+func _valid_accent(value: String) -> bool:
+	if value.length() != 7 or not value.begins_with("#"):
+		return false
+	for digit in value.substr(1):
+		if not "0123456789abcdef".contains(digit):
+			return false
+	return true
+
+func setup_accent(enabled: bool, value: Variant) -> void:
+	_close_accent()
+	accent_button.visible = enabled
+	saved_accent = str(value) if value is String else ""
+	accent_save.disabled = false
+	if enabled and saved_accent.is_empty():
+		_open_accent()
+
+func accent_is_open() -> bool:
+	return accent_editor.visible
+
+func _open_accent() -> void:
+	accent_editor.show()
+	accent_field.text = saved_accent
+	accent_preview.color = Color(saved_accent) if not saved_accent.is_empty() else Color("#66726f")
+	accent_status.text = "Choose your accent" if saved_accent.is_empty() else "Saved " + saved_accent
+	accent_opened.emit()
+
+func _close_accent() -> void:
+	accent_editor.hide()
+	accent_field.release_focus()
+
+func _submit_accent() -> void:
+	if accent_save.disabled:
+		return
+	var value := accent_field.text.strip_edges().to_lower()
+	if not _valid_accent(value):
+		accent_status.text = "Enter six hex digits after #"
+		return
+	accent_save.disabled = true
+	accent_status.text = "Saving…"
+	accent_requested.emit(value)
+
+func accent_result(message: Dictionary) -> void:
+	accent_save.disabled = false
+	if message.get("status") in ["committed", "unchanged"]:
+		saved_accent = str(message.accent)
+		accent_status.text = "Saved " + saved_accent
+	else:
+		accent_status.text = "Could not save accent"
+
 func _direction_button(key: String) -> Button:
 	var button := _button("")
 	button.custom_minimum_size = Vector2(49, 49)
@@ -321,6 +411,7 @@ func set_connecting() -> void:
 	connection_note.text = "Connecting…"
 
 func show_login(reason: String) -> void:
+	_close_accent()
 	hud.hide()
 	if web_chat != null:
 		web_chat.show(false)

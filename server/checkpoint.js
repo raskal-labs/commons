@@ -196,7 +196,10 @@ function databaseState(db, scope, spec) {
       startupCoverageStartsAt: report.ledger.coverageStartsAt },
     state: {
       chair: { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get() },
-      tables: Object.fromEntries(Object.entries(tables).map(([table, order]) =>
+      tables: Object.fromEntries(Object.entries({
+        ...tables,
+        ...(report.userVersion === 2 && { player_accents: 'character_id', room_spawns: 'character_id, room_id, layout_id' }),
+      }).map(([table, order]) =>
         [table, rowDigest(db.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).iterate())])),
     },
     references,

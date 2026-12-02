@@ -65,3 +65,7 @@ Verified after independent review. Opted-in authenticated review startup now val
 ## C004 review workspace — 2 December 2026
 
 Verified for the bounded offline recovery slice after independent review of implementation `3e134a1`. The offline suite passed 32 tests, including both archived upgrade rehearsals. An audited synthetic WAL-backed world recovered to two separate directories, and an isolated working copy appended a chair action after the archived watermark. The room and asset manifest is partial, both destinations share a filesystem, and no Godot build, browser or physical device was exercised. [C004 receipt](work/receipts/C004-COM-checkpoints.md) · [Operator guide](work/C004-operator.md)
+
+## C005 review workspace — 2 December 2026
+
+In Progress pending independent review. The opt-in authenticated review runtime supports persistent player accents, an in-play editor, Hall spawn validation, scoped pose persistence and technical room entry dedupe. The [C005 receipt](work/receipts/C005-COM-profiles.md) records the archived upgrade, checkpoint verification, Godot artifacts and device limits.

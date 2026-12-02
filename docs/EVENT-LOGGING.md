@@ -179,3 +179,11 @@ The [offline operator guide](work/C004-operator.md) defines capture, independent
 6. Record actual activation time and coverage per environment when approved; keep manual ledger/gaps until then. Report test evidence, source commits, checkpoint receipts and blockers in the execution plan. Do not mark the system Verified just because this specification is committed.
 
 No timeline UI, full event-sourced replay engine or new scheduler is required for the initial implementation.
+
+## C005 profiles and room entry
+
+`character.accent_updated` carries room/layout, character UUID, and before/after canonical accent (null before the first selection). It uses the trusted account-bound actor and a server-issued operation ID. The same transaction writes the preference. `character.pose_saved` keeps its typed payload and reads/writes room-scoped pose in this mode. Internal events omit subject, owner and display name.
+
+`character.room_entered` means the authority accepted admission to the loaded room/layout and committed the character plus its first-entry marker before publishing a welcome. It records the first accepted admission per character, room and layout in this review database. Reconnect, session replacement and restart reuse that marker. An adopted pose starts with an unvisited marker and does not generate an entry event during migration. An aborted transaction records neither the visit nor dependent profile changes. This is a technical event with internal visibility. It does not establish client receipt, physical presence, historical visits or a Live milestone.
+
+Startup ledger version 2 records the new tables, any scoped legacy pose adoption (count and room/layout), and actual founder accent initialization. Prior startup ranges retain their original version and audit fingerprints. Fresh opted-in databases start at version 2. An upgraded database retains its ordered version 1 prefix and appends a version 2 range. Startup changes and their ledger range commit together.

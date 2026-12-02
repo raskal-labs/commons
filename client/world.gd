@@ -44,6 +44,13 @@ func _ready() -> void:
 	camera.add_child(view_hands)
 	view_hands.hide()
 	ui.join_requested.connect(_connect_to_world)
+	ui.accent_requested.connect(func(value: String) -> void: _send({"type": "profileAccent", "accent": value}))
+	ui.accent_opened.connect(func() -> void:
+		touch_keys.clear()
+		dragging = false
+		if placing:
+			_toggle_place()
+	)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
 	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
@@ -186,6 +193,7 @@ func _receive(message: Dictionary) -> void:
 			for player in message.players:
 				_show_player(player)
 			ui.show_world(message.chat)
+			ui.setup_accent(message.get("profileAccent") == 1, message.self.get("accent"))
 			var model := str(message.self.get("model", "court-visitor"))
 			var palette := int(message.self.get("palette", 0))
 			ui.outfit_changed = false
@@ -214,6 +222,8 @@ func _receive(message: Dictionary) -> void:
 				_refresh_ui()
 		"chat":
 			ui.add_message(message.entry)
+		"profileAccentAck":
+			ui.accent_result(message)
 		"chairAck":
 			if chair_request_id.is_empty() or message.get("requestId") != chair_request_id:
 				return
@@ -291,7 +301,7 @@ func _floor_point(screen: Vector2) -> Variant:
 	return point
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visitor_id.is_empty():
+	if visitor_id.is_empty() or ui.accent_is_open():
 		return
 	if event.is_action_pressed("ui_cancel") and placing:
 		_toggle_place()
@@ -327,7 +337,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			camera.rotation = Vector3(pitch, yaw, 0)
 
 func _move(delta: float) -> void:
-	if photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
+	if ui.accent_is_open() or photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
 		return
 	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
 	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
