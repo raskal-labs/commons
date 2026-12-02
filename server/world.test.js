@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
 import { WebSocket } from 'ws';
 
 const token = 'local-test-room-key-2026';
@@ -60,6 +61,7 @@ test('two visitors share moves and chat, enforce occupancy, and reopen a saved l
 
   const first = await connect(service.url, 'First');
   const firstWelcome = await waitFor(first, event => event.type === 'welcome');
+  assert.equal(firstWelcome.chairPreview, undefined);
   const second = await connect(service.url, 'Second');
   const secondWelcome = await waitFor(second, event => event.type === 'welcome');
   assert.equal(secondWelcome.players[0].id, firstWelcome.self.id);
@@ -91,6 +93,12 @@ test('two visitors share moves and chat, enforce occupancy, and reopen a saved l
   assert.deepEqual(snapshot.chair, { x: -3.25, z: 4.5, revision: 1, occupant: null });
   assert.equal(snapshot.players.length, 0);
   assert.equal(snapshot.chat.at(-1).text, 'Chair moved.');
+  const saved = new DatabaseSync(db, { readOnly: true });
+  try {
+    assert.equal(saved.prepare("SELECT name FROM sqlite_master WHERE name = 'audit_events'").get(), undefined);
+  } finally {
+    saved.close();
+  }
 });
 
 test('proxy-only access requires the trusted gateway credentials and rejects other browser origins', async t => {
@@ -275,4 +283,161 @@ test('provisional residents keep separate editable characters and private sign-i
   await once(invalid, 'open', { signal: AbortSignal.timeout(3000) });
   invalid.send(JSON.stringify({ type: 'join', model: 'toString', palette: 1 }));
   assert.equal((await once(invalid, 'close'))[0], 1008);
+});
+
+const previewOrigin = 'https://preview.example';
+const previewKey = 'disposable-test-proxy-key';
+const previewEnv = {
+  COMMONS_PROXY_ONLY: '1', COMMONS_PROXY_ADDRESS: '127.0.0.1',
+  COMMONS_PROXY_KEY: previewKey, COMMONS_ORIGIN: previewOrigin,
+  COMMONS_AUDITED_CHAIR_PREVIEW: '1', COMMONS_PREVIEW_WORLD_ID: 'review-world',
+  COMMONS_PREVIEW_ENVIRONMENT_ID: 'review-env', COMMONS_PREVIEW_STREAM_ID: 'review-stream',
+  COMMONS_PREVIEW_ROOM_ID: 'hall', COMMONS_PREVIEW_LAYOUT_REVISION: 'layout-1',
+  COMMONS_PREVIEW_CHAIR_ID: 'hall-chair',
+};
+const previewOptions = account => ({
+  origin: previewOrigin,
+  headers: { 'X-Commons-Proxy-Key': previewKey, 'Remote-User': account },
+});
+const previewTarget = { roomId: 'hall', roomRevision: 'layout-1', placementId: 'hall-chair' };
+const previewMove = { type: 'place', ...previewTarget, requestId: 'move-1', revision: 4, x: 3, z: 4 };
+const msg = (client, type) => waitFor(client, event => event.type === type);
+
+async function previewFixture(t) {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-preview-chair-'));
+  const path = join(directory, 'preview.sqlite');
+  const db = new DatabaseSync(path);
+  let service;
+  t.after(async () => {
+    if (service?.child.exitCode === null) await stop(service);
+    db.close();
+    await rm(directory, { recursive: true, force: true });
+  });
+  db.exec(`CREATE TABLE chair (id INTEGER PRIMARY KEY CHECK (id = 1),
+    x REAL NOT NULL, z REAL NOT NULL, revision INTEGER NOT NULL);
+    INSERT INTO chair VALUES (1, -3, 4, 4);`);
+  const restart = async () => {
+    if (service) await stop(service);
+    service = await start(path, previewEnv);
+    return service;
+  };
+  return {
+    db, restart,
+    state: () => ({ ...db.prepare('SELECT x, z, revision FROM chair').get() }),
+    events: () => db.prepare('SELECT * FROM audit_events ORDER BY stream_seq').all(),
+  };
+}
+
+async function previewPeers(service) {
+  const first = await connect(service.url, 'Test mover', '', previewOptions('private-first-account'));
+  const welcome = await msg(first, 'welcome');
+  const second = await connect(service.url, 'Test peer', '', previewOptions('private-second-account'));
+  assert.deepEqual((await msg(second, 'welcome')).chairPreview, previewTarget);
+  assert.deepEqual(welcome.chairPreview, previewTarget);
+  return { first, second, welcome };
+}
+
+async function assertNoChairBroadcast(first, second) {
+  // A peer-visible move follows the attempted action on both ordered sockets.
+  first.send({ type: 'move', x: -2, z: 5, yaw: 1.25 });
+  for (const client of [first, second]) {
+    await waitFor(client, event => event.type === 'player' && event.player.yaw === 1.25);
+    assert.equal(client.messages.some(event => event.type === 'chair'), false);
+  }
+  assert.equal(second.messages.some(event => event.type === 'chairAck'), false);
+}
+
+test('authenticated preview publishes a committed chair and privately acknowledges durable replay', async t => {
+  const fixture = await previewFixture(t);
+  const service = await fixture.restart();
+  const unauthenticated = new WebSocket(service.url, {
+    origin: previewOrigin, headers: { 'Remote-User': 'private-first-account' },
+  });
+  assert.match((await once(unauthenticated, 'error'))[0].message, /403/);
+  const { first, second, welcome } = await previewPeers(service);
+  assert.deepEqual(welcome.chair, { x: -3, z: 4, revision: 4, occupant: null });
+  first.send({ ...previewMove, actorId: 'spoofed', account: 'private-second-account' });
+  assert.deepEqual(await msg(first, 'chairAck'), {
+    type: 'chairAck', requestId: 'move-1', status: 'committed', revision: 5,
+  });
+  for (const client of [first, second]) {
+    assert.deepEqual(await msg(client, 'chair'), {
+      type: 'chair', chair: { x: 3, z: 4, revision: 5, occupant: null },
+    });
+  }
+  const [event] = fixture.events();
+  assert.equal(fixture.events().length, 1);
+  assert.equal(event.actor_id, fixture.db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?')
+    .get('private-first-account').actor_id);
+  assert.match(event.actor_id, /^[a-f0-9-]{36}$/);
+  assert.doesNotMatch(JSON.stringify(event), /private-first-account|private-second-account|Test mover|spoofed/);
+  assert.deepEqual([event.world_id, event.environment_id, event.stream_id, event.type, event.class, event.visibility],
+    ['review-world', 'review-env', 'review-stream', 'placement.updated', 'mutation', 'internal']);
+  const payload = JSON.parse(event.payload);
+  assert.deepEqual(payload.before.transform.position, [-3, 0, 4]);
+  assert.equal(payload.before.revision, 4);
+  assert.deepEqual(payload.after.transform.position, [3, 0, 4]);
+  assert.equal(payload.after.revision, fixture.state().revision);
+  first.send(previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'replayed');
+  await assertNoChairBroadcast(first, second);
+  assert.equal(fixture.events().length, 1);
+  second.send({ ...previewMove, revision: 5, x: -4 });
+  assert.equal((await msg(second, 'chairAck')).status, 'committed');
+  assert.equal(fixture.events().length, 2);
+
+  const resumed = await previewPeers(await fixture.restart());
+  assert.deepEqual(resumed.welcome.chair, { x: -4, z: 4, revision: 6, occupant: null });
+  resumed.first.send(previewMove);
+  assert.deepEqual(await msg(resumed.first, 'chairAck'), {
+    type: 'chairAck', requestId: 'move-1', status: 'replayed', revision: 5,
+  });
+  resumed.first.send({ ...previewMove, x: 3.001 });
+  assert.equal((await msg(resumed.first, 'chairAck')).status, 'idempotency_conflict');
+  await assertNoChairBroadcast(resumed.first, resumed.second);
+  assert.deepEqual(fixture.state(), { x: -4, z: 4, revision: 6 });
+  assert.equal(fixture.events().length, 2);
+});
+
+test('preview rejects invalid actions and rolls back chair state when event insertion fails', async t => {
+  const fixture = await previewFixture(t);
+  const { first, second } = await previewPeers(await fixture.restart());
+  for (const [change, status] of [
+    [{ requestId: undefined }, 'invalid'],
+    [{ requestId: 'x'.repeat(129) }, 'invalid'],
+    [{ x: '3' }, 'invalid'],
+    [{ x: 6.401 }, 'invalid'],
+    [{ x: 1, z: 1 }, 'invalid'],
+    [{ roomId: 'elsewhere' }, 'invalid'],
+    [{ roomRevision: 'old-layout' }, 'invalid'],
+    [{ placementId: 'another-chair' }, 'invalid'],
+    [{ revision: 3 }, 'stale_revision'],
+    [{ x: -3 }, 'no_change'],
+  ]) {
+    first.send({ ...previewMove, ...change });
+    assert.equal((await msg(first, 'chairAck')).status, status);
+  }
+  await assertNoChairBroadcast(first, second);
+
+  second.send({ type: 'sit' });
+  for (const client of [first, second]) assert.ok((await msg(client, 'chair')).chair.occupant);
+  first.send(previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'occupied');
+  await assertNoChairBroadcast(first, second);
+  second.send({ type: 'stand' });
+  for (const client of [first, second]) assert.equal((await msg(client, 'chair')).chair.occupant, null);
+
+  fixture.db.exec(`CREATE TRIGGER test_audit_failure BEFORE INSERT ON audit_events
+    BEGIN SELECT RAISE(ABORT, 'Injected write failure'); END;`);
+  first.send(previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'save_failed');
+  await assertNoChairBroadcast(first, second);
+  assert.equal(fixture.events().length, 0);
+  assert.deepEqual(fixture.state(), { x: -3, z: 4, revision: 4 });
+
+  fixture.db.exec('DROP TRIGGER test_audit_failure');
+  first.send(previewMove);
+  assert.equal((await msg(first, 'chairAck')).status, 'committed');
+  assert.equal((await msg(second, 'chair')).chair.revision, 5);
+  assert.equal(fixture.events().length, 1);
 });

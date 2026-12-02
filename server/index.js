@@ -6,6 +6,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
 import { captureRoutes } from './captures.js';
 import { appearance, characters, ownerKey } from './characters.js';
+import { auditedChair, previewChairConfig } from './preview-chair.js';
 
 const token = process.env.COMMONS_TOKEN;
 if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
@@ -24,6 +25,7 @@ function authenticatedProxy(request) {
     request.headers['remote-user']);
 }
 
+const previewConfig = previewChairConfig(process.env, proxyOnly);
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
 mkdirSync(dirname(database), { recursive: true });
@@ -43,7 +45,9 @@ const updateChair = db.prepare('UPDATE chair SET x = ?, z = ?, revision = ? WHER
 const insertChat = db.prepare('INSERT INTO chat (name, text, time) VALUES (?, ?, ?)');
 const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC LIMIT 100');
 const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
-let chair = { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get(), occupant: null };
+const readChair = db.prepare('SELECT x, z, revision FROM chair WHERE id = 1');
+const previewChair = previewConfig && auditedChair(db, previewConfig, readChair);
+let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
 const profiles = characters(db);
 const active = new Map();
@@ -188,6 +192,7 @@ const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 sockets.on('connection', (socket, account) => {
   const proxySignedIn = Boolean(account);
   let character;
+  let previewActor;
   let lastPose, poseSaved = 0;
   function savePose() {
     if (!character || !lastPose || active.get(character.id)?.socket !== socket) return;
@@ -260,6 +265,7 @@ sockets.on('connection', (socket, account) => {
       }
       clearTimeout(loginDeadline);
       try {
+        if (previewChair) previewActor = previewChair.actorFor(account);
         character = owner ? profiles.open(owner, existing, name, outfit) : undefined;
       } catch (error) {
         console.error('Character could not be opened:', error.message);
@@ -280,6 +286,7 @@ sockets.on('connection', (socket, account) => {
       send(socket, {
         captureToken, type: 'welcome', self: joined, players: [...players.values()].map(presence), chair,
         chat: readChat.all().reverse(),
+        ...(previewChair && { chairPreview: previewChair.target }),
       });
       players.set(socket, joined);
       publish({ type: 'player', player: presence(joined) });
@@ -294,6 +301,15 @@ sockets.on('connection', (socket, account) => {
       if (now - poseSaved > 10000) savePose();
       publish({ type: 'player', player: presence(player) });
     } else if (message.type === 'place') {
+      if (previewChair) {
+        const result = previewChair.place(message, previewActor, chair.occupant);
+        if (result.chair) {
+          chair = result.chair;
+          publish({ type: 'chair', chair });
+        }
+        send(socket, result.ack);
+        return;
+      }
       if (chair.occupant) return reject(socket, 'The chair is occupied.');
       if (message.revision !== chair.revision) return reject(socket, 'The chair changed. Pick a spot again.');
       const next = position(message.x, message.z, 6.4);

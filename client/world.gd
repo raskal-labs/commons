@@ -21,6 +21,8 @@ var photos := preload("res://capture.gd").new()
 var peer := WebSocketPeer.new()
 var visitor_id := ""
 var chair_revision := 0
+var chair_preview: Dictionary = {}
+var chair_request_id := ""
 var occupant := ""
 var visitors: Dictionary = {}
 var touch_keys: Dictionary = {}
@@ -177,6 +179,8 @@ func _receive(message: Dictionary) -> void:
 		"welcome":
 			visitor_id = message.self.id
 			waiting_for_join = false
+			chair_preview = message.get("chairPreview", {})
+			chair_request_id = ""
 			_apply_chair(message.chair)
 			_set_camera(message.self)
 			for player in message.players:
@@ -210,6 +214,21 @@ func _receive(message: Dictionary) -> void:
 				_refresh_ui()
 		"chat":
 			ui.add_message(message.entry)
+		"chairAck":
+			if chair_request_id.is_empty() or message.get("requestId") != chair_request_id:
+				return
+			chair_request_id = ""
+			match message.get("status"):
+				"committed", "replayed":
+					pass
+				"occupied":
+					ui.show_notice("The chair is occupied.")
+				"stale_revision":
+					ui.show_notice("The chair changed. Pick a spot again.")
+				"no_change":
+					ui.show_notice("The chair is already there.")
+				_:
+					ui.show_notice("Could not save the chair position.")
 		"notice":
 			ui.show_notice(message.reason)
 
@@ -281,7 +300,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if placing and event.pressed:
 			var point = _floor_point(event.position)
 			if point != null:
-				_send({"type": "place", "x": point.x, "z": point.z, "revision": chair_revision})
+				var action := {"type": "place", "x": point.x, "z": point.z, "revision": chair_revision}
+				if not chair_preview.is_empty():
+					chair_request_id = Crypto.new().generate_random_bytes(16).hex_encode()
+					action["requestId"] = chair_request_id
+					action.merge(chair_preview)
+				_send(action)
 				_toggle_place()
 			else:
 				ui.show_notice("Choose open floor inside the hall.")
