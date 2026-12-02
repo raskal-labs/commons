@@ -1,0 +1,146 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fixture-world",
+  "roomId": "founding-hall",
+  "revision": "fixture-v1",
+  "coordinates": "godot-rh-y-up-metres",
+  "aliases": [
+    {
+      "source": "legacy-capture-room",
+      "id": "founding-hall"
+    }
+  ],
+  "assets": [
+    {
+      "assetId": "fixture-chair",
+      "revision": "fixture-baseline-1",
+      "path": "client/chair.tscn",
+      "sha256": "14218f6867df17c16074259674358750e6a8c9954bb1382b0dcef80c634b6917",
+      "provenance": {
+        "source": "commons repository",
+        "sourceRevision": "69e501bf66940bd061c069ad677cd0262cfc548a",
+        "author": null,
+        "licence": null
+      },
+      "dependencies": [],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "anchors": []
+    },
+    {
+      "assetId": "bridge-officer",
+      "revision": 1,
+      "path": "assets/avatars/bridge-officer.glb",
+      "sha256": "507c2797914968e4397031ea8f4bb2737a5aa004f9464bdf5e136758b04f93ff",
+      "provenance": {
+        "source": "commons repository",
+        "sourceRevision": "69e501bf66940bd061c069ad677cd0262cfc548a",
+        "author": null,
+        "licence": null
+      },
+      "dependencies": [],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "anchors": []
+    },
+    {
+      "assetId": "bridge-officer-hands",
+      "revision": 1,
+      "path": "assets/avatars/bridge-officer-hands.glb",
+      "sha256": "8d1afeb560b2c81ab06a23bb662afcc8843f1bbca9fa09962535de1c4222e857",
+      "provenance": {
+        "source": "commons repository",
+        "sourceRevision": "69e501bf66940bd061c069ad677cd0262cfc548a",
+        "author": null,
+        "licence": null
+      },
+      "dependencies": [],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "anchors": []
+    },
+    {
+      "assetId": "flight-pilot",
+      "revision": 2,
+      "path": "assets/avatars/flight-pilot.glb",
+      "sha256": "e2d661c81756116ad512d854fc9cb20dd9a1d890799af3a31f6c56713a61fe63",
+      "provenance": {
+        "source": "commons repository",
+        "sourceRevision": "69e501bf66940bd061c069ad677cd0262cfc548a",
+        "author": null,
+        "licence": null
+      },
+      "dependencies": [],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "anchors": []
+    },
+    {
+      "assetId": "flight-pilot-hands",
+      "revision": 2,
+      "path": "assets/avatars/flight-pilot-hands.glb",
+      "sha256": "6ab1642513235fbf2f85d91fc03e2974fb26c6ef23643e3b3d49821d9b30b41c",
+      "provenance": {
+        "source": "commons repository",
+        "sourceRevision": "69e501bf66940bd061c069ad677cd0262cfc548a",
+        "author": null,
+        "licence": null
+      },
+      "dependencies": [],
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "anchors": []
+    }
+  ],
+  "placements": [
+    {
+      "placementId": "fixture-hall-chair",
+      "asset": {
+        "assetId": "fixture-chair",
+        "revision": "fixture-baseline-1"
+      },
+      "authoredTransform": {
+        "position": [
+          1.9,
+          0,
+          1.7
+        ],
+        "rotationRadians": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "aliases": [
+        {
+          "source": "sqlite.chair",
+          "id": "1"
+        },
+        {
+          "source": "capture.mount",
+          "id": "founding-hall.chair"
+        }
+      ]
+    }
+  ]
+}

@@ -16,6 +16,8 @@ The review branches already contain browser/native input paths, chair interactio
 
 ## Shared contracts
 
+[Portable world contracts v001](WORLD-CONTRACTS.md) defines the bounded C002 schema and compatibility seam. Its standalone validators do not change the active protocol or database.
+
 - **Rooms and reconnect.** Use stable world, room and placement IDs with room-local transforms and metre-scale convention. Separate authored defaults and persistent overrides. Include world/room revisions on snapshots and meaningful updates. On reconnect, rebind the player to the appropriate room and replace stale predictions from the server. Never carry a seat claim or movement input into a new session.
 - **Identity and input.** Distinguish account, character and connection; preserve stable character IDs across account binding and hide private fields. Resolve an action against the actual preset, binding, device and context. Use the same authoring intents for keyboard, touch and gamepad. [Controls](CONTROL-PRESETS.md)
 - **Commands and history.** Use stable request IDs when retries could repeat a durable mutation. Keep minimal technical audit, visible milestones and recoverable checkpoint manifests distinct. Restore as an attributed revision and enforce replay/idempotency rules. [Event logging](EVENT-LOGGING.md)

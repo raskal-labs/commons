@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test server/world.test.js",
+    "test": "node --test server/world.test.js server/contracts.test.js",
     "build:web": "sh deploy/build-web.sh"
   },
   "dependencies": {

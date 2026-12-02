@@ -14,6 +14,7 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 
 ## Specifications
 
+- [Portable world contracts](WORLD-CONTRACTS.md) owns v1 identities, room manifests, transforms, compatibility and the bounded wire/authority seam.
 - [Event logging and preservation](EVENT-LOGGING.md) owns audit, milestone visibility, manifests and recovery.
 - [Controls](CONTROL-PRESETS.md) owns input mappings, the Classic and Modern presets, Pocket glyphs and gestures.
 - [Camera equipment](CAMERA-KIT.md) owns views, inventory, scouters, drones and key item reveals.

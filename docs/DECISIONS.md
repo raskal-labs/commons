@@ -30,3 +30,7 @@ The [execution plan](EXECUTION-PLAN.md) owns task status. [Current state](CURREN
 - Capsule custody, inventory, retirement and historic attachments need one transaction with monotonic server time policy and deterministic conflict handling. Define what a restored snapshot can re-project before enabling retirement history.
 - Audit implementation must inventory existing write paths, including startup/schema seeds, character edits and saved poses, chair placement, chat retention, captures and file cleanup. Treat blob writes and DB rows as a recoverable pair. Test old schema fixtures so migration can resume safely.
 - Distinguish semantic, source and browser-build revisions in every room image, asset receipt and restore. A matching web file hash establishes artifact identity. Exact source provenance needs a separate receipt.
+
+## 2026-12-02 — C002 portable contract boundary
+
+Proposed v001 [portable contracts](WORLD-CONTRACTS.md) preserve opaque stable IDs and exact asset revision types, define Godot room-local transforms and separate authored defaults from mutable overrides. Standalone validators reject unsupported versions and client authority claims. The legacy protocol and database remain active without migration. Production identity allocation, room datums/inventory, v1 transport activation and editing/AI permissions remain unresolved; C002 does not settle participant publication rights.
