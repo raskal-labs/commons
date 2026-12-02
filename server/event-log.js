@@ -3,6 +3,21 @@ import { validateId, validatePlacementIntent, validateTransform } from './contra
 
 const MAX_BATCH = 32;
 const MAX_PAGE = 100;
+export const CHAT_RETENTION_BATCH = 100;
+export const CAPTURE_LIMIT = 8 * 1024 * 1024;
+export const CAPTURE_MODES = Object.freeze(['player', 'selfie', 'debug', 'tripod']);
+export const CAPTURE_KINDS = Object.freeze(['photo', 'bug', 'idea', 'lore']);
+export const CAPTURE_STATUSES = Object.freeze(['Mentioned', 'In Progress', 'Verified']);
+
+function captureStatus(status) {
+  if (!CAPTURE_STATUSES.includes(status)) throw new TypeError('Invalid capture status');
+  return status;
+}
+
+function chatRowId(id) {
+  if (typeof id !== 'bigint') throw new TypeError('Invalid chat row ID');
+  return id.toString();
+}
 
 const fingerprintFor = value => createHash('sha256').update(JSON.stringify([1, value])).digest('hex');
 
@@ -107,21 +122,22 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
     let seq = watermark.get(...scope).seq;
     if (!Number.isSafeInteger(seq + count)) throw new RangeError('Audit sequence exhausted');
     return (type, ordinal, payload, writeState) => {
+      if (!Number.isSafeInteger(seq + 1)) throw new RangeError('Audit sequence exhausted');
       const encoded = JSON.stringify(payload);
       const occurredAt = new Date().toISOString();
-      if (writeState() !== 1) reject('state_write_failed');
+      if (writeState && writeState() !== 1) reject('state_write_failed');
       insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, type, occurredAt, new Date().toISOString(),
         transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
       return encoded;
     };
   }
 
-  function characterScope({ actorId, roomId, roomRevision }) {
+  function participantRoom({ actorId, roomId, roomRevision }) {
     validateId('actor', actorId);
     return { roomId: validateId('room', roomId), roomRevision: validateId('session', roomRevision) };
   }
 
-  function writeCharacter(actorId, type, payload, writeState) {
+  function writeParticipant(actorId, type, payload, writeState) {
     const operationId = randomUUID();
     const append = writer('participant', actorId, operationId, operationId, fingerprintFor(payload), 1);
     append(type, 0, payload, writeState);
@@ -179,15 +195,58 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       });
     },
 
+    commitChat(context, { insertState, trimBatch }) {
+      const room = participantRoom(context);
+      return transact(() => {
+        const payload = { ...room, rowId: chatRowId(insertState().id) };
+        const operationId = randomUUID();
+        const append = writer('participant', context.actorId, operationId, operationId, fingerprintFor(payload), 1);
+        append('chat.created', 0, payload);
+        for (let ordinal = 1; ; ordinal++) {
+          const rows = trimBatch();
+          if (!rows.length) break;
+          if (rows.length > CHAT_RETENTION_BATCH) throw new RangeError('Invalid chat retention batch');
+          const rowIds = rows.map(row => row.id).sort((a, b) => a < b ? -1 : Number(a > b)).map(chatRowId);
+          // These deletions are caused by the participant insert in the same operation.
+          append('chat.retention_deleted', ordinal, { ...room, rowIds, count: rowIds.length });
+        }
+      });
+    },
+
+    commitCaptureCreation(context, { id, mode, kind, chairRevision, byteCount, sha256 }, writeState) {
+      const room = participantRoom(context);
+      const captureId = validateId('character', id);
+      if (!CAPTURE_MODES.includes(mode) || !CAPTURE_KINDS.includes(kind) ||
+          !Number.isSafeInteger(chairRevision) || chairRevision < 0 ||
+          !Number.isSafeInteger(byteCount) || byteCount < 1 || byteCount > CAPTURE_LIMIT ||
+          typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) {
+        throw new TypeError('Invalid capture provenance');
+      }
+      const payload = { ...room, captureId, mode, kind, status: 'Mentioned', chairRevision, byteCount, sha256 };
+      return transact(() => writeParticipant(context.actorId, 'capture.created', payload, writeState));
+    },
+
+    commitCaptureUpdate(context, id, { readChange, writeState }) {
+      const room = participantRoom(context);
+      const captureId = validateId('character', id);
+      return transact(() => {
+        const { noteChanged, before, after } = readChange();
+        if (!noteChanged && before === after) return;
+        const payload = { ...room, captureId, noteChanged };
+        if (before !== after) payload.status = { before: captureStatus(before), after: captureStatus(after) };
+        writeParticipant(context.actorId, 'capture.updated', payload, writeState);
+      });
+    },
+
     commitCharacterProfile(context, { id, name, outfit, defaultOutfit }, { readState, createState, editState }) {
-      const room = characterScope(context);
+      const room = participantRoom(context);
       return transact(() => {
         const current = readState();
         const characterId = validateId('character', current?.id ?? id);
         const after = outfitOf(outfit ?? current ?? defaultOutfit);
         const target = { ...room, characterId };
         if (!current) {
-          writeCharacter(context.actorId, 'character.created', { ...target, appearance: after },
+          writeParticipant(context.actorId, 'character.created', { ...target, appearance: after },
             () => createState(characterId, name, after));
           return readState();
         }
@@ -203,14 +262,14 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         if (before.model !== after.model || before.palette !== after.palette) {
           payload.appearance = { before, after };
         }
-        writeCharacter(context.actorId, 'character.updated', payload,
+        writeParticipant(context.actorId, 'character.updated', payload,
           () => editState(characterId, name, after));
         return readState();
       });
     },
 
     commitCharacterPose(context, characterId, pose, { readState, writeState }) {
-      const room = characterScope(context);
+      const room = participantRoom(context);
       validateId('character', characterId);
       const after = poseOf(pose);
       return transact(() => {
@@ -218,7 +277,7 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         if (!current || current.id !== characterId) reject('state_write_failed');
         const before = poseOf(current, true);
         if (before.x === after.x && before.z === after.z && before.yaw === after.yaw) return;
-        writeCharacter(context.actorId, 'character.pose_saved', { ...room, characterId, before, after },
+        writeParticipant(context.actorId, 'character.pose_saved', { ...room, characterId, before, after },
           () => writeState(after));
       });
     },

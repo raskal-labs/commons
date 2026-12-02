@@ -1,6 +1,6 @@
 # Commons event log and historical preservation
 
-Specification v001 · 2026-12-01 · implementation status: In Progress (C003 review placement, character and pose slices and initial manual ledger)
+Specification v001 · 2026-12-01 · implementation status: In Progress (C003 review placement, character, pose, chat and capture metadata slices and initial manual ledger)
 Sequencing: [EXECUTION-PLAN.md](EXECUTION-PLAN.md), COM-history-now, COM-asset-baseline, COM-audit-now, COM-event-core, COM-checkpoints. This specifies those tasks; it is not another execution queue.
 
 ## Purpose and scope
@@ -94,18 +94,37 @@ Create and edit are committed before welcome or peer presence. A failed create/e
 
 Names, account subjects, owner keys, tokens and browser keys never enter these audit payloads or fingerprints. Peer presence continues to carry the existing public display name, model, palette and transient position, with no private profile fields, stable character ID or audit metadata. Bootstrap and account mapping bookkeeping stay outside participant events. Ordinary off-mode keeps its legacy writers and cadence. [Preview setup](work/C003-B-preview.md)
 
+### C003-D chat and capture events
+
+The same authenticated review flag, bound scope, opaque actor mapping and ordered stream cover the following operations. The existing public messages and capture responses keep their shapes. No audit endpoint is exposed, and legacy mode retains its existing writes.
+
+| Internal event | Payload in addition to configured room and layout revision |
+|---|---|
+| `chat.created` | Inserted chat row ID. |
+| `chat.retention_deleted` | Actual deleted row IDs in ascending order and count, up to 100 IDs per event. |
+| `capture.created` | Capture UUID, mode, category, initial status, chair state revision, verified byte count and SHA-256. |
+| `capture.updated` | Capture UUID, note-change flag and status transition when the status changed. |
+
+Chat retains the existing ID cutoff of maximum ID minus 500. IDs are decimal strings to preserve SQLite integer precision. The insert, all bounded deletion batches and their events commit together. The retention events share the insert's actor and transaction and explicitly represent retention caused by that insert. The message goes to peers after commit. Blank, invalid and rolled-back chat creates no mutation events. Chat and capture operations use server-issued operation IDs. A repeated network submission has no durable client retry key. An unchanged PATCH after normalization creates no event.
+
+Capture HTTP attribution comes from the account asserted by the trusted proxy, whose address and shared key are checked by the server. The gateway must overwrite both asserted headers. An admitted proxy user can list/read all captures and their notes, lens and images, and change status without owning the capture. Only the owner can edit notes, using the existing author-ID check or the legacy exact author/subject fallback when author ID is absent. Preview rechecks note authorization against the row in the write transaction. The legacy bearer/session and local-editor access paths remain available in deployments using those paths with preview off. These are shared-inbox permissions. Owner-only saved media, scoped report visibility and granular status authority remain future policy work. Public-facing records here mean the existing admitted-user API, which omits the internal asset path, owner key and ledger details.
+
+Creation retains the legacy room alias and the chair revision sampled before reading the upload body. The event adds configured room/layout scope distinct from that chair revision. The upload is written to an exclusive stage file in the destination directory, flushed, reread and checked for length and SHA-256. A hard link claims the final name without replacing an existing file. The metadata insert and creation event commit together after publication to disk. On failure the request removes its own newly published file, and cleanup failures leave a recoverable orphan. Chat text, names, capture notes, image bytes, lens data, filenames/paths, credentials and raw account or owner keys stay out of the ledger.
+
+File publication and SQLite commit have a crash window. Process termination before the database commit can leave a stage or final file without a row. Directory entries are not explicitly synced, so a host or filesystem failure can also leave committed metadata with missing bytes. For read-only reconciliation, use an isolated consistent DB copy and a matching capture inventory taken with writes quiesced. Page creation events by stream sequence and capture rows by UUID in bounded batches, checking row references, file presence, byte counts and hashes where recorded. Walk the capture directory incrementally, check final paths against the row for each UUID, and flag stage files separately. Classify pre-instrumentation and off-mode rows without hashes as unverified. Keep paths and content private and report discrepancies without automatically deleting files or rewriting history. Full checkpoint, orphan recovery and power-loss rehearsal remain separate.
+
 | Writable path inspected | C003 coverage and follow-up |
 |---|---|
 | `server/index.js` startup directory, SQLite/WAL, chair and chat schema, singleton chair seed | Fixture preserves existing rows. Use attributed, versioned startup migrations and seeds with pre/post checkpoints and coverage markers. |
 | `server/index.js` chair placement UPDATE | Covered by the fixture and actual authenticated review writer. Legacy off-mode remains unaudited. Seat claims and presence are transient. |
 | `server/characters.js` schema, provisional seeds and founder binding, create and appearance/name edits | Authenticated participant creation and edits are covered in preview. Startup `INSERT OR IGNORE` of provisional aliases, configured founder creation, default-model replacement, and owner binding are deferred. Inventory these in a separate startup/migration contract with an explicitly configured trusted system/admin actor, same-transaction records, and pre/post checkpoints. Preserve existing bindings and character UUIDs. The private actor-map insert is identity bookkeeping and has no participant event. |
 | `server/characters.js` pose UPDATE from periodic movement saves and departure | Covered in the bounded authenticated preview. Multi-room pose storage and legacy off-mode remain outside this increment. |
-| `server/index.js` chat INSERT and separate retention DELETE | Pending. Define minimal creation/retention records with affected IDs/counts and omit message text. |
-| `server/captures.js` schema/index and legacy author column ALTER, upload directory/file, metadata INSERT, compensating unlink, note/status UPDATE | Pending. Define typed metadata-only events and staged hash verification, fault recovery and orphan reconciliation. Private media, notes and author details stay protected. |
+| `server/index.js` chat INSERT and retention DELETE | C003-D covers both atomically in authenticated review. Legacy off-mode keeps separate statements. |
+| `server/captures.js` schema/index and legacy author column ALTER, upload directory/file, metadata INSERT, compensating unlink, note/status UPDATE | C003-D covers metadata writes and verifies staged bytes in authenticated review. The startup schema/ALTER, historical file reconciliation tooling and complete crash recovery remain open. |
 | Admin edits, imports, restoration, direct maintenance SQL, external legacy writers, authored assets/releases | Pending. The reviewed runtime has no dedicated admin/import/restore writer. Add attributed controlled operations, schema/version receipts, manifest and checkpoint refs, original event ID preservation and explicit gap detection before claiming coverage. |
 | Future inventory, equipment, entries, capsules and guestbook | Add narrowly typed payloads and lifecycle-specific authorization with their owning features. Require explicit visibility and projections for any shared milestones. |
 
-C003 emits internal technical mutations only. Narrative firsts, historical backfill, shared projections, file consistency, standalone DB migration and checkpoint/restore tooling remain separate work.
+C003 emits internal technical mutations only. Narrative firsts, historical backfill, shared projections, full file consistency recovery, standalone DB migration and checkpoint/restore tooling remain separate work.
 
 ## Event families and narrative projections
 

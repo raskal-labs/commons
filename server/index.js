@@ -4,6 +4,7 @@ import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
+import { CHAT_RETENTION_BATCH } from './event-log.js';
 import { captureRoutes } from './captures.js';
 import { appearance, characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
@@ -47,6 +48,12 @@ const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC 
 const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
 const readChair = db.prepare('SELECT x, z, revision FROM chair WHERE id = 1');
 const previewChair = previewConfig && auditedChair(db, previewConfig, readChair);
+const insertPreviewChat = previewChair && db.prepare('INSERT INTO chat (name, text, time) VALUES (?, ?, ?) RETURNING id');
+const trimPreviewChat = previewChair && db.prepare(`DELETE FROM chat WHERE id IN (
+  SELECT id FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat) ORDER BY id LIMIT ?
+) RETURNING id`);
+insertPreviewChat?.setReadBigInts(true);
+trimPreviewChat?.setReadBigInts(true);
 let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
 const profiles = characters(db, previewChair?.log, previewConfig);
@@ -65,12 +72,15 @@ function safePose(profile, spawnX) {
   return { x: spawnX, z: 5.7, yaw: 0 };
 }
 const captureSessions = new Map();
-const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision);
+const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
+  log: previewChair.log,
+  context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
+});
 function captureAuthor(req, proxySignedIn) {
   if (proxySignedIn) {
     const subject = String(req.headers['remote-user']);
     const owner = ownerKey(subject);
-    return { id: owner, name: profiles.find(owner)?.name ?? 'Commons visitor', legacy: subject.slice(0, 128) };
+    return { id: owner, name: profiles.find(owner)?.name ?? 'Commons visitor', legacy: subject.slice(0, 128), subject };
   }
   const value = req.headers.authorization;
   if (!value?.startsWith('Bearer ')) return null;
@@ -349,13 +359,20 @@ sockets.on('connection', (socket, account) => {
       if (!text) return;
       const entry = { name: player.name, text, time: new Date().toISOString() };
       try {
-        insertChat.run(entry.name, entry.text, entry.time);
+        if (previewChair) {
+          previewChair.log.commitChat({ ...previewConfig, actorId: previewActor }, {
+            insertState: () => insertPreviewChat.get(entry.name, entry.text, entry.time),
+            trimBatch: () => trimPreviewChat.all(CHAT_RETENTION_BATCH),
+          });
+        } else {
+          insertChat.run(entry.name, entry.text, entry.time);
+        }
       } catch (error) {
-        console.error('Chat save failed:', error.message);
+        console.error('Chat save failed:', previewChair ? error.code ?? 'save_failed' : error.message);
         return reject(socket, 'Could not save your message.');
       }
       try {
-        trimChat.run();
+        if (!previewChair) trimChat.run();
       } catch (error) {
         console.error('Chat retention cleanup failed:', error.message);
       }

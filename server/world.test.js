@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket } from 'ws';
@@ -696,4 +697,174 @@ test('upgrade retains C003-B audit rows, scope, actor, character and chair state
   assert.equal(savedCharacter(fixture).name, 'Legacy synthetic rename');
   assert.equal(savedCharacter(fixture).x, legacyPose.x);
   assert.deepEqual(fixture.events(), [prior, next]);
+});
+
+test('preview commits chat and all retention batches before broadcast', async t => {
+  const fixture = await previewFixture(t);
+  const service = await fixture.restart();
+  const { first, second } = await previewPeers(service);
+  const { db } = fixture;
+  db.exec(`WITH RECURSIVE ids(id) AS (VALUES (1) UNION ALL SELECT id+1 FROM ids WHERE id < 705)
+    INSERT INTO chat SELECT id, 'Baseline', 'Synthetic old message', 'previous' FROM ids`);
+  const chatState = () => db.prepare('SELECT COUNT(*) AS count, MIN(id) AS first, MAX(id) AS last FROM chat').get();
+  const before = chatState();
+  const prior = fixture.events();
+
+  first.send({ type: 'chat', text: '   ' });
+  first.send({ type: 'chat', text: 42 });
+  await movePlayer(first, { x: -4, z: 5, yaw: 0.5 });
+  assert.deepEqual(chatState(), before);
+  assert.deepEqual(fixture.events(), prior);
+
+  db.exec(`CREATE TRIGGER test_chat_failure BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'chat.retention_deleted' AND NEW.ordinal = 2 BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+  first.send({ type: 'chat', text: 'Synthetic rolled-back message' });
+  assert.equal((await msg(first, 'notice')).reason, 'Could not save your message.');
+  await movePlayer(first, { x: -4, z: 5, yaw: 0.6 });
+  await waitFor(second, e => e.type === 'player' && e.player.yaw === 0.6);
+  assert.equal([first, second].flatMap(client => client.messages).some(e => e.type === 'chat'), false);
+  assert.deepEqual(chatState(), before);
+  assert.deepEqual(fixture.events(), prior);
+
+  db.exec('DROP TRIGGER test_chat_failure');
+  first.send({ type: 'chat', text: 'Synthetic committed message', actorId: 'untrusted' });
+  const { entry } = await msg(second, 'chat');
+  assert.deepEqual(entry, { name: 'Test mover', text: 'Synthetic committed message', time: entry.time });
+  assert.deepEqual({ ...chatState() }, { count: 500, first: 207, last: 706 });
+  const events = fixture.events().slice(prior.length);
+  const actor = db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?').get('private-first-account');
+  const room = { roomId: 'hall', roomRevision: 'layout-1' };
+  assert.equal(events.length, 4);
+  assert.deepEqual(events.map(e => e.type), ['chat.created', ...Array(3).fill('chat.retention_deleted')]);
+  assert.deepEqual(JSON.parse(events[0].payload), { ...room, rowId: '706' });
+  assert.deepEqual(events.slice(1).map(e => JSON.parse(e.payload)), [100, 100, 6].map((count, batch) => ({
+    ...room, count, rowIds: Array.from({ length: count }, (_, i) => String(batch * 100 + i + 1)),
+  })));
+  for (const [ordinal, event] of events.entries()) {
+    assert.equal(event.ordinal, ordinal);
+    assert.equal(event.stream_seq, prior.length + ordinal + 1);
+    assert.equal(event.actor_id, actor.actor_id);
+    assert.equal(event.transaction_id, events[0].transaction_id);
+    assert.equal(event.request_id, events[0].correlation_id);
+    assert.equal(event.visibility, 'internal');
+  }
+  assert.doesNotMatch(JSON.stringify(events), /Synthetic|Test mover|private-first-account|untrusted/);
+  const returning = await joinPreview(await fixture.restart(), '', {}, 'private-first-account');
+  assert.deepEqual((await msg(returning, 'welcome')).chat.at(-1), entry);
+});
+
+test('preview audits capture metadata with file verification, rollback and existing access rules', async t => {
+  const fixture = await previewFixture(t);
+  let service = await fixture.restart();
+  const { db } = fixture;
+  const client = await joinPreview(service, 'Synthetic capture author');
+  const { captureToken } = await msg(client, 'welcome');
+  client.send(previewMove);
+  assert.equal((await msg(client, 'chairAck')).status, 'committed');
+
+  const captureRoot = join(dirname(fixture.path), 'captures');
+  const api = '/api/captures';
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
+  const request = (subject, suffix = '', options = {}) => fetch(service.origin + api + suffix, {
+    ...options, headers: { ...previewOptions(subject).headers, ...options.headers },
+  });
+  const upload = (subject, headers = {}) => request(subject, '', {
+    method: 'POST', body: png, headers: {
+      'Content-Type': 'image/png',
+      'X-Commons-Capture': encodeURIComponent(JSON.stringify({
+        mode: 'tripod', kind: 'bug', notes: 'Synthetic private note', position: [9, 8, 7],
+        author: 'untrusted', actorId: 'untrusted', revision: 1000,
+      })),
+      ...headers,
+    },
+  });
+  const patch = (subject, id, changes) => request(subject, '/' + id, { method: 'PATCH', body: JSON.stringify(changes) });
+  const rows = () => db.prepare('SELECT * FROM captures').all();
+  const before = fixture.events();
+
+  assert.equal((await upload(auditSubject, {
+    'X-Commons-Proxy-Key': 'incorrect', Authorization: 'Bearer ' + captureToken,
+  })).status, 403);
+  assert.equal((await upload('other-upload-subject', { Origin: 'https://other.example' })).status, 403);
+  assert.equal((await upload('bad-media-subject', { 'Content-Type': 'image/jpeg' })).status, 415);
+  await writeFile(captureRoot, 'Synthetic file blocking directory creation');
+  assert.equal((await upload('file-failure-subject')).status, 500);
+  assert.equal(await readFile(captureRoot, 'utf8'), 'Synthetic file blocking directory creation');
+  await rm(captureRoot);
+  db.exec(`CREATE TRIGGER test_capture_failure BEFORE INSERT ON audit_events
+    WHEN NEW.type LIKE 'capture.%' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+  assert.equal((await upload('row-failure-subject')).status, 500);
+  assert.equal((await readdir(captureRoot, { recursive: true, withFileTypes: true })).some(e => !e.isDirectory()), false);
+  assert.deepEqual(rows(), []);
+  assert.deepEqual(fixture.events(), before);
+
+  db.exec('DROP TRIGGER test_capture_failure');
+  const response = await upload(auditSubject);
+  assert.equal(response.status, 201);
+  const item = await response.json();
+  const sha256 = createHash('sha256').update(png).digest('hex');
+  const [stored] = rows();
+  assert.deepEqual(await readFile(join(captureRoot, stored.asset)), png);
+  assert.equal(item.revision, 5);
+  assert.equal(item.canEditNotes, true);
+  assert.equal(item.notes, 'Synthetic private note');
+  const peerItem = await (await request(peerSubject, '/' + item.id)).json();
+  assert.deepEqual(peerItem, { ...item, canEditNotes: false });
+  assert.deepEqual((await (await request(peerSubject)).json()).items, [peerItem]);
+  for (const record of [item, peerItem]) {
+    assert.deepEqual(Object.keys(record).sort(),
+      ['id', 'created', 'room', 'build', 'revision', 'author', 'mode', 'kind', 'status', 'notes',
+        'canEditNotes', 'lens', 'image'].sort());
+  }
+  assert.equal((await request(peerSubject, '/' + item.id + '/image', { method: 'HEAD' })).status, 200);
+  assert.deepEqual(Buffer.from(await (await request(peerSubject, '/' + item.id + '/image')).arrayBuffer()), png);
+  assert.equal((await patch(peerSubject, item.id, { notes: 'Denied', status: 'Verified' })).status, 403);
+  assert.equal((await patch(auditSubject, item.id, { status: 'invalid' })).status, 400);
+  assert.equal((await patch(auditSubject, item.id, { notes: ' Synthetic private note ', status: 'Mentioned' })).status, 200);
+  assert.equal((await patch(auditSubject, item.id, {})).status, 200);
+  assert.equal(fixture.events().length, before.length + 1);
+  db.exec(`CREATE TRIGGER test_capture_patch_failure BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'capture.updated' BEGIN SELECT RAISE(ABORT, 'test failure'); END`);
+  assert.equal((await patch(auditSubject, item.id, { notes: 'Rolled back', status: 'Verified' })).status, 500);
+  assert.deepEqual(rows(), [stored]);
+  assert.equal(fixture.events().length, before.length + 1);
+  db.exec('DROP TRIGGER test_capture_patch_failure');
+
+  assert.equal((await patch(auditSubject, item.id, { notes: 'Synthetic edited note' })).status, 200);
+  assert.equal((await patch(peerSubject, item.id, { status: 'Verified' })).status, 200);
+  assert.equal((await patch(peerSubject, item.id, { status: 'Verified' })).status, 200);
+  client.send({ type: 'chat', text: 'Synthetic interleaved message' });
+  await msg(client, 'chat');
+
+  const events = fixture.events();
+  const actorFor = subject => db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?').get(subject).actor_id;
+  assert.equal(events[0].actor_id, actorFor(auditSubject));
+  assert.deepEqual(events.map(e => e.type), [
+    'character.created', 'placement.updated', 'capture.created', 'capture.updated', 'capture.updated', 'chat.created',
+  ]);
+  assert.deepEqual(events.map(e => e.stream_seq), [1, 2, 3, 4, 5, 6]);
+  const captureEvents = events.slice(2, 5);
+  assert.deepEqual(captureEvents.map(e => e.actor_id), [actorFor(auditSubject), actorFor(auditSubject), actorFor(peerSubject)]);
+  const target = { roomId: 'hall', roomRevision: 'layout-1', captureId: item.id };
+  assert.deepEqual(captureEvents.map(e => JSON.parse(e.payload)), [
+    { ...target, mode: 'tripod', kind: 'bug', status: 'Mentioned', chairRevision: 5, byteCount: png.length, sha256 },
+    { ...target, noteChanged: true },
+    { ...target, noteChanged: false, status: { before: 'Mentioned', after: 'Verified' } },
+  ]);
+  assert.doesNotMatch(JSON.stringify(captureEvents), /Synthetic|untrusted|synthetic-audit-subject|synthetic-peer-subject|\.png|lens|author/);
+
+  service = await fixture.restart();
+  const restored = await (await request(auditSubject, '/' + item.id)).json();
+  assert.deepEqual(restored, { ...item, notes: 'Synthetic edited note', status: 'Verified' });
+  assert.deepEqual(Buffer.from(await (await request(auditSubject, '/' + item.id + '/image')).arrayBuffer()), png);
+  assert.deepEqual(fixture.events(), events);
+
+  service = await fixture.restart(undefined, { COMMONS_AUDITED_CHAIR_PREVIEW: '0' });
+  const off = await joinPreview(service, '');
+  assert.equal((await msg(off, 'welcome')).chairPreview, undefined);
+  assert.equal((await patch(auditSubject, item.id, { notes: 'Legacy synthetic edit' })).status, 200);
+  assert.equal((await upload(auditSubject)).status, 201);
+  off.send({ type: 'chat', text: 'Legacy synthetic message' });
+  assert.equal((await msg(off, 'chat')).entry.text, 'Legacy synthetic message');
+  assert.deepEqual(fixture.events(), events);
 });

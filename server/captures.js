@@ -1,12 +1,10 @@
 import { createReadStream } from 'node:fs';
-import { mkdir, stat, writeFile, unlink } from 'node:fs/promises';
-import { randomUUID } from 'node:crypto';
+import { link, mkdir, open, readFile, stat, writeFile, unlink } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
 import { dirname, join } from 'node:path';
 
-const LIMIT = 8 * 1024 * 1024;
-const MODES = new Set(['player', 'selfie', 'debug', 'tripod']);
-const KINDS = new Set(['photo', 'bug', 'idea', 'lore']);
-const STATUSES = new Set(['Mentioned', 'In Progress', 'Verified']);
+import { CAPTURE_LIMIT, CAPTURE_MODES, CAPTURE_KINDS, CAPTURE_STATUSES } from './event-log.js';
+
 const MIME = { jpg: 'image/jpeg', png: 'image/png' };
 const BUILD = process.env.COMMONS_WORLD_BUILD ?? '0.2.0';
 const ROOM = 'founding-hall';
@@ -36,7 +34,40 @@ async function body(req, max) {
   return Buffer.concat(chunks);
 }
 
-export function captureRoutes(db, directory, getRevision) {
+const sha256Of = bytes => createHash('sha256').update(bytes).digest('hex');
+
+async function discardCaptureFile(path) {
+  try {
+    await unlink(path);
+  } catch (error) {
+    if (error.code !== 'ENOENT') console.error('Capture cleanup failed:', error.code);
+  }
+}
+
+async function publishVerifiedCapture(target, bytes) {
+  const stage = target + '.stage';
+  const file = await open(stage, 'wx', 0o640);
+  try {
+    try {
+      await file.writeFile(bytes);
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    const staged = await readFile(stage);
+    const sha256 = sha256Of(bytes);
+    if (staged.length !== bytes.length || sha256Of(staged) !== sha256) {
+      throw new Error('Capture staging verification failed.');
+    }
+    // Both names are on the same filesystem. Linking fails if the final name exists.
+    await link(stage, target);
+    return sha256;
+  } finally {
+    await discardCaptureFile(stage);
+  }
+}
+
+export function captureRoutes(db, directory, getRevision, audit) {
   db.exec(`
     CREATE TABLE IF NOT EXISTS captures (
       id TEXT PRIMARY KEY, created TEXT NOT NULL, room TEXT NOT NULL,
@@ -64,7 +95,7 @@ export function captureRoutes(db, directory, getRevision) {
   };
 
   return async function route(req, res, url, author) {
-    if (!author) return json(res, 401, { error: 'Join Commons or sign in to view captures.' });
+    if (!author || (audit && !author.subject)) return json(res, 401, { error: 'Join Commons or sign in to view captures.' });
     try {
       if (url.pathname === '/api/captures') {
         if (req.method === 'GET') {
@@ -87,7 +118,7 @@ export function captureRoutes(db, directory, getRevision) {
           const input = req.headers['x-commons-capture'] ?? '';
           if (input.length > 7000) throw Error();
           metadata = JSON.parse(decodeURIComponent(input));
-          if (!MODES.has(metadata.mode) || !KINDS.has(metadata.kind)) throw Error();
+          if (!CAPTURE_MODES.includes(metadata.mode) || !CAPTURE_KINDS.includes(metadata.kind)) throw Error();
         } catch {
           return json(res, 400, { error: 'Invalid capture mode or category.' });
         }
@@ -99,7 +130,7 @@ export function captureRoutes(db, directory, getRevision) {
         });
         const notes = typeof metadata.notes === 'string' ? metadata.notes.trim().slice(0, 1000) : '';
         const revision = getRevision();
-        const bytes = await body(req, LIMIT);
+        const bytes = await body(req, CAPTURE_LIMIT);
         const type = imageType(bytes);
         if (!type || req.headers['content-type'] !== MIME[type]) return json(res, 415, { error: 'Use a JPEG or PNG image.' });
         const id = randomUUID();
@@ -107,12 +138,20 @@ export function captureRoutes(db, directory, getRevision) {
         const asset = [ROOM, created.slice(0, 10), id + '.' + type].join('/');
         const target = join(directory, asset);
         await mkdir(dirname(target), { recursive: true, mode: 0o750 });
-        await writeFile(target, bytes, { flag: 'wx', mode: 0o640, flush: true });
+        const sha256 = audit ? await publishVerifiedCapture(target, bytes) : null;
+        if (!audit) await writeFile(target, bytes, { flag: 'wx', mode: 0o640, flush: true });
         try {
-          insert.run(id, created, ROOM, BUILD, revision, author.name, metadata.mode, metadata.kind,
-                     'Mentioned', notes, lens, asset, author.id);
+          const save = () => insert.run(id, created, ROOM, BUILD, revision, author.name, metadata.mode, metadata.kind,
+            'Mentioned', notes, lens, asset, author.id).changes;
+          if (audit) {
+            audit.log.commitCaptureCreation(audit.context(author.subject), {
+              id, mode: metadata.mode, kind: metadata.kind, chairRevision: revision, byteCount: bytes.length, sha256,
+            }, save);
+          } else {
+            save();
+          }
         } catch (error) {
-          await unlink(target).catch(() => {});
+          await discardCaptureFile(target);
           throw error;
         }
         return json(res, 201, expose(lookup.get(id), author));
@@ -128,9 +167,26 @@ export function captureRoutes(db, directory, getRevision) {
           changes = JSON.parse(await body(req, 7000));
           if (!changes || typeof changes !== 'object' ||
               (changes.notes !== undefined && typeof changes.notes !== 'string') ||
-              (changes.status !== undefined && !STATUSES.has(changes.status))) throw Error();
+              (changes.status !== undefined && !CAPTURE_STATUSES.includes(changes.status))) throw Error();
         } catch {
           return json(res, 400, { error: 'Invalid capture update.' });
+        }
+        if (audit) {
+          let notes, status;
+          audit.log.commitCaptureUpdate(audit.context(author.subject), record.id, {
+            readChange() {
+              const latest = lookup.get(record.id);
+              if (!latest) throw Object.assign(new Error('Capture not found.'), { status: 404 });
+              if (changes.notes !== undefined && !canEditNotes(latest, author)) {
+                throw Object.assign(new Error('Only the capture author can edit its note.'), { status: 403 });
+              }
+              notes = changes.notes?.trim().slice(0, 1000) ?? latest.notes;
+              status = changes.status ?? latest.status;
+              return { noteChanged: notes !== latest.notes, before: latest.status, after: status };
+            },
+            writeState: () => update.run(notes, status, record.id).changes,
+          });
+          return json(res, 200, expose(lookup.get(record.id), author));
         }
         if (changes.notes !== undefined && !canEditNotes(record, author)) {
           return json(res, 403, { error: 'Only the capture author can edit its note.' });
@@ -152,7 +208,7 @@ export function captureRoutes(db, directory, getRevision) {
       }
       return json(res, 405, { error: 'Method unavailable.' });
     } catch (error) {
-      if (!error.status) console.error('Capture request failed:', error.message);
+      if (!error.status) console.error('Capture request failed:', audit ? error.code ?? 'save_or_load_failed' : error.message);
       if (!res.headersSent) json(res, error.status ?? 500, { error: error.status ? error.message : 'Capture could not be saved or loaded.' });
       else res.destroy();
     }
