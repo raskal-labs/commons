@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { validateId } from './contracts.js';
+import { PREVIEW_SCHEMA } from './startup-schema.js';
 import { openEventLog } from './event-log.js';
 
 export function previewChairConfig(env, proxyOnly) {
@@ -26,22 +27,18 @@ function fail(code) {
   throw Object.assign(new Error(code), { code });
 }
 
-export function auditedChair(db, config, readChair) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS preview_chair_scope (
-      id INTEGER PRIMARY KEY CHECK (id = 1), config TEXT NOT NULL
-    ) STRICT;
-    CREATE TABLE IF NOT EXISTS preview_chair_actors (
-      account TEXT PRIMARY KEY NOT NULL, actor_id TEXT UNIQUE NOT NULL
-    ) STRICT;
-  `);
+export function bindPreviewScope(db, config) {
+  db.exec(PREVIEW_SCHEMA);
   const scope = JSON.stringify(config);
   db.prepare('INSERT OR IGNORE INTO preview_chair_scope VALUES (1, ?)').run(scope);
   if (db.prepare('SELECT config FROM preview_chair_scope WHERE id = 1').get().config !== scope) {
     throw new Error('Audited chair preview scope does not match the review database.');
   }
+}
 
-  const log = openEventLog(db, config);
+export function auditedChair(db, config, readChair, startupLog) {
+  if (!startupLog) bindPreviewScope(db, config);
+  const log = startupLog ?? openEventLog(db, config);
   const insertActor = db.prepare('INSERT OR IGNORE INTO preview_chair_actors VALUES (?, ?)');
   const readActor = db.prepare('SELECT actor_id FROM preview_chair_actors WHERE account = ?');
   const update = db.prepare('UPDATE chair SET x = ?, z = ?, revision = ? WHERE id = 1 AND revision = ?');

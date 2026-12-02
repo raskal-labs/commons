@@ -1,3 +1,5 @@
+import { DOMAIN_SCHEMA } from './startup-schema.js';
+import { sqliteTransaction } from './event-log.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
@@ -19,47 +21,51 @@ export function appearance(model, palette) {
   return { model, palette };
 }
 
-export function characters(db, log, room) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS characters (
-      id TEXT PRIMARY KEY, owner TEXT NOT NULL, slot INTEGER NOT NULL,
-      name TEXT NOT NULL, model TEXT NOT NULL, palette INTEGER NOT NULL,
-      x REAL, z REAL, yaw REAL,
-      UNIQUE(owner, slot)
-    );
-    CREATE TABLE IF NOT EXISTS provisional_players (
-      id TEXT PRIMARY KEY, owner TEXT UNIQUE
-    );
-  `);
+function profileStatements(db) {
   const find = db.prepare('SELECT id, name, model, palette, x, z, yaw FROM characters WHERE owner = ? AND slot = 0');
   const create = db.prepare('INSERT INTO characters (id, owner, slot, name, model, palette) VALUES (?, ?, 0, ?, ?, ?)');
   const edit = db.prepare('UPDATE characters SET name = ?, model = ?, palette = ? WHERE id = ?');
-  const updatePose = db.prepare('UPDATE characters SET x = ?, z = ?, yaw = ? WHERE id = ?');
-  const provisional = db.prepare('INSERT OR IGNORE INTO provisional_players (id) VALUES (?)');
+  return { find, create, edit };
+}
+
+export function seedFounders(db, record = () => {}) {
+  const { find, create, edit } = profileStatements(db);
+  const provisional = db.prepare('INSERT INTO provisional_players (id) VALUES (?)');
   const binding = db.prepare('SELECT owner FROM provisional_players WHERE id = ?');
   const bind = db.prepare('UPDATE provisional_players SET owner = ? WHERE id = ?');
-  db.exec('BEGIN IMMEDIATE');
-  try {
-    for (const founder of founders) {
+  for (const founder of founders) {
+    const existing = binding.get(founder.id);
+    if (!existing) {
       provisional.run(founder.id);
-      if (!founder.subject) continue;
-      const owner = ownerKey(founder.subject);
-      const priorOwner = binding.get(founder.id).owner;
-      if (priorOwner === owner) continue;
-      if (priorOwner) throw Error('A provisional player is already bound to a different sign-in.');
-      const prior = find.get(owner);
-      if (!prior) {
-        create.run(randomUUID(), owner, founder.name, founder.model, -1);
-      } else if (prior.model === catalog.defaultModel) {
-        edit.run(prior.name, founder.model, -1, prior.id);
-      }
-      bind.run(owner, founder.id);
+      record({ kind: 'alias_seeded' });
     }
-    db.exec('COMMIT');
-  } catch (error) {
-    db.exec('ROLLBACK');
-    throw error;
+    if (!founder.subject) continue;
+    const owner = ownerKey(founder.subject);
+    const priorOwner = existing?.owner;
+    if (priorOwner === owner) continue;
+    if (priorOwner) throw Error('A provisional player is already bound to a different sign-in.');
+    const prior = find.get(owner);
+    const characterId = prior?.id ?? randomUUID();
+    if (!prior) {
+      create.run(characterId, owner, founder.name, founder.model, -1);
+      record({ kind: 'founder_created', characterId });
+    } else if (prior.model === catalog.defaultModel) {
+      edit.run(prior.name, founder.model, -1, prior.id);
+      record({ kind: 'founder_appearance_replaced', characterId });
+    }
+    bind.run(owner, founder.id);
+    record({ kind: 'founder_bound', characterId });
   }
+}
+
+export function characters(db, log, room, startupAudited) {
+  if (!startupAudited) {
+    db.exec(DOMAIN_SCHEMA.characters);
+    db.exec(DOMAIN_SCHEMA.provisional_players);
+    sqliteTransaction(db, () => seedFounders(db));
+  }
+  const { find, create, edit } = profileStatements(db);
+  const updatePose = db.prepare('UPDATE characters SET x = ?, z = ?, yaw = ? WHERE id = ?');
   const defaultOutfit = id => ({ model: catalog.defaultModel, palette: parseInt(id.slice(0, 2), 16) % 6 });
   return {
     find: owner => owner ? find.get(owner) : undefined,

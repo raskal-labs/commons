@@ -1,3 +1,4 @@
+import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES } from './startup-schema.js';
 import { createReadStream } from 'node:fs';
 import { link, mkdir, open, readFile, stat, writeFile, unlink } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
@@ -67,18 +68,13 @@ async function publishVerifiedCapture(target, bytes) {
   }
 }
 
-export function captureRoutes(db, directory, getRevision, audit) {
-  db.exec(`
-    CREATE TABLE IF NOT EXISTS captures (
-      id TEXT PRIMARY KEY, created TEXT NOT NULL, room TEXT NOT NULL,
-      build TEXT NOT NULL, revision INTEGER NOT NULL, author TEXT NOT NULL,
-      mode TEXT NOT NULL, kind TEXT NOT NULL, status TEXT NOT NULL,
-      notes TEXT NOT NULL, lens TEXT NOT NULL, asset TEXT NOT NULL
-    );
-    CREATE INDEX IF NOT EXISTS captures_created ON captures(created DESC);
-  `);
-  if (!db.prepare('PRAGMA table_info(captures)').all().some(column => column.name === 'author_id')) {
-    db.exec('ALTER TABLE captures ADD COLUMN author_id TEXT');
+export function captureRoutes(db, directory, getRevision, audit, startupAudited) {
+  if (!startupAudited) {
+    db.exec(LEGACY_CAPTURES);
+    db.exec(DOMAIN_SCHEMA.captures_created);
+    if (!db.prepare('PRAGMA table_info(captures)').all().some(column => column.name === 'author_id')) {
+      db.exec(ADD_CAPTURE_AUTHOR);
+    }
   }
   const insert = db.prepare('INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
   const lookup = db.prepare('SELECT * FROM captures WHERE id = ?');

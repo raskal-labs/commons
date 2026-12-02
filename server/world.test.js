@@ -6,10 +6,12 @@ import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { test } from 'node:test';
-import { DatabaseSync } from 'node:sqlite';
+import { backup, DatabaseSync } from 'node:sqlite';
 import { WebSocket } from 'ws';
 import { characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
+import { auditStartup } from './startup-audit.js';
+import { LEGACY_CAPTURES } from './startup-schema.js';
 
 const token = 'local-test-room-key-2026';
 
@@ -867,4 +869,261 @@ test('preview audits capture metadata with file verification, rollback and exist
   off.send({ type: 'chat', text: 'Legacy synthetic message' });
   assert.equal((await msg(off, 'chat')).entry.text, 'Legacy synthetic message');
   assert.deepEqual(fixture.events(), events);
+});
+
+const systemActor = 'd22443b9-7fe8-421a-9ee6-7981732736d1';
+const startupEnv = {
+  COMMONS_AUDITED_STARTUP: '1',
+  COMMONS_STARTUP_SYSTEM_ACTOR_ID: systemActor,
+};
+
+async function startupFailure(path, overrides, reason) {
+  const child = spawn(process.execPath, ['server/index.js'], {
+    env: { ...process.env, ...previewEnv, ...startupEnv, COMMONS_DB: path, COMMONS_TOKEN: token,
+      COMMONS_PORT: '0', ...overrides },
+  });
+  let stdout = '';
+  let stderr = '';
+  child.stdout.on('data', data => { stdout += data; });
+  child.stderr.on('data', data => { stderr += data; });
+  try {
+    const [code] = await once(child, 'close', { signal: AbortSignal.timeout(5000) });
+    assert.equal(code, 1, stderr);
+    assert.equal(stdout, '');
+    assert.match(stderr, reason);
+  } finally {
+    if (child.exitCode === null) child.kill('SIGKILL');
+  }
+}
+
+async function operatorReport(path) {
+  const child = spawn(process.execPath, ['server/startup-report.js'], {
+    env: { ...process.env, ...previewEnv, ...startupEnv, COMMONS_DB: path },
+  });
+  let stdout = '';
+  child.stdout.on('data', data => { stdout += data; });
+  const [code] = await once(child, 'close', { signal: AbortSignal.timeout(5000) });
+  return { code, ...JSON.parse(stdout) };
+}
+
+test('fresh audited startup records actual DDL and founder seeds, followed by participant events', async t => {
+  const fixture = await previewFixture(t);
+  const { db, path } = fixture;
+  db.exec('DROP TABLE chair'); // Start with an empty SQLite catalog.
+  const founder = { COMMONS_STEVE_ACCOUNT: 'synthetic-founder-subject' };
+  const service = await fixture.restart(undefined, { ...startupEnv, ...founder });
+  const startup = fixture.events();
+  assert.deepEqual(startup.map(e => e.type), [
+    'startup.coverage_started', ...Array(6).fill('startup.schema_created'), 'startup.chair_seeded',
+    'startup.alias_seeded', 'startup.founder_created', 'startup.founder_bound', 'startup.alias_seeded',
+  ]);
+  assert.equal(startup[0].class, 'coverage');
+  assert.deepEqual(JSON.parse(startup[0].payload), { version: 1, baseline: 'fresh', priorStartupCoverage: 'none' });
+  assert.ok(startup.every(e => e.actor_kind === 'system' && e.actor_id === systemActor && e.visibility === 'internal' &&
+    e.transaction_id === startup[0].transaction_id));
+  assert.doesNotMatch(JSON.stringify(startup), /synthetic-founder-subject|"Steve"|"James"|account:|owner/);
+  assert.equal(db.prepare("SELECT COUNT(*) AS count FROM preview_chair_actors").get().count, 0);
+  const founderId = db.prepare('SELECT id FROM characters').get().id;
+  assert.equal(JSON.parse(startup.find(e => e.type === 'startup.founder_bound').payload).characterId, founderId);
+  const first = await joinPreview(service, '', {}, founder.COMMONS_STEVE_ACCOUNT);
+  assert.equal((await msg(first, 'welcome')).self.characterId, founderId);
+  first.send({ type: 'chat', text: 'Synthetic startup continuity' });
+  await msg(first, 'chat');
+  const after = fixture.events();
+  assert.deepEqual(after.slice(0, -1), startup);
+  assert.equal(after.at(-1).type, 'chat.created');
+  assert.equal(after.at(-1).stream_seq, startup.length + 1);
+  assert.notEqual(after.at(-1).actor_id, systemActor);
+  await fixture.restart(undefined, { ...startupEnv, ...founder });
+  assert.deepEqual(fixture.events(), after);
+  const report = await operatorReport(path);
+  assert.equal(report.code, 0);
+  assert.deepEqual(report.ledger, { firstVersion: 1, lastVersion: 1, runs: 1, coverageStartsAt: 1, consistent: true });
+  assert.equal(report.stream.watermark, 13);
+  assert.doesNotMatch(JSON.stringify(report), /synthetic-founder-subject|account:|owner/);
+});
+
+async function verifyStartupBackup(db, path, suffix, verify) {
+  const destination = path + '.' + suffix + '.sqlite';
+  await backup(db, destination);
+  const snapshot = new DatabaseSync(destination, { readOnly: true });
+  try {
+    assert.equal(snapshot.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+    return verify(snapshot);
+  } finally {
+    snapshot.close();
+  }
+}
+
+test('C003-D review adoption preserves original rows, IDs, fingerprints and bindings', async t => {
+  const fixture = await previewFixture(t);
+  const { db, path } = fixture;
+  const founder = { COMMONS_STEVE_ACCOUNT: 'synthetic-prior-founder' };
+  const prior = await fixture.restart(process.env.COMMONS_TEST_C003_D_ROOT, founder);
+  const player = await joinPreview(prior, 'Synthetic baseline participant');
+  const welcome = await msg(player, 'welcome');
+  player.send(previewMove);
+  assert.equal((await msg(player, 'chairAck')).status, 'committed');
+  player.send({ type: 'chat', text: 'Synthetic baseline chat' });
+  await msg(player, 'chat');
+  const upload = await fetch(prior.origin + '/api/captures', {
+    method: 'POST', body: Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]), headers: {
+      ...previewOptions(auditSubject).headers, 'Content-Type': 'image/png',
+      'X-Commons-Capture': encodeURIComponent(JSON.stringify({ mode: 'player', kind: 'photo' })),
+    },
+  });
+  assert.equal(upload.status, 201);
+  await upload.json();
+  const pose = { x: -5, z: 5, yaw: 0.75 };
+  await movePlayer(player, pose);
+  await stop(prior);
+
+  const tables = ['chair', 'chat', 'characters', 'provisional_players', 'captures', 'preview_chair_scope', 'preview_chair_actors'];
+  const rows = handle => tables.map(table => handle.prepare('SELECT * FROM ' + table + ' ORDER BY 1').all());
+  const events = handle => handle.prepare('SELECT * FROM audit_events ORDER BY stream_seq').all();
+  const schema = handle => handle.prepare("SELECT name, sql FROM sqlite_schema WHERE name <> 'startup_migrations' ORDER BY name").all();
+  const before = await verifyStartupBackup(db, path, 'pre-adoption', snapshot => {
+    assert.equal(snapshot.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'startup_migrations'").get(), undefined);
+    assert.equal(snapshot.prepare('PRAGMA user_version').get().user_version, 0);
+    return { rows: rows(snapshot), events: events(snapshot), schema: schema(snapshot) };
+  });
+  assert.deepEqual(before.events.map(e => e.type),
+    ['character.created', 'placement.updated', 'chat.created', 'capture.created', 'character.pose_saved']);
+  assert.equal(before.rows[2].length, 2);
+  assert.equal(before.rows[3].length, 2);
+  assert.equal(before.rows[4].length, 1);
+
+  const upgraded = await fixture.restart(undefined, { ...startupEnv, ...founder });
+  const returning = await joinPreview(upgraded, '');
+  assert.equal((await msg(returning, 'welcome')).self.characterId, welcome.self.characterId);
+  returning.send(previewMove);
+  assert.equal((await msg(returning, 'chairAck')).status, 'replayed');
+  await stop(upgraded);
+
+  await verifyStartupBackup(db, path, 'post-adoption', snapshot => {
+    assert.equal(snapshot.prepare('PRAGMA user_version').get().user_version, 0);
+    assert.deepEqual(rows(snapshot), before.rows);
+    assert.deepEqual(schema(snapshot), before.schema);
+    assert.deepEqual(events(snapshot).slice(0, -1), before.events);
+    const coverage = events(snapshot).at(-1);
+    assert.equal(coverage.stream_seq, 6);
+    assert.equal(coverage.type, 'startup.coverage_started');
+    assert.deepEqual(JSON.parse(coverage.payload), { version: 1, baseline: 'legacy_adoption', priorStartupCoverage: 'unknown' });
+    assert.deepEqual({ ...snapshot.prepare('SELECT run, version, first_seq, last_seq FROM startup_migrations').get() },
+      { run: 1, version: 1, first_seq: 6, last_seq: 6 });
+  });
+
+  // Configure a formerly unbound alias. Preserve the returning participant's UUID, pose and name.
+  const bound = await fixture.restart(undefined, { ...startupEnv, ...founder, COMMONS_JAMES_ACCOUNT: auditSubject });
+  const saved = savedCharacter(fixture);
+  assert.equal(saved.id, welcome.self.characterId);
+  assert.equal(saved.model, 'flight-pilot');
+  assert.equal(saved.palette, -1);
+  assert.equal(saved.name, 'Synthetic baseline participant');
+  assert.deepEqual({ x: saved.x, z: saved.z, yaw: saved.yaw }, pose);
+  assert.deepEqual(fixture.events().slice(6).map(e => [e.stream_seq, e.type]), [
+    [7, 'startup.founder_appearance_replaced'], [8, 'startup.founder_bound'],
+  ]);
+  assert.equal((await operatorReport(path)).ledger.runs, 2);
+  await stop(bound);
+  const committed = fixture.events();
+  await startupFailure(path, { ...founder, COMMONS_JAMES_ACCOUNT: 'different-synthetic-subject' }, /already bound/);
+  assert.deepEqual(fixture.events(), committed);
+});
+
+test('legacy capture ALTER preserves old rows and author fallback in consistent pre/post backups', async t => {
+  const fixture = await previewFixture(t);
+  const { db, path } = fixture;
+  db.exec(LEGACY_CAPTURES);
+  db.exec(`INSERT INTO captures VALUES ('9ca8e006-7b97-444d-a978-ef8e0211f823', '2026-01-01', 'hall', 'synthetic', 4,
+    'old-capture-subject', 'player', 'photo', 'Mentioned', 'old synthetic note', '{}', 'legacy.png')`);
+  const before = await verifyStartupBackup(db, path, 'pre-alter', snapshot => {
+    assert.equal(snapshot.prepare('PRAGMA table_info(captures)').all().length, 12);
+    assert.equal(snapshot.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'audit_events'").get(), undefined);
+    return snapshot.prepare('SELECT * FROM captures').all();
+  });
+  const service = await fixture.restart(undefined, startupEnv);
+  const response = await fetch(service.origin + '/api/captures/9ca8e006-7b97-444d-a978-ef8e0211f823', { headers: previewOptions('old-capture-subject').headers });
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).canEditNotes, true);
+  await stop(service);
+  await verifyStartupBackup(db, path, 'post-alter', snapshot => {
+    assert.equal(snapshot.prepare('PRAGMA table_info(captures)').all().at(-1).name, 'author_id');
+    const [{ author_id, ...record }] = snapshot.prepare('SELECT * FROM captures').all();
+    assert.equal(author_id, null);
+    assert.deepEqual(record, { ...before[0] });
+    const types = snapshot.prepare('SELECT type FROM audit_events ORDER BY stream_seq').all().map(row => row.type);
+    assert.equal(types.length, 8);
+    assert.equal(types.filter(type => type === 'startup.capture_author_added').length, 1);
+    assert.ok(!types.includes('capture.created'));
+    assert.deepEqual({ ...snapshot.prepare('SELECT version, first_seq, last_seq FROM startup_migrations').get() },
+      { version: 1, first_seq: 1, last_seq: 8 });
+  });
+});
+
+test('required startup rejects scope, system actor, version and schema mismatches before listening', async t => {
+  const fixture = await previewFixture(t);
+  const { db, path } = fixture;
+  await startupFailure(path, { COMMONS_STARTUP_SYSTEM_ACTOR_ID: 'account:synthetic' }, /system UUID/);
+  await startupFailure(path, { COMMONS_AUDITED_CHAIR_PREVIEW: '0' }, /authenticated review mode/);
+  const service = await fixture.restart(undefined, startupEnv);
+  await stop(service);
+  await startupFailure(path, { COMMONS_PREVIEW_WORLD_ID: 'different-world' }, /scope does not match/);
+  await startupFailure(path, { COMMONS_STARTUP_SYSTEM_ACTOR_ID: '020d24c3-2254-486e-98e7-6269fdc4cc26' }, /system actor binding/);
+  await startupFailure(path, { COMMONS_AUDITED_STARTUP: '0' }, /requires audited startup/);
+  db.exec('PRAGMA user_version = 2');
+  await startupFailure(path, {}, /Unsupported startup schema/);
+  assert.equal((await operatorReport(path)).userVersion, 2);
+  db.exec('PRAGMA user_version = 0');
+  db.exec('UPDATE startup_migrations SET version = 2');
+  await startupFailure(path, {}, /migration history/);
+  const newer = await operatorReport(path);
+  assert.equal(newer.code, 1);
+  assert.equal(newer.ledger.lastVersion, 2);
+  db.exec('UPDATE startup_migrations SET version = 1');
+  db.exec('ALTER TABLE chat ADD COLUMN unexpected TEXT');
+  await startupFailure(path, {}, /Unsupported startup schema/);
+  const altered = await operatorReport(path);
+  assert.equal(altered.code, 1);
+  assert.equal(altered.schema.chat, 'incompatible');
+  db.exec('ALTER TABLE chat DROP COLUMN unexpected; DELETE FROM chair');
+  const missing = await operatorReport(path);
+  assert.equal(missing.code, 1);
+  assert.equal(missing.chairSeedPresent, false);
+  assert.equal(missing.schema.chat, 'known');
+  await startupFailure(path, {}, /seed or binding state/);
+  assert.equal(db.prepare('SELECT COUNT(*) AS count FROM chair').get().count, 0);
+  db.exec('DROP TABLE startup_migrations');
+  await startupFailure(path, {}, /events exist without their migration ledger/);
+});
+
+test('startup rolls back actual DDL and founder writes on audit or seed failure', async t => {
+  const fixture = await previewFixture(t);
+  const { db, path } = fixture;
+  const prior = await fixture.restart();
+  await stop(prior);
+  db.exec('DROP TABLE captures');
+  db.exec(LEGACY_CAPTURES);
+  const config = previewChairConfig({ ...previewEnv, COMMONS_DB: path }, true);
+  db.exec(`CREATE TEMP TRIGGER test_startup_audit_failure BEFORE INSERT ON main.audit_events
+    WHEN NEW.type = 'startup.capture_author_added' BEGIN SELECT RAISE(ABORT, 'Synthetic startup audit failure'); END;`);
+  assert.throws(() => auditStartup(db, config, systemActor), /Synthetic startup audit failure/);
+  db.exec('DROP TRIGGER temp.test_startup_audit_failure');
+  const assertRolledBack = () => {
+    assert.equal(db.prepare('PRAGMA table_info(captures)').all().length, 12);
+    assert.equal(db.prepare("SELECT 1 FROM sqlite_schema WHERE name IN ('startup_migrations', 'captures_created')").get(), undefined);
+    assert.deepEqual(fixture.events(), []);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM characters').get().count, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM provisional_players WHERE owner IS NOT NULL').get().count, 0);
+  };
+  assertRolledBack();
+  await startupFailure(path, {
+    COMMONS_STEVE_ACCOUNT: 'same-synthetic-account', COMMONS_JAMES_ACCOUNT: 'same-synthetic-account',
+  }, /UNIQUE constraint failed: provisional_players.owner/);
+  assertRolledBack();
+  const off = await fixture.restart();
+  await stop(off);
+  assert.equal(db.prepare('PRAGMA table_info(captures)').all().length, 13);
+  assert.equal(db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'startup_migrations'").get(), undefined);
+  assert.deepEqual(fixture.events(), []);
 });

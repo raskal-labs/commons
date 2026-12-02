@@ -1,3 +1,5 @@
+import { DOMAIN_SCHEMA } from './startup-schema.js';
+import { auditStartup, hasStartupLedger, startupActorConfig } from './startup-audit.js';
 import { timingSafeEqual, randomUUID } from 'node:crypto';
 import { createReadStream, mkdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -27,27 +29,27 @@ function authenticatedProxy(request) {
 }
 
 const previewConfig = previewChairConfig(process.env, proxyOnly);
+const startupActor = startupActorConfig(process.env, previewConfig);
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
 mkdirSync(dirname(database), { recursive: true });
 const db = new DatabaseSync(database);
-db.exec(`
-  PRAGMA journal_mode = WAL;
-  CREATE TABLE IF NOT EXISTS chair (
-    id INTEGER PRIMARY KEY CHECK (id = 1),
-    x REAL NOT NULL, z REAL NOT NULL, revision INTEGER NOT NULL
-  );
-  INSERT OR IGNORE INTO chair VALUES (1, 1.9, 1.7, 0);
-  CREATE TABLE IF NOT EXISTS chat (
-    id INTEGER PRIMARY KEY, name TEXT NOT NULL, text TEXT NOT NULL, time TEXT NOT NULL
-  );
-`);
+if (!startupActor && hasStartupLedger(db)) throw new Error('This database requires audited startup.');
+if (!startupActor) db.exec('PRAGMA journal_mode = WAL');
+const startupLog = startupActor && auditStartup(db, previewConfig, startupActor);
+if (startupLog) {
+  db.exec('PRAGMA journal_mode = WAL');
+} else {
+  db.exec(DOMAIN_SCHEMA.chair);
+  db.exec('INSERT OR IGNORE INTO chair VALUES (1, 1.9, 1.7, 0)');
+  db.exec(DOMAIN_SCHEMA.chat);
+}
 const updateChair = db.prepare('UPDATE chair SET x = ?, z = ?, revision = ? WHERE id = 1');
 const insertChat = db.prepare('INSERT INTO chat (name, text, time) VALUES (?, ?, ?)');
 const readChat = db.prepare('SELECT name, text, time FROM chat ORDER BY id DESC LIMIT 100');
 const trimChat = db.prepare('DELETE FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat)');
 const readChair = db.prepare('SELECT x, z, revision FROM chair WHERE id = 1');
-const previewChair = previewConfig && auditedChair(db, previewConfig, readChair);
+const previewChair = previewConfig && auditedChair(db, previewConfig, readChair, startupLog);
 const insertPreviewChat = previewChair && db.prepare('INSERT INTO chat (name, text, time) VALUES (?, ?, ?) RETURNING id');
 const trimPreviewChat = previewChair && db.prepare(`DELETE FROM chat WHERE id IN (
   SELECT id FROM chat WHERE id <= (SELECT MAX(id) - 500 FROM chat) ORDER BY id LIMIT ?
@@ -56,7 +58,7 @@ insertPreviewChat?.setReadBigInts(true);
 trimPreviewChat?.setReadBigInts(true);
 let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
-const profiles = characters(db, previewChair?.log, previewConfig);
+const profiles = characters(db, previewChair?.log, previewConfig, startupLog);
 const active = new Map();
 let shuttingDown = false;
 function publicCharacter(profile) {
@@ -75,7 +77,7 @@ const captureSessions = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
   log: previewChair.log,
   context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
-});
+}, startupLog);
 function captureAuthor(req, proxySignedIn) {
   if (proxySignedIn) {
     const subject = String(req.headers['remote-user']);

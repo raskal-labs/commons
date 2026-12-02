@@ -1,3 +1,4 @@
+import { DOMAIN_SCHEMA, STARTUP_VERSION } from './startup-schema.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { validateId, validatePlacementIntent, validateTransform } from './contracts.js';
 
@@ -48,14 +49,7 @@ function reject(code) {
   throw Object.assign(new Error(code), { code });
 }
 
-// Internal API. Context and state callbacks come from the authority, never from the wire.
-// The caller authorizes the operation. Both callbacks must be synchronous and use this DB.
-export function openEventLog(db, { worldId, environmentId, streamId }) {
-  const scope = [
-    validateId('world', worldId), validateId('environment', environmentId),
-    validateId('session', streamId),
-  ];
-  db.exec(`
+export const AUDIT_SCHEMA = `
     CREATE TABLE IF NOT EXISTS audit_events (
       event_id TEXT PRIMARY KEY NOT NULL,
       world_id TEXT NOT NULL, environment_id TEXT NOT NULL, stream_id TEXT NOT NULL,
@@ -88,7 +82,49 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
           AND actor_kind = NEW.actor_kind AND actor_id = NEW.actor_id AND type = NEW.type
           AND request_id = NEW.request_id))
       BEGIN SELECT RAISE(ABORT, 'Audit events are append-only'); END;
-  `);
+  `;
+
+export function sqliteTransaction(db, operation) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const value = operation();
+    db.exec('COMMIT');
+    return value;
+  } catch (error) {
+    // A SQLite ROLLBACK conflict may already have ended the transaction.
+    if (db.isTransaction) db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+const startupTypes = new Set([
+  'capture_author_added', 'chair_seeded', 'alias_seeded',
+  'founder_created', 'founder_appearance_replaced', 'founder_bound',
+]);
+
+function startupEvent(version, { kind, object, baseline, characterId }) {
+  if (version !== STARTUP_VERSION) throw new Error('Unknown startup version.');
+  const payload = { version };
+  if (kind === 'coverage_started') {
+    if (!['fresh', 'legacy_adoption'].includes(baseline)) throw new Error('Invalid startup baseline.');
+    Object.assign(payload, { baseline, priorStartupCoverage: baseline === 'fresh' ? 'none' : 'unknown' });
+  } else if (kind === 'schema_created') {
+    if (!Object.hasOwn(DOMAIN_SCHEMA, object)) throw new Error('Unknown startup schema object.');
+    payload.object = object;
+  } else {
+    if (!startupTypes.has(kind)) throw new Error('Unknown startup operation.');
+    if (kind.startsWith('founder_')) payload.characterId = validateId('character', characterId);
+  }
+  return { type: 'startup.' + kind, payload };
+}
+
+// Internal API. Context and state callbacks come from the authority, never from the wire.
+export function openEventLog(db, { worldId, environmentId, streamId }) {
+  const scope = [
+    validateId('world', worldId), validateId('environment', environmentId),
+    validateId('session', streamId),
+  ];
+  db.exec(AUDIT_SCHEMA);
   const watermark = db.prepare(`SELECT COALESCE(MAX(stream_seq), 0) AS seq FROM audit_events
     WHERE world_id = ? AND environment_id = ? AND stream_id = ?`);
   const page = db.prepare(`SELECT * FROM audit_events
@@ -102,20 +138,9 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
     (event_id, world_id, environment_id, stream_id, stream_seq, actor_kind, actor_id, type,
      schema_version, class, visibility, occurred_at, recorded_at, transaction_id, correlation_id,
      request_id, fingerprint, ordinal, payload)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 'mutation', 'internal', ?, ?, ?, ?, ?, ?, ?, ?)`);
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'internal', ?, ?, ?, ?, ?, ?, ?, ?)`);
 
-  function transact(operation) {
-    db.exec('BEGIN IMMEDIATE');
-    try {
-      const value = operation();
-      db.exec('COMMIT');
-      return value;
-    } catch (error) {
-      // A SQLite ROLLBACK conflict may already have ended the transaction.
-      if (db.isTransaction) db.exec('ROLLBACK');
-      throw error;
-    }
-  }
+  const transact = operation => sqliteTransaction(db, operation);
 
   function writer(actorKind, actorId, requestId, correlationId, fingerprint, count) {
     const transactionId = randomUUID();
@@ -126,8 +151,9 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       const encoded = JSON.stringify(payload);
       const occurredAt = new Date().toISOString();
       if (writeState && writeState() !== 1) reject('state_write_failed');
-      insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, type, occurredAt, new Date().toISOString(),
-        transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
+      insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, type,
+        type === 'startup.coverage_started' ? 'coverage' : 'mutation',
+        occurredAt, new Date().toISOString(), transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
       return encoded;
     };
   }
@@ -148,6 +174,18 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
     ({ roomId, roomRevision, placementId, revision, transform });
 
   return {
+    // The startup coordinator owns the transaction that also writes the migration ledger.
+    recordStartup({ actorId, version }, changes) {
+      if (!changes.length || changes.length > MAX_BATCH) throw new RangeError('Invalid startup batch.');
+      if (!db.isTransaction) throw new Error('Startup audit requires a transaction.');
+      validateId('actor', actorId);
+      const operationId = randomUUID();
+      const events = changes.map(change => startupEvent(version, change));
+      const append = writer('system', actorId, operationId, operationId, fingerprintFor(events), events.length);
+      const first = watermark.get(...scope).seq + 1;
+      events.forEach(({ type, payload }, ordinal) => append(type, ordinal, payload));
+      return { first, last: watermark.get(...scope).seq };
+    },
     watermark: () => watermark.get(...scope).seq,
     read({ after = 0, limit = MAX_PAGE } = {}) {
       if (!Number.isSafeInteger(after) || after < 0 || !Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE) {

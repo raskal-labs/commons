@@ -55,4 +55,9 @@ Verified after independent review. The isolated authenticated review runtime aud
 
 ## C003-D review workspace — 2 December 2026
 
-In Progress pending independent review. The local authenticated review runtime audits chat insertion and retention, capture creation with verified staged bytes, and actual note/status changes. Evidence and remaining file recovery and access limits are in the [C003-D receipt](work/receipts/C003-D-COM-chat-capture-audit.md). Hosted activation, browser, phone and controller checks are outside this run.
+Verified after independent review. The local authenticated review runtime audits chat insertion and retention, capture creation with verified staged bytes, and actual note/status changes. Evidence and remaining file recovery and access limits are in the [C003-D receipt](work/receipts/C003-D-COM-chat-capture-audit.md). Hosted activation, browser, phone and controller checks are outside this run.
+
+
+## C003-E review workspace — 2 December 2026
+
+In Progress pending independent review. Opted-in authenticated review startup now validates known SQLite schema shapes and records the coverage boundary and actual schema, seed and founder-binding changes with a dedicated system actor. The [C003-E receipt](work/receipts/C003-E-COM-system-audit.md) records the offline suite, the disposable pre/post migration checks and the remaining detection limits. The run used local Node HTTP and WebSocket clients. Browser, physical phone and controller coverage for this increment are Unknown. Production migration requires separate approval and C004 checkpoint tooling.
