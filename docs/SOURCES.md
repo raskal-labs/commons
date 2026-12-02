@@ -41,3 +41,7 @@ Primary window is 30 November 2026 10:54 AM through 1 December 2026 10:54 AM Pac
 | **Reconcile Project Documentation** | [Documentation index](README.md), this source register, [current state](CURRENT-STATE.md), [decisions](DECISIONS.md), [execution plan](EXECUTION-PLAN.md), [contributor handoff](CODEX-HANDOFF.md) and [active Commons Space](https://chatgpt.com/space/page_6b0eb2a160a88191bccfd5b2d2960383). |
 
 Recover the remaining transcripts, late attachments and Stephen’s exact next-garden delivery before claiming exhaustive coverage. Inspect the original archive contents before import. Verify source versions with Stephen when names or geometry differ between the two hall layouts.
+
+## December 2 garden handover
+
+User-supplied Commons-Server-Package-2026-12-02.zip (Object Snapshot Recovery 1, journal 021) is the new authored source baseline. [Intake receipt and transfer blocker](work/receipts/GARDEN-SOURCE-20261202.md). Keep 0.3.1 and earlier approvals separately. Archive integrity verified in conversation workspace; GameCube transfer and Godot import not yet done.
