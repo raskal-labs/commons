@@ -43,3 +43,8 @@ C003-E uses a separate opt-in and a stable system UUID bound to the existing aut
 ## C004 checkpoint publication — 2026-12-02
 
 Use an operator-fenced SQLite backup and private file inventory for the first checkpoint format. Require an independently retained manifest hash for verification and recovery. Publish to an exclusively claimed fresh directory and preserve original event identity. The historical file copy and the disposable writable continuation rehearsal have distinct lifetimes. Real rollback requires a separately authorized attributed revision that carries intervening history forward. [Operator guide](work/C004-operator.md)
+
+
+## Capsule addressing and preservation amendment — 2026-12-02
+
+User-selected design: address one/multiple players or nobody (general discovery), tag players independently, choose Silent / Alert / Alert + location per addressee/tag, with enhanced beacon before a future map, and allow voted permanent capsules under a bounded cap. See [capsule specification](CAPSULE-EQUIPMENT.md#addressing-discovery-and-preservation--2026-12-02). Proposed for resident review, not final decisions: silent defaults; overlapping roles use strongest selected mode; general expiry 30 days; enhanced beacon ends on read/dismissal; 10 permanent slots within 100 total; strict majority for general capsules and unanimous author/addressee consent for restricted preservation; AI eligibility and demotion rules unresolved. No runtime change.

@@ -14,7 +14,7 @@ Destinations:
 
 ## Capsule lifecycle
 
-The current [capsule equipment and deployment specification](CAPSULE-EQUIPMENT.md) governs empty consumables, private armed staging, hand/menu/throw/drone deployment, visual states, recipient authorization, read-triggered expiry, global expiry, active capacity retirement, animations and sound. It supersedes the earlier permanent/read-in-place default and direct composer-to-world assumption. Empty and armed capsules are physical models; deployed capsules are light orbs. Only successful deployment creates shared world history; arm/disarm are private staging mutations. Collection modes are deferred for now.
+The current [capsule equipment and deployment specification](CAPSULE-EQUIPMENT.md) governs empty consumables, private armed staging, hand/menu/throw/drone deployment, visual states, recipient authorization, unaddressed general messages, independent tagging and per-player alert/beacon choices, read-triggered expiry, global expiry, active capacity retirement, voted permanent preservation, animations and sound. The latest addressing/discovery/preservation amendment in CAPSULE-EQUIPMENT.md is authoritative; voting thresholds and quota are proposed. It supersedes the earlier permanent/read-in-place default and direct composer-to-world assumption. Empty and armed capsules are physical models; deployed capsules are light orbs. Only successful deployment creates shared world history; arm/disarm are private staging mutations. Collection modes are deferred for now.
 
 ## Guestbook — final milestone
 
