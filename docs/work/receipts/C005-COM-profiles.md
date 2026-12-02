@@ -1,6 +1,6 @@
 # Work receipt — C005 / COM-profiles
 
-**In Progress pending independent review.** The [issued contract](../contracts/C005-COM-profiles.md) at `6b8bb9f` was executed on 2 December 2026 in the scoped offline runner, branch `work/codex-foundation-20261202`. Exact tested implementation `c6ea90f4305b4ca9399cea17ccab3a1b5ad693cb`. Environment was Linux x86-64, Node v24.22.1, npm 11.19.1 and Godot `4.7.2.stable.official.ed1daf0bf` with the existing matching no-threads Web release template.
+**Verified** for the bounded C005 slice after independent review below. The [issued contract](../contracts/C005-COM-profiles.md) at `6b8bb9f` was executed on 2 December 2026 in the scoped offline runner, branch `work/codex-foundation-20261202`. Exact tested implementation `c6ea90f4305b4ca9399cea17ccab3a1b5ad693cb`. Environment was Linux x86-64, Node v24.22.1, npm 11.19.1 and Godot `4.7.2.stable.official.ed1daf0bf` with the existing matching no-threads Web release template.
 
 ## Acceptance evidence
 
@@ -56,3 +56,7 @@ The retained synthetic artifact root is `/tmp/commons-c005.qOOJs9/tmp/commons-c0
 The profile uses a labeled sRGB hex editor and swatch in the existing HUD. Chosen defaults are James pink `#ef78ad` and Stephen teal `#39b8ae`. The first-entry record is internal and dedupes per character, room and layout. It establishes server admission only. The pre/post manifests use the partial tracked Hall fixture and recovery directories share the same filesystem. Browser play, accessibility tooling, physical phones and controllers remain Unknown. Native iOS name entry, LLDAP verification, participant provisioning, and playable multi-room transitions are separate.
 
 Synthetic loopback and disposable files only. No live or hosted access, deployment, push, capsule implementation or C006 work. Independent review is pending.
+
+## Independent review — 2026-12-02 UTC
+
+Reviewed the room-scoped pose, profile authorization, migration and Godot interface changes. Independently reran the complete offline suite with actual archived C003-B, C003-D and C004 inputs: exit 0, 36 passed, 0 failed. Evidence: /var/tmp/commons-c005-review.qpl9Ha/npm-test.log. Implementation whitespace check passed. Independently checked the four primary Web export SHA-256 hashes against the receipt; all matched. Godot export/native execution is Codex's evidence, not a second independent build. C005 Verified for the bounded opted-in profile and Hall spawn foundation. First entry is an internal server-admission marker, not full visit tracking or a narrative milestone. Actual LLDAP mapping, physical device interaction, complete room navigation and production migration remain separate. No live changes.
