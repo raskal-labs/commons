@@ -1,6 +1,6 @@
 # Work receipt — C003-E / COM-event-core
 
-**In Progress** pending independent review. Codex ran the [issued C003-E contract](../contracts/C003-E-COM-system-audit.md) on 2 December 2026, approximately 13:59–14:07 UTC, in the scoped isolated checkout on `work/codex-foundation-20261202`, Linux x86-64, Node v24.22.1 and npm 11.19.1. Local contract issuance was `bca0241d1785ace1b0882fdf21fe091fddf63efa` over base `404f965`. The archived upgrade fixture uses independently reviewed C003-D `c7115b5723f02d202439d5ae126eef98fbab6b90`. Implementation commit `898d26185f794f46ae490d80abb1509492d7bb5d`.
+**Verified** for the bounded C003-E slice after independent review below. Codex ran the [issued C003-E contract](../contracts/C003-E-COM-system-audit.md) on 2 December 2026, approximately 13:59–14:07 UTC, in the scoped isolated checkout on `work/codex-foundation-20261202`, Linux x86-64, Node v24.22.1 and npm 11.19.1. Local contract issuance was `bca0241d1785ace1b0882fdf21fe091fddf63efa` over base `404f965`. The archived upgrade fixture uses independently reviewed C003-D `c7115b5723f02d202439d5ae126eef98fbab6b90`. Implementation commit `898d26185f794f46ae490d80abb1509492d7bb5d`.
 
 The [event spec](../../EVENT-LOGGING.md#c003-e-startup-and-system-audit) records activation flags, the startup write inventory, the internal event and ledger contract, and report operation. `server/startup-audit.js` coordinates known schema validation, adoption, domain DDL and seeds using shared transactional audit code. `server/startup-report.js` opens SQLite read-only for operator checks. The implementation updates the portable contracts, execution queue, decisions and current state.
 
@@ -49,3 +49,7 @@ The report cannot reliably detect plausible privileged SQL edits, coordinated au
 Client and build inputs were unchanged, so Godot export and native startup checks were omitted. Only Node WebSocket and HTTP loopback clients were used. Browser, physical phone and controller coverage is Unknown. The run used synthetic disposable data in the review checkout. There was no live or deployed preview access, download, deployment, push or merge. C004 was not started.
 
 **Independent verification.** Pending review and a separate offline rerun.
+
+## Independent review — 2026-12-02 UTC
+
+Reviewed startup schema validation, system attribution, migration transaction and report paths. Independently ran the full offline suite with a fresh disposable HOME, TMPDIR, cache and web root, loopback exclusions, and an actual archived C003-D server from c7115b5; exit 0, 28 passed, 0 failed. Evidence: /var/tmp/commons-c003e-review.aDNdzg/npm-test.log. Implementation whitespace check passed. C003-E Verified for the bounded opted-in startup audit and integrity-report slice. The previous event IDs and fingerprints, data and schema migration rollback were exercised in the independent suite. Privileged tampering, linked-file crash recovery, future admin/import/restore actions and production adoption remain outside this verification. No live or preview changes.
