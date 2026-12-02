@@ -38,3 +38,7 @@ Evidence captured 1 December 2026. Status applies to the stated check, environme
 ## C002 review workspace — 2 December 2026
 
 Verified for standalone foundation: [portable world contract v001](WORLD-CONTRACTS.md), standalone validators and a partial fixture are prepared on base `1196676` in the existing isolated workspace. Five focused contract tests passed; the existing five server tests are Blocked by sandbox loopback `listen EPERM`. Godot 4.7.2 Web export and native headless startup exited 0; the export logged denied editor socket creation. No browser or physical device was exercised. Git staging is Blocked by read-only `.git`; implementation and receipt remain uncommitted. Independent host review subsequently passed all 10 tests; implementation and receipt committed. Original sandbox failures retained in receipt. See the [C002 receipt](work/receipts/C002-COM-contracts.md) for commands, hashes, limitations and the contract boundary. No active protocol, database, deployment or garden change.
+
+## C003 review workspace — 2 December 2026
+
+In Progress pending independent review. The internal SQLite audit adapter and disposable placement fixture exercise atomic state/event writes, request replay and protected stream reads. See the [C003 receipt](work/receipts/C003-COM-event-core.md) for the tested revision, environment and remaining coverage. The legacy server has no adapter call site.

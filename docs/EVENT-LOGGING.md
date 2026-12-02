@@ -1,6 +1,6 @@
 # Commons event log and historical preservation
 
-Specification v001 · 2026-12-01 · implementation status: Proposed (initial preservation and manual ledger In Progress)
+Specification v001 · 2026-12-01 · implementation status: In Progress (C003 placement fixture and initial manual ledger)
 Sequencing: [EXECUTION-PLAN.md](EXECUTION-PLAN.md), COM-history-now, COM-asset-baseline, COM-audit-now, COM-event-core, COM-checkpoints. This specifies those tasks; it is not another execution queue.
 
 ## Purpose and scope
@@ -69,6 +69,27 @@ Example (illustrative, not historical evidence):
 Authorize and validate intent against current revision, then write state and audit records in one SQLite transaction. Allocate sequence and enforce idempotency transactionally. A failed audit insert must roll back its associated authoritative mutation; a rollback must not leave a successful event. Publish notifications only after commit; reconnect/retry must not duplicate effects. Group multi-row changes under a transaction ID with sufficient per-entity coverage. Exclude audit bookkeeping itself from recursive audit generation.
 
 Inventory every writable table, migration, maintenance path, file-backed asset/capture store and external legacy writer. Route application/admin writes through controlled audited operations. Where direct SQL is necessary, use audited maintenance transactions or verified DB-level safeguards; never assert complete coverage against arbitrary root edits. Detect gaps using checkpoint comparisons, sequence/receipt validation and periodic schema/content consistency checks; document remaining blind spots. File blobs use verified staging, hashes and durable references before committing metadata; reconcile orphaned files after failures. Large diffs may use protected immutable evidence refs, but metadata must not claim recoverability until verified. Schema migration and restore require pre/post checkpoints and attributed receipts. A restore is a new revision/event, not erasure of intervening history; retain the pre-restore event stream separately if restoring an older DB would truncate it, then reconcile watermarks and references before reopening writes.
+
+## C003 placement adapter
+
+`server/event-log.js` opens an internal audit stream against an explicitly supplied SQLite connection and world, environment and stream IDs. The caller authenticates and authorizes each command, including replays, and supplies stable actor kind/ID, request ID and correlation ID. Recheck layout and state revisions inside the transaction. State callbacks are synchronous, use the same connection and resolve IDs against authoritative state. The writer returns the number of affected rows. The adapter owns the transaction boundary, and callers may publish permissible state only after commit.
+
+C003 supports one mutation type, `placement.updated` v1, with room, layout and placement IDs and before/after transforms and state revisions. Each ordered batch of up to 32 distinct placements shares a transaction ID and has one immutable event per placement. The request head and SHA-256 fingerprint are stored alongside the events. The dedupe scope is world, environment, actor kind/ID, operation and request ID across streams. Fingerprints cover the versioned ordered batch with normalized field order. Exact retries return the original committed placement result even after a later revision. Changed payloads under a committed request key are rejected. UTC timestamps come from the authority clock, with sequence defining commit order within a stream. The internal reader pages up to 100 events after a sequence cursor and exposes the stream watermark (0 when empty). It returns protected audit metadata and belongs only in trusted code.
+
+The fixture preserves legacy chair coordinates/revision and chat content and adds a second disposable placement to exercise atomic multi-row writes. Legacy `place` has a revision but no durable request ID, and room-key visitors can be connection-only. A separate review increment must establish a trusted stable actor and alias-to-placement mapping, agree on request semantics, and test commit-before-broadcast and peer payloads through a review-only gate. C003 has no runtime call site. SQLite triggers reject update, delete and conflicting replace operations on audit rows. Privileged schema changes or out-of-band SQL can still bypass coverage. The adapter schema is created only when explicitly opened, with versioned migrations still pending.
+
+| Writable path inspected | C003 coverage and follow-up |
+|---|---|
+| `server/index.js` startup directory, SQLite/WAL, chair and chat schema, singleton chair seed | Fixture preserves existing rows. Use attributed, versioned startup migrations and seeds with pre/post checkpoints and coverage markers. |
+| `server/index.js` chair placement UPDATE | Covered through the fixture's revision-checked SQL. The live handler remains an unaudited writer until separately integrated. Seat claims and presence are transient. |
+| `server/characters.js` schema, provisional seeds and founder binding, create and appearance/name edits | Pending. Attribute bootstrap/binding as system or admin operations, keep ownership and profile content private, and preserve existing character IDs. |
+| `server/characters.js` pose UPDATE from periodic movement saves and departure | Pending. Audit persisted room/pose checkpoints after stable actor and room mapping. |
+| `server/index.js` chat INSERT and separate retention DELETE | Pending. Define minimal creation/retention records with affected IDs/counts and omit message text. |
+| `server/captures.js` schema/index and legacy author column ALTER, upload directory/file, metadata INSERT, compensating unlink, note/status UPDATE | Pending. Define typed metadata-only events and staged hash verification, fault recovery and orphan reconciliation. Private media, notes and author details stay protected. |
+| Admin edits, imports, restoration, direct maintenance SQL, external legacy writers, authored assets/releases | Pending. The reviewed runtime has no dedicated admin/import/restore writer. Add attributed controlled operations, schema/version receipts, manifest and checkpoint refs, original event ID preservation and explicit gap detection before claiming coverage. |
+| Future inventory, equipment, entries, capsules and guestbook | Add narrowly typed payloads and lifecycle-specific authorization with their owning features. Require explicit visibility and projections for any shared milestones. |
+
+C003 emits internal technical mutations only. Narrative firsts, historical backfill, shared projections, file consistency, standalone DB migration and checkpoint/restore tooling remain separate work.
 
 ## Event families and narrative projections
 

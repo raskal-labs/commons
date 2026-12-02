@@ -1,0 +1,144 @@
+import { createHash, randomUUID } from 'node:crypto';
+import { validateId, validatePlacementIntent, validateTransform } from './contracts.js';
+
+const MAX_BATCH = 32;
+const MAX_PAGE = 100;
+
+function copyTransform(transform) {
+  validateTransform(transform);
+  const { position, rotationRadians, scale } = transform;
+  return Object.fromEntries(Object.entries({ position, rotationRadians, scale }).map(([key, vector]) => {
+    const copy = Array.from(vector);
+    if (!copy.every(Number.isFinite)) throw new TypeError('Invalid transform coordinates');
+    return [key, copy];
+  }));
+}
+
+function reject(code) {
+  throw Object.assign(new Error(code), { code });
+}
+
+// Internal API. Context and state callbacks come from the authority, never from the wire.
+// The caller authorizes the operation. Both callbacks must be synchronous and use this DB.
+export function openEventLog(db, { worldId, environmentId, streamId }) {
+  const scope = [
+    validateId('world', worldId), validateId('environment', environmentId),
+    validateId('session', streamId),
+  ];
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS audit_events (
+      event_id TEXT PRIMARY KEY NOT NULL,
+      world_id TEXT NOT NULL, environment_id TEXT NOT NULL, stream_id TEXT NOT NULL,
+      stream_seq INTEGER NOT NULL CHECK (stream_seq > 0),
+      actor_kind TEXT NOT NULL, actor_id TEXT NOT NULL,
+      type TEXT NOT NULL, schema_version INTEGER NOT NULL,
+      class TEXT NOT NULL, visibility TEXT NOT NULL,
+      occurred_at TEXT NOT NULL, recorded_at TEXT NOT NULL,
+      transaction_id TEXT NOT NULL, correlation_id TEXT NOT NULL,
+      request_id TEXT NOT NULL, fingerprint TEXT NOT NULL,
+      ordinal INTEGER NOT NULL CHECK (ordinal >= 0),
+      payload TEXT NOT NULL,
+      UNIQUE (world_id, environment_id, stream_id, stream_seq),
+      UNIQUE (transaction_id, ordinal)
+    ) STRICT;
+    CREATE UNIQUE INDEX IF NOT EXISTS audit_request ON audit_events
+      (world_id, environment_id, actor_kind, actor_id, type, request_id) WHERE ordinal = 0;
+    CREATE TRIGGER IF NOT EXISTS audit_events_no_update BEFORE UPDATE ON audit_events
+      BEGIN SELECT RAISE(ABORT, 'Audit events are append-only'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_events_no_delete BEFORE DELETE ON audit_events
+      BEGIN SELECT RAISE(ABORT, 'Audit events are append-only'); END;
+    -- REPLACE can delete conflicting rows without firing delete triggers.
+    CREATE TRIGGER IF NOT EXISTS audit_events_no_replace BEFORE INSERT ON audit_events
+      WHEN EXISTS (SELECT 1 FROM audit_events WHERE event_id = NEW.event_id)
+        OR EXISTS (SELECT 1 FROM audit_events WHERE world_id = NEW.world_id
+          AND environment_id = NEW.environment_id AND stream_id = NEW.stream_id AND stream_seq = NEW.stream_seq)
+        OR EXISTS (SELECT 1 FROM audit_events WHERE transaction_id = NEW.transaction_id AND ordinal = NEW.ordinal)
+        OR (NEW.ordinal = 0 AND EXISTS (SELECT 1 FROM audit_events WHERE ordinal = 0
+          AND world_id = NEW.world_id AND environment_id = NEW.environment_id
+          AND actor_kind = NEW.actor_kind AND actor_id = NEW.actor_id AND type = NEW.type
+          AND request_id = NEW.request_id))
+      BEGIN SELECT RAISE(ABORT, 'Audit events are append-only'); END;
+  `);
+  const watermark = db.prepare(`SELECT COALESCE(MAX(stream_seq), 0) AS seq FROM audit_events
+    WHERE world_id = ? AND environment_id = ? AND stream_id = ?`);
+  const page = db.prepare(`SELECT * FROM audit_events
+    WHERE world_id = ? AND environment_id = ? AND stream_id = ? AND stream_seq > ?
+    ORDER BY stream_seq LIMIT ?`);
+  const request = db.prepare(`SELECT transaction_id, fingerprint FROM audit_events
+    WHERE world_id = ? AND environment_id = ? AND actor_kind = ? AND actor_id = ?
+      AND type = 'placement.updated' AND request_id = ? AND ordinal = 0`);
+  const transaction = db.prepare('SELECT payload FROM audit_events WHERE transaction_id = ? ORDER BY ordinal');
+  const insert = db.prepare(`INSERT INTO audit_events
+    (event_id, world_id, environment_id, stream_id, stream_seq, actor_kind, actor_id, type,
+     schema_version, class, visibility, occurred_at, recorded_at, transaction_id, correlation_id,
+     request_id, fingerprint, ordinal, payload)
+    VALUES (?, ?, ?, ?, ?, ?, ?, 'placement.updated', 1, 'mutation', 'internal', ?, ?, ?, ?, ?, ?, ?, ?)`);
+
+  // The command result can be projected separately from private audit rows.
+  const result = ({ roomId, roomRevision, placementId, after: { revision, transform } }) =>
+    ({ roomId, roomRevision, placementId, revision, transform });
+
+  return {
+    watermark: () => watermark.get(...scope).seq,
+    read({ after = 0, limit = MAX_PAGE } = {}) {
+      if (!Number.isSafeInteger(after) || after < 0 || !Number.isInteger(limit) || limit < 1 || limit > MAX_PAGE) {
+        throw new RangeError('Invalid audit page');
+      }
+      return page.all(...scope, after, limit).map(row => ({ ...row, payload: JSON.parse(row.payload) }));
+    },
+    commitPlacements({ actorId, actorKind, requestId, correlationId }, intents, { readState, writeState }) {
+      validateId('actor', actorId);
+      validateId('session', requestId);
+      validateId('session', correlationId);
+      if (!['participant', 'system', 'admin'].includes(actorKind)) throw new TypeError('Invalid actor kind');
+      if (!Array.isArray(intents) || intents.length < 1 || intents.length > MAX_BATCH) {
+        throw new RangeError('Invalid placement batch');
+      }
+      const changes = Array.from(intents, intent => {
+        validatePlacementIntent(intent);
+        if (intent.worldId !== worldId || intent.requestId !== requestId) throw new TypeError('Intent scope mismatch');
+        const { roomId, roomRevision, placementId, expectedRevision } = intent;
+        if (expectedRevision === Number.MAX_SAFE_INTEGER) throw new RangeError('Placement revision exhausted');
+        return { roomId, roomRevision, placementId, expectedRevision, transform: copyTransform(intent.transform) };
+      });
+      if (new Set(changes.map(change => change.placementId)).size !== changes.length) {
+        throw new TypeError('Duplicate placement in batch');
+      }
+      const fingerprint = createHash('sha256').update(JSON.stringify([1, changes])).digest('hex');
+
+      db.exec('BEGIN IMMEDIATE');
+      try {
+        const prior = request.get(worldId, environmentId, actorKind, actorId, requestId);
+        let results;
+        if (prior) {
+          if (prior.fingerprint !== fingerprint) reject('idempotency_conflict');
+          results = transaction.all(prior.transaction_id).map(row => result(JSON.parse(row.payload)));
+        } else {
+          const transactionId = randomUUID();
+          let seq = watermark.get(...scope).seq;
+          if (!Number.isSafeInteger(seq + changes.length)) throw new RangeError('Audit sequence exhausted');
+          results = changes.map((change, ordinal) => {
+            const { roomId, roomRevision, placementId, expectedRevision, transform } = change;
+            const current = readState(change);
+            if (current?.revision !== expectedRevision || current.roomRevision !== roomRevision) reject('stale_revision');
+            const before = { revision: expectedRevision, transform: copyTransform(current.transform) };
+            const after = { revision: expectedRevision + 1, transform };
+            const payload = { roomId, roomRevision, placementId, before, after };
+            const encoded = JSON.stringify(payload);
+            const occurredAt = new Date().toISOString();
+            if (writeState(change, after) !== 1) reject('state_write_failed');
+            insert.run(randomUUID(), ...scope, ++seq, actorKind, actorId, occurredAt, new Date().toISOString(),
+              transactionId, correlationId, requestId, fingerprint, ordinal, encoded);
+            return result(JSON.parse(encoded));
+          });
+        }
+        db.exec('COMMIT');
+        return results;
+      } catch (error) {
+        // A SQLite ROLLBACK conflict may already have ended the transaction.
+        if (db.isTransaction) db.exec('ROLLBACK');
+        throw error;
+      }
+    },
+  };
+}
