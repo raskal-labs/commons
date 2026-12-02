@@ -1,6 +1,6 @@
 # Work receipt — C004 / COM-checkpoints
 
-**In Progress** pending independent review. Executed 2 December 2026 approximately 14:21–14:29 UTC in the scoped offline GameCube runner, isolated branch `work/codex-foundation-20261202`, Linux x86-64, Node v24.22.1 and npm 11.19.1. The [issued contract](../contracts/C004-COM-checkpoints.md) was at `2111793ec4a8ef4179871be34544573555f2d53f`, after independent C003-E verification. C004 implementation commit `3e134a1c275e9715f56fa38edcc66106cafb9293`.
+**Verified** for the bounded C004 slice after independent review below. Executed 2 December 2026 approximately 14:21–14:29 UTC in the scoped offline GameCube runner, isolated branch `work/codex-foundation-20261202`, Linux x86-64, Node v24.22.1 and npm 11.19.1. The [issued contract](../contracts/C004-COM-checkpoints.md) was at `2111793ec4a8ef4179871be34544573555f2d53f`, after independent C003-E verification. C004 implementation commit `3e134a1c275e9715f56fa38edcc66106cafb9293`.
 
 ## Executed checks
 
@@ -57,3 +57,7 @@ The capture window was 14:28:03.728–14:28:03.735 UTC. The disposable working c
 Node HTTP and WebSocket loopback exercised the authenticated server. Client and build inputs did not change, so Web export and native smoke were omitted. No browser, physical phone or controller was exercised. Complete authored room/dependency inventory, exact Web release artifact, matched client play and a separate storage target are required for broader recovery claims. The writer fence depends on operator control. File fsync and staged publication leave directory durability and power-loss behavior unverified. [Operator guide](../C004-operator.md)
 
 Only synthetic disposable data and repository source/assets were used. No live or hosted preview access, history access, downloads, deployment, push, garden or Gallery changes. No production rollback, migration or continuation was performed. C005 was not started. Independent review and its separate evidence remain pending.
+
+## Independent review — 2026-12-02 UTC
+
+Reviewed the checkpoint implementation, manifest/inventory verification, offline fence, staged publication and recovery boundaries. Independently reran the full suite with fresh disposable directories and both actual archived C003-B and C003-D servers: exit 0, 32 passed, 0 failed, 0 skipped. Evidence: /var/tmp/commons-c004-review.zEi6F7/npm-test.log. Implementation whitespace check passed. C004 Verified for the bounded offline checkpoint and isolated historical recovery slice. The fixture covers one partial room, not complete authored dependencies or exact Web release; distinct directories are not separate disk recovery. Production migration, actual historic-world restoration, broader device/play checks, physical durability and independent storage remain outstanding. No live data changes or deployment.
