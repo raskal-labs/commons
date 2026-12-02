@@ -1,0 +1,16 @@
+# Work receipt — <contract ID / COM task>
+- Contract / issuing commit:
+- Status (Mentioned / Proposed / In Progress / Verified / Blocked / Unknown):
+- Start and finish UTC:
+- Agent / environment / branch:
+- Base and input revisions:
+- Implementation commit(s):
+- Delivered changes and paths:
+- Acceptance criteria: one result per criterion, with evidence:
+- Executed commands, exit codes, counts and evidence paths:
+- Prior evidence (not executed in this run):
+- Build / device / browser coverage and untested cases:
+- Deviations, assumptions, blockers and residual risks:
+- Data and deployment boundaries respected:
+- Next actionable step:
+- Independent verification: pending until reviewer records evidence separately.
