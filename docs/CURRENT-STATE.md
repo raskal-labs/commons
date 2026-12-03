@@ -72,4 +72,4 @@ Verified for the bounded C005 slice after independent review. The opt-in authent
 
 ## C006-A review workspace — 2 December 2026
 
-In Progress pending independent review. The opt-in authenticated rehearsal transitions between actual Founding Hall and a disposable test room on one Godot session. The [C006-A receipt](work/receipts/C006-A-COM-room-lifecycle.md) records the implementation commit, loopback and native checks, Web export and recovery evidence. Browser and physical-device play remain Unknown. C006-B authored room intake is Blocked on verification of Stephen's exact source revision and dependencies.
+Verified for the bounded C006-A rehearsal after independent verification. The opt-in authenticated rehearsal transitions between actual Founding Hall and a disposable test room on one Godot session. The [C006-A receipt](work/receipts/C006-A-COM-room-lifecycle.md) records the implementation commit, loopback and native checks, Web export and recovery evidence. Browser and physical-device play remain Unknown. C006-B authored room intake is Blocked on transferring the verified December 2 garden archive to GameCube.

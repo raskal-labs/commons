@@ -1,6 +1,6 @@
 # Work receipt — C006-A room lifecycle
 
-**In Progress** pending independent review. Tested implementation `df83bb566d81006f041e66d2b504dcf292c531c8` on Linux x86-64 with Node 24.22.1, npm 11.19.1 and Godot `4.7.2.stable.official.ed1daf0bf`. The run used disposable SQLite, capture and export paths and synthetic proxy identities.
+**Verified** for the bounded C006-A rehearsal after independent verification below. Tested implementation `df83bb566d81006f041e66d2b504dcf292c531c8` on Linux x86-64 with Node 24.22.1, npm 11.19.1 and Godot `4.7.2.stable.official.ed1daf0bf`. The run used disposable SQLite, capture and export paths and synthetic proxy identities.
 
 | Check | Result |
 |---|---|
@@ -45,3 +45,7 @@ The issued contract records the official SceneTree and manual scene-change docum
 The server switch is `COMMONS_REVIEW_ROOM_REHEARSAL=1` on top of authenticated C005 review configuration. Unset it to return to ordinary Hall behavior. This rehearsal keeps one audit stream, the existing room-scoped pose and visit tables, and ephemeral active membership. Joining or replacing a connection starts in Hall. Fixture chat and chair are gated. Capture HTTP and UI are gated in both rooms during the rehearsal because capture authorization cannot yet follow a room visit through commit. Before extending that coverage, bind chat, capture metadata and asset references to room/layout scope, validate the active visit at capture commit, and extend checkpoint manifests and recovery checks to the additional assets.
 
 C006-B is Blocked on verification of Stephen's exact source revision and dependencies. This run used synthetic rehearsal data and existing Hall assets. Garden import, live access, deployment, push and subsequent contracts were outside the run.
+
+## Independent review — 2026-12-03 UTC
+
+Independently reran the full offline suite with actual archived C003-B, C003-D, C004 and C005 server inputs and pinned Godot 4.7.2 native loopback harness: exit 0, 39 passed, 0 failed, 0 skipped. Evidence: /var/tmp/commons-c006a-review.1klcky/npm-test.log. Native Hall → test room → Hall over one authenticated WebSocket passed. All four primary Web export hashes independently matched the agent receipt; Web export execution itself is the agent's evidence. Implementation whitespace check passed. C006-A Verified for the bounded opt-in transition rehearsal. Fixture chat/chair and all rehearsal capture actions remain gated; actual garden geometry, full multi-room persistence and physical-device/browser play are outside acceptance. Garden archive integrity verified in conversation workspace (see GARDEN-SOURCE-20261202.md); transfer retry still returned DEVICE_VERSION_UNSUPPORTED. No production activation.
