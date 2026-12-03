@@ -13,7 +13,7 @@ Evidence captured 1 December 2026. Status applies to the stated check, environme
 | Controls design source | Verified | [`e018907`](https://github.com/raskal-labs/commons/commit/e018907f4dd1cfbab4cda81daa4fb987f44668c3) adds remap-aware Pocket glyphs. Six design files on that branch, including original mockup copies, are incorporated in this documentation change. |
 | Local branches and worktrees | Verified | Seven registered GameCube worktrees inspected. The capture and character staging trees had untracked dependency links. The live and other inspected staging trees had no reported edits. No issues or PRs were returned by GitHub search at discovery. |
 | Workshop | Proposed | GameCube `pct` inventory accessible. No named Commons workshop among the listed containers. Proxmox LXC is the immediate design, Incus on Dolphin is later. [Workshop](development/WORKSHOP.md) |
-| Garden source and handover | In Progress | Dec 2 Object Snapshot Recovery 1 archive received; ZIP CRC and all 172 root hashes verified in conversation workspace. GameCube transfer Blocked by older Remote Arc agent; import and matched review Proposed. [Intake receipt](work/receipts/GARDEN-SOURCE-20261202.md). Preserve prior 0.3.1 reference separately. [Sources](SOURCES.md) |
+| Garden source and handover | In Progress | Dec 2 Object Snapshot Recovery 1 archive received; ZIP CRC and all 172 root hashes verified in conversation workspace. GameCube transfer Verified; import investigation In Progress and matched review Proposed. [Intake receipt](work/receipts/GARDEN-SOURCE-20261202.md). Preserve prior 0.3.1 reference separately. [Sources](SOURCES.md) |
 
 ## Features
 
@@ -72,4 +72,4 @@ Verified for the bounded C005 slice after independent review. The opt-in authent
 
 ## C006-A review workspace — 2 December 2026
 
-Verified for the bounded C006-A rehearsal after independent verification. The opt-in authenticated rehearsal transitions between actual Founding Hall and a disposable test room on one Godot session. The [C006-A receipt](work/receipts/C006-A-COM-room-lifecycle.md) records the implementation commit, loopback and native checks, Web export and recovery evidence. Browser and physical-device play remain Unknown. C006-B authored room intake is Blocked on transferring the verified December 2 garden archive to GameCube.
+Verified for the bounded C006-A rehearsal after independent verification. The opt-in authenticated rehearsal transitions between actual Founding Hall and a disposable test room on one Godot session. The [C006-A receipt](work/receipts/C006-A-COM-room-lifecycle.md) records the implementation commit, loopback and native checks, Web export and recovery evidence. Browser and physical-device play remain Unknown. GameCube now holds the verified December 2 garden source; C006-B1 bounded import investigation is In Progress.

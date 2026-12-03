@@ -44,4 +44,4 @@ Recover the remaining transcripts, late attachments and Stephen’s exact next-g
 
 ## December 2 garden handover
 
-User-supplied Commons-Server-Package-2026-12-02.zip (Object Snapshot Recovery 1, journal 021) is the new authored source baseline. [Intake receipt and transfer blocker](work/receipts/GARDEN-SOURCE-20261202.md). Keep 0.3.1 and earlier approvals separately. Archive integrity verified in conversation workspace; GameCube transfer and Godot import not yet done.
+User-supplied Commons-Server-Package-2026-12-02.zip (Object Snapshot Recovery 1, journal 021) is the new authored source baseline. [Intake receipt and transfer blocker](work/receipts/GARDEN-SOURCE-20261202.md). Keep 0.3.1 and earlier approvals separately. Archive integrity and GameCube transfer independently verified; Godot import remains a separate work slice.
