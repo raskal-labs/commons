@@ -47,3 +47,6 @@ Receipt: exact ref, notices, imports/patches, native/Web/device results, costs, 
 ```
 
 Prioritize the smallest C006 scene-lifecycle research before that contract; schedule C007 input, camera, touch and client-test spikes and C008 Gizmo3D before committing to a library. Do not turn this register into a feature queue or install every candidate.
+
+## Collaborator handover preflight
+Before commissioning work another Commons contributor may be developing, check open/recent PRs, branches, handover notes and archive references in addition to upstream packages. Record date, exact base/head refs, source pins, overlap and Adopt/Adapt/Reference/Build decision. Pin and inspect collaborator refs before execution, compare in disposable workspaces; GitHub mergeability is not compatibility with our development branch. Pause overlapping work and reconcile before expanding. Preserve authorship, independent tests and approval boundaries. No automatic remote merge or publication.

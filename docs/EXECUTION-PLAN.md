@@ -78,3 +78,6 @@ Retain the [illustrated proposal and historical handoff](SOURCES.md#original-pac
 ## Codex dispatch
 
 Use the [contributor handoff](CODEX-HANDOFF.md). Record task ID, status, branch/commit, actual checks, blockers and next work. Keep one owner for overlapping contract edits in `server/index.js`, `client/world.gd` and schema migrations. Test each slice and the combined build.
+
+## Garden convergence amendment — December 3 UTC
+C006-B2A (In Progress): reconcile Stephen's Godot PR2 and C006-B1 against pinned source; [intake receipt](work/receipts/STEPHEN-PR-INTAKE-20261202.md). Adopt his compact playable rendering baseline if combined review passes; retain B1 as diagnostic and semantic reference. C006-B2B (Proposed): after B2A acceptance, adapt the agreed scene to authenticated room lifecycle, validated positions/paired seats, scoped chat/capture, stable IDs and checkpoint manifests. C007 remains independent. No live activation until garden acceptance and release gates.
