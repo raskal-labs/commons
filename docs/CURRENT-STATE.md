@@ -73,3 +73,7 @@ Verified for the bounded C005 slice after independent review. The opt-in authent
 ## C006-A review workspace — 2 December 2026
 
 Verified for the bounded C006-A rehearsal after independent verification. The opt-in authenticated rehearsal transitions between actual Founding Hall and a disposable test room on one Godot session. The [C006-A receipt](work/receipts/C006-A-COM-room-lifecycle.md) records the implementation commit, loopback and native checks, Web export and recovery evidence. Browser and physical-device play remain Unknown. GameCube now holds the verified December 2 garden source; C006-B1 bounded import investigation is In Progress.
+
+## C006-B1 review workspace — 2 December 2026 Vancouver
+
+Verified for bounded offline Garden import on `d732a60`, pending independent review. The separate Godot inspection loads authored geometry and both base/arcade ivy tiers. All 48 staged checksums and 39 regression tests passed, including the native C006-A rehearsal. The private Web pack and Hall pack built separately. Graphical comparison, GPU instance readback, browser play and physical devices remain Unknown. [C006-B1 receipt](work/receipts/C006-B1-COM-garden-import.md)
