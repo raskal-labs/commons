@@ -4,6 +4,7 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 
 | If you need to… | Open |
 |---|---|
+| Review Stephen’s Genesis Garden in Godot | [Genesis Garden review](GENESIS-GARDEN-REVIEW.md) |
 | Find what exists across Git, GameCube and Stephen’s old world | [Current state](CURRENT-STATE.md) |
 | Pick up work or find out what blocks it | [Execution plan](EXECUTION-PLAN.md) |
 | Understand what the game is meant to become | [Scope](SCOPE.md) and [decisions and open questions](DECISIONS.md) |
