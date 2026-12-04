@@ -50,3 +50,9 @@ node tools/bake-genesis-garden.mjs /path/to/extracted-package/commons client/gar
 ```
 
 Stone shapes and the earlier measured reconstruction are adapted from Anthony Johnson’s *Stone Plan* (CC BY 3.0). Approximate outlier positions are adapted from Adamsan’s *Stonehenge plan* and are offered under CC BY-SA 3.0. Ivy textures use ambientCG Leaf Set 029 (CC0). [Johnson’s plan](https://commons.wikimedia.org/wiki/File:Stone_Plan.jpg) · [Adamsan’s plan](https://commons.wikimedia.org/wiki/File:Stonehenge_plan.jpg) · [Leaf Set 029](https://ambientcg.com/a/LeafSet029)
+
+## December 3 matched review and disposable room
+
+Compare the untouched PR2 standalone with the B1 diagnostic using the five shared views and fixed 1280 × 720 framing in the review tool. B1 uses its compact tier for these views. Its full tier and eight original paired eye positions remain available in the diagnostic project. Stephen and the joint reviewers must approve any visual baseline before Garden convergence advances. The capture script can produce PNGs on a graphical runner. [Independent evidence and artifact locations](work/receipts/20261203-A-B2A-review.md)
+
+The optional Hall–Garden roundtrip uses a provisional room ID and a central-court walking boundary. The fixture renders the extracted authored geometry and uses the source bench IDs for two ephemeral seats each. Its water shader runs without the standalone reflection camera. The travel confirmation button stands in for the runic stone during the rehearsal. The authored appearance, position and interaction rules of a future travel stone remain open. [Fixture receipt](work/receipts/20261203-A-B2B-fixture.md)

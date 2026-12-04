@@ -62,3 +62,7 @@ Use native Godot room subtrees and the existing authenticated Node session. Keep
 ## Runic travel stone — 2026-12-02 (Vancouver)
 
 Mentioned: James recalls Stephen wanting a stone bearing a rune, reminiscent of Resonance, involved in warping and room switching. Treat as a design lead pending Stephen's confirmation, not an agreed mechanic or asset. Preserve the C006 room selector as a development/test affordance. Keep authoritative room transition intent independent of the presentation/interaction trigger, so an eventual in-world runic stone or portal can reuse it with server-validated access, destination and interaction conditions. Do not implement or invent its rune, appearance, travel rules or placement yet. Revisit with Stephen during garden convergence; do not conflate it with the proposed Guidestone or existing stone editing fixture without confirmation.
+
+### 2026-12-03 — disposable Garden routing
+
+A synthetic authenticated session can opt into a separate loopback-only Garden room for review while Stephen's visual acceptance is pending. The existing route confirmation stands in for the runic interaction. The room has transient chat and seats, audited walking poses, and a distinct capture scope checked against the active room visit at commit. The canonical Garden route and runic object need joint approval. [Fixture receipt](work/receipts/20261203-A-B2B-fixture.md)

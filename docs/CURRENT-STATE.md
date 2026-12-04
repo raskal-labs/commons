@@ -77,3 +77,7 @@ Verified for the bounded C006-A rehearsal after independent verification. The op
 ## C006-B1 review workspace — 2 December 2026 Vancouver
 
 Verified for bounded offline Garden import on `d732a60`, pending independent review. The separate Godot inspection loads authored geometry and both base/arcade ivy tiers. All 48 staged checksums and 39 regression tests passed, including the native C006-A rehearsal. The private Web pack and Hall pack built separately. Graphical comparison, GPU instance readback, browser play and physical devices remain Unknown. [C006-B1 receipt](work/receipts/C006-B1-COM-garden-import.md)
+
+## December 3 lane A review workspace
+
+Fresh archived C006-B2A offline reproduction Verified. Garden convergence remains In Progress pending joint visual approval with Stephen. A separate disposable Garden room and bounded controls rehearsal passed 40 isolated tests from implementation `2cd8824` on Node 24.22.1 and Godot 4.7.2. Standalone PR2, B1, Hall and fixture Web packs loaded in the native headless probe, and their primary files passed loopback HTTP transfer checks. Graphical rendering, browser gameplay and physical devices remain Unknown. [Round receipt](work/receipts/20261203-A-round.md)
