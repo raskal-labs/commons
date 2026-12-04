@@ -1,3 +1,4 @@
+import { gardenScope } from './garden-fixture.js';
 import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES } from './startup-schema.js';
 import { createReadStream } from 'node:fs';
 import { link, mkdir, open, readFile, stat, writeFile, unlink } from 'node:fs/promises';
@@ -80,7 +81,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
   const lookup = db.prepare('SELECT * FROM captures WHERE id = ?');
   const update = db.prepare('UPDATE captures SET notes = ?, status = ? WHERE id = ?');
   const list = db.prepare(`SELECT * FROM captures
-    WHERE (? = '' OR kind = ?) AND (? = '' OR mode = ?) AND (? = '' OR status = ?)
+    WHERE (room = ?) = ? AND (? = '' OR kind = ?) AND (? = '' OR mode = ?) AND (? = '' OR status = ?)
       AND (? = '' OR author LIKE '%' || ? || '%') AND (? = '' OR build = ?)
     ORDER BY created DESC, id DESC LIMIT 60 OFFSET ?`);
   const recent = new Map();
@@ -92,7 +93,15 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
 
   return async function route(req, res, url, author) {
     if (!author || (audit && !author.subject)) return json(res, 401, { error: 'Join Commons or sign in to view captures.' });
+    const captureRoom = author.room?.roomId ?? ROOM;
+    const context = () => ({ ...audit.context(author.subject), ...author.room });
+    const requireVisit = () => {
+      if (author.current && !author.current()) {
+        throw Object.assign(new Error('This room visit has ended.'), { status: 403 });
+      }
+    };
     try {
+      requireVisit();
       if (url.pathname === '/api/captures') {
         if (req.method === 'GET') {
           const kind = url.searchParams.get('kind') ?? '';
@@ -101,7 +110,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
           const offset = Math.max(0, Math.min(100000, Number.parseInt(url.searchParams.get('offset'), 10) || 0));
           const byAuthor = (url.searchParams.get('author') ?? '').slice(0, 128);
           const build = (url.searchParams.get('build') ?? '').slice(0, 128);
-          return json(res, 200, { author: author.name, items: list.all(kind, kind, mode, mode, status, status,
+          return json(res, 200, { author: author.name, items: list.all(gardenScope.roomId, Number(Boolean(author.room)), kind, kind, mode, mode, status, status,
             byAuthor, byAuthor, build, build, offset).map(row => expose(row, author)) });
         }
         if (req.method !== 'POST') return json(res, 405, { error: 'Use GET or POST.' });
@@ -122,25 +131,26 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
           value.every(n => Number.isFinite(n) && Math.abs(n) <= 1000) ? value : null;
         const lens = JSON.stringify({
           position: cleanPose(metadata.position), rotationRadians: cleanPose(metadata.rotationRadians),
-          mount: metadata.mount === 'founding-hall.chair' ? metadata.mount : null,
+          mount: !author.room && metadata.mount === 'founding-hall.chair' ? metadata.mount : null,
         });
         const notes = typeof metadata.notes === 'string' ? metadata.notes.trim().slice(0, 1000) : '';
-        const revision = getRevision();
+        const revision = author.room ? 0 : getRevision();
         const bytes = await body(req, CAPTURE_LIMIT);
         const type = imageType(bytes);
         if (!type || req.headers['content-type'] !== MIME[type]) return json(res, 415, { error: 'Use a JPEG or PNG image.' });
         const id = randomUUID();
         const created = new Date().toISOString();
-        const asset = [ROOM, created.slice(0, 10), id + '.' + type].join('/');
+        const asset = [captureRoom, created.slice(0, 10), id + '.' + type].join('/');
         const target = join(directory, asset);
         await mkdir(dirname(target), { recursive: true, mode: 0o750 });
         const sha256 = audit ? await publishVerifiedCapture(target, bytes) : null;
         if (!audit) await writeFile(target, bytes, { flag: 'wx', mode: 0o640, flush: true });
         try {
-          const save = () => insert.run(id, created, ROOM, BUILD, revision, author.name, metadata.mode, metadata.kind,
+          requireVisit();
+          const save = () => insert.run(id, created, captureRoom, BUILD, revision, author.name, metadata.mode, metadata.kind,
             'Mentioned', notes, lens, asset, author.id).changes;
           if (audit) {
-            audit.log.commitCaptureCreation(audit.context(author.subject), {
+            audit.log.commitCaptureCreation(context(), {
               id, mode: metadata.mode, kind: metadata.kind, chairRevision: revision, byteCount: bytes.length, sha256,
             }, save);
           } else {
@@ -155,7 +165,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
 
       const match = /^\/api\/captures\/([a-f0-9-]{36})(\/image)?$/.exec(url.pathname);
       const record = match && lookup.get(match[1]);
-      if (!record) return json(res, 404, { error: 'Capture not found.' });
+      if (!record || (record.room === gardenScope.roomId) !== Boolean(author.room)) return json(res, 404, { error: 'Capture not found.' });
       if (!match[2] && req.method === 'GET') return json(res, 200, expose(record, author));
       if (!match[2] && req.method === 'PATCH') {
         let changes;
@@ -167,9 +177,10 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
         } catch {
           return json(res, 400, { error: 'Invalid capture update.' });
         }
+        requireVisit();
         if (audit) {
           let notes, status;
-          audit.log.commitCaptureUpdate(audit.context(author.subject), record.id, {
+          audit.log.commitCaptureUpdate(context(), record.id, {
             readChange() {
               const latest = lookup.get(record.id);
               if (!latest) throw Object.assign(new Error('Capture not found.'), { status: 404 });
@@ -194,6 +205,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
       if (match[2] && (req.method === 'GET' || req.method === 'HEAD')) {
         const path = join(directory, record.asset);
         const file = await stat(path);
+        requireVisit();
         res.writeHead(200, {
           'Content-Type': MIME[record.asset.split('.').at(-1)],
           'Content-Length': file.size, 'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',

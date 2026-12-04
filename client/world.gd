@@ -3,6 +3,7 @@ extends Node3D
 const SPEED := 3.6
 const BOUNDS := 7.0
 const SEATED_HEIGHT := 1.03
+const THIRD_AVATAR_LAYER := 1 << 18
 
 @onready var camera: Camera3D = $Camera
 @onready var hall: Node3D = $HallRoom
@@ -12,7 +13,22 @@ const SEATED_HEIGHT := 1.03
 @onready var avatars: Node3D = $Visitors
 
 const TEST_ROOM = preload("res://c006-a-test-room.tscn")
+const GARDEN_ROOM := "res://garden-fixture/garden-room.tscn"
 var test_room: Node3D
+var garden_seated := false
+var third_person := false
+var third_camera := Camera3D.new()
+var local_avatar: Node3D
+var focus_blocked := false
+var stick_rearm := false
+var window_focused := true
+
+func _in_garden() -> bool:
+	return room.get("scene") == GARDEN_ROOM
+
+func _seated() -> bool:
+	return garden_seated if _in_garden() else occupant == visitor_id and not visitor_id.is_empty()
+
 var room: Dictionary = {}
 var room_change_elapsed := 0.0
 var wait_for_keys_up := false
@@ -48,14 +64,20 @@ var dragging := false
 func _ready() -> void:
 	camera.rotation.x = pitch
 	add_child(photos)
+	third_camera.fov = camera.fov
+	camera.cull_mask &= ~THIRD_AVATAR_LAYER
 	photos.bind(camera, chair)
+	add_child(third_camera)
+	local_avatar = AVATAR.new()
+	add_child(local_avatar)
+	local_avatar.hide()
+	ui.view_requested.connect(_toggle_view)
 	camera.add_child(view_hands)
 	view_hands.hide()
 	ui.join_requested.connect(_connect_to_world)
 	ui.accent_requested.connect(func(value: String) -> void: _send({"type": "profileAccent", "accent": value}))
 	ui.accent_opened.connect(func() -> void:
-		touch_keys.clear()
-		dragging = false
+		_clear_input()
 		if placing:
 			_toggle_place()
 	)
@@ -63,7 +85,13 @@ func _ready() -> void:
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
 	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
-	ui.direction_changed.connect(func(key: String, pressed: bool) -> void: touch_keys[key] = pressed)
+	ui.direction_changed.connect(func(key: String, pressed: bool) -> void:
+		if pressed and not _input_blocked():
+			_set_input_hint("touch")
+			touch_keys[key] = true
+		else:
+			touch_keys.erase(key)
+	)
 	footprint.hide()
 	if OS.has_feature("web"):
 		_configure_web_display()
@@ -173,7 +201,8 @@ func _process(delta: float) -> void:
 	_move(delta)
 	photos.step(delta)
 	var size := get_viewport().get_visible_rect().size
-	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), occupant == visitor_id, size.x / maxf(1, size.y))
+	_update_view(delta)
+	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y))
 	for entry in visitors.values():
 		var avatar = entry.node
 		var distance: float = avatar.position.distance_to(entry.target)
@@ -199,13 +228,18 @@ func _leave(reason: String) -> void:
 		entry.node.queue_free()
 	visitors.clear()
 	view_hands.hide()
+	third_person = false
+	local_avatar.hide()
+	_clear_input()
 	photos.leave_world()
+	camera.make_current()
 	ui.show_login(reason)
 
 func _request_room() -> void:
 	if room.is_empty() or room_change_elapsed > 0.0:
 		return
 	room_change_elapsed = 0.001
+	_clear_input()
 	ui.show_room_loading()
 	_send({"type": "changeRoom", "roomId": room.exit.roomId, "roomRevision": room.exit.roomRevision})
 
@@ -232,17 +266,26 @@ func _apply_room(message: Dictionary) -> bool:
 			test_room = TEST_ROOM.instantiate()
 			remove_child(hall)
 			add_child(test_room)
+		GARDEN_ROOM:
+			if test_room != null or next.get("roomId") != "c006-b2b-garden-review-only" \
+					or next.get("roomRevision") != "stephen-pr2-fixture-1" or not ResourceLoader.exists(GARDEN_ROOM):
+				_leave("The Garden fixture revision is unavailable.")
+				return false
+			test_room = load(GARDEN_ROOM).instantiate()
+			test_room.set_script(load("res://garden-fixture/assembly.gd"))
+			remove_child(hall)
+			add_child(test_room)
 		_:
 			_leave("This room scene is unavailable.")
 			return false
 	room = next
+	garden_seated = false
 	room_change_elapsed = 0.0
 	placing = false
 	dragging = false
 	occupant = ""
 	chair_request_id = ""
-	touch_keys.clear()
-	wait_for_keys_up = true
+	_clear_input()
 	send_elapsed = 0.0
 	footprint.hide()
 	for entry in visitors.values():
@@ -274,6 +317,9 @@ func _receive(message: Dictionary) -> void:
 			if message.self.has("characterId"):
 				ui.remember_character(str(message.self.name), model, palette)
 			view_hands.style(model, palette)
+			local_avatar.style("", palette, model)
+			for part in local_avatar.find_children("*", "VisualInstance3D", true, false):
+				part.layers = THIRD_AVATAR_LAYER
 			view_hands.show()
 			if room.is_empty():
 				photos.enter_world(str(message.get("captureToken", "")), palette, model)
@@ -281,7 +327,8 @@ func _receive(message: Dictionary) -> void:
 		"roomChanged":
 			if room_change_elapsed > 0.0:
 				photos.leave_world()
-				_apply_room(message)
+				if _apply_room(message) and _in_garden():
+					photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)), str(message.self.get("model", "court-visitor")), true)
 		"roomChangeRejected":
 			if room_change_elapsed > 0.0:
 				room_change_elapsed = 0.0
@@ -295,7 +342,16 @@ func _receive(message: Dictionary) -> void:
 			elif was_seated:
 				camera.position = Vector3(chair.position.x, eye_height, minf(BOUNDS, chair.position.z + 0.8))
 			_refresh_ui()
+		"poseCorrection":
+			if _in_garden():
+				_apply_garden_pose(message.self)
 		"player":
+			if message.player.id == visitor_id and _in_garden():
+				var player: Dictionary = message.player
+				if bool(player.seated) != garden_seated:
+					_apply_garden_pose(player)
+				elif not garden_seated:
+					camera.position.y = eye_height + float(player.groundY)
 			if message.player.id != visitor_id:
 				_show_player(message.player)
 				_refresh_ui()
@@ -326,9 +382,17 @@ func _receive(message: Dictionary) -> void:
 		"notice":
 			ui.show_notice(message.reason)
 
+func _apply_garden_pose(player: Dictionary) -> void:
+	garden_seated = bool(player.seated)
+	var height := float(player.get("eyeY", eye_height + float(player.get("groundY", 0))))
+	camera.position = Vector3(player.x, height, player.z)
+	_refresh_ui()
+
 func _set_camera(player: Dictionary) -> void:
 	eye_height = float(AVATARS.model(str(player.get("model", "court-visitor"))).eyeHeight)
 	camera.position = Vector3(player.x, eye_height, player.z)
+	if _in_garden():
+		_apply_garden_pose(player)
 	yaw = player.yaw
 	pitch = -0.09
 	camera.rotation = Vector3(pitch, yaw, 0)
@@ -342,7 +406,7 @@ func _apply_chair(state: Dictionary) -> void:
 		footprint.hide()
 
 func _show_player(player: Dictionary) -> void:
-	var target := Vector3(player.x, 0, player.z)
+	var target := Vector3(player.x, float(player.get("groundY", 0)), player.z)
 	if not visitors.has(player.id):
 		var avatar := AVATAR.new()
 		avatars.add_child(avatar)
@@ -359,7 +423,7 @@ func _refresh_ui() -> void:
 	var other_name := ""
 	if visitors.has(occupant):
 		other_name = visitors[occupant].name
-	ui.update_room(visitors.size() + 1, placing, occupant == visitor_id, not occupant.is_empty(), other_name)
+	ui.update_room(visitors.size() + 1, placing, _seated(), not occupant.is_empty(), other_name)
 
 func _toggle_place() -> void:
 	if test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
@@ -369,24 +433,107 @@ func _toggle_place() -> void:
 	_refresh_ui()
 
 func _toggle_seat() -> void:
-	if test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty():
+	if (test_room != null and not _in_garden()) or room_change_elapsed > 0.0 or visitor_id.is_empty():
 		return
-	if occupant == visitor_id:
+	if _seated():
 		_send({"type": "stand"})
 	else:
 		_send({"type": "sit"})
 
 func _floor_point(screen: Vector2) -> Variant:
-	var origin := camera.project_ray_origin(screen)
-	var direction := camera.project_ray_normal(screen)
+	var lens := get_viewport().get_camera_3d()
+	var origin := lens.project_ray_origin(screen)
+	var direction := lens.project_ray_normal(screen)
 	var point = Plane(Vector3.UP, 0).intersects_ray(origin, direction)
 	if point == null or absf(point.x) > 6.4 or absf(point.z) > 6.4 or Vector2(point.x, point.z).length() < 2.1:
 		return null
 	return point
 
-func _unhandled_input(event: InputEvent) -> void:
-	if visitor_id.is_empty() or room_change_elapsed > 0.0 or ui.accent_is_open():
+func _toggle_view() -> void:
+	if _input_blocked() or photos.owns_view() or visitor_id.is_empty() or placing:
 		return
+	third_person = not third_person
+	_update_view(0.0)
+
+func _update_view(delta: float) -> void:
+	var show_third := third_person and not photos.owns_view()
+	local_avatar.visible = show_third
+	view_hands.visible = not show_third
+	if not show_third:
+		if not photos.owns_view() and third_camera.current:
+			camera.make_current()
+		return
+	var ground := 0.0
+	if _in_garden() and not _seated():
+		ground = camera.position.y - eye_height
+	local_avatar.position = Vector3(camera.position.x, ground, camera.position.z)
+	local_avatar.rotation.y = yaw
+	local_avatar.pose(_seated(), 0.0, delta)
+	var target := local_avatar.position + Vector3.UP * 1.15
+	var offset := Vector3(0, 1.2, 2.7).rotated(Vector3.UP, yaw)
+	third_camera.position = target + offset
+	var bound := 4.0 if test_room != null and not _in_garden() else 7.0
+	third_camera.position.x = clampf(third_camera.position.x, -bound, bound)
+	third_camera.position.z = clampf(third_camera.position.z, -bound, bound)
+	third_camera.look_at(target)
+	third_camera.make_current()
+
+func _input_blocked() -> bool:
+	return not window_focused or ui.accent_is_open() or ui.room_confirm.visible or ui.is_chat_open() \
+		or photos.typing() or photos.locked_view() or get_viewport().gui_get_focus_owner() is LineEdit
+
+func _clear_input() -> void:
+	touch_keys.clear()
+	dragging = false
+	wait_for_keys_up = true
+	stick_rearm = true
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		window_focused = false
+		_clear_input()
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		window_focused = true
+
+func _set_input_hint(device: String) -> void:
+	if ui.input_hint != device:
+		ui.input_hint = device
+		_refresh_ui()
+
+func _look(relative: Vector2) -> void:
+	if photos.flying():
+		photos.turn(relative)
+	else:
+		yaw = wrapf(yaw - relative.x * .004, -PI, PI)
+		pitch = clampf(pitch - relative.y * .004, -1.25, 1.07)
+		camera.rotation = Vector3(pitch, yaw, 0)
+
+func _stick(device: int, x: JoyAxis, y: JoyAxis) -> Vector2:
+	var value := Vector2(Input.get_joy_axis(device, x), Input.get_joy_axis(device, y))
+	var strength := value.length()
+	return value.normalized() * clampf((strength - .22) / .78, 0, 1)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visitor_id.is_empty() or room_change_elapsed > 0.0 or _input_blocked():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		_set_input_hint("keyboard")
+		if event.physical_keycode == KEY_E:
+			_toggle_seat()
+			get_viewport().set_input_as_handled()
+		elif event.physical_keycode == KEY_V:
+			_toggle_view()
+			get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed:
+		_set_input_hint("gamepad")
+		if event.button_index == JOY_BUTTON_A:
+			_toggle_seat()
+			get_viewport().set_input_as_handled()
+		elif event.button_index == JOY_BUTTON_RIGHT_STICK:
+			_toggle_view()
+			get_viewport().set_input_as_handled()
+		elif event.button_index == JOY_BUTTON_B and placing:
+			_toggle_place()
 	if event.is_action_pressed("ui_cancel") and placing:
 		_toggle_place()
 		get_viewport().set_input_as_handled()
@@ -413,39 +560,61 @@ func _unhandled_input(event: InputEvent) -> void:
 			footprint.visible = point != null
 			if point != null:
 				footprint.position = point + Vector3(0, 0.025, 0)
-		elif dragging and photos.flying():
-			photos.turn(event.relative)
-		elif dragging and not photos.locked_view():
-			yaw = wrapf(yaw - event.relative.x * 0.004, -PI, PI)
-			pitch = clampf(pitch - event.relative.y * 0.004, -1.25, 1.07)
-			camera.rotation = Vector3(pitch, yaw, 0)
+		elif dragging:
+			_look(event.relative)
 
 func _move(delta: float) -> void:
+	if _input_blocked():
+		if not focus_blocked:
+			_clear_input()
+		focus_blocked = true
+		return
+	focus_blocked = false
 	if wait_for_keys_up:
 		for key in [KEY_W, KEY_A, KEY_S, KEY_D, KEY_UP, KEY_LEFT, KEY_DOWN, KEY_RIGHT]:
 			if Input.is_physical_key_pressed(key):
 				return
 		wait_for_keys_up = false
-	if ui.accent_is_open() or photos.typing() or photos.locked_view() or ui.is_chat_open() or get_viewport().gui_get_focus_owner() is LineEdit:
-		return
 	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
 	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
 	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
 	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
-	if photos.flying():
-		photos.fly(Vector2(right, forward), delta)
-		return
-	if occupant == visitor_id:
-		return
+	var walk := Vector2(right, -forward).limit_length()
 	if forward or right:
-		var direction := Vector3(right, 0, -forward).normalized().rotated(Vector3.UP, yaw)
+		if touch_keys.is_empty():
+			_set_input_hint("keyboard")
+	var look := Vector2.ZERO
+	var devices := Input.get_connected_joypads()
+	if not devices.is_empty():
+		var device := devices[0]
+		var analog := _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
+		look = _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
+		if stick_rearm:
+			stick_rearm = not analog.is_zero_approx() or not look.is_zero_approx()
+			look = Vector2.ZERO
+		elif not analog.is_zero_approx() or not look.is_zero_approx():
+			if walk.is_zero_approx():
+				walk = analog
+			_set_input_hint("gamepad")
+	if not look.is_zero_approx():
+		_look(look * minf(delta, .05) * 480.0)
+	if photos.flying():
+		photos.fly(Vector2(walk.x, -walk.y), delta)
+		return
+	if _seated():
+		return
+	if not walk.is_zero_approx():
+		var direction := Vector3(walk.x, 0, walk.y).rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)
-		var bounds := BOUNDS if test_room == null else 4.0
+		var bounds := BOUNDS if test_room == null or _in_garden() else 4.0
 		next.x = clampf(next.x, -bounds, bounds)
 		next.z = clampf(next.z, -bounds, bounds)
+		if _in_garden():
+			next.x = clampf(next.x, -6.98, 6.98)
+			next.z = clampf(next.z, -6.98, 6.98)
 		if test_room != null or Vector2(next.x, next.z).length() > 1.55:
 			camera.position = next
 	send_elapsed += delta
-	if send_elapsed >= 0.09 and (forward or right or dragging):
+	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging):
 		send_elapsed = 0.0
 		_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})

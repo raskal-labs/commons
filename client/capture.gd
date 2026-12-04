@@ -31,10 +31,10 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 	callback = JavaScriptBridge.create_callback(_command)
 	bridge.bind(callback)
 
-func enter_world(token: String, palette: int, model: String) -> void:
+func enter_world(token: String, palette: int, model: String, fixture := false) -> void:
 	if bridge != null:
 		local_avatar.style("", palette, model)
-		bridge.show(true, token)
+		bridge.show(true, token, fixture)
 
 func leave_world() -> void:
 	if bridge != null:
@@ -47,6 +47,9 @@ func typing() -> bool:
 
 func locked_view() -> bool:
 	return tripod_preview
+
+func owns_view() -> bool:
+	return tripod_preview or mode == "debug" or mode == "selfie"
 
 func flying() -> bool:
 	return mode == "debug"

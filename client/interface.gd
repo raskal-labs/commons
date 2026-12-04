@@ -4,6 +4,7 @@ signal join_requested(display_name: String, room_key: String, outfit: Dictionary
 signal accent_requested(accent: String)
 signal accent_opened
 signal place_requested
+signal view_requested
 signal seat_requested
 signal room_requested
 signal chat_requested(message: String)
@@ -42,6 +43,9 @@ var room_title: Label
 var room_button: Button
 var room_confirm: ConfirmationDialog
 var chat_toggle: Button
+var view_button: Button
+var input_hint := "keyboard"
+var garden_fixture := false
 var test_room := false
 var chat_field: LineEdit
 var chat_drawer: PanelContainer
@@ -255,7 +259,7 @@ func _build_hud() -> void:
 	var actions := HBoxContainer.new()
 	hud.add_child(actions)
 	actions.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	actions.offset_left = -184
+	actions.offset_left = -264
 	actions.offset_right = -12
 	actions.offset_top = 15
 	actions.add_theme_constant_override("separation", 6)
@@ -263,6 +267,10 @@ func _build_hud() -> void:
 	sit_button = _button("Sit")
 	actions.add_child(place_button)
 	actions.add_child(sit_button)
+	view_button = _button("View")
+	view_button.accessibility_name = "Toggle first and third person"
+	actions.add_child(view_button)
+	view_button.pressed.connect(func() -> void: view_requested.emit())
 	place_button.pressed.connect(func() -> void: place_requested.emit())
 	sit_button.pressed.connect(func() -> void: seat_requested.emit())
 
@@ -412,7 +420,7 @@ func _submit_web_chat(arguments: Array) -> void:
 		chat_requested.emit(str(arguments[0]))
 
 func is_chat_open() -> bool:
-	return web_chat != null and bool(web_chat.isOpen())
+	return bool(web_chat.isOpen()) if web_chat != null else is_instance_valid(chat_drawer) and chat_drawer.visible
 
 func _submit_chat() -> void:
 	var message := chat_field.text.strip_edges()
@@ -439,16 +447,18 @@ func show_login(reason: String) -> void:
 
 func configure_room(room: Dictionary, in_test_room: bool) -> void:
 	test_room = in_test_room
+	garden_fixture = bool(room.get("gardenFixture", false))
 	room_title.text = str(room.get("title", "Founding Hall"))
 	room_button.visible = not room.is_empty()
 	if room_button.visible:
-		room_button.text = "Go to " + str(room.exit.title)
+		var fixture_route: bool = garden_fixture or room.exit.get("roomId") == "c006-b2b-garden-review-only"
+		room_button.text = ("Travel stone: " if fixture_route else "Go to ") + str(room.exit.title)
 		room_confirm.dialog_text = room_button.text + "?"
 	room_button.disabled = false
 	place_button.visible = not test_room
-	sit_button.visible = not test_room
+	sit_button.visible = not test_room or garden_fixture
 	if chat_toggle != null:
-		chat_toggle.visible = not test_room
+		chat_toggle.visible = not test_room or garden_fixture
 
 func show_room_loading() -> void:
 	room_button.disabled = true
@@ -464,7 +474,7 @@ func show_world(history: Array) -> void:
 	hud.show()
 	status.text = ""
 	if web_chat != null:
-		web_chat.show(not test_room)
+		web_chat.show(not test_room or garden_fixture)
 	else:
 		chat_drawer.hide()
 		chat_field.clear()
@@ -491,11 +501,20 @@ func update_room(count: int, placing: bool, seated: bool, occupied: bool, other_
 	if placing:
 		instruction.text = "Tap a clear spot on the floor."
 	elif seated:
-		instruction.text = "Seated"
+		instruction.text = _action_hint("Stand")
 	elif not other_name.is_empty():
 		instruction.text = "%s is seated" % other_name
 	else:
-		instruction.text = "Arrows to walk · drag to look"
+		instruction.text = _action_hint("Sit") if sit_button.visible and not sit_button.disabled else ""
+
+func _action_hint(action: String) -> String:
+	match input_hint:
+		"gamepad":
+			return "%s · South button   |   View · Right stick click" % action
+		"touch":
+			return "%s · Tap button   |   View · Tap button" % action
+		_:
+			return "%s · E   |   View · V" % action
 
 func show_notice(message: String) -> void:
 	status.text = message

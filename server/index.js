@@ -36,6 +36,12 @@ const profileMode = process.env.COMMONS_REVIEW_PROFILES === '1';
 if (profileMode && !startupActor) throw new Error('Review profiles require audited startup.');
 const rehearsalMode = process.env.COMMONS_REVIEW_ROOM_REHEARSAL === '1';
 if (rehearsalMode && !profileMode) throw new Error('Room rehearsal requires authenticated review profiles.');
+const gardenMode = process.env.COMMONS_REVIEW_GARDEN_FIXTURE === '1';
+const host = process.env.COMMONS_HOST ?? '127.0.0.1';
+if (gardenMode && (!rehearsalMode || !proxyOnly || !['127.0.0.1', '::1'].includes(host) ||
+    !process.env.COMMONS_DB || !process.env.COMMONS_WEB_ROOT)) {
+  throw new Error('Garden fixture requires authenticated loopback rehearsal with explicit disposable paths.');
+}
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
 mkdirSync(dirname(database), { recursive: true });
@@ -82,8 +88,9 @@ function safePose(profile, spawnX) {
   if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
   return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
-const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts);
+const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode);
 const captureSessions = new Map();
+const gardenCaptureVisits = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
   log: previewChair.log,
   context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
@@ -118,9 +125,15 @@ const http = createServer((req, res) => {
     return;
   }
   if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
+    let author;
     if (rooms) {
-      res.writeHead(403).end('Captures are disabled during the room rehearsal.');
-      return;
+      const header = req.headers.authorization;
+      const subject = authenticatedProxy(req) && String(req.headers['remote-user']);
+      author = subject && header?.startsWith('Bearer ') && gardenCaptureVisits.get(header.slice(7));
+      if (!author || author.subject !== subject || !author.current()) {
+        res.writeHead(403).end('An active Garden fixture visit is required.');
+        return;
+      }
     }
     const origin = req.headers.origin;
     const allowedOrigin = publicOrigin ?? 'http://' + req.headers.host;
@@ -128,7 +141,7 @@ const http = createServer((req, res) => {
       res.writeHead(403).end();
       return;
     }
-    void captures(req, res, url, captureAuthor(req, authenticatedProxy(req)));
+    void captures(req, res, url, author || captureAuthor(req, authenticatedProxy(req)));
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -188,7 +201,7 @@ function send(socket, message) {
   if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(message));
 }
 
-function presence({ characterId, room, ...player }) {
+function presence({ characterId, room, standingPose, ...player }) {
   return player;
 }
 
@@ -205,7 +218,7 @@ function snapshot(room, socket) {
     players: [...players].filter(([peer, player]) => peer !== socket && player.room === room)
       .map(([, player]) => presence(player)),
     chair: inHall ? chair : null,
-    chat: inHall ? readChat.all().reverse() : [],
+    chat: inHall ? readChat.all().reverse() : room.chat ?? [],
     ...(previewChair && inHall && { chairPreview: previewChair.target }),
   };
 }
@@ -258,6 +271,7 @@ sockets.on('connection', (socket, account) => {
     if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
     players.delete(socket);
     if (captureToken) captureSessions.delete(captureToken);
+    clearGardenCaptureVisit();
     leaveRoom(player);
   }
   function leaveRoom(player) {
@@ -267,7 +281,11 @@ sockets.on('connection', (socket, account) => {
     }
     publish({ type: 'left', id: player.id }, room);
   }
-  let captureToken;
+  let captureToken, gardenCaptureToken;
+  function clearGardenCaptureVisit() {
+    if (gardenCaptureToken) gardenCaptureVisits.delete(gardenCaptureToken);
+    gardenCaptureToken = undefined;
+  }
   const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
   let budget = 50;
   let nextBudget = Date.now() + 1000;
@@ -375,17 +393,58 @@ sockets.on('connection', (socket, account) => {
         }
         players.delete(socket);
         leaveRoom(player);
+        clearGardenCaptureVisit();
         room = target;
         visit = randomUUID();
         lastPose = null;
         poseSaved = now;
         Object.assign(player, spawn, { room, seated: false });
+        delete player.standingPose;
+        delete player.seatId;
+        delete player.eyeY;
+        delete player.groundY;
+        if (room.ground) {
+          player.groundY = room.ground(spawn);
+          gardenCaptureToken = randomUUID();
+          const capturedVisit = visit;
+          gardenCaptureVisits.set(gardenCaptureToken, {
+            id: owner, name: player.name, subject: account, room: room.scope,
+            current: () => visit === capturedVisit && players.get(socket) === player &&
+              socket.readyState === WebSocket.OPEN && active.get(character.id)?.socket === socket,
+          });
+        }
         send(socket, {
           type: 'roomChanged', room: roomOffer(room, visit),
+          ...(gardenCaptureToken && { captureToken: gardenCaptureToken }),
           self: { ...presence(player), characterId: character.id }, ...snapshot(room, socket),
         });
         players.set(socket, player);
         publish({ type: 'player', player: presence(player) }, room);
+        return;
+      }
+      if (room.ground && ['place', 'sit', 'stand', 'chat'].includes(message.type)) {
+        if (message.type === 'place') return reject(socket, 'Fixture placement is disabled.');
+        if (message.type === 'chat') {
+          const text = typeof message.text === 'string' ? message.text.trim().slice(0, 1000) : '';
+          if (!text) return;
+          const entry = { name: player.name, text, time: new Date().toISOString() };
+          room.chat.push(entry);
+          if (room.chat.length > 100) room.chat.shift();
+          publish({ type: 'chat', entry }, room);
+        } else if (message.type === 'sit' && !player.seated) {
+          const occupied = new Set([...players.values()].filter(peer => peer.room === room).map(peer => peer.seatId));
+          const seat = room.nearestSeat(player, occupied);
+          if (!seat) return reject(socket, 'Move closer to a bench with a free place.');
+          player.standingPose = { x: player.x, z: player.z, yaw: player.yaw };
+          const { distance, ...seatedPose } = seat;
+          Object.assign(player, seatedPose, { seated: true });
+        } else if (message.type === 'stand' && player.seated) {
+          Object.assign(player, player.standingPose, { seated: false });
+          delete player.standingPose;
+          delete player.seatId;
+          delete player.eyeY;
+        } else return;
+        if (message.type !== 'chat') publish({ type: 'player', player: presence(player) }, room);
         return;
       }
       if (room === rooms.fixture && ['place', 'sit', 'stand', 'chat'].includes(message.type)) {
@@ -406,13 +465,20 @@ sockets.on('connection', (socket, account) => {
         console.error('Character accent save failed:', error.code);
         send(socket, { type: 'profileAccentAck', status: 'save_failed' });
       }
-    } else if (message.type === 'move' && chair.occupant !== player.id) {
+    } else if (message.type === 'move' && !player.seated && chair.occupant !== player.id) {
       const next = position(message.x, message.z, 7);
       if (!next || !Number.isFinite(message.yaw)) return;
       const pose = { ...next, yaw: message.yaw % (Math.PI * 2) };
       if (rooms && (!Number.isFinite(message.x) || !Number.isFinite(message.z) ||
           Math.abs(message.x) > 7 || Math.abs(message.z) > 7 ||
-          (room === rooms.fixture && !room.accepts(pose)))) return;
+          (room === rooms.fixture && !room.accepts(pose)))) {
+        if (room.ground) send(socket, { type: 'poseCorrection', self: presence(player) });
+        return;
+      }
+      if (room?.ground) {
+        if (!room.step(player, pose)) return send(socket, { type: 'poseCorrection', self: presence(player) });
+        player.groundY = room.ground(pose);
+      }
       Object.assign(player, pose);
       lastPose = { x: player.x, z: player.z, yaw: player.yaw };
       if (now - poseSaved > 10000) savePose();
@@ -490,7 +556,6 @@ sockets.on('connection', (socket, account) => {
   });
 });
 
-const host = process.env.COMMONS_HOST ?? '127.0.0.1';
 const port = Number(process.env.COMMONS_PORT ?? 43120);
 http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
 

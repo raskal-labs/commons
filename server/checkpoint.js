@@ -1,3 +1,4 @@
+import { gardenScope } from './garden-fixture.js';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
 import {
@@ -161,12 +162,13 @@ function databaseState(db, scope, spec) {
     row.integrity_check === 'ok'), 'Inconsistent or incompatible SQLite database.');
   requireCheck(report.stream.watermark === spec.watermark, 'Unexpected stream watermark.');
   const events = db.prepare('SELECT * FROM audit_events ORDER BY stream_seq');
-  const captures = db.prepare('SELECT id, asset, mode, kind, revision FROM captures ORDER BY id').all();
+  const captures = db.prepare('SELECT id, room, asset, mode, kind, revision FROM captures ORDER BY id').all();
   const creation = new Map();
   for (const row of db.prepare("SELECT payload, schema_version FROM audit_events WHERE type = 'capture.created'").iterate()) {
     const entry = JSON.parse(row.payload);
     requireCheck(row.schema_version === 1 && !creation.has(entry.captureId) &&
-      entry.roomId === scope.roomId && entry.roomRevision === scope.roomRevision &&
+      ((entry.roomId === scope.roomId && entry.roomRevision === scope.roomRevision) ||
+        (entry.roomId === gardenScope.roomId && entry.roomRevision === gardenScope.roomRevision)) &&
       sha(entry.sha256) && Number.isSafeInteger(entry.byteCount) && entry.byteCount > 0,
     'Invalid capture creation evidence.');
     creation.set(entry.captureId, entry);
@@ -176,12 +178,15 @@ function databaseState(db, scope, spec) {
     validateId('character', row.id);
     const path = relative(row.asset);
     const components = path.split('/');
-    requireCheck(components.length === 3 && components[0] === 'founding-hall' &&
+    const event = creation.get(row.id);
+    const garden = row.room === gardenScope.roomId;
+    requireCheck(components.length === 3 && components[0] === (garden ? gardenScope.roomId : 'founding-hall') &&
+      (garden ? event?.roomId === gardenScope.roomId && event.roomRevision === gardenScope.roomRevision &&
+        row.revision === 0 : !event || event.roomId === scope.roomId) &&
       /^\d{4}-\d{2}-\d{2}$/.test(components[1]) &&
       ['png', 'jpg'].some(ext => components[2] === row.id + '.' + ext) && !paths.has(path),
     'Unexpected capture path.');
     paths.add(path);
-    const event = creation.get(row.id);
     if (event) {
       requireCheck(event.mode === row.mode && event.kind === row.kind && event.chairRevision === row.revision,
         'Capture metadata differs from its creation event.');

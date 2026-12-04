@@ -1,6 +1,6 @@
 (() => {
   let command, root, openButton, panel, mode, note, category, quality, message, save, retry, receipt;
-  let token = '', settings, pending, generation = 0;
+  let token = '', fixtureVisit = false, settings, pending, generation = 0;
 
   function create() {
     root = document.createElement('section');
@@ -117,9 +117,9 @@
       const record = await response.json();
       if (session !== generation) return;
       receipt.href = '/captures?shot=' + encodeURIComponent(record.id);
-      receipt.hidden = false;
+      receipt.hidden = fixtureVisit;
       if (note.value === shot.meta.notes) note.value = '';
-      message.textContent = 'Saved to Capture inbox.';
+      message.textContent = fixtureVisit ? 'Saved in this fixture room.' : 'Saved to Capture inbox.';
       pending = null;
     } catch (error) {
       if (session !== generation) return;
@@ -135,9 +135,11 @@
       command = callback;
       if (!root) create();
     },
-    show(visible, key) {
+    show(visible, key, fixture = false) {
       generation++;
       token = key;
+      fixtureVisit = fixture;
+      root.querySelector('[data-camera="mount"]').hidden = fixture;
       pending = null;
       settings = null;
       root.hidden = !visible;

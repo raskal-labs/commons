@@ -1754,3 +1754,121 @@ test('C006-A Godot scene and session harness', {
   t.diagnostic(output.trim());
   assert.equal(eventCount(f, 'character.room_changed'), 2);
 });
+
+test('provisional Garden scopes movement, paired seats, chat and captures through checkpoint recovery', async t => {
+  const f = await checkpointFixture(t, { startup: profileEnv });
+  const env = { ...f.env, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1' };
+  const service = await f.fixture.restart(undefined, env);
+  if (process.env.COMMONS_TEST_GODOT) {
+    const output = execFileSync(process.env.COMMONS_TEST_GODOT, [
+      '--headless', '--path', 'client', '--script', resolve('tools/rehearse-c006-a.gd'),
+      '--', service.url, previewKey, 'garden',
+    ], { encoding: 'utf8', timeout: 20000, stdio: ['ignore', 'pipe', 'pipe'] });
+    assert.match(output, /Garden fixture native rehearsal passed/);
+    t.diagnostic(output.trim());
+  }
+  const a = await connect(service.url, 'First', '', previewOptions('garden-a'));
+  const hallA = await msg(a, 'welcome');
+  const b = await connect(service.url, 'Second', '', previewOptions('garden-b'));
+  const hallB = await msg(b, 'welcome');
+  a.send(roomIntent(hallA));
+  const gardenA = await msg(a, 'roomChanged');
+  assert.equal(gardenA.room.roomId, 'c006-b2b-garden-review-only');
+  assert.equal(gardenA.self.characterId, hallA.self.characterId);
+  assert.deepEqual(gardenA.players, []);
+  await msg(b, 'left');
+  inRoom(a, gardenA, { type: 'chat', text: 'Garden-only chat' });
+  await msg(a, 'chat');
+  assert.equal(b.messages.some(event => event.type === 'chat'), false);
+  b.send(roomIntent(hallB));
+  const gardenB = await msg(b, 'roomChanged');
+  assert.deepEqual(gardenB.chat.map(entry => entry.text), ['Garden-only chat']);
+  assert.deepEqual(gardenB.players.map(player => player.id), [hallA.self.id]);
+
+  for (const invalid of [{ x: 0, z: 0 }, { x: 7, z: 5.42 }, { x: .93, z: 3 }]) {
+    inRoom(a, gardenA, { type: 'move', ...invalid, yaw: 0 });
+    assert.equal((await msg(a, 'poseCorrection')).self.z, 5.42);
+  }
+  const walk = async (client, state, x, z) => {
+    inRoom(client, state, { type: 'move', x, z, yaw: 0 });
+    const { player } = await waitFor(client, event =>
+      event.type === 'player' && event.player.id === state.self.id && event.player.x === x && event.player.z === z);
+    assert.ok(Number.isFinite(player.groundY));
+  };
+  for (const [client, state] of [[a, gardenA], [b, gardenB]]) {
+    await walk(client, state, .6, 4.8);
+    await walk(client, state, .2, 4.3);
+    inRoom(client, state, { type: 'move', x: .2, z: 3.7, yaw: 0 });
+    assert.equal((await msg(client, 'poseCorrection')).self.z, 4.3);
+    inRoom(client, state, { type: 'sit' });
+  }
+  const seated = async (client, state) => (await waitFor(client,
+    event => event.type === 'player' && event.player.id === state.self.id && event.player.seated)).player;
+  const seats = [(await seated(a, gardenA)).seatId, (await seated(b, gardenB)).seatId];
+  assert.deepEqual(seats.sort(), ['southeast/left', 'southeast/right']);
+  inRoom(a, gardenA, { type: 'stand' });
+  await waitFor(a, event => event.type === 'player' && event.player.id === gardenA.self.id &&
+    !event.player.seated && event.player.z === 4.3);
+
+  const headers = { ...previewOptions('garden-a').headers, Authorization: 'Bearer ' + gardenA.captureToken };
+  const url = service.origin + '/api/captures';
+  const shot = await fetch(url, { method: 'POST', body: f.png, headers: { ...headers,
+    'Content-Type': 'image/png',
+    'X-Commons-Capture': encodeURIComponent(JSON.stringify({ mode: 'player', kind: 'photo' })),
+  } });
+  assert.equal(shot.status, 201);
+  const record = await shot.json();
+  assert.equal(record.room, gardenA.room.roomId);
+  const listing = await fetch(url, { headers });
+  assert.deepEqual((await listing.json()).items.map(item => item.id), [record.id]);
+  assert.equal((await fetch(url, { headers: { ...headers, ...previewOptions('garden-b').headers } })).status, 403);
+  const media = await fetch(service.origin + record.image, { headers });
+  assert.deepEqual(Buffer.from(await media.arrayBuffer()), f.png);
+
+  a.send(roomIntent(gardenA));
+  const returnA = await msg(a, 'roomChanged');
+  await msg(b, 'left');
+  assert.equal(returnA.room.roomId, hallA.room.roomId);
+  assert.ok(!returnA.chat.some(item => item.text === 'Garden-only chat'));
+  assert.equal((await fetch(url, { headers })).status, 403);
+  inRoom(a, gardenA, { type: 'sit' });
+  assert.match((await msg(a, 'notice')).reason, /ended/);
+  b.send(roomIntent(gardenB));
+  await msg(b, 'roomChanged');
+  await stop(service);
+
+  const destination = join(f.root, 'garden-checkpoint');
+  const post = await f.create({ destination, spec: { ...f.spec, id: 'synthetic-garden-review',
+    watermark: f.fixture.events().length,
+    room: { ...f.spec.room, assets: [...f.spec.room.assets, ...await Promise.all([
+      'client/garden-fixture/garden-room.tscn', 'client/garden-fixture/garden-ground.json',
+      'client/garden-fixture/assembly.gd', 'client/garden/assets/layout.json',
+      'client/garden/assets/henge-layout.json', 'client/garden/assets/instances.json',
+      'client/garden/assets/court.glb', 'client/garden/assets/stonehenge.glb',
+      'client/garden/assets/ivy.glb', 'client/garden/assets/moss.glb',
+      'client/garden/assets/planting-0.glb', 'client/garden/assets/planting-1.glb',
+      'client/garden/assets/planting-2.glb', 'client/garden/assets/planting-3.glb',
+      'client/garden/assets/evening.webp', 'client/garden/pool_water.gdshader',
+      'client/garden-inspection/manifest.json',
+    ].map(async (path, index) => ({
+      assetId: 'garden-fixture-input-' + index, revision: 'stephen-pr2-fixture-1', path,
+      sha256: checkpointSha(await readFile(path)),
+      provenance: { source: 'Commons pinned PR2 and diagnostic inputs',
+        sourceRevision: 'e971176740cece0495b55619b3795d57d9429c65', author: null, licence: null },
+      dependencies: [], pivot: [0, 0, 0], anchors: [],
+    }))) ] },
+  } });
+  const recovered = join(f.root, 'garden-recovered');
+  await recoverCheckpoint(destination, post.manifestSha256, recovered);
+  await verifyCheckpoint(recovered, post.manifestSha256);
+  const restored = new DatabaseSync(join(recovered, 'sealed/world.sqlite'), { readOnly: true });
+  try {
+    const pose = restored.prepare('SELECT x, z FROM room_spawns WHERE room_id = ? AND character_id = ?')
+      .get(gardenA.room.roomId, hallA.self.characterId);
+    assert.deepEqual([pose.x, pose.z], [.2, 4.3]);
+    const saved = restored.prepare('SELECT asset FROM captures WHERE id = ?').get(record.id);
+    assert.deepEqual(await readFile(join(recovered, 'sealed/captures', saved.asset)), f.png);
+  } finally {
+    restored.close();
+  }
+});
