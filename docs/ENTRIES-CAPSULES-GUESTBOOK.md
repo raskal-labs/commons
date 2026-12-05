@@ -1,6 +1,6 @@
 # Commons entries, capsules and guestbook — 2026-12-01
 
-Current design and implementation contract. Notes and photographs ship in the same implementation phase as the scouter and drone, not with the deferred scrapbook. Guestbook is the final tangible milestone after Stephen's garden convergence and equipment/entries acceptance. Public means visible to authorized Commons participants, never internet-public. Follow EXECUTION-PLAN.md for dependencies.
+Current design and implementation contract. Notes and photographs ship in the same implementation phase as the Scouter/Visor and drone, not with the deferred scrapbook. Guestbook is the final tangible milestone after Stephen's garden convergence and equipment/entries acceptance. Public means visible to authorized Commons participants, never internet-public. Follow EXECUTION-PLAN.md for dependencies.
 
 ## One entry composer
 

@@ -20,7 +20,8 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 - [Portable world contracts](WORLD-CONTRACTS.md) owns v1 identities, room manifests, transforms, compatibility and the bounded wire/authority seam.
 - [Event logging and preservation](EVENT-LOGGING.md) owns audit, milestone visibility, manifests and recovery.
 - [Controls](CONTROL-PRESETS.md) owns input mappings, the Classic and Modern presets, Pocket glyphs and gestures.
-- [Camera equipment](CAMERA-KIT.md) owns views, inventory, scouters, drones and key item reveals.
+- [Camera equipment](CAMERA-KIT.md) owns views, inventory, Scouter/Visor, drones and key item reveals.
+- [First transmission and optical layer](FIRST-TRANSMISSION.md) owns December 5 travel, arrival gifts, recipient naming, boot, clean-screen and lens/control amendments.
 - [Player colour](PLAYER-COLOUR.md) owns editable accents, tint and capsule glow.
 - [Entries and guestbook](ENTRIES-CAPSULES-GUESTBOOK.md) owns the shared composer, photo provenance, reports and the final 3D guestbook.
 - [Capsule equipment](CAPSULE-EQUIPMENT.md) owns arming, deployment, audience, reading and retirement.

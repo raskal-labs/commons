@@ -1,6 +1,6 @@
 # Capsule equipment, arming and deployment — 2026-12-01
 
-This is the active capsule contract for the scouter and drone milestone. It shares [entry provenance](ENTRIES-CAPSULES-GUESTBOOK.md), [event visibility](EVENT-LOGGING.md) and the [yellow interface](PLAYER-COLOUR.md). The Commons audience is limited to its participants. The selected expiry and capacity defaults are below. Hand reach, throw range and drone drop height are provisional. [Original illustrated diagrams](https://chatgpt.com/library?file_id=libfile_8eb7e3a6484881918c2b5b0522b8fb49&account_id=personal).
+This is the active capsule contract for the Scouter/Visor and drone milestone. It shares [entry provenance](ENTRIES-CAPSULES-GUESTBOOK.md), [event visibility](EVENT-LOGGING.md) and the [yellow interface](PLAYER-COLOUR.md). The Commons audience is limited to its participants. The selected expiry and capacity defaults are below. Hand reach, throw range and drone drop height are provisional. [Original illustrated diagrams](https://chatgpt.com/library?file_id=libfile_8eb7e3a6484881918c2b5b0522b8fb49&account_id=personal).
 
 ## State and representation
 

@@ -1,5 +1,7 @@
 # Commons views, inventory and camera equipment
 
+**2026-12-05 amendment:** [First transmission and optical interface](FIRST-TRANSMISSION.md) governs naming (James Scouter, Stephen Visor), first Garden arrival gift, boot, visibility, lens state and updated controls. Apply this over earlier mockups.
+
 Proposed runtime. This spec owns equipment shape, behaviour and presentation. [Player colour](PLAYER-COLOUR.md) owns editable accents. [Current state](CURRENT-STATE.md) records the capture functionality already present. Follow the [execution plan](EXECUTION-PLAN.md) for integration.
 
 **Status** Proposed
@@ -30,7 +32,7 @@ Give Third Person a collision-aware boom that shortens quickly near walls and ea
 
 Expose Inventory in Options too. The object radial stays scoped to the object under the finger or reticle. Opening Inventory transfers focus and clears held inputs. Chat, notes and modal controls take priority over shortcuts. Return focus to the opener or game canvas on close.
 
-Give each named character distinct **Visor** and **Drone** slots. Each accepts compatible owned items and can be changed or unequipped independently. Issue James and Steve their own starting pair in the preview. Keep authoring data portable with stable item definitions, owned item IDs and slot assignments on the character. The server checks ownership and slot compatibility and persists equipped IDs through reconnect. Keep a simple two-row equipment panel and owned alternatives list.
+Give each named character distinct **Visor** and **Drone** slots. Each accepts compatible owned items and can be changed or unequipped independently. Grant starter items through the first-arrival offer and later independent drone event; synthetic preview grants remain isolated. Keep authoring data portable with stable item definitions, owned item IDs and slot assignments on the character. The server checks ownership and slot compatibility and persists equipped IDs through reconnect. Keep a simple two-row equipment panel and owned alternatives list.
 
 ### Inventory and Equipment presentation
 
@@ -65,14 +67,14 @@ Use Stephen’s Stonehenge Court as the environment reference and move the found
 
 Use sparse, space-age visor hardware that reads alongside the simple low-poly Founding Hall props. Model a thin satin-metal frame, compact temple housing, integrated audio earpiece, discreet hinge and a single transparent coloured lens per visor. Use a few clean curves or planes. The eyes should remain visible through the worn lens. Give the rim a subtle specular edge so tinted glass reads under warm lighting. Avoid visible propellers and strong emissive effects. Both drones share the same recessed swivel lens and hinge detail. A brief turn toward the resident when flight control begins gives the little device character.
 
-| Character | Visor | Drone |
+| Character | Scouter/Visor | Drone |
 |---|---|---|
-| **James** | Single-eye visor with a gently tapered transparent pink lens, slim satin-metal temple mount and a small integrated in-ear bud. Keep the other eye completely clear and retain James’s short full beard in all character art and worn poses. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
-| **Stephen** | Full continuous transparent teal visor spanning both eyes from temple to temple. Use a slim brow edge, open lower face, a slight wrap and a low-profile audio pad over one ear. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
+| **James** | Scouter with a single-eye gently tapered transparent pink lens, slim satin-metal temple mount and a small integrated in-ear bud. Keep the other eye completely clear and retain James’s short full beard in all character art and worn poses. | Short rounded lozenge in muted teal and charcoal. Offset brass seam and one warm amber status light. |
+| **Stephen** | Visor with a full continuous transparent teal lens spanning both eyes from temple to temple. Use a slim brow edge, open lower face, a slight wrap and a low-profile audio pad over one ear. | Wider, low faceted shell with clipped corners, a slate base and a pale ceramic top plate. Warm amber status light. |
 
 ![James’s rounded teal and Stephen’s wide ceramic-topped camera drones](mockups/camera-drones.webp)
 
-The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Fit a head/temple socket on each provisional avatar. Keep the visor as a swappable accessory on that socket. The temple support and audio piece stay fixed on the head. Only the lens assembly rotates on its hinge. Use the same rigid lens mesh for both hinge positions. James's pink scouter stays over one side of his face in both positions. In the raised pose it sits above the same eyebrow and never crosses the centre of the brow. Stephen's full teal visor stays full-width in both positions. Derive the worn pose from equipment and activity. The lens is lowered during visor framing, drone operation or feed preview, and the temporary item reveal. It is raised during ordinary play, including while the drone follows or remains parked and neither lens is being used. An unequipped visor is absent. Use the same visible poses in Third Person, for remote players and in selfies. Replicate raised or lowered as a simple equipment state and animate the hinge locally on each client. Reconnect, recovery and returning to play resolve the pose from current state. Check hair, brow and ear clearance through the hinge motion on both heads, including when seated. Model each drone with a body and lens pivot. Keep shutter feedback subtle and allow framing marks to be hidden.
+The variants share the same capabilities and collision envelope. Make them identifiable by silhouette and material as well as colour. Fit a head/temple socket on each provisional avatar. Keep the visor as a swappable accessory on that socket. The temple support and audio piece stay fixed on the head. Only the lens assembly rotates on its hinge. Use the same rigid lens mesh for both hinge positions. James's pink scouter stays over one side of his face in both positions. In the raised pose it sits above the same eyebrow and never crosses the centre of the brow. Stephen's full teal visor stays full-width in both positions. Derive the worn pose from equipment and explicit lens state. The lens lowers on first acquisition, digital shortcuts, framing or drone feed, and stays lowered after those modes close. Ordinary play respects the resident’s choice; HUD inactivity never raises the physical lens. Unequipped optical equipment is absent. Use the same visible poses in Third Person, for remote players and in selfies. Replicate raised or lowered as a simple equipment state and animate the hinge locally on each client. Reconnect, recovery and returning to play resolve the pose from current state. Check hair, brow and ear clearance through the hinge motion on both heads, including when seated. Model each drone with a body and lens pivot. Keep shutter feedback subtle and allow framing marks to be hidden.
 
 ### Modular attachment
 
@@ -82,11 +84,11 @@ Reserve one flush, capped accessory receiver at the outside temple on each visor
 
 Display **Version 0.1** and **Modular upgrades in active development** on both item cards. Use distinct flavour text.
 
-**James’s visor**
+**James’s Scouter**
 
 > James and Deb built two for staying in touch and documenting the mission. James gave Steve the teal one.
 
-**Stephen’s visor**
+**Stephen’s Visor**
 
 > A gift from James. Steve suspects it’s for keeping tabs. Skye has no proof. Deb won’t say.
 
@@ -94,7 +96,7 @@ Treat the suspicion as flavour text. The equipment mechanics described here use 
 
 **Camera drone** (shared description for both variants)
 
-> Deb’s glitchy scouter-controlled prototype. Untapped potential. May give a painful shock on contact. Deb calls it a bug.
+> Deb’s glitchy optical-interface-controlled prototype. Untapped potential. May give a painful shock on contact. Deb calls it a bug.
 
 Deb developed the drones independently. The electrical shock is item lore for this pass.
 
@@ -112,23 +114,23 @@ Start from one source mesh and material set per visor variant. Give it a hinge p
 
 ## Key item pickup and upgrade presentation
 
-Build one reusable holographic receipt for key items. Feed it an item model, title, recipient-specific flavour and fanfare, timestamp, and short control hints. The first scouter and first drone have authored variants. Later updates to either item use the same layout and can supply their own fanfare and a one-line explanation of the change. Use **Got a scouter!**, **Got a visor!**, and **Got a camera drone!** as working titles. Keep these strings in content so the final item titles can change.
+Build one reusable holographic receipt for key items. Feed it an item model, title, recipient-specific flavour and fanfare, timestamp, and short control hints. The first Scouter/Visor and first drone have authored variants. Later updates to either item use the same layout and can supply their own fanfare and a one-line explanation of the change. Use **Got a scouter!**, **Got a visor!**, and **Got a camera drone!** as working titles. Keep these strings in content so the final item titles can change.
 
-### First scouter receipt
+### First Scouter/Visor receipt
 
 1. Play a short character-specific fanfare. Provide distinct James and Stephen placeholder cues. If audio is muted or the browser blocks playback, continue with the same visual sequence.
-2. After the confirmed grant, auto-equip the scouter/visor into its equipment slot. Temporarily switch to First Person, lower the lens and bring in the recipient's current accent tint under the shared yellow HUD. Remember the prior play view and leave the player at the same position and seat.
+2. After the confirmed grant, auto-equip the Scouter/Visor into its equipment slot. Temporarily switch to First Person, lower the lens and bring in the recipient's current accent tint under the shared yellow HUD. Remember the prior play view and leave the player at the same position and seat.
 3. Reveal **Got {item title}!** in the top third, with the event's date and time below it. Store UTC time and display it in the player's local timezone.
 4. Use the corresponding durable acquisition event as the source for the future Live world timeline. The event is committed with the grant before the presentation starts. At this beat it can be surfaced through the timeline reader when that exists.
-5. Fade in a rotating yellow hologram of the 3D item in the middle third. Use the equipment mesh in an isolated presentation scene, with the mounted earpiece visible on the scouter. Give the projection see-through surfaces, a slightly fuzzy yellow edge, and brief, subtle scanline offsets. Keep the silhouette clear. The glitch affects the projected item only. Keep the date, text and controls steady, and keep the visor’s accent wash separate behind the projection. With reduced motion, use a static three-quarter view and omit the animated glitches.
-6. Reveal a bottom-third glass panel with one short flavour line, a Camera/Chat hint, and **Continue**. Use the currently active input scheme for prompts. Keep the panel inside safe areas and let it scroll in a small landscape viewport. Continue clears the temporary tint and returns to the saved view and correct worn pose.
+5. Fade in a rotating yellow hologram of the 3D item in the middle third. Use the equipment mesh in an isolated presentation scene, with the mounted earpiece visible on the Scouter/Visor. Give the projection see-through surfaces, a slightly fuzzy yellow edge, and brief, subtle scanline offsets. Keep the silhouette clear. The glitch affects the projected item only. Keep the date, text and controls steady, and keep the visor’s accent wash separate behind the projection. With reduced motion, use a static three-quarter view and omit the animated glitches.
+6. Reveal a bottom-third glass panel with one short flavour line, a Camera/Chat hint, and **Continue**. Use the currently active input scheme for prompts. Keep the panel inside safe areas and let it scroll in a small landscape viewport. Continue clears the temporary receipt and restores the saved play view while keeping the lens lowered. Respect the resident’s chosen optical tint.
 
-| Recipient | First scouter flavour | First drone flavour |
+| Recipient | First Scouter/Visor flavour | First drone flavour |
 |---|---|---|
 | James | Built with Deb for the mission. Steve has questions. | Deb built it. Best to keep your hands off the casing. |
 | Stephen | A gift from James. For the mission, apparently. | Deb built it. She says the shock is a bug. |
 
-For the scouter hint, use **Camera → Take photo** and **Chat**. For the first drone, reuse the fanfare, reveal and log sequence with its own model, title and flavour. The scouter is already equipped and supplies the tint. Equip the drone to its own slot and let it enter Follow when the receipt closes. Use **Camera → Fly drone** and **Selfie** as the quick hints. Keep Free Drone mode an explicit player action. In the authored introduction, present the scouter before the drone and show one receipt at a time.
+For the Scouter/Visor hint, use **Camera → Take photo** and **Chat**. For the first drone, reuse the fanfare, reveal and log sequence with its own model, title and flavour. The Scouter/Visor is already equipped and supplies the optional tint. Equip the drone to its own slot and let it enter Follow when the receipt closes. Use **Camera → Fly drone** and **Selfie** as the quick hints. Keep Free Drone mode an explicit player action. In the authored introduction, present the Scouter/Visor before the drone and show one receipt at a time.
 
 For updates, apply the confirmed item revision in place, preserve ownership and slot selections, and show **{item title} updated!** with the version and change summary. If the visor is stowed, the update receipt can use preview tint without equipping it. Keep gameplay input isolated during any receipt. Clear held input on open and close. Allow Continue or Back to dismiss once the title is visible. Provide an accessible textual summary of the item and time.
 
@@ -136,7 +138,7 @@ For updates, apply the confirmed item revision in place, preserve ownership and 
 
 Use the existing world event mechanism if available. If the Live timeline reader is still pending, write an append-only server event through a small persistence adapter the future reader can consume. Store a stable event ID, event kind, recipient character ID, owned item ID, item definition and version, world and room IDs, and server UTC timestamp. Link to the live world revision when available. Write the grant or update and event atomically. Deduplicate first receipt by character and item, and updates by owned item and resulting version. Store receipt acknowledgement separately from ownership and the Live event. Reconnecting or dismissing a receipt can finish the presentation without repeating the grant, award sound on an already acknowledged receipt, or timeline entry.
 
-![Scouter and drone pickup popup mockups](mockups/key-item-pickups.webp)
+![Scouter/Visor and drone pickup popup mockups](mockups/key-item-pickups.webp)
 
 The two panels illustrate James's scouter and Stephen's drone. Use each recipient's own equipment and tint in game. Titles, date, flavour and prompts in the mockup are illustrative.
 
@@ -146,7 +148,7 @@ The two panels illustrate James's scouter and Stephen's drone. Use each recipien
 |---|---|---|
 | Touch | Tap the visible **Camera** button with the visor icon in the upper utility strip | Tap the adjacent **Chat** button |
 | Keyboard and mouse | Click **Camera** or press **P** while the game has focus | Click **Chat** or press **T** while the game has focus |
-| Gamepad | Open **Options → Camera** in play. North face opens the camera actions while in a camera mode. | Open **Options → Chat** or select **Chat** from the camera actions |
+| Gamepad | RB tap toggles the digital layer; hold RB for camera radial (Options fallback). | LB tap opens Chat; hold LB for communication radial. |
 
 Show a compact holographic menu with text labels. Select **Take photo** for visor framing, **Fly drone** for manual freecam, or **Selfie** for the drone's automatic front-facing framing. Require the visor for the first action and both equipped items for the other two. Explain any missing equipment in the menu. Preserve the separate existing Photo entry point while transitioning. A tap on a world object, the world radial and the shutter keep their own actions. The shutter takes a shot only after a mode is active.
 
@@ -154,7 +156,7 @@ Once flying, show **Hold here** to park the lens, **Recall** to bring the drone 
 
 ## Visor photo HUD
 
-Activating **Take Photo** lowers the equipped visor and opens a small holographic HUD while walking and looking remain active. Use a transparent yellow HUD on both visors. Take the sparse optical brackets and small readout ticks from the feel of DBZ scouters, and the grouping and thin translucent control surfaces from the Resonance projected menus. Use four light corner marks, a compact **− / zoom value / +** strip and a manual shutter. Keep the reticle free of targeting marks unrelated to taking photos. [Resonance 3.8 projected menus](https://chatgpt.com/library?file_id=libfile_336ec5dbce4c81918567f881c7e08d67&account_id=personal) Keep touch hit areas comfortably larger than their graphics and clear of the movement pad and system gesture areas. Touches on the controls must not move the camera. Other touch and movement inputs follow the usual gameplay path. For gamepad, use shoulder buttons for zoom only while visor framing is active. Keep flight altitude on the shoulders in Drone view. Use Back to exit the photo mode and restore the prior play view.
+Activating **Take Photo** lowers the equipped visor and opens a small holographic HUD while walking and looking remain active. Use a transparent yellow HUD on both visors. Take the sparse optical brackets and small readout ticks from the feel of DBZ scouters, and the grouping and thin translucent control surfaces from the Resonance projected menus. Use four light corner marks, a compact **− / zoom value / +** strip and a manual shutter. Keep the reticle free of targeting marks unrelated to taking photos. [Resonance 3.8 projected menus](https://chatgpt.com/library?file_id=libfile_336ec5dbce4c81918567f881c7e08d67&account_id=personal) Keep touch hit areas comfortably larger than their graphics and clear of the movement pad and system gesture areas. Touches on the controls must not move the camera. Other touch and movement inputs follow the usual gameplay path. For gamepad, use LT/RT for zoom during optical framing and altitude in Drone view. Bumpers retain interface access. Use Back to exit the photo mode and restore the prior play view.
 
 Composite the display in this order.
 
@@ -190,7 +192,7 @@ Use three translation axes and free yaw and pitch with a level horizon. Forward,
 |---|---|---|---|---|
 | Keyboard and mouse | WASD or arrow keys | Usual look gesture | Hold **Space / C** while the flight view has focus | Visible zoom, shutter, Hold here and Back |
 | Touch | Left circle pad. Push left or right to strafe. | Drag or optional right circle pad | Press and hold **Ascend ↑ / Descend ↓** on the drone HUD | Visible zoom, shutter, Hold here and Back |
-| Gamepad | Left stick | Right stick | Hold **right / left shoulder** | D-pad Up / Down zoom, south face shutter, north face camera actions, east face Back |
+| Gamepad | Left stick | Right stick | Hold **RT / LT** | D-pad Up / Down zoom, south face shutter, north face camera actions, east face Back |
 
 On touch, the altitude controls are real on-screen buttons shown throughout manual flight. Stack them on the right above the zoom and shutter strip. Use the same transparent yellow holographic styling as the rest of the HUD, full-size touch hit areas and visible pressed feedback. Keep the rest of the right-side look area clear. Press and hold to climb or descend continuously. Release to stop changing altitude and hold the current height. A short press can make a small adjustment. Put horizontal forward/back and strafe on the same left pad so the pilot can slide parallel to a wall or reframe without turning the lens. Manual altitude remains available while moving on the left pad. With two thumbs, pressing altitude competes with looking on the right, so keep the controls close enough to alternate comfortably. Ordinary Selfie and Visor framing hide the flight controls.
 
@@ -200,7 +202,7 @@ Use the same translucent yellow viewfinder, zoom and shutter over a faint tint d
 
 ## Holographic room chat
 
-Use one room chat across play, visor framing and drone view. Render it as a transparent glass projection with thin yellow edges, readable text, subtle short transitions and a compact message log. Use the Resonance grouping and DBZ-style projected readout already used for the visor HUD. Anchor it above the visible keyboard and keep it away from the viewfinder centre when space allows. Use the same presentation if a visor slot is empty so chat remains available.
+Use one room chat across play, visor framing and drone view. Render it as a transparent glass projection with thin yellow edges, readable text, subtle short transitions and a compact message log. Use the Resonance grouping and DBZ-style projected readout already used for the visor HUD. Anchor it above the visible keyboard and keep it away from the viewfinder centre when space allows. With optical equipment lowered show the chat overlay; hide it when raised. Provide minimal on-demand essential chat fallback when unequipped.
 
 Reuse the browser chat bridge and its real text input. Open and focus the input directly from a touch on **Chat** to bring up the normal iOS or Android keyboard. Keep the composer and **Send** reachable above the keyboard, including in landscape and after rotation. Respect keyboard IME composition so an Enter used to confirm a candidate never sends it. Native builds should use the platform text field and soft keyboard support. Keep the Chat panel available with a hardware keyboard and expose accessible names and focus order.
 
