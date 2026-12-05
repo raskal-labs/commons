@@ -365,7 +365,7 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       const destination = participantRoom({ ...to.scope, actorId });
       validateId('character', characterId);
       return transact(() => {
-        const spawn = passage ? from.stone.arrival : to.spawn(characterId);
+        const spawn = passage ? passage.spawn : to.spawn(characterId);
         if (passage && !to.accepts(spawn)) reject('unsafe_arrival');
         if (pendingPose) {
           savePose({ ...source, actorId }, characterId, pendingPose, {
@@ -379,7 +379,7 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         }
         if (passage) {
           writeParticipant(actorId, 'transmission.arrived', { ...destination, characterId },
-            passage);
+            passage.record);
           if (to.spawns.save(characterId, spawn) !== 1) reject('state_write_failed');
         }
         writeParticipant(actorId, 'character.room_changed', { characterId, from: source, to: destination });

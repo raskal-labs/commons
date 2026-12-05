@@ -113,8 +113,10 @@ function safePose(profile, spawnX) {
 }
 const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode);
 if (transmission) {
-  rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf', arrival: { x: .93, z: 5.42, yaw: Math.PI } };
-  rooms.fixture.stone = { x: .93, z: 6.18, color: '#47dbaf', arrival: { x: 0, z: 5.7, yaw: 0 } };
+  rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf',
+    arrivals: [.93, .23, 1.63].map(x => ({ x, z: 5.42, yaw: Math.PI })) };
+  rooms.fixture.stone = { x: .93, z: 6.18, color: '#47dbaf',
+    arrivals: [0, -.7, .7].map(x => ({ x, z: 5.7, yaw: 0 })) };
 }
 const captureSessions = new Map();
 const gardenCaptureVisits = new Map();
@@ -493,10 +495,17 @@ sockets.on('connection', (socket, account) => {
             message.roomRevision !== target.scope.roomRevision) {
           return rejectRoom(socket, 'That room exit is unavailable.');
         }
+        let arrival;
+        if (transmission) {
+          const occupied = [...players.values()].filter(peer => peer.room === target);
+          const landing = room.stone.arrivals.find(pose => target.accepts(pose) &&
+            occupied.every(peer => Math.hypot(pose.x - peer.x, pose.z - peer.z) >= .6));
+          if (!landing) return rejectRoom(socket, 'Make room at the destination stone and try again.');
+          arrival = { spawn: landing, record: () => transmission.land(character.id, target === rooms.fixture) };
+        }
         let spawn;
         try {
-          spawn = previewChair.log.commitRoomChange(previewActor, character.id, room, target, lastPose,
-            transmission ? () => transmission.land(character.id, target === rooms.fixture) : undefined);
+          spawn = previewChair.log.commitRoomChange(previewActor, character.id, room, target, lastPose, arrival);
         } catch (error) {
           console.error('Room change failed:', error.code);
           return rejectRoom(socket, 'Could not change rooms. Try again.');

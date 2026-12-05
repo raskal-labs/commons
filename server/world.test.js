@@ -1923,6 +1923,16 @@ test('private transmission validates passage and recovers a protected optical re
   const events = type => db.prepare('SELECT * FROM audit_events WHERE type = ?').all(type);
   assert.equal(events('transmission.arrived').length, 0);
   begin();
+  const { passage: rolledBack } = await msg(james, 'passageStarted');
+  await new Promise(done => setTimeout(done, 1850));
+  db.exec(`CREATE TRIGGER reject_review_passage BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'character.room_changed' BEGIN SELECT RAISE(ABORT, 'test travel rollback'); END`);
+  james.send({ ...roomIntent(hall), passage: rolledBack });
+  await msg(james, 'roomChangeRejected');
+  assert.equal(db.prepare('SELECT count(*) AS n FROM review_transmission').get().n, 0);
+  assert.equal(events('transmission.arrived').length, 0);
+  db.exec('DROP TRIGGER reject_review_passage');
+  begin();
   const { passage } = await msg(james, 'passageStarted');
   const { passage: peerPassage } = await (async () => {
     inRoom(stephen, hallPeer, { type: 'beginTransmission' });
