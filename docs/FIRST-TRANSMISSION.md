@@ -25,9 +25,25 @@ The first successful Garden arrival after Hall transmission is the durable, per-
 | Acquisition title | Got a Scouter! | Got a Visor! |
 | Receipt flavour | Built with Deb for the mission. Steve has questions. | A gift from James. For the mission, apparently. |
 | Item description | A single-eye optical interface built with Deb for staying in touch and documenting Commons. James made a second unit for Steve. More capabilities in development. | A full-width optical interface, a gift from James. Steve suspects it's for keeping tabs. Skye has no proof. Deb won't say. More capabilities in development. |
-| OS label | raskal os v0.01 | raskal os v0.01 |
+| OS label | rsk scouter os v0.01 | rsk visor os v0.01 |
 
-Keep prior flavour lines where compatible; no invented messages from another resident, no actual surveillance. Display hardware revision separately from OS version; both use shared capabilities, recipient-specific art and fanfare. On confirmed grant auto-equip, temporarily enter first person, lower lens, boot with ASCII-style Raskal logo and prompt, then reusable holographic acquisition receipt. Maintain position/seat, restore prior camera view on close while leaving lens lowered. No working terminal or disabled future feature clutter. Quietly foreshadow the future drone with proposed boot flavour: `Peripheral support ...... READY` and `Awaiting compatible device`. This is flavour about extensibility, not a claim of verified pairing support, and must not enable an action, reveal the gift or imply a delivery deadline.
+Keep prior flavour lines where compatible; no invented messages from another resident, no actual surveillance. Display hardware revision separately from OS version; both use shared capabilities, recipient-specific art and fanfare. On confirmed grant auto-equip, temporarily enter first person, lower lens, boot with recipient-specific OS label, ASCII-style Raskal Labs branding and prompt, then reusable holographic acquisition receipt. Maintain position/seat, restore prior camera view on close while leaving lens lowered. No working terminal or disabled future feature clutter. Quietly foreshadow the future drone with proposed boot flavour: `Peripheral support ...... READY` and `Awaiting compatible device`. This is flavour about extensibility, not a claim of verified pairing support, and must not enable an action, reveal the gift or imply a delivery deadline.
+
+Boot copy (recipient-specific first line; preserve case and order):
+
+```text
+rsk scouter os v0.01    # James; Stephen sees: rsk visor os v0.01
+raskal labs
+INITIALISING…
+Optical interface ....... OK
+Communications .......... OK
+Camera .................. OK
+Peripheral support ...... READY
+Awaiting compatible device
+> _
+```
+
+Render only the applicable first line, without the explanatory comment. The remaining diagnostics are proposed presentation copy; do not misrepresent unavailable capabilities as working.
 
 ## Optical layer and controls
 
