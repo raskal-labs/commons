@@ -26,6 +26,7 @@ export function rehearsalRooms(db, hallScope, hallAccepts, garden) {
 export function roomOffer(room, visit) {
   return {
     ...room.scope, visit, scene: room.scene, title: room.title,
+    ...(room.stone && { stone: { x: room.stone.x, z: room.stone.z, ground: room.ground?.(room.stone) ?? 0, color: room.stone.color } }),
     exit: { ...room.exit.scope, title: room.exit.title },
     ...(room.ground && { gardenFixture: true }),
   };

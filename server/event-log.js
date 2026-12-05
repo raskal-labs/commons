@@ -114,7 +114,7 @@ function startupEvent(version, { kind, object, baseline, characterId, count, roo
     Object.assign(payload, { baseline, priorStartupCoverage: baseline === 'fresh' ? 'none' : 'unknown' });
   } else if (kind === 'schema_created') {
     if (!Object.hasOwn(DOMAIN_SCHEMA, object) &&
-        !(version === PROFILE_STARTUP_VERSION && Object.hasOwn(PROFILE_SCHEMA, object))) throw new Error('Unknown startup schema object.');
+        !(version === PROFILE_STARTUP_VERSION && (Object.hasOwn(PROFILE_SCHEMA, object) || object === 'review_transmission'))) throw new Error('Unknown startup schema object.');
     payload.object = object;
   } else if (version === PROFILE_STARTUP_VERSION && kind === 'hall_poses_adopted') {
     if (!Number.isSafeInteger(count) || count < 1) throw new Error('Invalid adopted pose count.');
@@ -353,12 +353,20 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
       return transact(() => savePose(context, characterId, pose, state));
     },
 
-    commitRoomChange(actorId, characterId, from, to, pendingPose) {
+    commitTransmission(context, characterId, operation) {
+      const room = participantRoom(context);
+      validateId('character', characterId);
+      return transact(() => operation((type, fields, write) =>
+        writeParticipant(context.actorId, type, { ...room, characterId, ...fields }, write)));
+    },
+
+    commitRoomChange(actorId, characterId, from, to, pendingPose, passage) {
       const source = participantRoom({ ...from.scope, actorId });
       const destination = participantRoom({ ...to.scope, actorId });
       validateId('character', characterId);
       return transact(() => {
-        const spawn = to.spawn(characterId);
+        const spawn = passage ? from.stone.arrival : to.spawn(characterId);
+        if (passage && !to.accepts(spawn)) reject('unsafe_arrival');
         if (pendingPose) {
           savePose({ ...source, actorId }, characterId, pendingPose, {
             readState: () => from.spawns.read(characterId),
@@ -368,6 +376,11 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
         if (!to.spawns.read(characterId)?.visited) {
           writeParticipant(actorId, 'character.room_entered', { ...destination, characterId },
             () => to.spawns.enter(characterId));
+        }
+        if (passage) {
+          writeParticipant(actorId, 'transmission.arrived', { ...destination, characterId },
+            passage);
+          if (to.spawns.save(characterId, spawn) !== 1) reject('state_write_failed');
         }
         writeParticipant(actorId, 'character.room_changed', { characterId, from: source, to: destination });
         return spawn;

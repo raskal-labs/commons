@@ -56,3 +56,19 @@ export const PROFILE_SCHEMA = Object.freeze({
     PRIMARY KEY (character_id, room_id, layout_id)
   ) STRICT;`,
 });
+
+export const TRANSMISSION_WORLD = 'commons-transmission-review';
+export const TRANSMISSION_SCHEMA = `CREATE TABLE review_transmission (
+  character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id),
+  garden INTEGER NOT NULL DEFAULT 0 CHECK (garden IN (0, 1)),
+  arrived INTEGER NOT NULL DEFAULT 0 CHECK (arrived IN (0, 1)),
+  presented INTEGER NOT NULL DEFAULT 0 CHECK (presented IN (0, 1)),
+  item_id TEXT UNIQUE,
+  item_name TEXT CHECK (item_name IN ('Scouter', 'Visor')),
+  offer_ack INTEGER NOT NULL DEFAULT 0 CHECK (offer_ack IN (0, 1)),
+  receipt_ack INTEGER NOT NULL DEFAULT 0 CHECK (receipt_ack IN (0, 1)),
+  lowered INTEGER NOT NULL DEFAULT 1 CHECK (lowered IN (0, 1)),
+  CHECK (garden <= arrived AND presented <= arrived),
+  CHECK ((item_id IS NULL AND item_name IS NULL AND offer_ack = 0 AND receipt_ack = 0)
+    OR (item_id IS NOT NULL AND item_name IS NOT NULL AND presented = 1))
+) STRICT;`;

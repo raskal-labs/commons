@@ -1,3 +1,4 @@
+import { TRANSMISSION_WORLD } from './startup-schema.js';
 import { gardenScope } from './garden-fixture.js';
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
@@ -203,6 +204,7 @@ function databaseState(db, scope, spec) {
       chair: { ...db.prepare('SELECT x, z, revision FROM chair WHERE id = 1').get() },
       tables: Object.fromEntries(Object.entries({
         ...tables,
+        ...(scope.worldId === TRANSMISSION_WORLD && { review_transmission: 'character_id' }),
         ...(report.userVersion === 2 && { player_accents: 'character_id', room_spawns: 'character_id, room_id, layout_id' }),
       }).map(([table, order]) =>
         [table, rowDigest(db.prepare(`SELECT * FROM ${table} ORDER BY ${order}`).iterate())])),

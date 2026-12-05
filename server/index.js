@@ -1,12 +1,13 @@
-import { DOMAIN_SCHEMA } from './startup-schema.js';
+import { DOMAIN_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 import { auditStartup, hasStartupLedger, startupActorConfig } from './startup-audit.js';
 import { timingSafeEqual, randomUUID } from 'node:crypto';
-import { createReadStream, mkdirSync, statSync } from 'node:fs';
+import { createReadStream, mkdirSync, statSync, realpathSync, lstatSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { WebSocket, WebSocketServer } from 'ws';
 import { rehearsalRooms, roomOffer } from './rehearsal-rooms.js';
+import { openTransmission, arrivalMs, departureMs } from './transmission.js';
 import { roomSpawn } from './room-spawns.js';
 import { CHAT_RETENTION_BATCH, validAccent } from './event-log.js';
 import { captureRoutes } from './captures.js';
@@ -42,13 +43,35 @@ if (gardenMode && (!rehearsalMode || !proxyOnly || !['127.0.0.1', '::1'].include
     !process.env.COMMONS_DB || !process.env.COMMONS_WEB_ROOT)) {
   throw new Error('Garden fixture requires authenticated loopback rehearsal with explicit disposable paths.');
 }
+const transmissionMode = process.env.COMMONS_REVIEW_TRANSMISSION === '1';
+if (transmissionMode && (!gardenMode || !process.env.COMMONS_DB.startsWith('/tmp/') ||
+    previewConfig.worldId !== TRANSMISSION_WORLD ||
+    process.env.COMMONS_JAMES_ACCOUNT && process.env.COMMONS_JAMES_ACCOUNT !== 'review-james' ||
+    process.env.COMMONS_STEVE_ACCOUNT && process.env.COMMONS_STEVE_ACCOUNT !== 'review-stephen')) {
+  throw new Error('Transmission requires the disposable review world and synthetic founder identities.');
+}
+if (!transmissionMode && previewConfig?.worldId === TRANSMISSION_WORLD) {
+  throw new Error('This synthetic review world requires transmission mode.');
+}
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
+if (transmissionMode && (!database.startsWith('/tmp/') ||
+    realpathSync(dirname(database)) !== dirname(database) ||
+    [database, database + '-wal', database + '-shm', resolve(dirname(database), 'captures')]
+      .some(path => lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()))) {
+  throw new Error('Transmission paths must be local disposable files.');
+}
 mkdirSync(dirname(database), { recursive: true });
 const db = new DatabaseSync(database);
 if (!startupActor && hasStartupLedger(db)) throw new Error('This database requires audited startup.');
 if (!startupActor) db.exec('PRAGMA journal_mode = WAL');
+const hasTransmission = db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'review_transmission'").get();
+if (Boolean(hasTransmission) !== transmissionMode &&
+    (hasTransmission || db.prepare("SELECT 1 FROM sqlite_schema LIMIT 1").get())) {
+  throw new Error('Transmission requires its own fresh review database.');
+}
 const startupLog = startupActor && auditStartup(db, previewConfig, startupActor, profileMode);
+const transmission = transmissionMode && openTransmission(db);
 if (startupLog) {
   db.exec('PRAGMA journal_mode = WAL');
 } else {
@@ -89,6 +112,10 @@ function safePose(profile, spawnX) {
   return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
 const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode);
+if (transmission) {
+  rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf', arrival: { x: .93, z: 5.42, yaw: Math.PI } };
+  rooms.fixture.stone = { x: .93, z: 6.18, color: '#47dbaf', arrival: { x: 0, z: 5.7, yaw: 0 } };
+}
 const captureSessions = new Map();
 const gardenCaptureVisits = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
@@ -131,7 +158,7 @@ const http = createServer((req, res) => {
       const subject = authenticatedProxy(req) && String(req.headers['remote-user']);
       author = subject && header?.startsWith('Bearer ') && gardenCaptureVisits.get(header.slice(7));
       if (!author || author.subject !== subject || !author.current()) {
-        res.writeHead(403).end('An active Garden fixture visit is required.');
+        res.writeHead(403).end('An active capture-enabled room visit is required.');
         return;
       }
     }
@@ -238,7 +265,8 @@ function position(x, z, limit) {
   };
 }
 
-const roomActions = ['move', 'place', 'sit', 'stand', 'chat', 'profileAccent', 'changeRoom'];
+const roomActions = ['move', 'place', 'sit', 'stand', 'chat', 'profileAccent', 'changeRoom', 'beginTransmission', 'cancelTransmission',
+  'transmissionPresented', 'receiveOptical', 'ackOpticalOffer', 'ackOptical', 'opticalLens'];
 const rejectRoom = (socket, reason) => send(socket, { type: 'roomChangeRejected', reason });
 const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
@@ -249,6 +277,21 @@ sockets.on('connection', (socket, account) => {
   let room = rooms ? rooms.hall : undefined;
   let visit = rooms ? randomUUID() : undefined;
   let lastPose, poseSaved = 0;
+  let passage, presentAfter = 0;
+  function optical() {
+    return transmission.state(character.id, account);
+  }
+  function sendOptical() {
+    send(socket, { type: 'opticalState', state: optical() });
+  }
+  function canReachStone(player) {
+    return !player.seated && Math.hypot(player.x - room.stone.x, player.z - room.stone.z) <= 1.65;
+  }
+  function clearPassage(player) {
+    if (!passage) return;
+    passage = undefined;
+    publish({ type: 'passageEnded', id: player.id }, room);
+  }
   function savePose() {
     if (!character || !lastPose || active.get(character.id)?.socket !== socket) return;
     try {
@@ -269,6 +312,7 @@ sockets.on('connection', (socket, account) => {
   function depart(player) {
     if (!previewChair || !shuttingDown) savePose();
     if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
+    clearPassage(player);
     players.delete(socket);
     if (captureToken) captureSessions.delete(captureToken);
     clearGardenCaptureVisit();
@@ -285,6 +329,15 @@ sockets.on('connection', (socket, account) => {
   function clearGardenCaptureVisit() {
     if (gardenCaptureToken) gardenCaptureVisits.delete(gardenCaptureToken);
     gardenCaptureToken = undefined;
+  }
+  function setCaptureVisit(player) {
+    gardenCaptureToken = randomUUID();
+    const capturedVisit = visit;
+    gardenCaptureVisits.set(gardenCaptureToken, {
+      id: owner, name: player.name, subject: account, room: room.ground ? room.scope : undefined,
+      current: () => visit === capturedVisit && players.get(socket) === player &&
+        socket.readyState === WebSocket.OPEN && active.get(character.id)?.socket === socket,
+    });
   }
   const loginDeadline = setTimeout(() => socket.close(1008, 'Join timeout'), 8000);
   let budget = 50;
@@ -361,10 +414,22 @@ sockets.on('connection', (socket, account) => {
         captureToken = randomUUID();
         captureSessions.set(captureToken, { id: owner ?? joined.id, name, legacy: name });
       }
+      if (transmission) {
+        const item = optical();
+        if (item.itemId) joined.optical = { name: item.name, lowered: item.lowered };
+        if (transmission.inGarden(character.id)) {
+          room = rooms.fixture;
+          const spawn = room.spawn(character.id);
+          Object.assign(joined, spawn, { groundY: room.ground(spawn) });
+          presentAfter = now + arrivalMs;
+        }
+        setCaptureVisit(joined);
+      }
       send(socket, {
-        captureToken, type: 'welcome', self: joined, ...snapshot(room, socket),
+        captureToken: gardenCaptureToken ?? captureToken, type: 'welcome', self: joined, ...snapshot(room, socket),
         ...(rooms && { room: roomOffer(room, visit) }),
         ...(profileMode && { profileAccent: 1 }),
+        ...(transmission && { optical: optical() }),
       });
       joined.room = room;
       players.set(socket, joined);
@@ -378,15 +443,60 @@ sockets.on('connection', (socket, account) => {
         return reply(socket, 'This room visit has ended.');
       }
       delete message.visit;
+      if (transmission) {
+        if (message.type === 'beginTransmission') {
+          if (Object.keys(message).length !== 1 || !canReachStone(player) ||
+              (passage && now <= passage.expires)) return rejectRoom(socket, 'Stand near the Safe Passage stone.');
+          passage = { id: randomUUID(), ready: now + departureMs, expires: now + 8000 };
+          send(socket, { type: 'passageStarted', passage: passage.id });
+          for (const [peer, other] of players) {
+            if (peer !== socket && other.room === room) send(peer, { type: 'passageEffect', id: player.id });
+          }
+          return;
+        }
+        if (message.type === 'cancelTransmission') {
+          clearPassage(player);
+          return;
+        }
+        if (passage && now > passage.expires) clearPassage(player);
+        if (passage && message.type !== 'changeRoom') return;
+        if (['transmissionPresented', 'receiveOptical', 'ackOpticalOffer', 'ackOptical', 'opticalLens'].includes(message.type)) {
+          try {
+            const allowed = previewChair.log.commitTransmission({ ...room.scope, actorId: previewActor },
+              character.id, audit => transmission.action(character.id, account, message.type,
+                message, room === rooms.fixture && presentAfter > 0 && now >= presentAfter, audit));
+            if (!allowed) return reject(socket, 'That transmission action is unavailable.');
+            const item = optical();
+            if (item.itemId && (!player.optical || player.optical.lowered !== item.lowered)) {
+              player.optical = { name: item.name, lowered: item.lowered };
+              publish({ type: 'player', player: presence(player) }, room);
+            }
+            sendOptical();
+          } catch (error) {
+            console.error('Transmission write failed:', error.code);
+            reject(socket, 'Could not save equipment progress. Try again.');
+          }
+          return;
+        }
+      }
       if (message.type === 'changeRoom') {
         const target = room.exit;
+        if (transmission) {
+          if (!passage || passage.id !== message.passage || now < passage.ready || !canReachStone(player)) {
+            clearPassage(player);
+            return rejectRoom(socket, 'Safe Passage expired or is unavailable.');
+          }
+          delete message.passage;
+          clearPassage(player);
+        }
         if (Object.keys(message).length !== 3 || message.roomId !== target.scope.roomId ||
             message.roomRevision !== target.scope.roomRevision) {
           return rejectRoom(socket, 'That room exit is unavailable.');
         }
         let spawn;
         try {
-          spawn = previewChair.log.commitRoomChange(previewActor, character.id, room, target, lastPose);
+          spawn = previewChair.log.commitRoomChange(previewActor, character.id, room, target, lastPose,
+            transmission ? () => transmission.land(character.id, target === rooms.fixture) : undefined);
         } catch (error) {
           console.error('Room change failed:', error.code);
           return rejectRoom(socket, 'Could not change rooms. Try again.');
@@ -405,16 +515,12 @@ sockets.on('connection', (socket, account) => {
         delete player.groundY;
         if (room.ground) {
           player.groundY = room.ground(spawn);
-          gardenCaptureToken = randomUUID();
-          const capturedVisit = visit;
-          gardenCaptureVisits.set(gardenCaptureToken, {
-            id: owner, name: player.name, subject: account, room: room.scope,
-            current: () => visit === capturedVisit && players.get(socket) === player &&
-              socket.readyState === WebSocket.OPEN && active.get(character.id)?.socket === socket,
-          });
+          if (transmission) presentAfter = now + arrivalMs;
         }
+        if (room.ground || transmission) setCaptureVisit(player);
         send(socket, {
           type: 'roomChanged', room: roomOffer(room, visit),
+          ...(transmission && { optical: optical() }),
           ...(gardenCaptureToken && { captureToken: gardenCaptureToken }),
           self: { ...presence(player), characterId: character.id }, ...snapshot(room, socket),
         });
@@ -474,6 +580,10 @@ sockets.on('connection', (socket, account) => {
           (room === rooms.fixture && !room.accepts(pose)))) {
         if (room.ground) send(socket, { type: 'poseCorrection', self: presence(player) });
         return;
+      }
+      if (transmission && room === rooms.hall &&
+          (!hallAccepts(pose) || Math.hypot(player.x - pose.x, player.z - pose.z) > .8)) {
+        return send(socket, { type: 'poseCorrection', self: presence(player) });
       }
       if (room?.ground) {
         if (!room.step(player, pose)) return send(socket, { type: 'poseCorrection', self: presence(player) });

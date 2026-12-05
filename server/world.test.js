@@ -1872,3 +1872,158 @@ test('provisional Garden scopes movement, paired seats, chat and captures throug
     restored.close();
   }
 });
+
+test('private transmission validates passage and recovers a protected optical receipt', async t => {
+  const directory = await mkdtemp(join('/tmp', 'commons-transmission-test-'));
+  const sourceDirectory = join(directory, 'source');
+  await mkdir(sourceDirectory);
+  const path = join(sourceDirectory, 'review.sqlite');
+  const env = { ...previewEnv, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1',
+    COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
+    COMMONS_PREVIEW_WORLD_ID: 'commons-transmission-review',
+    COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen' };
+  let service = await start(path, env);
+  const db = new DatabaseSync(path);
+  t.after(async () => {
+    if (service.child.exitCode === null) await stop(service);
+    db.close();
+    await rm(directory, { recursive: true, force: true });
+  });
+  const joinAs = account => connect(service.url, account, '', previewOptions(account));
+  const james = await joinAs('review-james');
+  const stephen = await joinAs('review-stephen');
+  const hall = await msg(james, 'welcome');
+  const hallPeer = await msg(stephen, 'welcome');
+  assert.equal(hall.room.title, 'Founding Hall');
+  assert.deepEqual(hall.optical, { name: 'Scouter', offer: false });
+  assert.deepEqual(hallPeer.optical, { name: 'Visor', offer: false });
+  inRoom(james, hall, { type: 'receiveOptical' });
+  await msg(james, 'notice');
+  james.send(roomIntent(hall));
+  await msg(james, 'roomChangeRejected');
+  const move = async (x, z) => {
+    inRoom(james, hall, { type: 'move', x, z, yaw: 0 });
+    await waitFor(james, event => event.type === 'player' && event.player.x === x);
+  };
+  for (const x of [-1.7, -2.3, -2.9]) await move(x, 5.7);
+  const begin = () => inRoom(james, hall, { type: 'beginTransmission' });
+  begin();
+  assert.match((await msg(james, 'roomChangeRejected')).reason, /near/);
+  for (const x of [-2.3, -1.7, -1.1, -.5, 0]) await move(x, 5.7);
+  begin();
+  const { passage: early } = await msg(james, 'passageStarted');
+  assert.equal((await msg(stephen, 'passageEffect')).id, hall.self.id);
+  james.send({ ...roomIntent(hall), passage: early });
+  await msg(james, 'roomChangeRejected');
+  begin();
+  const { passage: cancelled } = await msg(james, 'passageStarted');
+  inRoom(james, hall, { type: 'cancelTransmission' });
+  james.send({ ...roomIntent(hall), passage: cancelled });
+  await msg(james, 'roomChangeRejected');
+  const events = type => db.prepare('SELECT * FROM audit_events WHERE type = ?').all(type);
+  assert.equal(events('transmission.arrived').length, 0);
+  begin();
+  const { passage } = await msg(james, 'passageStarted');
+  const { passage: peerPassage } = await (async () => {
+    inRoom(stephen, hallPeer, { type: 'beginTransmission' });
+    return msg(stephen, 'passageStarted');
+  })();
+  await new Promise(done => setTimeout(done, 1850));
+  james.send({ ...roomIntent(hall), passage });
+  const garden = await msg(james, 'roomChanged');
+  assert.equal(garden.optical.offer, false);
+  assert.equal(garden.self.z, 5.42);
+  await msg(stephen, 'left');
+  // Leaving before the authority commit invalidates the prepared passage.
+  stephen.socket.close();
+  await once(stephen.socket, 'close');
+  const other = await joinAs('review-stephen');
+  const resumedHall = await msg(other, 'welcome');
+  assert.equal(resumedHall.room.title, 'Founding Hall');
+  other.send({ ...roomIntent(resumedHall), passage: peerPassage });
+  await msg(other, 'roomChangeRejected');
+
+  inRoom(james, garden, { type: 'transmissionPresented' });
+  await msg(james, 'notice');
+  inRoom(james, garden, { type: 'receiveOptical' });
+  await msg(james, 'notice');
+  james.socket.close();
+  await once(james.socket, 'close');
+  const reconnect = await joinAs('review-james');
+  const resumed = await msg(reconnect, 'welcome');
+  assert.equal(resumed.self.characterId, hall.self.characterId);
+  assert.equal(resumed.room.roomId, garden.room.roomId);
+  assert.equal(resumed.optical.offer, false);
+  await new Promise(done => setTimeout(done, 950));
+  inRoom(reconnect, resumed, { type: 'transmissionPresented' });
+  assert.equal((await msg(reconnect, 'opticalState')).state.offer, true);
+
+  db.exec(`CREATE TRIGGER reject_review_grant BEFORE INSERT ON audit_events
+    WHEN NEW.type = 'equipment.acquired' BEGIN SELECT RAISE(ABORT, 'test rollback'); END`);
+  inRoom(reconnect, resumed, { type: 'receiveOptical' });
+  assert.match((await msg(reconnect, 'notice')).reason, /save/);
+  assert.equal(db.prepare('SELECT item_id FROM review_transmission').get().item_id, null);
+  db.exec('DROP TRIGGER reject_review_grant');
+  inRoom(reconnect, resumed, { type: 'receiveOptical' });
+  inRoom(reconnect, resumed, { type: 'receiveOptical' });
+  const grant = (await msg(reconnect, 'opticalState')).state;
+  assert.equal(grant.name, 'Scouter');
+  assert.equal(grant.lowered, true);
+  assert.equal(grant.pendingOfferAck, true);
+  assert.equal(grant.pendingReceipt, true);
+  assert.deepEqual((await msg(reconnect, 'opticalState')).state, grant);
+  assert.equal(events('equipment.acquired').length, 1);
+  assert.equal(JSON.parse(events('equipment.acquired')[0].payload).protected, true);
+  assert.equal(other.messages.some(event => event.type === 'opticalState'), false);
+  inRoom(other, resumedHall, { type: 'ackOptical', itemId: grant.itemId });
+  await msg(other, 'notice');
+  inRoom(reconnect, resumed, { type: 'ackOpticalOffer', itemId: grant.itemId });
+  assert.equal((await msg(reconnect, 'opticalState')).state.pendingOfferAck, false);
+
+  const png = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 1, 2, 3, 4]);
+  const shot = await fetch(service.origin + '/api/captures', {
+    method: 'POST', body: png, headers: {
+      ...previewOptions('review-james').headers, Authorization: 'Bearer ' + resumed.captureToken,
+      'Content-Type': 'image/png',
+      'X-Commons-Capture': encodeURIComponent(JSON.stringify({ mode: 'player', kind: 'photo' })),
+    },
+  });
+  assert.equal(shot.status, 201);
+  await stop(service);
+  const room = JSON.parse(await readFile('server/fixtures/contracts/room-v1.json', 'utf8'));
+  room.worldId = env.COMMONS_PREVIEW_WORLD_ID;
+  room.roomId = env.COMMONS_PREVIEW_ROOM_ID;
+  room.revision = env.COMMONS_PREVIEW_LAYOUT_REVISION;
+  room.placements[0].placementId = env.COMMONS_PREVIEW_CHAIR_ID;
+  const scope = previewChairConfig({ ...env, COMMONS_DB: path }, true);
+  const checkpoint = join(directory, 'checkpoint');
+  const seal = await createCheckpoint({ database: path, assetRoot: resolve('.'), destination: checkpoint,
+    offline: true, spec: {
+      id: 'synthetic-transmission', scope, systemActor, room,
+      source: { revision: null, build: null, release: null },
+      watermark: db.prepare('SELECT MAX(stream_seq) AS seq FROM audit_events').get().seq,
+    } });
+  const restoredDirectory = join(directory, 'restore');
+  await recoverCheckpoint(checkpoint, seal.manifestSha256, restoredDirectory);
+  await verifyCheckpoint(restoredDirectory, seal.manifestSha256);
+  // Recoveries are sealed evidence. Use a separate writable database and capture copy to resume.
+  const working = join(directory, 'working');
+  await mkdir(working);
+  const restored = join(working, 'world.sqlite');
+  await cp(join(restoredDirectory, 'sealed', 'world.sqlite'), restored);
+  await cp(join(restoredDirectory, 'sealed', 'captures'), join(working, 'captures'), { recursive: true });
+  await chmod(restored, 0o600);
+  service = await start(restored, env);
+  const recovered = await joinAs('review-james');
+  const recoveredGarden = await msg(recovered, 'welcome');
+  assert.equal(recoveredGarden.optical.itemId, grant.itemId);
+  assert.equal(recoveredGarden.optical.pendingReceipt, true);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    inRoom(recovered, recoveredGarden, { type: 'ackOptical', itemId: grant.itemId });
+    assert.equal((await msg(recovered, 'opticalState')).state.pendingReceipt, false);
+  }
+  const restoredDb = new DatabaseSync(restored);
+  assert.equal(restoredDb.prepare("SELECT count(*) AS n FROM audit_events WHERE type = 'equipment.receipt_acknowledged'").get().n, 1);
+  assert.equal(restoredDb.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+  restoredDb.close();
+});
