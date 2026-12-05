@@ -7,8 +7,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocket, WebSocketServer } from 'ws';
 
-const [artifact, scratch] = process.argv.slice(2);
-if (!artifact || !scratch) throw new Error('Usage: node tools/review-transmission.js WEB_EXPORT PRIVATE_TMP_DIRECTORY');
+const [artifact, scratch, build = 'transmission-review'] = process.argv.slice(2);
+if (!artifact || !scratch) throw new Error('Usage: node tools/review-transmission.js WEB_EXPORT PRIVATE_TMP_DIRECTORY [BUILD_ID]');
 const web = realpathSync(artifact);
 const data = resolve(scratch);
 if (!data.startsWith('/tmp/') || realpathSync(data) !== data || statSync(data).mode & 0o077 ||
@@ -21,7 +21,7 @@ const upstreamOrigin = 'http://127.0.0.1';
 const backend = spawn(process.execPath, [fileURLToPath(new URL('../server/index.js', import.meta.url))], {
   env: {
     COMMONS_HOST: address, COMMONS_PORT: '0', COMMONS_DB: join(data, 'world.sqlite'),
-    COMMONS_WEB_ROOT: web, COMMONS_TOKEN: randomUUID(),
+    COMMONS_WEB_ROOT: web, COMMONS_WORLD_BUILD: build, COMMONS_TOKEN: randomUUID(),
     COMMONS_PROXY_ONLY: '1', COMMONS_PROXY_ADDRESS: address, COMMONS_PROXY_KEY: key,
     COMMONS_ORIGIN: upstreamOrigin,
     COMMONS_AUDITED_CHAIR_PREVIEW: '1', COMMONS_AUDITED_STARTUP: '1',
