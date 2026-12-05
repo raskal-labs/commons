@@ -81,3 +81,7 @@ Verified for bounded offline Garden import on `d732a60`, pending independent rev
 ## December 3 lane A review workspace
 
 Fresh archived C006-B2A offline reproduction Verified. Garden convergence remains In Progress pending joint visual approval with Stephen. A separate disposable Garden room and bounded controls rehearsal passed 40 isolated tests from implementation `2cd8824` on Node 24.22.1 and Godot 4.7.2. Standalone PR2, B1, Hall and fixture Web packs loaded in the native headless probe, and their primary files passed loopback HTTP transfer checks. Graphical rendering, browser gameplay and physical devices remain Unknown. [Round receipt](work/receipts/20261203-A-round.md)
+
+## December 5 first-transmission candidate
+
+**Verified** for private synthetic server and Godot headless rehearsal through both recipient boots. The candidate uses the imported disposable Garden fixture. **Blocked** for the exact fitted Shield 17 asset, joint Garden visual acceptance and actual participant access. Graphical performance, browser play and physical input remain **Unknown**. The [review receipt](work/receipts/20261205-COM-first-transmission.md) records the source revision, artifact, launch, tests and recovery.

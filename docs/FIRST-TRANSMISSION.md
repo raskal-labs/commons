@@ -1,6 +1,6 @@
 # First transmission and optical interface — 2026-12-05
 
-Design decisions for the next foundation implementation; runtime remains Proposed. This specification supersedes earlier introductory quest/pedestal, automatic lens-raising, and generic naming assumptions. Keep historical receipts intact. See [equipment](CAMERA-KIT.md), [controls](CONTROL-PRESETS.md), [execution](EXECUTION-PLAN.md).
+Design decisions for the foundation implementation. The disposable runtime and remaining acceptance gates are recorded in the [December 5 receipt](work/receipts/20261205-COM-first-transmission.md). This specification supersedes earlier introductory quest/pedestal, automatic lens-raising, and generic naming assumptions. Keep historical receipts intact. See [equipment](CAMERA-KIT.md), [controls](CONTROL-PRESETS.md), [execution](EXECUTION-PLAN.md).
 
 ## Arrival and transmission
 
