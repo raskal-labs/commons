@@ -86,6 +86,23 @@
       log.replaceChildren();
       wrapper.hidden = !visible;
     },
+    setVisible(visible) {
+      if (!wrapper) return;
+      if (!visible) close();
+      wrapper.hidden = !visible;
+    },
+    toggle() {
+      if (!wrapper || wrapper.hidden) return;
+      if (panel.hidden) open();
+      else close();
+    },
+    optical(name) {
+      wrapper.classList.toggle('optical', Boolean(name));
+      const title = name ? name + ' chat' : 'Room chat';
+      panel.setAttribute('aria-label', title);
+      panel.querySelector('.chat-header strong').textContent = title;
+      toggle.style.display = name ? 'none' : '';
+    },
     append(name, message) {
       if (!log) return;
       const line = document.createElement('div');

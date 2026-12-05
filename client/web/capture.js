@@ -152,6 +152,14 @@
       note.value = '';
       modeHelp();
     },
+    optical(name) {
+      root.classList.toggle('optical', Boolean(name));
+      openButton.style.display = name ? 'none' : '';
+      panel.querySelector('header strong').textContent = name ? name + ' camera' : 'Camera';
+    },
+    openBasic() {
+      if (!root.hidden && panel.hidden) openButton.click();
+    },
     modeChanged(value, text) {
       mode.value = value;
       modeHelp(text);

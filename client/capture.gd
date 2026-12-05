@@ -12,6 +12,29 @@ var mode := "player"
 var tripod: Variant
 var tripod_preview := false
 var busy := false
+var visit_token := ""
+var fixture_visit := false
+var capture_allowed := false
+var capture_visible := false
+
+func show_camera(visible: bool) -> void:
+	visible = visible and capture_allowed
+	if bridge == null or visible == capture_visible:
+		return
+	capture_visible = visible
+	if not visible:
+		_set_mode("player")
+	bridge.show(visible, visit_token, fixture_visit)
+
+func optical_camera(name: String) -> void:
+	if bridge != null:
+		bridge.optical(name)
+
+func basic_camera() -> void:
+	if bridge != null and capture_visible:
+		_set_mode("player")
+		bridge.modeChanged("player", "")
+		bridge.openBasic()
 
 func bind(camera: Camera3D, mount: Node3D) -> void:
 	if not OS.has_feature("web"):
@@ -34,13 +57,18 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 func enter_world(token: String, palette: int, model: String, fixture := false) -> void:
 	if bridge != null:
 		local_avatar.style("", palette, model)
-		bridge.show(true, token, fixture)
+		visit_token = token
+		fixture_visit = fixture
+		capture_allowed = true
+		show_camera(true)
 
 func leave_world() -> void:
 	if bridge != null:
 		_set_mode("player")
 		tripod = null
-		bridge.show(false, "")
+		show_camera(false)
+		capture_allowed = false
+		visit_token = ""
 
 func typing() -> bool:
 	return bridge != null and bool(bridge.typing())

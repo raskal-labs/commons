@@ -62,3 +62,6 @@
   background: #0b1718;
   border-color: #647c6d;
 }
+
+#commons-chat.optical { color: #ffe275; }
+#commons-chat.optical :is(button, input, .chat-panel) { border-color: #b89b42; }

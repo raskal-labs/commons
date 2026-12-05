@@ -68,6 +68,7 @@ func _ready() -> void:
 			web_chat.bind(web_chat_send)
 	_build_lobby()
 	_build_hud()
+	build_review()
 	notice_timer = Timer.new()
 	notice_timer.one_shot = true
 	notice_timer.timeout.connect(func() -> void: status.text = "")
@@ -298,7 +299,12 @@ func _build_hud() -> void:
 	var arrows := GridContainer.new()
 	arrows.columns = 3
 	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	lower.add_child(arrows)
+	movement_controls = arrows
+	overlay.add_child(arrows)
+	arrows.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	arrows.offset_left = 12
+	arrows.offset_top = -115
+	arrows.hide()
 	for key in ["", "forward", "", "left", "back", "right"]:
 		if key.is_empty():
 			arrows.add_child(Control.new())
@@ -437,6 +443,9 @@ func show_login(reason: String) -> void:
 	room_confirm.hide()
 	_close_accent()
 	hud.hide()
+	movement_controls.hide()
+	review_bar.hide()
+	close_review_panel()
 	if web_chat != null:
 		web_chat.show(false)
 	else:
@@ -449,7 +458,7 @@ func configure_room(room: Dictionary, in_test_room: bool) -> void:
 	test_room = in_test_room
 	garden_fixture = bool(room.get("gardenFixture", false))
 	room_title.text = str(room.get("title", "Founding Hall"))
-	room_button.visible = not room.is_empty()
+	room_button.visible = not room.is_empty() and not room.has("stone")
 	if room_button.visible:
 		var fixture_route: bool = garden_fixture or room.exit.get("roomId") == "c006-b2b-garden-review-only"
 		room_button.text = ("Travel stone: " if fixture_route else "Go to ") + str(room.exit.title)
@@ -472,6 +481,7 @@ func show_world(history: Array) -> void:
 	lobby.hide()
 	key_field.clear()
 	hud.show()
+	movement_controls.show()
 	status.text = ""
 	if web_chat != null:
 		web_chat.show(not test_room or garden_fixture)
@@ -519,3 +529,185 @@ func _action_hint(action: String) -> String:
 func show_notice(message: String) -> void:
 	status.text = message
 	notice_timer.start(3.5)
+
+signal review_action(action: String)
+signal review_hold(action: String, pressed: bool)
+
+var review_bar: VBoxContainer
+var lens_button: Button
+var passage_button: Button
+var offer_button: Button
+var review_digital: VBoxContainer
+var review_photo: Button
+var review_menu: PanelContainer
+var menu_content: VBoxContainer
+var menu_kind := ""
+var review_veil: ColorRect
+var optical_tint: ColorRect
+var movement_controls: Control
+var review_item := ""
+var radial_button: Button
+var radial_action := ""
+var review_status: Label
+var preview_lens: Node3D
+
+func build_review() -> void:
+	optical_tint = ColorRect.new()
+	review_veil = ColorRect.new()
+	for layer in [optical_tint, review_veil]:
+		overlay.add_child(layer)
+		overlay.move_child(layer, 0 if layer == optical_tint else overlay.get_child_count() - 1)
+		layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.color = Color.TRANSPARENT
+	review_veil.color = Color(0, 0, 0, 0)
+	review_bar = VBoxContainer.new()
+	overlay.add_child(review_bar)
+	review_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	review_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	review_bar.offset_right = -12
+	lens_button = _review_button(review_bar, "", "lens")
+	passage_button = _review_button(review_bar, "Safe Passage", "passage")
+	offer_button = _review_button(review_bar, "Transmission complete", "offer")
+	_review_button(review_bar, "Options", "options")
+	review_digital = VBoxContainer.new()
+	review_bar.add_child(review_digital)
+	review_photo = _hold_button(review_digital, "Photo", "photo")
+	_hold_button(review_digital, "Chat", "chat")
+	review_menu = PanelContainer.new()
+	overlay.add_child(review_menu)
+	review_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
+	review_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	review_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
+	menu_content = _column(review_menu, 9)
+	review_bar.hide()
+	review_menu.hide()
+
+func _review_button(parent: Control, caption: String, action: String) -> Button:
+	var button := _button(caption)
+	parent.add_child(button)
+	button.add_theme_color_override("font_color", Color("#ffe275"))
+	button.pressed.connect(func() -> void: review_action.emit(action))
+	return button
+
+func _hold_button(parent: Control, caption: String, action: String) -> Button:
+	var button := _button(caption)
+	parent.add_child(button)
+	button.button_down.connect(func() -> void: review_hold.emit(action, true))
+	button.button_up.connect(func() -> void: review_hold.emit(action, false))
+	return button
+
+func _review_text(value: String, size: int) -> void:
+	var label := _label(value, size, Color("#ffe275"))
+	label.custom_minimum_size.x = minf(360, get_viewport().get_visible_rect().size.x - 52)
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	menu_content.add_child(label)
+
+func review_panel(kind: String, title: String, description := "") -> void:
+	close_review_panel()
+	menu_kind = kind
+	_review_text(title, 21)
+	if not description.is_empty():
+		_review_text(description, 15)
+	review_menu.show()
+
+func review_choice(caption: String, action: String, focus := false) -> void:
+	var button := _review_button(menu_content, caption, action)
+	if focus:
+		button.grab_focus()
+
+func review_radial(kind: String, title: String, action: String) -> void:
+	review_panel(kind, title)
+	var area := Control.new()
+	area.custom_minimum_size.y = 88
+	menu_content.add_child(area)
+	radial_button = _review_button(area, action, action.to_lower())
+	radial_button.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	radial_button.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	radial_action = action.to_lower()
+	var center := _label("↑", 24)
+	area.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
+
+func close_review_panel() -> void:
+	menu_kind = ""
+	review_status = null
+	preview_lens = null
+	radial_button = null
+	radial_action = ""
+	for child in menu_content.get_children():
+		menu_content.remove_child(child)
+		child.queue_free()
+	review_menu.hide()
+	review_menu.reset_size()
+
+func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
+		near_stone: bool, offer: bool, touch_mode: int, camera_available: bool) -> void:
+	review_item = name
+	var digital := name.is_empty() or lowered
+	review_bar.visible = enabled and (not locked or menu_kind == "radial")
+	lens_button.visible = not name.is_empty()
+	lens_button.text = ("Raise " if lowered else "Lower ") + name
+	passage_button.visible = near_stone
+	offer_button.visible = offer
+	review_digital.visible = lowered
+	review_photo.visible = camera_available
+	if not enabled:
+		return
+	hud.visible = digital and not locked
+	# The movement controls can outlive the digital HUD.
+	movement_controls.visible = not locked
+	movement_controls.modulate.a = 1.0 if touch_mode == 0 or touch_mode == 1 and digital else 0.0
+	if web_chat != null:
+		web_chat.optical(name)
+		web_chat.setVisible(digital and not locked)
+	elif not digital or locked:
+		close_chat()
+
+func toggle_chat() -> void:
+	if web_chat != null:
+		web_chat.toggle()
+	else:
+		_toggle_chat()
+
+func close_chat() -> void:
+	if web_chat != null:
+		web_chat.setVisible(false)
+	elif chat_drawer.visible:
+		_toggle_chat()
+
+func review_feedback(message: String) -> void:
+	if not is_instance_valid(review_status):
+		review_status = _label("", 14, Color("#ffe275"))
+		review_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		menu_content.add_child(review_status)
+	review_status.text = message
+
+func review_hologram(lens: MeshInstance3D, rotate: bool) -> void:
+	var holder := SubViewportContainer.new()
+	holder.custom_minimum_size = Vector2(180, 105)
+	holder.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_content.add_child(holder)
+	var preview := SubViewport.new()
+	preview.own_world_3d = true
+	preview.transparent_bg = true
+	preview.size = Vector2i(180, 105)
+	holder.add_child(preview)
+	var display := Camera3D.new()
+	display.position = Vector3(0, .01, .48)
+	display.fov = 37
+	preview.add_child(display)
+	display.make_current()
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-37, -28, 0)
+	preview.add_child(light)
+	preview.add_child(lens)
+	lens.rotation = Vector3(.12, -.42, -.08)
+	if rotate:
+		preview_lens = lens
+
+func _process(delta: float) -> void:
+	if is_instance_valid(preview_lens):
+		preview_lens.rotation.y += delta * .65

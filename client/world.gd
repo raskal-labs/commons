@@ -23,6 +23,26 @@ var focus_blocked := false
 var stick_rearm := false
 var window_focused := true
 
+const PASSAGE = preload("res://passage.gd")
+const OPTICAL = preload("res://optical.gd")
+var passage: Node3D
+var phase := ""
+var passage_id := ""
+var effect_clock := 0.0
+var travel_view := false
+var receipt_view := false
+var item: Dictionary = {}
+var lowered := false
+var offer_shown := false
+var reduced_motion := false
+var tint := .08
+var touch_mode := 0
+var hold_action := ""
+var hold_started := 0
+var held_radial := false
+var near_stone := false
+var remote_passages := {}
+
 func _in_garden() -> bool:
 	return room.get("scene") == GARDEN_ROOM
 
@@ -82,6 +102,11 @@ func _ready() -> void:
 			_toggle_place()
 	)
 	ui.room_requested.connect(_request_room)
+	ui.review_action.connect(_review_action)
+	ui.review_hold.connect(func(action: String, pressed: bool) -> void:
+		_set_input_hint("touch")
+		_hold_input(action, pressed)
+	)
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
 	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
@@ -192,10 +217,11 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
+	_step_review(delta)
 	if room_change_elapsed > 0.0:
 		room_change_elapsed += delta
 		if room_change_elapsed > 8.0:
-			_leave("Room change timed out. Join again to return to the Hall.")
+			_leave("Room change timed out. Join again to resume.")
 		return
 	var start := camera.position
 	_move(delta)
@@ -216,6 +242,13 @@ func _leave(reason: String) -> void:
 	waiting_for_join = false
 	visitor_id = ""
 	key_to_send = ""
+	_reset_passage()
+	phase = ""
+	item = {}
+	OPTICAL.wear(local_avatar, {})
+	lowered = false
+	offer_shown = false
+	ui.optical_tint.color.a = 0
 	room = {}
 	room_change_elapsed = 0.0
 	_restore_hall()
@@ -255,6 +288,7 @@ func _exit_tree() -> void:
 		hall.free()
 
 func _apply_room(message: Dictionary) -> bool:
+	_reset_passage()
 	var next: Dictionary = message.get("room", {})
 	match next.get("scene", "res://hall-room.tscn"):
 		"res://hall-room.tscn":
@@ -300,6 +334,11 @@ func _apply_room(message: Dictionary) -> bool:
 		_show_player(player)
 	ui.configure_room(room, test_room != null)
 	ui.show_world(message.chat)
+	if room.has("stone"):
+		passage = PASSAGE.new()
+		add_child(passage)
+		passage.mount(room.stone, float(room.stone.ground))
+		near_stone = _near_passage()
 	_refresh_ui()
 	return true
 
@@ -321,15 +360,42 @@ func _receive(message: Dictionary) -> void:
 			for part in local_avatar.find_children("*", "VisualInstance3D", true, false):
 				part.layers = THIRD_AVATAR_LAYER
 			view_hands.show()
-			if room.is_empty():
-				photos.enter_world(str(message.get("captureToken", "")), palette, model)
+			if room.is_empty() or _in_garden() or passage != null:
+				photos.enter_world(str(message.get("captureToken", "")), palette, model, _in_garden())
+			if passage != null:
+				lowered = bool(message.self.get("optical", {}).get("lowered", false))
+				if _in_garden():
+					_start_arrival()
+				_apply_optical(message.get("optical", {}))
 			_refresh_ui()
 		"roomChanged":
 			if room_change_elapsed > 0.0:
 				photos.leave_world()
-				if _apply_room(message) and _in_garden():
-					photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)), str(message.self.get("model", "court-visitor")), true)
+				if _apply_room(message):
+					if _in_garden() or passage != null:
+						photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)), str(message.self.get("model", "court-visitor")), _in_garden())
+					if passage != null:
+						_start_arrival()
+						_apply_optical(message.get("optical", {}))
+		"passageStarted":
+			if phase == "request":
+				passage_id = message.passage
+				phase = "departure"
+				effect_clock = 0.0
+				travel_view = third_person
+				third_person = not reduced_motion or third_person
+				_update_view(0)
+				passage.start(get_viewport().get_camera_3d(), _active_room_node(), ui.review_veil, local_avatar, true, reduced_motion)
+		"passageEffect":
+			if passage != null and visitors.has(message.id) and not reduced_motion:
+				remote_passages[message.id] = 0.0
+		"passageEnded":
+			_clear_remote_effect(message.id)
+		"opticalState":
+			_apply_optical(message.state)
 		"roomChangeRejected":
+			if phase != "":
+				_abort_passage()
 			if room_change_elapsed > 0.0:
 				room_change_elapsed = 0.0
 				ui.finish_room_loading()
@@ -345,6 +411,9 @@ func _receive(message: Dictionary) -> void:
 		"poseCorrection":
 			if _in_garden():
 				_apply_garden_pose(message.self)
+			elif passage != null:
+				camera.position.x = message.self.x
+				camera.position.z = message.self.z
 		"player":
 			if message.player.id == visitor_id and _in_garden():
 				var player: Dictionary = message.player
@@ -356,6 +425,7 @@ func _receive(message: Dictionary) -> void:
 				_show_player(message.player)
 				_refresh_ui()
 		"left":
+			_clear_remote_effect(message.id)
 			if visitors.has(message.id):
 				visitors[message.id].node.queue_free()
 				visitors.erase(message.id)
@@ -380,7 +450,10 @@ func _receive(message: Dictionary) -> void:
 				_:
 					ui.show_notice("Could not save the chair position.")
 		"notice":
-			ui.show_notice(message.reason)
+			if not ui.menu_kind.is_empty():
+				ui.review_feedback(str(message.reason))
+			else:
+				ui.show_notice(message.reason)
 
 func _apply_garden_pose(player: Dictionary) -> void:
 	garden_seated = bool(player.seated)
@@ -418,6 +491,7 @@ func _show_player(player: Dictionary) -> void:
 	entry.target = target
 	entry.yaw = float(player.yaw)
 	entry.seated = bool(player.get("seated", false))
+	OPTICAL.wear(entry.node, player.get("optical", {}))
 
 func _refresh_ui() -> void:
 	var other_name := ""
@@ -458,6 +532,8 @@ func _toggle_view() -> void:
 func _update_view(delta: float) -> void:
 	var show_third := third_person and not photos.owns_view()
 	local_avatar.visible = show_third
+	if passage != null:
+		ui.optical_tint.color.a = tint if lowered and not show_third and not photos.owns_view() and phase.is_empty() and ui.menu_kind.is_empty() else 0.0
 	view_hands.visible = not show_third
 	if not show_third:
 		if not photos.owns_view() and third_camera.current:
@@ -479,7 +555,7 @@ func _update_view(delta: float) -> void:
 	third_camera.make_current()
 
 func _input_blocked() -> bool:
-	return not window_focused or ui.accent_is_open() or ui.room_confirm.visible or ui.is_chat_open() \
+	return not window_focused or not phase.is_empty() or not ui.menu_kind.is_empty() or ui.accent_is_open() or ui.room_confirm.visible or ui.is_chat_open() \
 		or photos.typing() or photos.locked_view() or get_viewport().gui_get_focus_owner() is LineEdit
 
 func _clear_input() -> void:
@@ -491,6 +567,9 @@ func _clear_input() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		window_focused = false
+		hold_action = ""
+		if is_instance_valid(ui) and ui.menu_kind == "radial":
+			ui.close_review_panel()
 		_clear_input()
 	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
 		window_focused = true
@@ -519,7 +598,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		_set_input_hint("keyboard")
 		if event.physical_keycode == KEY_E:
-			_toggle_seat()
+			_interact()
 			get_viewport().set_input_as_handled()
 		elif event.physical_keycode == KEY_V:
 			_toggle_view()
@@ -527,7 +606,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventJoypadButton and event.pressed:
 		_set_input_hint("gamepad")
 		if event.button_index == JOY_BUTTON_A:
-			_toggle_seat()
+			_interact()
 			get_viewport().set_input_as_handled()
 		elif event.button_index == JOY_BUTTON_RIGHT_STICK:
 			_toggle_view()
@@ -551,7 +630,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				ui.show_notice("Choose open floor inside the hall.")
 		elif not placing:
-			dragging = event.pressed
+			if event.pressed and _stone_clicked(event.position):
+				_review_action("passage")
+				get_viewport().set_input_as_handled()
+			else:
+				dragging = event.pressed
 	elif event is InputEventMouseMotion:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			dragging = false
@@ -618,3 +701,316 @@ func _move(delta: float) -> void:
 	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging):
 		send_elapsed = 0.0
 		_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})
+
+func _active_room_node() -> Node3D:
+	return test_room if _in_garden() else hall
+
+func _near_passage() -> bool:
+	return passage != null and not _seated() and not photos.owns_view() and 		Vector2(camera.position.x - passage.position.x, camera.position.z - passage.position.z).length() <= 1.59
+
+func _stone_clicked(screen: Vector2) -> bool:
+	if not _near_passage():
+		return false
+	var view := get_viewport().get_camera_3d()
+	var center: Vector3 = passage.position + Vector3.UP * .77
+	return not view.is_position_behind(center) and view.unproject_position(center).distance_to(screen) < 31
+
+func _interact() -> void:
+	if _near_passage() and not placing:
+		_review_action("passage")
+	else:
+		_toggle_seat()
+
+func _refresh_review() -> void:
+	if passage == null:
+		return
+	var name := str(item.get("name", "")) if item.has("itemId") else ""
+	var modal: bool = not ui.menu_kind.is_empty()
+	var travelling := not phase.is_empty()
+	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.bridge != null)
+	photos.show_camera(not travelling and not modal and (name.is_empty() or lowered))
+	photos.optical_camera(name)
+	if not name.is_empty():
+		ui.optical_tint.color = OPTICAL.color_for(name)
+		ui.optical_tint.color.a = 0
+		OPTICAL.wear(local_avatar, {"name": name, "lowered": lowered}, THIRD_AVATAR_LAYER)
+
+func _reset_passage() -> void:
+	remote_passages.clear()
+	if is_instance_valid(passage):
+		passage.reset()
+		remove_child(passage)
+		passage.queue_free()
+		passage = null
+
+func _abort_passage() -> void:
+	if phase in ["departure", "waiting", "arrival"]:
+		third_person = travel_view
+	if passage != null:
+		passage.reset()
+	phase = ""
+	room_change_elapsed = 0
+	_clear_input()
+	_refresh_review()
+
+func _start_arrival() -> void:
+	if phase != "waiting":
+		travel_view = third_person
+	third_person = not reduced_motion or travel_view
+	_update_view(0)
+	phase = "arrival"
+	effect_clock = 0
+	passage.start(get_viewport().get_camera_3d(), _active_room_node(), ui.review_veil, local_avatar, false, reduced_motion)
+	_refresh_review()
+
+func _step_review(delta: float) -> void:
+	if passage == null:
+		return
+	for id in remote_passages.keys():
+		remote_passages[id] += delta
+		var actor: Node3D = visitors[id].node
+		var at: float = remote_passages[id]
+		if at >= 1.9:
+			_clear_remote_effect(id)
+		elif at >= .55 and not actor.has_meta("passage_overlay"):
+			var material := ShaderMaterial.new()
+			material.shader = PASSAGE.DISSOLVE
+			material.set_shader_parameter("hue", passage.hue)
+			material.set_shader_parameter("strength", 1.0)
+			actor.set_meta("passage_overlay", material)
+			for mesh in actor.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_overlay = material
+		elif actor.has_meta("passage_overlay"):
+			actor.get_meta("passage_overlay").set_shader_parameter("dissolve", smoothstep(1.12, 1.75, at))
+	if not phase.is_empty():
+		effect_clock += delta
+		match phase:
+			"request":
+				if effect_clock > 4.0:
+					_send({"type": "cancelTransmission"})
+					_abort_passage()
+			"departure":
+				passage.update_effect(delta)
+				if effect_clock >= 1.94:
+					phase = "waiting"
+					room_change_elapsed = .001
+					_send({"type": "changeRoom", "roomId": room.exit.roomId,
+						"roomRevision": room.exit.roomRevision, "passage": passage_id})
+			"arrival":
+				passage.update_effect(delta)
+				if effect_clock >= 1.05:
+					_abort_passage()
+					if _in_garden():
+						_send({"type": "transmissionPresented"})
+					_apply_optical(item)
+		return
+	if _near_passage() != near_stone:
+		near_stone = not near_stone
+		_refresh_review()
+	if not hold_action.is_empty() and not held_radial and Time.get_ticks_msec() - hold_started >= 400:
+		held_radial = true
+		ui.review_radial("radial", "Communications" if hold_action == "chat" else "Camera",
+			"Chat" if hold_action == "chat" else "Photo")
+		_refresh_review()
+
+func _clear_remote_effect(id: String) -> void:
+	remote_passages.erase(id)
+	if not visitors.has(id):
+		return
+	var actor: Node3D = visitors[id].node
+	if actor.has_meta("passage_overlay"):
+		var material: Material = actor.get_meta("passage_overlay")
+		for mesh in actor.find_children("*", "MeshInstance3D", true, false):
+			if mesh.material_overlay == material:
+				mesh.material_overlay = null
+		actor.remove_meta("passage_overlay")
+
+func _apply_optical(state: Dictionary) -> void:
+	item = state
+	if not item.get("pendingReceipt", false):
+		lowered = bool(item.get("lowered", false))
+	_refresh_review()
+	if not phase.is_empty():
+		return
+	if item.get("pendingReceipt", false):
+		if ui.menu_kind in ["boot", "receipt"]:
+			return
+		receipt_view = third_person
+		third_person = false
+		_set_lens(true)
+		_update_view(0)
+		ui.review_panel("boot", OPTICAL.boot(item.name, photos.bridge != null))
+		ui.review_choice("Continue", "bootDone", true)
+	elif ui.menu_kind == "receipt":
+		third_person = receipt_view
+		ui.close_review_panel()
+	elif item.get("offer", false) and not offer_shown:
+		_review_action("offer")
+	_clear_input()
+	_refresh_review()
+
+func _set_lens(value: bool) -> void:
+	if not item.has("itemId"):
+		return
+	lowered = value
+	_send({"type": "opticalLens", "lowered": lowered})
+	if not lowered:
+		ui._close_accent()
+		ui.close_chat()
+	_clear_input()
+	_refresh_review()
+
+func _review_action(action: String) -> void:
+	if passage == null or not phase.is_empty():
+		return
+	match action:
+		"passage":
+			if not _near_passage() or photos.busy:
+				return
+			ui.review_panel("passage", "Safe Passage", "Travel to %s?" % room.exit.title)
+			ui.review_choice("Begin transmission", "confirmPassage", true)
+			ui.review_choice("Cancel", "close")
+		"confirmPassage":
+			if not _near_passage():
+				_review_action("close")
+				return
+			ui.close_review_panel()
+			phase = "request"
+			effect_clock = 0.0
+			_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})
+			_send({"type": "beginTransmission"})
+		"offer":
+			if not item.get("offer", false):
+				return
+			offer_shown = true
+			var copy := "The Scouter you built with Deb is ready." if item.name == "Scouter" else "James has left you a gift. Your Visor is ready."
+			ui.review_panel("offer", "Transmission complete", copy)
+			ui.review_choice("Receive " + item.name, "receive", true)
+			ui.review_choice("Later", "close")
+		"receive":
+			_send({"type": "receiveOptical"})
+		"bootDone":
+			_send({"type": "ackOpticalOffer", "itemId": item.itemId})
+			ui.review_panel("receipt", "Got a %s!" % item.name,
+				"Built with Deb for the mission. Steve has questions." if item.name == "Scouter" else "A gift from James. For the mission, apparently.")
+			ui.review_hologram(OPTICAL.lens_mesh(item.name, Color("#ffe275")), not reduced_motion)
+			ui.review_choice("Continue", "receiptDone", true)
+		"receiptDone":
+			_send({"type": "ackOptical", "itemId": item.itemId})
+		"lens":
+			ui.close_review_panel()
+			_set_lens(not lowered)
+		"chat":
+			ui.close_review_panel()
+			_set_lens(true)
+			_refresh_review()
+			ui.toggle_chat()
+			_clear_input()
+			return
+		"photo":
+			ui.close_review_panel()
+			_set_lens(true)
+			_refresh_review()
+			photos.basic_camera()
+			return
+		"inventory":
+			if item.has("itemId"):
+				ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
+			else:
+				ui.review_panel("inventory", "Inventory", "No optical equipment equipped.")
+			ui.review_choice("Close", "close", true)
+		"options", "motion", "tint", "touch":
+			if action == "motion":
+				reduced_motion = not reduced_motion
+			elif action == "tint":
+				tint = 0.0 if tint > .15 else tint + .08
+			elif action == "touch":
+				touch_mode = (touch_mode + 1) % 3
+			ui.review_panel("options", "Options", "G / RB toggles lens. T / LB opens chat. Hold P / RB for camera.")
+			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
+			ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
+			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
+			if photos.bridge != null:
+				ui.review_choice("Photo", "photo")
+			ui.review_choice("Chat", "chat")
+			ui.review_choice("Inventory", "inventory")
+			ui.review_choice("Disconnect", "exit")
+			ui.review_choice("Close", "close", true)
+		"exit":
+			_leave("Disconnected. Join again to resume.")
+			return
+		"close":
+			ui.close_review_panel()
+	_clear_input()
+	_refresh_review()
+
+func _hold_input(action: String, pressed: bool) -> void:
+	if pressed:
+		if not hold_action.is_empty():
+			return
+		hold_action = action
+		hold_started = Time.get_ticks_msec()
+		held_radial = false
+		if not lowered:
+			_set_lens(true)
+			if action == "lens":
+				hold_action = "lower"
+	elif not hold_action.is_empty():
+		var started := hold_action
+		hold_action = ""
+		if held_radial:
+			var selected: bool = is_instance_valid(ui.radial_button) and ui.radial_button.has_focus()
+			if is_instance_valid(ui.radial_button) and ui.input_hint == "touch":
+				selected = selected or ui.radial_button.get_global_rect().has_point(get_viewport().get_mouse_position())
+			var selected_action: String = ui.radial_action
+			_review_action(selected_action if selected else "close")
+		elif started != "lower":
+			_review_action(started)
+
+func _input(event: InputEvent) -> void:
+	if passage == null or visitor_id.is_empty() or not window_focused:
+		return
+	var button := ""
+	var pressed := event.is_pressed()
+	var cancel := event.is_action_pressed("ui_cancel")
+	var select_up := event.is_action_pressed("ui_up")
+	if event is InputEventKey and not event.echo:
+		match event.physical_keycode:
+			KEY_P: button = "photo"
+			KEY_T: button = "chat"
+			KEY_G: button = "toggle"
+			KEY_I: button = "inventory"
+	elif event is InputEventJoypadButton:
+		match event.button_index:
+			JOY_BUTTON_RIGHT_SHOULDER: button = "lens"
+			JOY_BUTTON_LEFT_SHOULDER: button = "chat"
+			JOY_BUTTON_X: button = "inventory"
+			JOY_BUTTON_B: cancel = pressed
+	if cancel and phase in ["request", "departure"]:
+		_send({"type": "cancelTransmission"})
+		_abort_passage()
+	elif cancel and not ui.menu_kind.is_empty():
+		hold_action = ""
+		if ui.menu_kind == "receipt":
+			_review_action("receiptDone")
+		elif ui.menu_kind == "boot":
+			_review_action("bootDone")
+		else:
+			_review_action("close")
+	elif select_up and ui.menu_kind == "radial":
+		ui.radial_button.grab_focus()
+	elif not button.is_empty() and not pressed and not hold_action.is_empty():
+		if hold_action == button or hold_action == "lower" and button == "lens":
+			_hold_input(button, false)
+		else:
+			return
+	elif not button.is_empty() and pressed and phase.is_empty() and not photos.typing() and not ui.accent_is_open() 			and not get_viewport().gui_get_focus_owner() is LineEdit and (not ui.is_chat_open() or button in ["chat", "lens", "toggle"]):
+		if not ui.menu_kind.is_empty() and ui.menu_kind not in ["inventory", "options"]:
+			return
+		if button in ["inventory", "toggle"]:
+			_review_action("lens" if button == "toggle" else button)
+		else:
+			_hold_input(button, true)
+	else:
+		return
+	get_viewport().set_input_as_handled()
