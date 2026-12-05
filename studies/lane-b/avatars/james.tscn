@@ -1,0 +1,15 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/avatars/flight-pilot.tscn" id="1"]
+
+[node name="JamesCandidate" instance=ExtResource("1")]
+scale = Vector3(1.02, 1.02, 1.02)
+
+[node name="CoatTorso" parent="Upper" index="0"]
+scale = Vector3(0.97, 1.01, 0.60)
+
+[node name="Beard" parent="Upper" index="8"]
+scale = Vector3(1.04, 1.06, 0.53)
+
+[node name="Chin" parent="Upper" index="9"]
+position = Vector3(0, 0.615, -0.130)

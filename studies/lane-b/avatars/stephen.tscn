@@ -1,0 +1,9 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://assets/avatars/bridge-officer.tscn" id="1"]
+
+[node name="StephenCandidate" instance=ExtResource("1")]
+scale = Vector3(1.19, 1.19, 1.19)
+
+[node name="CoatTorso" parent="Upper" index="0"]
+scale = Vector3(0.96, 1.025, 0.60)
