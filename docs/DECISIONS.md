@@ -70,3 +70,5 @@ A synthetic authenticated session can opt into a separate loopback-only Garden r
 ## 2026-12-05 — First transmission and optical layer
 
 See [first transmission](FIRST-TRANSMISSION.md) for user-selected fitted Shield 17, safe-passage rune, Stephen-first asset reuse, post-transmission first Garden arrival gift, James Scouter / Stephen Visor naming, OS v0.01, clean physical view, manual lens position and bumper controls. Draft authored copy and reversible input defaults remain Proposed. Detect, scan, lock-on and the exact later drone trigger remain deferred. Canonical Garden visual acceptance and fitted asset identity remain outstanding. Supersedes the December 2 travel-object design lead where incompatible.
+
+- Run boundary: introduce only Scouter/Visor and its basic interface; hint at future peripheral support in the boot. Preserve drone work, but reserve the gift and new drone implementation for the subsequent run.

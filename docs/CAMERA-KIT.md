@@ -114,7 +114,7 @@ Start from one source mesh and material set per visor variant. Give it a hinge p
 
 ## Key item pickup and upgrade presentation
 
-Build one reusable holographic receipt for key items. Feed it an item model, title, recipient-specific flavour and fanfare, timestamp, and short control hints. The first Scouter/Visor and first drone have authored variants. Later updates to either item use the same layout and can supply their own fanfare and a one-line explanation of the change. Use **Got a scouter!**, **Got a visor!**, and **Got a camera drone!** as working titles. Keep these strings in content so the final item titles can change.
+Build one reusable holographic receipt for key items. Feed it an item model, title, recipient-specific flavour and fanfare, timestamp, and short control hints. The first Scouter/Visor and first drone have authored variants. This foundation run implements only the Scouter/Visor acquisition; retain the drone specification for the subsequent run. Later updates to either item use the same layout and can supply their own fanfare and a one-line explanation of the change. Use **Got a scouter!**, **Got a visor!**, and **Got a camera drone!** as working titles. Keep these strings in content so the final item titles can change.
 
 ### First Scouter/Visor receipt
 
