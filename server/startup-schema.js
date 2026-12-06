@@ -75,3 +75,8 @@ export const LEGACY_TRANSMISSION_SCHEMA = `CREATE TABLE review_transmission (
 
 export const TRANSMISSION_SCHEMA = LEGACY_TRANSMISSION_SCHEMA.replace(
   "'Scouter', 'Visor'", "'Scouter', 'Visor', 'Optical equipment'");
+
+export const LIVE_SCHEMA = Object.freeze({
+  live_transmission: TRANSMISSION_SCHEMA.replace('review_transmission', 'live_transmission'),
+  garden_chat: DOMAIN_SCHEMA.chat.replace('IF NOT EXISTS chat', 'garden_chat'),
+});

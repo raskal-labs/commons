@@ -1,4 +1,4 @@
-import { DOMAIN_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION } from './startup-schema.js';
+import { DOMAIN_SCHEMA, LIVE_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION } from './startup-schema.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { validateId, validatePlacementIntent, validateTransform } from './contracts.js';
 
@@ -114,7 +114,7 @@ function startupEvent(version, { kind, object, baseline, characterId, count, roo
     Object.assign(payload, { baseline, priorStartupCoverage: baseline === 'fresh' ? 'none' : 'unknown' });
   } else if (kind === 'schema_created') {
     if (!Object.hasOwn(DOMAIN_SCHEMA, object) &&
-        !(version === PROFILE_STARTUP_VERSION && (Object.hasOwn(PROFILE_SCHEMA, object) || object === 'review_transmission'))) throw new Error('Unknown startup schema object.');
+        !(version === PROFILE_STARTUP_VERSION && (Object.hasOwn(PROFILE_SCHEMA, object) || Object.hasOwn(LIVE_SCHEMA, object) || object === 'review_transmission'))) throw new Error('Unknown startup schema object.');
     payload.object = object;
   } else if (version === PROFILE_STARTUP_VERSION && kind === 'transmission_variants_added') {
     payload.object = 'review_transmission';
@@ -375,13 +375,17 @@ export function openEventLog(db, { worldId, environmentId, streamId }) {
             writeState: pose => from.spawns.save(characterId, pose),
           });
         }
-        if (!to.spawns.read(characterId)?.visited) {
+        const firstRecordedEntry = !to.spawns.read(characterId)?.visited;
+        if (firstRecordedEntry) {
           writeParticipant(actorId, 'character.room_entered', { ...destination, characterId },
             () => to.spawns.enter(characterId));
         }
         if (passage) {
           writeParticipant(actorId, 'transmission.arrived', { ...destination, characterId },
             passage.record);
+          if (firstRecordedEntry && passage.recordCanonicalFirst) {
+            writeParticipant(actorId, 'transmission.first_live_arrival', { ...destination, characterId });
+          }
           if (to.spawns.save(characterId, spawn) !== 1) reject('state_write_failed');
         }
         writeParticipant(actorId, 'character.room_changed', { characterId, from: source, to: destination });

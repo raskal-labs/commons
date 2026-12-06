@@ -1,12 +1,17 @@
 #!/bin/sh
 set -eu
+mode=review
+if [ "${1:-}" = "--live" ]; then
+    mode=live
+    shift
+fi
 if [ "${1:-}" = "--help" ]; then
-    echo "Usage: $0 NEW_RELEASE_DIR"
-    echo "Build a review package from the committed HEAD in a new directory. No install or activation."
+    echo "Usage: $0 [--live] NEW_RELEASE_DIR"
+    echo "Build a private review or Live package from the committed HEAD in a new directory. No install or activation."
     exit 0
 fi
 if [ "$#" -ne 1 ]; then
-    echo "Usage: $0 NEW_RELEASE_DIR" >&2
+    echo "Usage: $0 [--live] NEW_RELEASE_DIR" >&2
     exit 2
 fi
 cd "$(dirname "$0")/.."
@@ -34,10 +39,14 @@ cp "$source_dir/package.json" "$source_dir/package-lock.json" "$release/runtime/
 test "$(node -p "require('./node_modules/ws/package.json').version")" = "$(node -p "require('./package-lock.json').packages['node_modules/ws'].version")"
 mkdir "$release/runtime/node_modules"
 cp -r node_modules/ws "$release/runtime/node_modules/"
-# The launcher expects to live below the runtime root.
-mkdir "$release/runtime/tools"
-cp "$source_dir/tools/review-transmission.js" "$release/runtime/tools/"
-cp "$source_dir"/deploy/commons*.example "$source_dir/deploy/commons-candidate.service" "$release/config/"
+if [ "$mode" = review ]; then
+    mkdir "$release/runtime/tools"
+    cp "$source_dir/tools/review-transmission.js" "$release/runtime/tools/"
+    cp "$source_dir"/deploy/commons-candidate* "$source_dir/deploy/commons.caddy.example" "$release/config/"
+else
+    cp "$source_dir"/deploy/commons-live.* "$source_dir/deploy/verify-live-copy.mjs" "$release/config/"
+fi
+printf '%s\n' "$mode" > "$release/MODE"
 printf '%s\n' "$revision" > "$release/REVISION"
 (cd "$release" && find . -type f ! -name SHA256SUMS -print0 | LC_ALL=C sort -z | xargs -0 sha256sum) > "$release/SHA256SUMS"
-printf '{"revision":"%s","manifest":"SHA256SUMS","mode":"review"}\n' "$revision"
+printf '{"revision":"%s","manifest":"SHA256SUMS","mode":"%s"}\n' "$revision" "$mode"

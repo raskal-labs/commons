@@ -29,7 +29,7 @@ function profileStatements(db) {
   return { find, create, edit };
 }
 
-export function seedFounders(db, record = () => {}, preserveOutfit = false) {
+export function seedFounders(db, record = () => {}, preserveOutfit = false, live = false) {
   const { find, create, edit } = profileStatements(db);
   const provisional = db.prepare('INSERT INTO provisional_players (id) VALUES (?)');
   const binding = db.prepare('SELECT owner FROM provisional_players WHERE id = ?');
@@ -56,6 +56,15 @@ export function seedFounders(db, record = () => {}, preserveOutfit = false) {
     }
     bind.run(owner, founder.id);
     record({ kind: 'founder_bound', characterId });
+  }
+  if (live) {
+    for (const [subject, name] of [['debug', 'Debug'], ['skye', 'Skye']]) {
+      const owner = ownerKey(subject);
+      if (find.get(owner)) continue;
+      const characterId = randomUUID();
+      create.run(characterId, owner, name, catalog.defaultModel, parseInt(characterId.slice(0, 2), 16) % 6);
+      record({ kind: 'founder_created', characterId });
+    }
   }
 }
 

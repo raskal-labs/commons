@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { seedFounders } from './characters.js';
 import { AUDIT_SCHEMA, openEventLog, sqliteTransaction } from './event-log.js';
 import { bindPreviewScope } from './preview-chair.js';
-import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA, PREVIEW_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION, TRANSMISSION_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
+import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, LIVE_SCHEMA, LEGACY_TRANSMISSION_SCHEMA, PREVIEW_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION, TRANSMISSION_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 
 const LEDGER_SCHEMA = `
   CREATE TABLE startup_migrations (
@@ -16,7 +16,7 @@ const LEDGER_SCHEMA = `
 
 const normalize = sql => sql.trim().replace(/\s+/g, ' ').replace(/\s*([(),])\s*/g, '$1').replace(/;$/, '');
 
-function knownSchema(profileMode, transmission) {
+function knownSchema(profileMode, transmission, live) {
   const reference = new DatabaseSync(':memory:');
   try {
     reference.exec(LEGACY_CAPTURES);
@@ -26,6 +26,7 @@ function knownSchema(profileMode, transmission) {
     reference.exec(PREVIEW_SCHEMA + AUDIT_SCHEMA + LEDGER_SCHEMA);
     if (profileMode) for (const ddl of Object.values(PROFILE_SCHEMA)) reference.exec(ddl);
     if (transmission && profileMode) reference.exec(TRANSMISSION_SCHEMA);
+    if (profileMode && live) for (const ddl of Object.values(LIVE_SCHEMA)) reference.exec(ddl);
     const objects = reference.prepare('SELECT name, sql FROM sqlite_schema WHERE sql IS NOT NULL').all();
     return { legacy: normalize(legacy), objects };
   } finally {
@@ -47,8 +48,8 @@ export function hasStartupLedger(db) {
   return Boolean(db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'startup_migrations'").get());
 }
 
-function inspectSchema(db, profileMode, transmission) {
-  const { legacy, objects } = knownSchema(profileMode, transmission);
+function inspectSchema(db, profileMode, transmission, live) {
+  const { legacy, objects } = knownSchema(profileMode, transmission, live);
   const catalog = new Map(db.prepare('SELECT name, sql FROM sqlite_schema WHERE sql IS NOT NULL').all()
     .map(row => [row.name, row]));
   const schema = Object.fromEntries(objects.map(({ name, sql }) => {
@@ -128,13 +129,13 @@ function domainState(db, schema) {
   return { chairSeedPresent, aliasesPresent, orphanedBindings };
 }
 
-export function auditStartup(db, config, actorId, profileMode = false) {
+export function auditStartup(db, config, actorId, profileMode = false, live = false) {
   if (!config || !systemId.test(actorId)) throw new Error('Invalid system startup context.');
   return sqliteTransaction(db, () => {
     const { user_version } = db.prepare('PRAGMA user_version').get();
     const version = user_version === 2 ? PROFILE_STARTUP_VERSION : STARTUP_VERSION;
     const migrating = profileMode && user_version === 0;
-    const { schema, unexpected } = inspectSchema(db, user_version === 2, config.worldId === TRANSMISSION_WORLD);
+    const { schema, unexpected } = inspectSchema(db, user_version === 2, config.worldId === TRANSMISSION_WORLD, config.environmentId === 'live');
     const adopted = schema.startup_migrations !== 'missing';
     const shapes = Object.values(schema);
     if ((user_version !== 0 && !(profileMode && user_version === 2 && adopted)) || unexpected || shapes.includes('incompatible') || (adopted && shapes.some(shape => !['known', 'previous_transmission'].includes(shape)))) {
@@ -189,22 +190,28 @@ export function auditStartup(db, config, actorId, profileMode = false) {
       db.exec('INSERT INTO chair VALUES (1, 1.9, 1.7, 0)');
       changes.push({ kind: 'chair_seeded' });
     }
-    seedFounders(db, change => changes.push(change), profileMode);
+    seedFounders(db, change => changes.push(change), profileMode, live);
     if (migrating) {
       for (const [object, ddl] of Object.entries(PROFILE_SCHEMA)) {
         db.exec(ddl);
         changes.push({ kind: 'schema_created', object });
       }
-      // Only the pinned hall scope of the old audited runtime establishes a layout.
-      if (hasPreview && ['hall', 'founding-hall'].includes(config.roomId)) {
+      // Live adopts poses from the incumbent Hall. Review requires an already pinned Hall scope.
+      if (live || (hasPreview && ['hall', 'founding-hall'].includes(config.roomId))) {
         const { changes: count } = db.prepare(`INSERT INTO room_spawns
-          SELECT id, ?, ?, x, z, yaw, 0 FROM characters
-          WHERE x IS NOT NULL AND z IS NOT NULL AND yaw IS NOT NULL`).run(config.roomId, config.roomRevision);
+          SELECT id, ?, ?, x, z, yaw, ? FROM characters
+          WHERE x IS NOT NULL AND z IS NOT NULL AND yaw IS NOT NULL`).run(config.roomId, config.roomRevision, Number(live));
         if (count) changes.push({ ...config, kind: 'hall_poses_adopted', count });
       }
       if (config.worldId === TRANSMISSION_WORLD) {
         db.exec(TRANSMISSION_SCHEMA);
         changes.push({ kind: 'schema_created', object: 'review_transmission' });
+      }
+      if (live) {
+        for (const [object, ddl] of Object.entries(LIVE_SCHEMA)) {
+          db.exec(ddl);
+          changes.push({ kind: 'schema_created', object });
+        }
       }
       db.exec('PRAGMA user_version = 2');
     }
@@ -239,7 +246,7 @@ export function startupReport(db, config, actorId) {
   const integrity = db.prepare('PRAGMA quick_check(1)').get()?.quick_check === 'ok';
   const { user_version: userVersion } = db.prepare('PRAGMA user_version').get();
   const version = userVersion === 2 ? PROFILE_STARTUP_VERSION : STARTUP_VERSION;
-  const { schema, unexpected } = inspectSchema(db, userVersion === 2, config.worldId === TRANSMISSION_WORLD);
+  const { schema, unexpected } = inspectSchema(db, userVersion === 2, config.worldId === TRANSMISSION_WORLD, config.environmentId === 'live');
   const referencesValid = userVersion !== 2 || (Object.keys(PROFILE_SCHEMA).every(key => schema[key] === 'known') &&
     db.prepare('PRAGMA foreign_key_check').get() === undefined);
   const scopeMatches = schema.preview_chair_scope === 'known' && readScope(db) === JSON.stringify(config);

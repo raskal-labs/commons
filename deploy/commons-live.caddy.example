@@ -1,0 +1,18 @@
+commons.raskal.io {
+    route {
+        request_header -Remote-User
+        request_header -Remote-Groups
+        request_header -Remote-Name
+        request_header -Remote-Email
+        request_header -X-Commons-Proxy-Key
+        forward_auth __AUTHELIA_UPSTREAM__ {
+            uri /api/authz/forward-auth
+            copy_headers Remote-User
+        }
+        header Strict-Transport-Security "max-age=31536000"
+        header Cache-Control "private, no-store"
+        reverse_proxy 10.64.0.4:43124 {
+            header_up X-Commons-Proxy-Key __ORIGIN_KEY__
+        }
+    }
+}

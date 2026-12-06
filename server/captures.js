@@ -1,4 +1,4 @@
-import { gardenScope } from './garden-fixture.js';
+import { gardenScope, genesisScope } from './garden-fixture.js';
 import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES } from './startup-schema.js';
 import { createReadStream } from 'node:fs';
 import { link, mkdir, open, readFile, stat, writeFile, unlink } from 'node:fs/promises';
@@ -69,7 +69,7 @@ async function publishVerifiedCapture(target, bytes) {
   }
 }
 
-export function captureRoutes(db, directory, getRevision, audit, startupAudited) {
+export function captureRoutes(db, directory, getRevision, audit, startupAudited, gardenRoom = gardenScope.roomId) {
   if (!startupAudited) {
     db.exec(LEGACY_CAPTURES);
     db.exec(DOMAIN_SCHEMA.captures_created);
@@ -81,7 +81,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
   const lookup = db.prepare('SELECT * FROM captures WHERE id = ?');
   const update = db.prepare('UPDATE captures SET notes = ?, status = ? WHERE id = ?');
   const list = db.prepare(`SELECT * FROM captures
-    WHERE (room = ?) = ? AND (? = '' OR kind = ?) AND (? = '' OR mode = ?) AND (? = '' OR status = ?)
+    WHERE (? OR (room = ?) = ?) AND (? = '' OR kind = ?) AND (? = '' OR mode = ?) AND (? = '' OR status = ?)
       AND (? = '' OR author LIKE '%' || ? || '%') AND (? = '' OR build = ?)
     ORDER BY created DESC, id DESC LIMIT 60 OFFSET ?`);
   const recent = new Map();
@@ -94,7 +94,10 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
   return async function route(req, res, url, author) {
     if (!author || (audit && !author.subject)) return json(res, 401, { error: 'Join Commons or sign in to view captures.' });
     const captureRoom = author.room?.roomId ?? ROOM;
-    const context = () => ({ ...audit.context(author.subject), ...author.room });
+    const context = record => ({
+      ...audit.context(author.subject),
+      ...(record?.room === genesisScope.roomId ? genesisScope : author.room),
+    });
     const requireVisit = () => {
       if (author.current && !author.current()) {
         throw Object.assign(new Error('This room visit has ended.'), { status: 403 });
@@ -110,7 +113,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
           const offset = Math.max(0, Math.min(100000, Number.parseInt(url.searchParams.get('offset'), 10) || 0));
           const byAuthor = (url.searchParams.get('author') ?? '').slice(0, 128);
           const build = (url.searchParams.get('build') ?? '').slice(0, 128);
-          return json(res, 200, { author: author.name, items: list.all(gardenScope.roomId, Number(Boolean(author.room)), kind, kind, mode, mode, status, status,
+          return json(res, 200, { author: author.name, items: list.all(Number(Boolean(author.allRooms)), gardenRoom, Number(Boolean(author.room)), kind, kind, mode, mode, status, status,
             byAuthor, byAuthor, build, build, offset).map(row => expose(row, author)) });
         }
         if (req.method !== 'POST') return json(res, 405, { error: 'Use GET or POST.' });
@@ -165,7 +168,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
 
       const match = /^\/api\/captures\/([a-f0-9-]{36})(\/image)?$/.exec(url.pathname);
       const record = match && lookup.get(match[1]);
-      if (!record || (record.room === gardenScope.roomId) !== Boolean(author.room)) return json(res, 404, { error: 'Capture not found.' });
+      if (!record || (!author.allRooms && (record.room === gardenRoom) !== Boolean(author.room))) return json(res, 404, { error: 'Capture not found.' });
       if (!match[2] && req.method === 'GET') return json(res, 200, expose(record, author));
       if (!match[2] && req.method === 'PATCH') {
         let changes;
@@ -180,7 +183,7 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited)
         requireVisit();
         if (audit) {
           let notes, status;
-          audit.log.commitCaptureUpdate(context(), record.id, {
+          audit.log.commitCaptureUpdate(context(record), record.id, {
             readChange() {
               const latest = lookup.get(record.id);
               if (!latest) throw Object.assign(new Error('Capture not found.'), { status: 404 });

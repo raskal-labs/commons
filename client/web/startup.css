@@ -1,0 +1,11 @@
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #121719; color: #edf2ef; }
+#canvas { display: block; width: 100%; height: 100%; outline: none; }
+#startup {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  background: #121719; padding: 24px; font: 1rem/1.5 system-ui, sans-serif;
+}
+#startup[hidden], #startup [hidden] { display: none; }
+#startup section { width: min(100%, 28rem); }
+#startup h1 { margin: 0 0 12px; }
+#startup progress { width: 100%; accent-color: #47dbaf; }
+#startup a { color: #73e7bd; }

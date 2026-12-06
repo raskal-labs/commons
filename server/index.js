@@ -1,3 +1,4 @@
+import { checkIncumbent, checkLiveDatabasePath, hasTable, liveConfig, liveGarden, liveVariants } from './live.js';
 import { companion } from './companion.js';
 import { DOMAIN_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 import { auditStartup, hasStartupLedger, startupActorConfig } from './startup-audit.js';
@@ -27,9 +28,10 @@ if (proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
 }
 
 const residentList = ['JAMES', 'STEVE', 'DEBUG', 'SKYE'].map(role => process.env['COMMONS_' + role + '_ACCOUNT']);
+const live = liveConfig(process.env, residentList);
 const residentGate = process.env.COMMONS_RESIDENT_GATE === '1';
 if (residentGate && (!proxyOnly || !residentList.every(account => /^[a-zA-Z0-9._@-]{1,128}$/.test(account ?? '')) ||
-    new Set(residentList).size !== 4 || !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
+    new Set(residentList).size !== 4 || !live && !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
   throw new Error('Resident gate requires four distinct account subjects and a loopback-only authenticated proxy.');
 }
 
@@ -43,9 +45,9 @@ const companionEnabled = process.env.COMMONS_COMPANION === '1';
 if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
 const phones = companionEnabled && companion({ origin: publicOrigin, authenticated: authenticatedProxy, send });
 
-const previewConfig = previewChairConfig(process.env, proxyOnly);
+const previewConfig = live || previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
-const profileMode = process.env.COMMONS_REVIEW_PROFILES === '1';
+const profileMode = Boolean(live) || process.env.COMMONS_REVIEW_PROFILES === '1';
 if (profileMode && !startupActor) throw new Error('Review profiles require audited startup.');
 const rehearsalMode = process.env.COMMONS_REVIEW_ROOM_REHEARSAL === '1';
 if (rehearsalMode && !profileMode) throw new Error('Room rehearsal requires authenticated review profiles.');
@@ -75,8 +77,16 @@ if (transmissionMode && (!database.startsWith('/tmp/') ||
       .some(path => lstatSync(path, { throwIfNoEntry: false })?.isSymbolicLink()))) {
   throw new Error('Transmission paths must be local disposable files.');
 }
+const migratingLive = process.argv[2] === '--migrate-live';
+if (migratingLive && !live) throw new Error('Migration requires explicit Live mode.');
+if (live) checkLiveDatabasePath(database);
 mkdirSync(dirname(database), { recursive: true });
 const db = new DatabaseSync(database);
+const hasLive = hasTable(db, 'live_transmission');
+if ((!live && hasLive) || (live && !hasLive && !migratingLive)) {
+  throw new Error('Live state must be migrated explicitly and cannot run in review.');
+}
+if (migratingLive) checkIncumbent(db);
 if (!startupActor && hasStartupLedger(db)) throw new Error('This database requires audited startup.');
 if (!startupActor) db.exec('PRAGMA journal_mode = WAL');
 const hasTransmission = db.prepare("SELECT 1 FROM sqlite_schema WHERE name = 'review_transmission'").get();
@@ -84,8 +94,14 @@ if (Boolean(hasTransmission) !== transmissionMode &&
     (hasTransmission || db.prepare("SELECT 1 FROM sqlite_schema LIMIT 1").get())) {
   throw new Error('Transmission requires its own fresh review database.');
 }
-const startupLog = startupActor && auditStartup(db, previewConfig, startupActor, profileMode);
-const transmission = transmissionMode && openTransmission(db);
+const startupLog = startupActor && auditStartup(db, previewConfig, startupActor, profileMode, Boolean(live));
+if (migratingLive) {
+  const { watermark } = db.prepare('SELECT MAX(stream_seq) AS watermark FROM audit_events').get();
+  console.log(JSON.stringify({ world: live.worldId, environment: live.environmentId, watermark }));
+  db.close();
+  process.exit(0);
+}
+const transmission = (transmissionMode || live) && openTransmission(db, live ? liveVariants : undefined);
 if (startupLog) {
   db.exec('PRAGMA journal_mode = WAL');
 } else {
@@ -125,7 +141,10 @@ function safePose(profile, spawnX) {
   if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
   return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
-const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode, genesisMode);
+const rooms = (live || rehearsalMode) && rehearsalRooms(db, previewConfig, hallAccepts, live || gardenMode, live || genesisMode);
+const readGardenChat = live && db.prepare('SELECT name, text, time FROM garden_chat ORDER BY id DESC LIMIT 100');
+const insertGardenChat = live && db.prepare('INSERT INTO garden_chat (name, text, time) VALUES (?, ?, ?) RETURNING id');
+insertGardenChat?.setReadBigInts(true);
 if (transmission) {
   rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf',
     arrivals: [.93, .23, 1.63].map(x => ({ x, z: 5.42, yaw: Math.PI })) };
@@ -137,7 +156,7 @@ const gardenCaptureVisits = new Map();
 const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () => chair.revision, previewChair && {
   log: previewChair.log,
   context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
-}, startupLog);
+}, startupLog, live ? liveGarden : undefined);
 function captureAuthor(req, proxySignedIn) {
   if (proxySignedIn) {
     const subject = String(req.headers['remote-user']);
@@ -169,7 +188,7 @@ const http = createServer((req, res) => {
   }
   if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
     let author;
-    if (rooms) {
+    if (rooms && (!live || req.method === 'POST' || req.headers.authorization)) {
       const header = req.headers.authorization;
       const subject = authenticatedProxy(req) && String(req.headers['remote-user']);
       author = subject && header?.startsWith('Bearer ') && gardenCaptureVisits.get(header.slice(7));
@@ -184,7 +203,9 @@ const http = createServer((req, res) => {
       res.writeHead(403).end();
       return;
     }
-    void captures(req, res, url, author || captureAuthor(req, authenticatedProxy(req)));
+    const fallback = author || captureAuthor(req, authenticatedProxy(req));
+    if (live && !author && fallback) fallback.allRooms = true;
+    void captures(req, res, url, fallback);
     return;
   }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -208,7 +229,10 @@ const http = createServer((req, res) => {
     return;
   }
   if (path === '/healthz') {
-    res.writeHead(200, { 'Content-Type': 'text/plain' }).end(req.method === 'HEAD' ? undefined : 'ok');
+    res.writeHead(200, {
+      'Content-Type': 'text/plain', 'Cache-Control': 'private, no-store',
+      ...(live && { 'X-Commons-Release': process.env.COMMONS_WORLD_BUILD ?? 'unknown' }),
+    }).end(req.method === 'HEAD' ? undefined : 'ok');
     return;
   }
   const target = resolve(webRoot, '.' + (path === '/' ? '/index.html' : path));
@@ -218,15 +242,16 @@ const http = createServer((req, res) => {
     return;
   }
   try {
-    const compressed = ['.wasm', '.pck', '.js'].includes(extname(target)) &&
-      /(?:^|,|\s)gzip(?:,|\s|$)/.test(req.headers['accept-encoding'] ?? '') &&
+    const gzipAccepted = (req.headers['accept-encoding'] ?? '').split(',').some(encoding =>
+      /^gzip(?:\s*;\s*q=(?:1(?:\.0{0,3})?|0\.\d{0,2}[1-9]\d{0,2}))?$/i.test(encoding.trim()));
+    const compressed = ['.wasm', '.pck', '.js'].includes(extname(target)) && gzipAccepted &&
       statSync(target + '.gz', { throwIfNoEntry: false })?.isFile();
     const source = compressed ? target + '.gz' : target;
     const file = statSync(source);
     if (!file.isFile()) throw new Error('Not a file');
     res.writeHead(200, {
       'Content-Type': contentType, 'Content-Length': file.size,
-      'X-Content-Type-Options': 'nosniff', 'Cache-Control': path.startsWith('/controller') ? 'private, no-store' : 'no-cache',
+      'X-Content-Type-Options': 'nosniff', 'Cache-Control': proxyOnly || path.startsWith('/controller') ? 'private, no-store' : 'no-cache',
       'Vary': 'Accept-Encoding', ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
     });
     if (req.method === 'HEAD') res.end();
@@ -272,7 +297,7 @@ function snapshot(room, socket) {
     players: [...players].filter(([peer, player]) => peer !== socket && player.room === room)
       .map(([, player]) => presence(player)),
     chair: inHall ? chair : null,
-    chat: inHall ? readChat.all().reverse() : room.chat ?? [],
+    chat: inHall ? readChat.all().reverse() : live ? readGardenChat.all().reverse() : room.chat ?? [],
     ...(previewChair && inHall && { chairPreview: previewChair.target }),
   };
 }
@@ -362,7 +387,7 @@ sockets.on('connection', (socket, account) => {
     gardenCaptureToken = randomUUID();
     const capturedVisit = visit;
     gardenCaptureVisits.set(gardenCaptureToken, {
-      id: owner, name: player.name, subject: account, room: room.ground ? room.scope : undefined,
+      id: owner, name: player.name, legacy: live ? account : undefined, subject: account, room: room.ground ? room.scope : undefined,
       current: () => visit === capturedVisit && players.get(socket) === player &&
         socket.readyState === WebSocket.OPEN && active.get(character.id)?.socket === socket,
     });
@@ -548,7 +573,11 @@ sockets.on('connection', (socket, account) => {
           const landing = room.stone.arrivals.find(pose => target.accepts(pose) &&
             occupied.every(peer => Math.hypot(pose.x - peer.x, pose.z - peer.z) >= .6));
           if (!landing) return rejectRoom(socket, 'Make room at the destination stone and try again.');
-          arrival = { spawn: landing, record: () => transmission.land(character.id, target === rooms.fixture) };
+          arrival = {
+            spawn: landing,
+            record: () => transmission.land(character.id, target === rooms.fixture),
+            ...(live && target === rooms.fixture && { recordCanonicalFirst: true }),
+          };
         }
         let spawn;
         try {
@@ -689,7 +718,7 @@ sockets.on('connection', (socket, account) => {
   });
   function postChat(player, raw) {
     if (typeof raw !== 'string') return;
-    if (room?.ground) {
+    if (room?.ground && !live) {
       const text = raw.trim().slice(0, 1000);
       if (!text) return;
       const entry = { name: player.name, text, time: new Date().toISOString() };
@@ -703,9 +732,10 @@ sockets.on('connection', (socket, account) => {
     const entry = { name: player.name, text, time: new Date().toISOString() };
     try {
       if (previewChair) {
-        previewChair.log.commitChat({ ...previewConfig, actorId: previewActor }, {
-          insertState: () => insertPreviewChat.get(entry.name, entry.text, entry.time),
-          trimBatch: () => trimPreviewChat.all(CHAT_RETENTION_BATCH),
+        const insert = live && room.ground ? insertGardenChat : insertPreviewChat;
+        previewChair.log.commitChat({ ...(rooms ? room.scope : previewConfig), actorId: previewActor }, {
+          insertState: () => insert.get(entry.name, entry.text, entry.time),
+          trimBatch: () => live ? [] : trimPreviewChat.all(CHAT_RETENTION_BATCH),
         });
       } else {
         insertChat.run(entry.name, entry.text, entry.time);

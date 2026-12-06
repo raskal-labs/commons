@@ -9,7 +9,7 @@ output_dir=$(cd "$1" && pwd)
 cd "$(dirname "$0")/.."
 staging=$(mktemp -d)
 trap 'rm -rf "$staging"' EXIT
-tar --exclude=.godot --exclude=garden-inspection -cf - client deploy/build-web.sh | tar -xf - -C "$staging"
+tar --exclude=.godot --exclude=garden-inspection -cf - client deploy/build-web.sh deploy/patch-web-loader.mjs | tar -xf - -C "$staging"
 sed -i 's|^include_filter=.*|include_filter="garden/assets/*.json,genesis-release/compatibility.pack"|
 s|^exclude_filter=.*|exclude_filter="garden/genesis_garden*,garden/verify_preview*"|' "$staging/client/export_presets.cfg"
 godot --headless --editor --path "$staging/client" --import
