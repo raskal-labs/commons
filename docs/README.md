@@ -10,7 +10,8 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 | Understand what the game is meant to become | [Scope](SCOPE.md) and [decisions and open questions](DECISIONS.md) |
 | See how the systems fit together | [Architecture](ENGINE-ARCHITECTURE.md) |
 | Organize a change or hand it to Codex | [Contributor guidance](../AGENTS.md), [handoff](CODEX-HANDOFF.md) and the [Atlas profile](../PROJECT.yaml) |
-| Build the private release or review GameCube cutover | [Genesis integration receipt](work/receipts/20261205-COM-genesis-integration.md) and [GameCube guide](work/20261205-GAMECUBE.md) |
+| Stage, migrate, promote or roll back canonical Commons Live | [Live operator guide](work/20261206-COMMONS-LIVE.md) |
+| Build the private rehearsal or review the earlier GameCube design | [Genesis integration receipt](work/receipts/20261205-COM-genesis-integration.md) and [GameCube guide](work/20261205-GAMECUBE.md) |
 | Work on the shared workshop or prepare Dolphin migration | [Workshop and deployment notes](development/WORKSHOP.md) |
 | Find original source packages, concept art or proof of a decision | [Source and asset register](SOURCES.md) and [Commons Space](https://chatgpt.com/space/page_6b0eb2a160a88191bccfd5b2d2960383) |
 

@@ -87,3 +87,7 @@ The selected Gemstone 4 parent is mounted with unchanged source bytes and a revi
 ## 2026-12-05 · Genesis Garden Server Export 1 review integration
 
 Use Stephen’s delivered Compatibility scene as the pinned Genesis Garden presentation within Commons. Preserve the earlier PR2 fixture and the Forward+ authored source separately. In the disposable world, register `genesis-garden` at `server-export-1-compatibility`. Reuse Commons movement bounds, seats, room visits, captures, and Safe Passage authority. Godot runs the authored scenery, lighting, reflection and koi with Commons owning camera and input. James’s production authorization depends on the release gates, including Stephen’s acceptance and a real preservation migration. [Source register](SOURCES.md) · [Operator guide](work/20261205-GAMECUBE.md)
+
+## 2026-12-06 · Canonical Live authorization
+
+James authorized GameCube cutover after release, preservation and authenticated edge validation. Stephen’s presentation review and physical-device play continue independently. The Live runtime reuses the pinned Genesis Garden and Safe Passage, binds the four exact Authelia subjects and adopts the authoritative Hall from a fenced, verified copy. The original incumbent and its history remain available for rollback, and the rehearsal stays isolated. An internal Live first-arrival event starts from canonical authority. Prior firsts are Unknown where unsupported by original evidence. [Operator guide](work/20261206-COMMONS-LIVE.md)
