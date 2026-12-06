@@ -13,7 +13,7 @@ src=/root/commons-live-transfer/release
 backup_root=/bank/commons/history
 live=/var/lib/commons-live
 old_db=/var/lib/commons/commons.sqlite
-edge=/bank/caddy/config/Caddyfile.d/commons-hosted-rehearsal.caddy
+edge=/etc/caddy/Caddyfile.d/commons-hosted-rehearsal.caddy
 main=/etc/caddy/Caddyfile
 test "$(hostname -s)" = gamecube
 test "$(cat "$src/MODE")" = live
@@ -76,20 +76,21 @@ commons.raskal.io {
     respond "Commons maintenance. Try again shortly." 503
 }
 CADDY
-caddy_user=$(pct exec 102 -- systemctl show caddy -p User --value)
+pct exec 102 -- rc-service caddy status
+caddy_user=caddy
 edge_group=$(pct exec 102 -- id -gn "${caddy_user:-root}")
 install_route() {
     pct push 102 "$1" /run/commons-cutover.site --perms 0600
-    pct exec 102 -- bash -euc '
+    pct exec 102 -- sh -euc '
         site=$1; config=$2; group=$3
         trap "rm -f /run/commons-cutover.site \"$site.next\" \"$site.previous\"" EXIT
         cp -p -- "$site" "$site.previous"
         install -m 0640 -o root -g "$group" /run/commons-cutover.site "$site.next"
         mv -f -- "$site.next" "$site"
-        if ! caddy validate --config "$config" --adapter caddyfile || ! systemctl reload caddy; then
+        if ! caddy validate --config "$config" --adapter caddyfile || ! rc-service caddy reload; then
             mv -f -- "$site.previous" "$site"
             caddy validate --config "$config" --adapter caddyfile
-            systemctl reload caddy
+            rc-service caddy reload
             exit 1
         fi
     ' bash "$edge" "$main" "$edge_group"
