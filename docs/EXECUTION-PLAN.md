@@ -6,6 +6,11 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 
 [Event logging](EVENT-LOGGING.md) owns the preservation and audit contract. P0 starts now and P2 adds the durable runtime.
 
+## December 6 bounded TV delivery
+
+- COM-tv-launcher (**Verified** for deployed UI/art): exact LXC release `bd35b1a`, single James/Stephen selection page with Controller/Settings, scoped TV identity and actual Garden camera art. [Contract](work/contracts/20261206-COM-tv-launcher.md) · [Deployment receipt](work/receipts/20261206-COM-tv-launcher.md).
+- COM-tv-input (**Blocked**): no physical device mount or blanket input-major rule. LXC exact-device hotplug failed; subsequent mount-namespace prototype rejected by automatic approval review. Specific approval needed before continuing that prototype. Next checkpoint: exact-node forwarding/removal/isolation checks, then actual paired Apple TV/controller and phone play. Current physical coverage **Unknown**; do not re-pair or replace existing Sunshine credentials.
+
 ## Critical path and parallel work
 
 | Milestone | Needs | Can proceed alongside |

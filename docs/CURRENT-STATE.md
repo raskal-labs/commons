@@ -1,5 +1,7 @@
 # Commons current state
 
+Latest deployment checkpoint: [December 6 TV launcher receipt](work/receipts/20261206-COM-tv-launcher.md). Earlier sections retain their dated historical evidence.
+
 Evidence captured 1 December 2026. Status applies to the stated check, environment and revision. See the [execution plan](EXECUTION-PLAN.md) for upcoming work.
 
 ## Source and deployment
@@ -94,3 +96,7 @@ Fresh archived C006-B2A offline reproduction Verified. Garden convergence remain
 ## December 5 · Genesis Garden Server Export 1 integration
 
 **Verified** in the disposable multiplayer review package at `abe49ba`. Stephen’s supplied Compatibility scene runs on the existing Hall–Garden route, with Commons camera and multiplayer authority. The paired phone sends sticks, buttons and triggers with local input priority and a neutral timeout. All 44 repository tests and the packaged native two-client rehearsal passed. **Blocked** for live promotion until Stephen’s acceptance, canonical production state migration and the authenticated host cutover checks. Physical and graphical device coverage remains **Unknown**. [Integration receipt](work/receipts/20261205-COM-genesis-integration.md) · [Operator guide](work/20261205-GAMECUBE.md)
+
+## December 6 · CT108 TV launcher and exact Garden artwork
+
+**Verified** deployed release `bd35b1a677f4d6c5703cb4589c8b9d744f93ee46` on the LXC lineage: one-page James/Stephen selection, Controller instructions, persisted motion/audio settings, Enter World and safe return/switch. Only CT108 `/tv/` bypasses TV login; ordinary internal/public traffic retains Authelia and all four resident subjects. Actual Sway Chromium launcher and the exact pack's environment-only landscape/portrait/cover/icon pixels inspected. Sunshine points to a real cover; no Moonlight banner support is claimed. All 48 tests and exact packaged native rehearsal passed. Fenced backup/restore and all 13 baseline table comparisons passed; old service disabled and Sunshine pairing/cert bytes preserved. **Blocked**: virtual input forwarding, whose next mount-namespace prototype was rejected by automatic approval review; no device bridge remains installed. Real Apple TV/controller/phone/audio gameplay is **Unknown**, with earlier Apple TV HEVC success reported by James. [Receipt and rollback](work/receipts/20261206-COM-tv-launcher.md) · [Trust contract](work/contracts/20261206-COM-tv-launcher.md).

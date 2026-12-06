@@ -1,6 +1,6 @@
 # Commons TV launcher
 
-**In Progress**. Authorized December 6: executable single player-selection page for James/raskal and Stephen/silvratik, Controller, Settings, Enter World and return/switch, one canonical world with existing character IDs and persistence. No TV authentication prompt. Phone authenticates independently as the same resident; existing one-minute companion challenge remains necessary to target the active world session. Before-game Controller explains the working post-entry path accurately.
+**Verified** for the deployed launcher/art slice; physical input **Blocked**. [Receipt](../receipts/20261206-COM-tv-launcher.md). Authorized December 6: executable single player-selection page for James/raskal and Stephen/silvratik, Controller, Settings, Enter World and return/switch, one canonical world with existing character IDs and persistence. No TV authentication prompt. Phone authenticates independently as the same resident; existing one-minute companion challenge remains necessary to target the active world session. Before-game Controller explains the working post-entry path accurately.
 
 ## Identity and trust
 

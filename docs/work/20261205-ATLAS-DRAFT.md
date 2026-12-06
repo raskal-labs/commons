@@ -1,3 +1,9 @@
+# Commons continuity checkpoint — December 6
+
+The local v1 `PROJECT.yaml` is reconciled to the CT108 deployment and is the source for the current cross-project summary. Exact deployed runtime is `bd35b1a677f4d6c5703cb4589c8b9d744f93ee46` on `deploy/commons-lxc-20261206`. [TV receipt](receipts/20261206-COM-tv-launcher.md) owns evidence and rollback. **Verified**: launcher/art, 48 tests, packaged native rehearsal, real auth boundaries, actual display, all baseline DB tables and existing Sunshine credentials. **Blocked**: physical virtual-input forwarding; the next namespace prototype needs explicit approval after automatic rejection. **Unknown**: physical Apple TV/controller/phone/audio play in this run. Next checkpoint is isolated device forwarding and physical coverage; Stephen's Garden acceptance remains separate.
+
+The available `/lab/atlas/repo` checkout has no Commons project record/binding discovered. No accepted Atlas ledger, remote publication or Git push was changed. Reconcile this source checkpoint against current Atlas authority before adding a record or selecting stable work-item IDs. The earlier draft below is historical and its production blockers are superseded only within the bounded evidence above.
+
 # Commons continuity draft for Debug
 
 Subject `commons`, parent `atlas`, lifecycle `active`, status **In Progress**. Source authority remains Commons. The intake reference is the staged Atlas export at `54eb602e9b4225ef62cc3195242422c886760256`. Existing Commons repository metadata uses the v1 `PROJECT.yaml` profile. Reconcile against the current Atlas binding before applying any changes or selecting a new profile.

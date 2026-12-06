@@ -10,16 +10,19 @@ projects:
     status: In Progress
     lifecycle: active
     current: >-
-      The isolated Dec 5 review packages Founding Hall, Shield 17 Safe Passage,
-      the supplied Genesis Garden in a disposable multiplayer world, scoped optical
-      gifts and paired phone controls.
-      Headless server, native and export checks passed. The last recorded GameCube
-      live checkout is e5094a5 and was outside the review. Production adoption and physical device validation remain open.
+      Canonical Commons Live runs in unprivileged Debian 13 GameCube CT108.
+      Release bd35b1a677f4d6c5703cb4589c8b9d744f93ee46 deploys the single-page
+      James/Stephen TV launcher, scoped trusted sessions and actual environment-only
+      Genesis Garden cover/banner artwork. All 48 tests, packaged native rehearsal,
+      real TLS/auth boundaries and the actual Chromium Sway display passed.
+      Existing database/profile IDs and Sunshine pairing state are preserved.
+      Physical streamed input is Blocked: virtual event nodes are not available
+      in CT108; the next namespace forwarding prototype needs explicit approval.
     next_checkpoint: >-
-      Compare the pinned Garden, travel and optical fit with Stephen and record
-      physical phone/controller and browser results. Verify the private GameCube
-      backup, identity bindings, Caddy/Authelia route and migration before
-      promoting a production release. See docs/EXECUTION-PLAN.md.
+      Approve and isolate the exact virtual-device forwarding experiment, then
+      verify real Apple TV/controller and same-account phone gameplay. Preserve
+      CT108 isolation and public Authelia, and record Stephen's Garden acceptance.
+      See docs/work/receipts/20261206-COM-tv-launcher.md.
     issues:
       - id: commons-room-baseline
         kind: question
@@ -34,6 +37,8 @@ projects:
         text: Verify entry, camera, keyboard and paired controls and chat on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/work/receipts/20261206-COM-tv-launcher.md
+      - docs/work/contracts/20261206-COM-tv-launcher.md
       - docs/work/receipts/20261205-COM-genesis-integration.md
       - docs/work/receipts/20261205-COM-finalisation.md
       - docs/README.md
