@@ -6,7 +6,7 @@ mkdir -p "$output_dir"
 output_dir=$(cd "$output_dir" && pwd)
 godot --headless --path client --export-release Web "$output_dir/index.html"
 cp client/web/chat.js client/web/chat.css client/web/capture.js client/web/capture.css \
-    client/web/captures.html client/web/inbox.js "$output_dir/"
+    client/web/captures.html client/web/inbox.js client/web/controller.html client/web/controller.js client/web/controller.css "$output_dir/"
 for asset in "$output_dir/index.wasm" "$output_dir/index.pck" "$output_dir/index.js"; do
     gzip -n -k -f "$asset"
 done

@@ -30,7 +30,7 @@ const backend = spawn(process.execPath, [fileURLToPath(new URL('../server/index.
     COMMONS_PREVIEW_STREAM_ID: 'private-review', COMMONS_PREVIEW_ROOM_ID: 'founding-hall',
     COMMONS_PREVIEW_LAYOUT_REVISION: 'fixture-v1', COMMONS_PREVIEW_CHAIR_ID: 'fixture-hall-chair',
     COMMONS_REVIEW_PROFILES: '1', COMMONS_REVIEW_ROOM_REHEARSAL: '1',
-    COMMONS_REVIEW_GARDEN_FIXTURE: '1', COMMONS_REVIEW_TRANSMISSION: '1',
+    COMMONS_REVIEW_GARDEN_FIXTURE: '1', COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_COMPANION: '1',
     COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen',
   },
   stdio: ['ignore', 'pipe', 'inherit'],
@@ -45,7 +45,7 @@ if (!port) {
   throw new Error('The review server did not bind loopback.');
 }
 
-for (const [name, account] of [['James', 'review-james'], ['Stephen', 'review-stephen']]) {
+for (const [name, account] of [['James', 'review-james'], ['Stephen', 'review-stephen'], ['Debug', 'review-debug']]) {
   const adapter = { 'x-commons-proxy-key': key, 'remote-user': account };
   const relay = createServer((incoming, res) => {
     if (!sameOrigin(incoming)) return res.writeHead(403).end();
@@ -64,8 +64,8 @@ for (const [name, account] of [['James', 'review-james'], ['Stephen', 'review-st
   }
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 16384 });
   relay.on('upgrade', (incoming, socket, head) => {
-    if (!sameOrigin(incoming) || incoming.url !== '/world') return socket.destroy();
-    const upstream = new WebSocket('ws://' + address + ':' + port + '/world', { headers: adapter, origin: upstreamOrigin });
+    if (!sameOrigin(incoming) || !['/world', '/controller/socket'].includes(incoming.url)) return socket.destroy();
+    const upstream = new WebSocket('ws://' + address + ':' + port + incoming.url, { headers: adapter, origin: upstreamOrigin });
     upstream.once('error', () => socket.destroy());
     socket.once('close', () => upstream.close());
     upstream.once('open', () => {

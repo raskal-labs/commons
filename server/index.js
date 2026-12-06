@@ -1,3 +1,4 @@
+import { companion } from './companion.js';
 import { DOMAIN_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 import { auditStartup, hasStartupLedger, startupActorConfig } from './startup-audit.js';
 import { timingSafeEqual, randomUUID } from 'node:crypto';
@@ -25,11 +26,22 @@ if (proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
   throw new Error('Proxy-only mode requires a proxy key, address, and public origin.');
 }
 
+const residentList = ['JAMES', 'STEVE', 'DEBUG', 'SKYE'].map(role => process.env['COMMONS_' + role + '_ACCOUNT']);
+const residentGate = process.env.COMMONS_RESIDENT_GATE === '1';
+if (residentGate && (!proxyOnly || !residentList.every(account => /^[a-zA-Z0-9._@-]{1,128}$/.test(account ?? '')) ||
+    new Set(residentList).size !== 4 || !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
+  throw new Error('Resident gate requires four distinct account subjects and a loopback-only authenticated proxy.');
+}
+
 function authenticatedProxy(request) {
   return Boolean(proxyKey && request.socket.remoteAddress === proxyAddress &&
     sameSecret(request.headers['x-commons-proxy-key'], proxyKey) &&
-    request.headers['remote-user']);
+    request.headers['remote-user'] && (!residentGate || residentList.includes(request.headers['remote-user'])));
 }
+
+const companionEnabled = process.env.COMMONS_COMPANION === '1';
+if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
+const phones = companionEnabled && companion({ origin: publicOrigin, authenticated: authenticatedProxy, send });
 
 const previewConfig = previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
@@ -177,6 +189,12 @@ const http = createServer((req, res) => {
     res.writeHead(405, { Allow: 'GET, HEAD' }).end();
     return;
   }
+  if (path.startsWith('/controller')) {
+    if (!phones || path !== '/controller' && path !== '/controller.js' && path !== '/controller.css') return res.writeHead(404).end();
+    path = path === '/controller' ? '/controller.html' : path;
+    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+  }
+  if (url.pathname === '/controller.html') return res.writeHead(404).end();
   if (path === '/captures') path = '/captures.html';
   if (path === '/session') {
     const proxySignIn = authenticatedProxy(req);
@@ -206,7 +224,7 @@ const http = createServer((req, res) => {
     if (!file.isFile()) throw new Error('Not a file');
     res.writeHead(200, {
       'Content-Type': contentType, 'Content-Length': file.size,
-      'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache',
+      'X-Content-Type-Options': 'nosniff', 'Cache-Control': path.startsWith('/controller') ? 'private, no-store' : 'no-cache',
       'Vary': 'Accept-Encoding', ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
     });
     if (req.method === 'HEAD') res.end();
@@ -217,6 +235,8 @@ const http = createServer((req, res) => {
 });
 const sockets = new WebSocketServer({ noServer: true, path: '/world', maxPayload: 8192 });
 http.on('upgrade', (request, socket, head) => {
+  if (request.url === '/controller/socket' && phones) return phones.upgrade(request, socket, head);
+  if (request.url !== '/world') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
   const proxySignedIn = authenticatedProxy(request);
   const origin = request.headers.origin;
   if ((proxyOnly && !proxySignedIn) || (publicOrigin && origin && origin !== publicOrigin)) {
@@ -237,7 +257,10 @@ function presence({ characterId, room, standingPose, ...player }) {
 function publish(message, room) {
   const payload = JSON.stringify(message);
   for (const [socket, player] of players) {
-    if (player.room === room && socket.readyState === WebSocket.OPEN) socket.send(payload);
+    if (player.room === room && socket.readyState === WebSocket.OPEN) {
+      socket.send(payload);
+      if (message.type === 'chat' && phones) phones.update(active.get(player.characterId)?.account, message.entry);
+    }
   }
 }
 
@@ -312,6 +335,7 @@ sockets.on('connection', (socket, account) => {
     }
   }
   function depart(player) {
+    if (phones) phones.revoke(account, socket);
     if (!previewChair || !shuttingDown) savePose();
     if (character && active.get(character.id)?.socket === socket) active.delete(character.id);
     clearPassage(player);
@@ -409,7 +433,7 @@ sockets.on('connection', (socket, account) => {
       if (outfit) Object.assign(joined, outfit);
       if (character) {
         Object.assign(joined, publicCharacter(character));
-        active.set(character.id, {socket, savePose, depart: () => depart(joined)});
+        active.set(character.id, {socket, account, savePose, depart: () => depart(joined)});
         poseSaved = now;
       }
       if (!proxySignedIn) {
@@ -431,12 +455,28 @@ sockets.on('connection', (socket, account) => {
         captureToken: gardenCaptureToken ?? captureToken, type: 'welcome', self: joined, ...snapshot(room, socket),
         ...(rooms && { room: roomOffer(room, visit) }),
         ...(profileMode && { profileAccent: 1 }),
+        ...(phones && proxySignedIn && { companion: true }),
         ...(transmission && { optical: optical() }),
       });
       joined.room = room;
       players.set(socket, joined);
       publish({ type: 'player', player: presence(joined) }, room);
       return;
+    }
+
+    if (phones && proxySignedIn && message.type === 'revokeCompanion') {
+      phones.revoke(account, socket);
+      return;
+    }
+    if (phones && proxySignedIn && message.type === 'pairCompanion') {
+      const context = () => {
+        if (active.get(character?.id)?.socket !== socket || !players.has(socket) || passage ||
+            (player.optical && !player.optical.lowered) || (rooms && room === rooms.fixture && !room.ground)) return null;
+        return room?.ground ? room.chat.slice(-30) : readChat.all().slice(0, 30).reverse();
+      };
+      if (!context()) return reject(socket, 'Open communications before pairing.');
+      const code = phones.issue(account, socket, context, text => postChat(player, text));
+      return send(socket, { type: 'companionCode', code });
     }
 
     if (rooms && roomActions.includes(message.type)) {
@@ -450,6 +490,7 @@ sockets.on('connection', (socket, account) => {
           if (Object.keys(message).length !== 1 || !canReachStone(player) ||
               (passage && now <= passage.expires)) return rejectRoom(socket, 'Stand near the Safe Passage stone.');
           passage = { id: randomUUID(), ready: now + departureMs, expires: now + 8000 };
+          if (phones) phones.revoke(account, socket);
           send(socket, { type: 'passageStarted', passage: passage.id });
           for (const [peer, other] of players) {
             if (peer !== socket && other.room === room) send(peer, { type: 'passageEffect', id: player.id });
@@ -469,6 +510,7 @@ sockets.on('connection', (socket, account) => {
                 message, room === rooms.fixture && presentAfter > 0 && now >= presentAfter, audit));
             if (!allowed) return reject(socket, 'That transmission action is unavailable.');
             const item = optical();
+            if (phones && !item.lowered) phones.revoke(account, socket);
             if (item.itemId && (!player.optical || player.optical.lowered !== item.lowered)) {
               player.optical = { name: item.name, lowered: item.lowered };
               publish({ type: 'player', player: presence(player) }, room);
@@ -510,6 +552,7 @@ sockets.on('connection', (socket, account) => {
           console.error('Room change failed:', error.code);
           return rejectRoom(socket, 'Could not change rooms. Try again.');
         }
+        if (phones) phones.revoke(account, socket);
         players.delete(socket);
         leaveRoom(player);
         clearGardenCaptureVisit();
@@ -540,12 +583,7 @@ sockets.on('connection', (socket, account) => {
       if (room.ground && ['place', 'sit', 'stand', 'chat'].includes(message.type)) {
         if (message.type === 'place') return reject(socket, 'Fixture placement is disabled.');
         if (message.type === 'chat') {
-          const text = typeof message.text === 'string' ? message.text.trim().slice(0, 1000) : '';
-          if (!text) return;
-          const entry = { name: player.name, text, time: new Date().toISOString() };
-          room.chat.push(entry);
-          if (room.chat.length > 100) room.chat.shift();
-          publish({ type: 'chat', entry }, room);
+          postChat(player, message.text);
         } else if (message.type === 'sit' && !player.seated) {
           const occupied = new Set([...players.values()].filter(peer => peer.room === room).map(peer => peer.seatId));
           const seat = room.nearestSeat(player, occupied);
@@ -641,30 +679,43 @@ sockets.on('connection', (socket, account) => {
       publish({ type: 'player', player: presence(player) }, room);
       publish({ type: 'chair', chair }, room);
     } else if (message.type === 'chat' && typeof message.text === 'string') {
-      const text = message.text.trim().slice(0, 1000);
-      if (!text) return;
-      const entry = { name: player.name, text, time: new Date().toISOString() };
-      try {
-        if (previewChair) {
-          previewChair.log.commitChat({ ...previewConfig, actorId: previewActor }, {
-            insertState: () => insertPreviewChat.get(entry.name, entry.text, entry.time),
-            trimBatch: () => trimPreviewChat.all(CHAT_RETENTION_BATCH),
-          });
-        } else {
-          insertChat.run(entry.name, entry.text, entry.time);
-        }
-      } catch (error) {
-        console.error('Chat save failed:', previewChair ? error.code ?? 'save_failed' : error.message);
-        return reject(socket, 'Could not save your message.');
-      }
-      try {
-        if (!previewChair) trimChat.run();
-      } catch (error) {
-        console.error('Chat retention cleanup failed:', error.message);
-      }
-      publish({ type: 'chat', entry }, room);
+      postChat(player, message.text);
     }
   });
+  function postChat(player, raw) {
+    if (typeof raw !== 'string') return;
+    if (room?.ground) {
+      const text = raw.trim().slice(0, 1000);
+      if (!text) return;
+      const entry = { name: player.name, text, time: new Date().toISOString() };
+      room.chat.push(entry);
+      if (room.chat.length > 100) room.chat.shift();
+      publish({ type: 'chat', entry }, room);
+      return;
+    }
+    const text = raw.trim().slice(0, 1000);
+    if (!text) return;
+    const entry = { name: player.name, text, time: new Date().toISOString() };
+    try {
+      if (previewChair) {
+        previewChair.log.commitChat({ ...previewConfig, actorId: previewActor }, {
+          insertState: () => insertPreviewChat.get(entry.name, entry.text, entry.time),
+          trimBatch: () => trimPreviewChat.all(CHAT_RETENTION_BATCH),
+        });
+      } else {
+        insertChat.run(entry.name, entry.text, entry.time);
+      }
+    } catch (error) {
+      console.error('Chat save failed:', previewChair ? error.code ?? 'save_failed' : error.message);
+      return reject(socket, 'Could not save your message.');
+    }
+    try {
+      if (!previewChair) trimChat.run();
+    } catch (error) {
+      console.error('Chat retention cleanup failed:', error.message);
+    }
+    publish({ type: 'chat', entry }, room);
+  }
   socket.on('close', () => {
     if (captureToken) captureSessions.delete(captureToken);
     clearTimeout(loginDeadline);
@@ -681,6 +732,7 @@ http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.a
 function shutdown() {
   shuttingDown = true;
   for (const session of active.values()) session.savePose();
+  if (phones) phones.close();
   for (const socket of sockets.clients) socket.terminate();
   http.close(() => db.close());
 }

@@ -77,7 +77,7 @@ func _rehearse() -> void:
 			return
 		var name: String = ["Scouter", "Visor"][i]
 		if not require(world.lowered and world.camera.current and world.item.name == name and
-				world.ui.menu_content.get_child(0).text.begins_with("rsk " + name.to_lower() + " os v0.01\nraskal labs\nINITIALISING…"),
+				world.ui.menu_content.get_child(0).text.begins_with("rsk " + name.to_lower() + " os v0.01") and world.ui.menu_content.get_child(3).text.begins_with("raskal labs\nINITIALISING…"),
 				"Wrong recipient boot text or optical state"):
 			return
 		world._review_action("bootDone")

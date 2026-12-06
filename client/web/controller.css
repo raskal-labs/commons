@@ -1,0 +1,27 @@
+:root {
+  color-scheme: dark;
+  background: #101814;
+  color: #f3e9cd;
+  font: 1.05rem/1.45 system-ui, sans-serif;
+}
+main {
+  max-width: 36rem;
+  margin: auto;
+  padding: 1rem;
+}
+h1, h2 { color: #ffe275; }
+label { display: block; }
+input, button {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: .3rem 0;
+  border: 1px solid #81754c;
+  border-radius: .35rem;
+  background: #26342b;
+  color: inherit;
+  padding: .45rem .7rem;
+  font: inherit;
+}
+input { display: block; width: 100%; }
+:focus-visible { outline: 2px solid #ffe275; }
+ol { padding-inline-start: 1.5rem; overflow-wrap: anywhere; }

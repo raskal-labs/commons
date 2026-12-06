@@ -14,7 +14,9 @@ import { characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
 import { auditStartup } from './startup-audit.js';
 import { createCheckpoint, recoverCheckpoint, verifyCheckpoint } from './checkpoint.js';
-import { LEGACY_CAPTURES } from './startup-schema.js';
+import { companion } from './companion.js';
+import { createServer } from 'node:http';
+import { LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA } from './startup-schema.js';
 
 const token = 'local-test-room-key-2026';
 
@@ -2000,6 +2002,13 @@ test('private transmission validates passage and recovers a protected optical re
   });
   assert.equal(shot.status, 201);
   await stop(service);
+  // Rehearse recovery of a sealed pre-neutral-variant review world.
+  db.exec(`BEGIN;
+    ALTER TABLE review_transmission RENAME TO transmission_new;
+    ${LEGACY_TRANSMISSION_SCHEMA}
+    INSERT INTO review_transmission SELECT * FROM transmission_new;
+    DROP TABLE transmission_new;
+    COMMIT;`);
   const room = JSON.parse(await readFile('server/fixtures/contracts/room-v1.json', 'utf8'));
   room.worldId = env.COMMONS_PREVIEW_WORLD_ID;
   room.roomId = env.COMMONS_PREVIEW_ROOM_ID;
@@ -2035,5 +2044,136 @@ test('private transmission validates passage and recovers a protected optical re
   const restoredDb = new DatabaseSync(restored);
   assert.equal(restoredDb.prepare("SELECT count(*) AS n FROM audit_events WHERE type = 'equipment.receipt_acknowledged'").get().n, 1);
   assert.equal(restoredDb.prepare('PRAGMA quick_check').get().quick_check, 'ok');
+  assert.equal(restoredDb.prepare("SELECT count(*) AS n FROM audit_events WHERE type = 'startup.transmission_variants_added'").get().n, 1);
   restoredDb.close();
+});
+
+test('optional phone pairs only to its active owner and can only chat', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-phone-test-'));
+  const service = await start(join(directory, 'world.sqlite'), {
+    ...previewEnv, COMMONS_COMPANION: '1', COMMONS_WEB_ROOT: directory,
+    COMMONS_RESIDENT_GATE: '1', COMMONS_JAMES_ACCOUNT: 'phone-owner', COMMONS_STEVE_ACCOUNT: 'other-owner',
+    COMMONS_DEBUG_ACCOUNT: 'debug', COMMONS_SKYE_ACCOUNT: 'skye',
+  });
+  t.after(async () => {
+    await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  await writeFile(join(directory, 'controller.html'), 'synthetic controller');
+  const headers = previewOptions('phone-owner').headers;
+  assert.equal((await fetch(service.origin + '/controller')).status, 403);
+  assert.equal((await fetch(service.origin + '/controller', { headers: { 'Remote-User': 'phone-owner' } })).status, 403);
+  assert.equal((await fetch(service.origin + '/controller', { headers: previewOptions('outside').headers })).status, 403);
+  assert.equal((await fetch(service.origin + '/controller', { headers })).status, 200);
+  assert.equal((await fetch(service.origin + '/controller.html', { headers })).status, 404);
+  const url = service.url.replace('/world', '/controller/socket');
+  for (const options of [{}, { headers }, { headers, origin: 'https://untrusted.example' }]) {
+    const denied = new WebSocket(url, options);
+    const [error] = await once(denied, 'error');
+    assert.match(error.message, /403/);
+  }
+  const game = await connect(service.url, 'Phone owner', '', previewOptions('phone-owner'));
+  assert.equal((await msg(game, 'welcome')).companion, true);
+  const other = await connect(service.url, 'Other owner', '', previewOptions('other-owner'));
+  await msg(other, 'welcome');
+  const issue = async () => {
+    game.send({ type: 'pairCompanion' });
+    return (await msg(game, 'companionCode')).code;
+  };
+  async function pair(code, account = 'phone-owner') {
+    const socket = new WebSocket(url, previewOptions(account));
+    const messages = [];
+    socket.on('message', bytes => messages.push(JSON.parse(bytes)));
+    await once(socket, 'open');
+    const send = packet => socket.send(JSON.stringify(packet));
+    const closed = once(socket, 'close');
+    send({ type: 'pair', code });
+    return { socket, send, closed, messages };
+  }
+  const code = await issue();
+  assert.equal((await (await pair(code, 'other-owner')).closed)[0], 1008);
+  const phone = await pair(code);
+  assert.deepEqual((await msg(phone, 'paired')).chat, []);
+  assert.equal((await (await pair(code)).closed)[0], 1008);
+  phone.send({ type: 'chat', sequence: 1, text: 'Phone message' });
+  for (const client of [phone, game, other]) {
+    const { entry } = await msg(client, 'chat');
+    assert.equal(entry.text, 'Phone message');
+    assert.equal(entry.name, 'Phone owner');
+  }
+  phone.send({ type: 'chat', sequence: 1, text: 'Replay' });
+  assert.equal((await phone.closed)[0], 1008);
+  const second = await pair(await issue());
+  assert.equal((await msg(second, 'paired')).chat.at(-1).text, 'Phone message');
+  game.send({ type: 'revokeCompanion' });
+  assert.equal((await second.closed)[0], 1008);
+  const third = await pair(await issue());
+  await msg(third, 'paired');
+  game.socket.close();
+  assert.equal((await third.closed)[0], 1008);
+});
+
+test('explicit third synthetic resident can receive neutral optical equipment once', async t => {
+  const directory = await mkdtemp('/tmp/commons-neutral-optical-');
+  const env = { ...previewEnv, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1',
+    COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
+    COMMONS_PREVIEW_WORLD_ID: 'commons-transmission-review',
+    COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen' };
+  const service = await start(join(directory, 'world.sqlite'), env);
+  t.after(async () => {
+    await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  const debug = await connect(service.url, 'Debug', '', previewOptions('review-debug'));
+  const hall = await msg(debug, 'welcome');
+  const outsider = await connect(service.url, 'Outside', '', previewOptions('review-outside'));
+  const other = await msg(outsider, 'welcome');
+  assert.deepEqual(other.optical, {});
+  assert.deepEqual(hall.optical, { name: 'Optical equipment', offer: false });
+  inRoom(debug, hall, { type: 'receiveOptical' });
+  await msg(debug, 'notice');
+  inRoom(debug, hall, { type: 'beginTransmission' });
+  const { passage } = await msg(debug, 'passageStarted');
+  await new Promise(done => setTimeout(done, 1850));
+  debug.send({ ...roomIntent(hall), passage });
+  const garden = await msg(debug, 'roomChanged');
+  await new Promise(done => setTimeout(done, 950));
+  inRoom(debug, garden, { type: 'transmissionPresented' });
+  assert.equal((await msg(debug, 'opticalState')).state.offer, true);
+  inRoom(debug, garden, { type: 'receiveOptical' });
+  const { state } = await msg(debug, 'opticalState');
+  assert.equal(state.name, 'Optical equipment');
+  assert.ok(state.itemId);
+  inRoom(debug, garden, { type: 'receiveOptical' });
+  assert.deepEqual((await msg(debug, 'opticalState')).state, state);
+  inRoom(outsider, other, { type: 'ackOptical', itemId: state.itemId });
+  await msg(outsider, 'notice');
+});
+
+test('phone pairing challenge expires at its deadline', async t => {
+  let time = 0;
+  const origin = 'https://controller.example';
+  const phone = companion({
+    origin,
+    authenticated: () => true,
+    send: () => assert.fail('An expired challenge cannot send a paired response'),
+    now: () => time,
+  });
+  const relay = createServer();
+  relay.on('upgrade', phone.upgrade);
+  relay.listen(0, '127.0.0.1');
+  await once(relay, 'listening');
+  t.after(() => {
+    phone.close();
+    relay.close();
+  });
+  const code = phone.issue('owner', {}, () => [], () => {});
+  const socket = new WebSocket('ws://127.0.0.1:' + relay.address().port, {
+    headers: { 'Remote-User': 'owner' }, origin,
+  });
+  await once(socket, 'open');
+  const closed = once(socket, 'close');
+  time = 60_000;
+  socket.send(JSON.stringify({ type: 'pair', code }));
+  assert.equal((await closed)[0], 1008);
 });

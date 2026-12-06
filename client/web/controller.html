@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commons controller</title>
+<link rel="stylesheet" href="/controller.css">
+<main>
+  <h1>Commons controller</h1>
+  <p id="status" role="status">Open Commons with the same account and choose Pair phone in Options.</p>
+  <form id="pair">
+    <label>Pairing code <input id="code" required maxlength="22" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+    <button disabled>Pair</button>
+  </form>
+  <section id="conversation" hidden>
+    <h2>Chat</h2>
+    <ol id="history" aria-label="Recent messages"></ol>
+    <form id="chat">
+      <label>Message <input id="message" required maxlength="1000" autocomplete="off" enterkeyhint="send"></label>
+      <button>Send</button>
+    </form>
+    <button id="disconnect">Disconnect</button>
+  </section>
+</main>
+<script src="/controller.js" defer></script>
+</html>

@@ -28,6 +28,7 @@ const OPTICAL = preload("res://optical.gd")
 var passage: Node3D
 var phase := ""
 var passage_id := ""
+var companion_enabled := false
 var effect_clock := 0.0
 var travel_view := false
 var receipt_view := false
@@ -35,6 +36,7 @@ var item: Dictionary = {}
 var lowered := false
 var offer_shown := false
 var reduced_motion := false
+var equipment_audio := true
 var tint := .08
 var touch_mode := 0
 var hold_action := ""
@@ -344,7 +346,13 @@ func _apply_room(message: Dictionary) -> bool:
 
 func _receive(message: Dictionary) -> void:
 	match message.get("type"):
+		"companionCode":
+			if ui.menu_kind == "pairPhone":
+				ui.review_panel("pairPhone", "Pair phone", "Open /controller with the same account. This code is single-use and expires in one minute.")
+				ui.review_pair_code(str(message.code))
+				ui.review_choice("Close", "close", true)
 		"welcome":
+			companion_enabled = bool(message.get("companion", false))
 			visitor_id = message.self.id
 			waiting_for_join = false
 			if not _apply_room(message):
@@ -839,7 +847,9 @@ func _apply_optical(state: Dictionary) -> void:
 		third_person = false
 		_set_lens(true)
 		_update_view(0)
-		ui.review_panel("boot", OPTICAL.boot(item.name, photos.bridge != null))
+		ui.review_panel("boot", "rsk %s os v0.01" % item.name.to_lower())
+		ui.review_brand(OPTICAL.BRAND)
+		ui._review_text(OPTICAL.boot(photos.bridge != null), 15)
 		ui.review_choice("Continue", "bootDone", true)
 	elif ui.menu_kind == "receipt":
 		third_person = receipt_view
@@ -883,7 +893,7 @@ func _review_action(action: String) -> void:
 			if not item.get("offer", false):
 				return
 			offer_shown = true
-			var copy := "The Scouter you built with Deb is ready." if item.name == "Scouter" else "James has left you a gift. Your Visor is ready."
+			var copy := "The Scouter you built with Deb is ready." if item.name == "Scouter" else "James has left you a gift. Your Visor is ready." if item.name == "Visor" else "Your optical equipment is ready."
 			ui.review_panel("offer", "Transmission complete", copy)
 			ui.review_choice("Receive " + item.name, "receive", true)
 			ui.review_choice("Later", "close")
@@ -891,8 +901,14 @@ func _review_action(action: String) -> void:
 			_send({"type": "receiveOptical"})
 		"bootDone":
 			_send({"type": "ackOpticalOffer", "itemId": item.itemId})
-			ui.review_panel("receipt", "Got a %s!" % item.name,
-				"Built with Deb for the mission. Steve has questions." if item.name == "Scouter" else "A gift from James. For the mission, apparently.")
+			ui.review_panel("receipt", "Got optical equipment!" if item.name == "Optical equipment" else "Got a %s!" % item.name,
+				"Built with Deb for the mission. Steve has questions." if item.name == "Scouter" else "A gift from James. For the mission, apparently." if item.name == "Visor" else "Optical equipment is ready to use.")
+			if equipment_audio:
+				var cue := AudioStreamPlayer.new()
+				cue.stream = OPTICAL.fanfare(item.name)
+				add_child(cue)
+				cue.finished.connect(cue.queue_free)
+				cue.play()
 			ui.review_hologram(OPTICAL.lens_mesh(item.name, Color("#ffe275")), not reduced_motion)
 			ui.review_choice("Continue", "receiptDone", true)
 		"receiptDone":
@@ -919,22 +935,36 @@ func _review_action(action: String) -> void:
 			else:
 				ui.review_panel("inventory", "Inventory", "No optical equipment equipped.")
 			ui.review_choice("Close", "close", true)
-		"options", "motion", "tint", "touch":
+		"options", "motion", "tint", "touch", "audio":
 			if action == "motion":
 				reduced_motion = not reduced_motion
+			elif action == "audio":
+				equipment_audio = not equipment_audio
 			elif action == "tint":
 				tint = 0.0 if tint > .15 else tint + .08
 			elif action == "touch":
 				touch_mode = (touch_mode + 1) % 3
 			ui.review_panel("options", "Options", "G / RB toggles lens. T / LB opens chat. Hold P / RB for camera.")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
+			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
 			ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
 			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
 			if photos.bridge != null:
 				ui.review_choice("Photo", "photo")
 			ui.review_choice("Chat", "chat")
 			ui.review_choice("Inventory", "inventory")
+			if companion_enabled:
+				ui.review_choice("Pair phone", "pairPhone")
+				ui.review_choice("Disconnect phone", "revokePhone")
 			ui.review_choice("Disconnect", "exit")
+			ui.review_choice("Close", "close", true)
+		"pairPhone":
+			_set_lens(true)
+			ui.review_panel("pairPhone", "Pair phone")
+			_send({"type": "pairCompanion"})
+		"revokePhone":
+			_send({"type": "revokeCompanion"})
+			ui.review_panel("pairPhone", "Phone disconnected")
 			ui.review_choice("Close", "close", true)
 		"exit":
 			_leave("Disconnected. Join again to resume.")
