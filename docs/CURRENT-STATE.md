@@ -85,3 +85,8 @@ Fresh archived C006-B2A offline reproduction Verified. Garden convergence remain
 ## December 5 first-transmission candidate
 
 **Verified** for private synthetic server and Godot headless rehearsal through both recipient boots. The candidate uses the imported disposable Garden fixture. **Blocked** for the exact fitted Shield 17 asset, joint Garden visual acceptance and actual participant access. Graphical performance, browser play and physical input remain **Unknown**. The [review receipt](work/receipts/20261205-COM-first-transmission.md) records the source revision, artifact, launch, tests and recovery.
+
+
+## December 5/6 finalisation
+
+**Verified** for the disposable review build at `842381d` on Linux x86-64. The exact Gemstone 4 runs in both review rooms. Forty-four repository tests, native Godot rehearsals, packaged PCK startup and loopback transfer passed. Neutral equipment ownership and same-owner phone chat passed protocol checks. No physical devices were exercised. **Blocked** for production adoption until Stephen accepts the Garden and travel presentation and the production migration and edge are verified. The earlier exact-asset blocker is resolved for the selected runtime parent. [Finalisation receipt](work/receipts/20261205-COM-finalisation.md) · [GameCube design](work/20261205-GAMECUBE.md)

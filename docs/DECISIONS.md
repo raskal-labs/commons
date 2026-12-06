@@ -78,3 +78,8 @@ See [first transmission](FIRST-TRANSMISSION.md) for user-selected fitted Shield 
 Use the existing imported Garden fixture to verify the first-transmission flow while joint visual acceptance remains outstanding. The review world uses a visibly labeled primitive stone and synthetic founder identities. The exact fitted Shield 17 source and resident authorization remain separate gates. [Review contract](work/contracts/20261205-COM-first-transmission.md)
 
 - Shield 17 intake: both related source models registered. Select Gemstone 4 for runtime art (same facet count, lighter file, clearer polish and emissive texture), photo-fit v2 for reference. User confirmed Gemstone 4 is the parent and photo-fit v2 is its child. No runtime import yet. General non-founder optical fallback remains Proposed; current two synthetic founder tests do not exercise it and the review server returns no offer for unmapped accounts. Add a neutral variant and eligible non-founder tests before extending resident access.
+
+
+### December 5 finalisation and host boundary
+
+The selected Gemstone 4 parent is mounted with unchanged source bytes and a review world transform. Keep the Photo-fit v2 child as a separate visual reference. Debug and Skye receive neutral optical equipment only when explicitly eligible. The paired phone review implements chat through the active player and leaves controller input for a separately verified increment. The canonical Garden, real grants and migration remain blocked pending review. GameCube packaging and exact commands live in the [operator guide](work/20261205-GAMECUBE.md). The receipt describes which tests passed and which acceptance remains open. [Finalisation receipt](work/receipts/20261205-COM-finalisation.md)

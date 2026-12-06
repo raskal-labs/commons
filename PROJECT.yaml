@@ -10,18 +10,16 @@ projects:
     status: In Progress
     lifecycle: active
     current: >-
-      GameCube serves the single-room Godot Founding Hall with the capture
-      browser artifacts present and a clean detached source checkout at
-      e5094a5. Exact running build provenance and physical phone play remain
-      unverified. The founder review branch contains interim models, hands
-      and profile support. Stephen’s earlier Three.js 0.3.1 is a separate
-      reference. His next garden revision is the convergence input.
+      The isolated Dec 5 review packages Founding Hall, Shield 17 Safe Passage,
+      the disposable Genesis Garden, scoped optical gifts and paired phone chat.
+      Headless server, native and export checks passed. The last recorded GameCube
+      live checkout is e5094a5 and was outside the review. Canonical Garden and
+      physical devices await acceptance.
     next_checkpoint: >-
-      Preserve current world baselines; reconcile branches and provision workshop
-      in independent lanes; establish minimal events, manifests and checkpoints,
-      then consolidate rooms and Steve's next garden iteration. Ship notes, reports
-      and capsules with equipment, then a shared 3D guestbook. Broader proposal
-      experience deferred. See docs/EXECUTION-PLAN.md.
+      Compare the pinned Garden, travel and optical fit with Stephen and record
+      physical phone/controller and browser results. Verify the private GameCube
+      backup, identity bindings, Caddy/Authelia route and migration before
+      promoting a production release. See docs/EXECUTION-PLAN.md.
     issues:
       - id: commons-room-baseline
         kind: question
@@ -33,9 +31,10 @@ projects:
         source: docs/DECISIONS.md
       - id: commons-phone-check
         kind: question
-        text: Verify entry, keyboard, seats, camera and the first editing slice on physical phones.
+        text: Verify entry, camera, keyboard and paired chat on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/work/receipts/20261205-COM-finalisation.md
       - docs/README.md
       - docs/CURRENT-STATE.md
       - docs/EXECUTION-PLAN.md
