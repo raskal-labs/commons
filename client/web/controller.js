@@ -41,6 +41,7 @@ pair.addEventListener('submit', event => {
   });
   socket.addEventListener('close', () => {
     socket = undefined;
+    releaseAll();
     message.value = '';
     history.replaceChildren();
     conversation.hidden = true;
@@ -59,3 +60,80 @@ chat.addEventListener('submit', event => {
 });
 document.querySelector('#disconnect').addEventListener('click', () => socket?.close());
 window.addEventListener('pagehide', () => socket?.close());
+
+const axes = [0, 0, 0, 0, 0, 0];
+let buttons = 0;
+const held = new Map();
+
+function release(element) {
+  const pointer = held.get(element);
+  if (pointer === undefined) return;
+  held.delete(element);
+  if (element.hasPointerCapture(pointer)) element.releasePointerCapture(pointer);
+  if (element.matches('.stick')) {
+    const index = Number(element.dataset.axis);
+    axes[index] = axes[index + 1] = 0;
+    element.firstElementChild.style.transform = '';
+  } else if ('bit' in element.dataset) {
+    buttons &= ~(1 << Number(element.dataset.bit));
+  } else {
+    axes[Number(element.dataset.axis)] = 0;
+  }
+  delete element.dataset.active;
+}
+
+function stickPosition(element, event) {
+  const box = element.getBoundingClientRect();
+  const radius = Math.min(box.width, box.height) * .34;
+  const x = (event.clientX - box.left - box.width / 2) / radius;
+  const y = (event.clientY - box.top - box.height / 2) / radius;
+  const scale = Math.max(1, Math.hypot(x, y));
+  const index = Number(element.dataset.axis);
+  axes[index] = Math.round(x / scale * 100) / 100;
+  axes[index + 1] = Math.round(y / scale * 100) / 100;
+  element.firstElementChild.style.transform = `translate(${axes[index] * radius}px, ${axes[index + 1] * radius}px)`;
+}
+
+for (const element of document.querySelectorAll('.stick, #buttons button')) {
+  element.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || held.has(element)) return;
+    event.preventDefault();
+    element.setPointerCapture(event.pointerId);
+    held.set(element, event.pointerId);
+    element.dataset.active = '';
+    if (element.matches('.stick')) stickPosition(element, event);
+    else if ('bit' in element.dataset) buttons |= 1 << Number(element.dataset.bit);
+    else axes[Number(element.dataset.axis)] = 1;
+    if (!element.matches('.stick')) sendControls();
+  });
+  element.addEventListener('pointermove', event => {
+    if (held.get(element) === event.pointerId && element.matches('.stick')) stickPosition(element, event);
+  });
+  for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    element.addEventListener(end, event => {
+      if (held.get(element) === event.pointerId) {
+        release(element);
+        sendControls();
+      }
+    });
+  }
+}
+
+function sendControls() {
+  if (conversation.hidden || socket?.readyState !== WebSocket.OPEN) return;
+  if (document.hidden) return;
+  socket.send(JSON.stringify({ type: 'controls', sequence: ++sequence, axes, buttons }));
+}
+setInterval(sendControls, 50);
+
+function releaseAll() {
+  for (const element of held.keys()) release(element);
+  if (!conversation.hidden && socket?.readyState === WebSocket.OPEN) {
+    socket.send(JSON.stringify({ type: 'controls', sequence: ++sequence, axes: null, buttons: 0 }));
+  }
+}
+
+window.addEventListener('blur', releaseAll);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) releaseAll();
+});

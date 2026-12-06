@@ -31,6 +31,7 @@ const backend = spawn(process.execPath, [fileURLToPath(new URL('../server/index.
     COMMONS_PREVIEW_LAYOUT_REVISION: 'fixture-v1', COMMONS_PREVIEW_CHAIR_ID: 'fixture-hall-chair',
     COMMONS_REVIEW_PROFILES: '1', COMMONS_REVIEW_ROOM_REHEARSAL: '1',
     COMMONS_REVIEW_GARDEN_FIXTURE: '1', COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_COMPANION: '1',
+    COMMONS_REVIEW_GENESIS: process.env.COMMONS_REVIEW_GENESIS ?? '1',
     COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen',
   },
   stdio: ['ignore', 'pipe', 'inherit'],
@@ -45,7 +46,7 @@ if (!port) {
   throw new Error('The review server did not bind loopback.');
 }
 
-for (const [name, account] of [['James', 'review-james'], ['Stephen', 'review-stephen'], ['Debug', 'review-debug']]) {
+for (const [name, account] of [['James', 'review-james'], ['Stephen', 'review-stephen'], ['Debug', 'review-debug'], ['Skye', 'review-skye']]) {
   const adapter = { 'x-commons-proxy-key': key, 'remote-user': account };
   const relay = createServer((incoming, res) => {
     if (!sameOrigin(incoming)) return res.writeHead(403).end();

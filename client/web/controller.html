@@ -12,6 +12,20 @@
     <button disabled>Pair</button>
   </form>
   <section id="conversation" hidden>
+    <div id="sticks">
+      <div class="stick" data-axis="0">Move <span></span></div>
+      <div class="stick" data-axis="2">Look <span></span></div>
+    </div>
+    <div id="buttons" aria-label="Controller buttons">
+      <button type="button" data-bit="3">LB · Chat</button>
+      <button type="button" data-bit="4">RB · Lens / Camera</button>
+      <button type="button" data-axis="4">LT</button>
+      <button type="button" data-axis="5">RT</button>
+      <button type="button" data-bit="0">A · Interact</button>
+      <button type="button" data-bit="1">B · Back</button>
+      <button type="button" data-bit="2">X · Inventory</button>
+      <button type="button" data-bit="5">R3 · View</button>
+    </div>
     <h2>Chat</h2>
     <ol id="history" aria-label="Recent messages"></ol>
     <form id="chat">

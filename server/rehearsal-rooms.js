@@ -1,13 +1,13 @@
 import { gardenFixture } from './garden-fixture.js';
 import { roomSpawn, roomSpawns } from './room-spawns.js';
 
-export function rehearsalRooms(db, hallScope, hallAccepts, garden) {
+export function rehearsalRooms(db, hallScope, hallAccepts, garden, genesis) {
   const hall = {
     scope: { roomId: hallScope.roomId, roomRevision: hallScope.roomRevision },
     scene: 'res://hall-room.tscn', title: 'Founding Hall', accepts: hallAccepts,
     fallbacks: [{ x: -1.1, z: 5.7, yaw: 0 }, { x: 1.1, z: 5.7, yaw: 0 }],
   };
-  const fixture = garden ? gardenFixture() : {
+  const fixture = garden ? gardenFixture(genesis) : {
     scope: { roomId: 'c006-a-test-only', roomRevision: 'layout-1' },
     scene: 'res://c006-a-test-room.tscn', title: 'C006-A Test Room',
     accepts: ({ x, z, yaw }) => Number.isFinite(x) && Number.isFinite(z) && Number.isFinite(yaw) &&

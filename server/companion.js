@@ -9,13 +9,14 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
     const session = sessions.get(account);
     if (!session || session.game !== game) return;
     sessions.delete(account);
+    if (session.phone) session.controls?.(null);
     session.phone?.close(1008, 'Pair again in Commons');
   }
 
-  function issue(account, game, context, chat) {
+  function issue(account, game, context, chat, controls) {
     revoke(account, game);
     const code = randomBytes(16).toString('base64url');
-    sessions.set(account, { game, code, expires: now() + ttl, context, chat });
+    sessions.set(account, { game, code, expires: now() + ttl, context, chat, controls });
     return code;
   }
 
@@ -33,6 +34,8 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
       let session;
       let sequence = 0;
       let nextChat = 0;
+      let controlWindow = 0;
+      let controlCount = 0;
       const deadline = setTimeout(() => phone.close(1008, 'Pairing timed out'), 10_000);
       let alive = true;
       const heartbeat = setInterval(() => {
@@ -70,6 +73,24 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
         }
         if (sessions.get(account) !== session || !session.context()) {
           return phone.close(1008, 'Pair again in Commons');
+        }
+        if (message?.type === 'controls' && session.controls) {
+          const { axes, buttons } = message;
+          const reset = axes === null && buttons === 0;
+          if (Object.keys(message).length !== 4 || message.sequence !== sequence + 1 ||
+              (!reset && (!Array.isArray(axes) || axes.length !== 6 ||
+                !axes.every((value, index) => Number.isFinite(value) && value >= (index < 4 ? -1 : 0) && value <= 1))) ||
+              !Number.isInteger(buttons) || buttons < 0 || buttons > 63) {
+            return phone.close(1008, 'Invalid controller input');
+          }
+          const time = now();
+          if (time >= controlWindow) {
+            controlWindow = time + 1000;
+            controlCount = 0;
+          }
+          if (++controlCount > 40) return phone.close(1008, 'Controller input rate exceeded');
+          sequence++;
+          return session.controls(reset ? null : { axes, buttons });
         }
         if (message?.type !== 'chat' || message.sequence !== sequence + 1 ||
             typeof message.text !== 'string' || message.text.length > 1000 ||

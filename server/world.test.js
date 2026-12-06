@@ -2048,7 +2048,7 @@ test('private transmission validates passage and recovers a protected optical re
   restoredDb.close();
 });
 
-test('optional phone pairs only to its active owner and can only chat', async t => {
+test('optional phone pairs to its active owner and relays bounded controls and chat', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'commons-phone-test-'));
   const service = await start(join(directory, 'world.sqlite'), {
     ...previewEnv, COMMONS_COMPANION: '1', COMMONS_WEB_ROOT: directory,
@@ -2095,7 +2095,13 @@ test('optional phone pairs only to its active owner and can only chat', async t 
   const phone = await pair(code);
   assert.deepEqual((await msg(phone, 'paired')).chat, []);
   assert.equal((await (await pair(code)).closed)[0], 1008);
-  phone.send({ type: 'chat', sequence: 1, text: 'Phone message' });
+  const axes = [.5, -.4, -.3, .2, .1, .7];
+  phone.send({ type: 'controls', sequence: 1, axes, buttons: 17 });
+  assert.deepEqual((await msg(game, 'companionControls')).state, { axes, buttons: 17 });
+  assert.equal(other.messages.some(packet => packet.type === 'companionControls'), false);
+  phone.send({ type: 'controls', sequence: 2, axes: null, buttons: 0 });
+  assert.equal((await msg(game, 'companionControls')).state, null);
+  phone.send({ type: 'chat', sequence: 3, text: 'Phone message' });
   for (const client of [phone, game, other]) {
     const { entry } = await msg(client, 'chat');
     assert.equal(entry.text, 'Phone message');
@@ -2103,6 +2109,12 @@ test('optional phone pairs only to its active owner and can only chat', async t 
   }
   phone.send({ type: 'chat', sequence: 1, text: 'Replay' });
   assert.equal((await phone.closed)[0], 1008);
+  assert.equal((await msg(game, 'companionControls')).state, null);
+  const malformed = await pair(await issue());
+  await msg(malformed, 'paired');
+  malformed.send({ type: 'controls', sequence: 1, axes: [0, 0, 0, 0, -1, 0], buttons: 0 });
+  assert.equal((await malformed.closed)[0], 1008);
+  await msg(game, 'companionControls');
   const second = await pair(await issue());
   assert.equal((await msg(second, 'paired')).chat.at(-1).text, 'Phone message');
   game.send({ type: 'revokeCompanion' });

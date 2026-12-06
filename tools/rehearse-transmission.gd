@@ -53,6 +53,29 @@ func _rehearse() -> void:
 			return
 	if not await until(func() -> bool: return worlds[0].visitors.size() == 1, "Clients do not share the Hall"):
 		return
+	var first := worlds[0]
+	first._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
+	var neutral := {"axes": [0, 0, 0, 0, 0, 0], "buttons": 0}
+	var moving := {"axes": [1, 0, .5, 0, 0, 0], "buttons": 0}
+	first._companion_controls(neutral)
+	first._companion_controls(moving)
+	if not require(first.phone_walk == Vector2.RIGHT and first.phone_look.x == .5,
+			"Virtual sticks did not set movement and look"):
+		return
+	first._local_priority()
+	first._companion_controls(moving)
+	if not require(first.phone_walk == Vector2.ZERO, "Phone overrode a local controller"):
+		return
+	first.local_priority_until = 0
+	first._companion_controls(moving)
+	if not require(first.phone_walk == Vector2.ZERO, "Held virtual stick rearmed without neutral"):
+		return
+	first._companion_controls(neutral)
+	first._companion_controls(moving)
+	first.phone_until = Time.get_ticks_msec() - 1
+	first._process(0)
+	if not require(first.phone_walk == Vector2.ZERO, "Stale virtual input did not time out"):
+		return
 	for i in range(worlds.size()):
 		var world := worlds[i]
 		world._notification(NOTIFICATION_APPLICATION_FOCUS_IN)
@@ -70,6 +93,11 @@ func _rehearse() -> void:
 			return
 		if not require(world._in_garden() and world.ui.menu_kind.is_empty(), "Offer appeared during arrival"):
 			return
+		if world.room.roomId == "genesis-garden":
+			if not require(world.test_room.has_node("SummerEvening") and world.test_room.has_node("Camera")
+					and not world.test_room.is_processing() and world.test_room.get("reflection_camera") != null,
+					"Canonical Garden presentation or multiplayer camera authority is incomplete"):
+				return
 		if not await until(func() -> bool: return world.ui.menu_kind == "offer", "Transmission offer never arrived"):
 			return
 		world._review_action("receive")

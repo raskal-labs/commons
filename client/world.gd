@@ -14,6 +14,8 @@ const THIRD_AVATAR_LAYER := 1 << 18
 
 const TEST_ROOM = preload("res://c006-a-test-room.tscn")
 const GARDEN_ROOM := "res://garden-fixture/garden-room.tscn"
+const GENESIS_ROOM := "res://garden/summer_evening_review.tscn"
+const GENESIS_PRESENTATION = preload("res://genesis-release/presentation.gd")
 var test_room: Node3D
 var garden_seated := false
 var third_person := false
@@ -29,6 +31,13 @@ var passage: Node3D
 var phase := ""
 var passage_id := ""
 var companion_enabled := false
+var phone_walk := Vector2.ZERO
+var phone_look := Vector2.ZERO
+var phone_buttons := 0
+var phone_until := 0
+var phone_rearm := true
+var local_priority_until := 0
+var phone_hold := 0
 var effect_clock := 0.0
 var travel_view := false
 var receipt_view := false
@@ -46,7 +55,7 @@ var near_stone := false
 var remote_passages := {}
 
 func _in_garden() -> bool:
-	return room.get("scene") == GARDEN_ROOM
+	return room.get("scene") in [GARDEN_ROOM, GENESIS_ROOM]
 
 func _seated() -> bool:
 	return garden_seated if _in_garden() else occupant == visitor_id and not visitor_id.is_empty()
@@ -219,6 +228,8 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
+	if phone_until != 0 and Time.get_ticks_msec() >= phone_until:
+		_reset_phone()
 	_step_review(delta)
 	if room_change_elapsed > 0.0:
 		room_change_elapsed += delta
@@ -230,6 +241,8 @@ func _process(delta: float) -> void:
 	photos.step(delta)
 	var size := get_viewport().get_visible_rect().size
 	_update_view(delta)
+	if room.get("scene") == GENESIS_ROOM:
+		GENESIS_PRESENTATION.reflect(test_room, get_viewport().get_camera_3d())
 	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y))
 	for entry in visitors.values():
 		var avatar = entry.node
@@ -302,6 +315,18 @@ func _apply_room(message: Dictionary) -> bool:
 			test_room = TEST_ROOM.instantiate()
 			remove_child(hall)
 			add_child(test_room)
+		GENESIS_ROOM:
+			if test_room != null or next.get("roomId") != "genesis-garden" \
+					or next.get("roomRevision") != "server-export-1-compatibility":
+				_leave("The Genesis Garden revision is unavailable.")
+				return false
+			test_room = GENESIS_PRESENTATION.instantiate()
+			if test_room == null:
+				_leave("The verified Genesis Garden scene could not load.")
+				return false
+			remove_child(hall)
+			add_child(test_room)
+			GENESIS_PRESENTATION.attach(test_room, camera)
 		GARDEN_ROOM:
 			if test_room != null or next.get("roomId") != "c006-b2b-garden-review-only" \
 					or next.get("roomRevision") != "stephen-pr2-fixture-1" or not ResourceLoader.exists(GARDEN_ROOM):
@@ -346,6 +371,8 @@ func _apply_room(message: Dictionary) -> bool:
 
 func _receive(message: Dictionary) -> void:
 	match message.get("type"):
+		"companionControls":
+			_companion_controls(message.get("state"))
 		"companionCode":
 			if ui.menu_kind == "pairPhone":
 				ui.review_panel("pairPhone", "Pair phone", "Open /controller with the same account. This code is single-use and expires in one minute.")
@@ -566,7 +593,80 @@ func _input_blocked() -> bool:
 	return not window_focused or not phase.is_empty() or not ui.menu_kind.is_empty() or ui.accent_is_open() or ui.room_confirm.visible or ui.is_chat_open() \
 		or photos.typing() or photos.locked_view() or get_viewport().gui_get_focus_owner() is LineEdit
 
+func _reset_phone() -> void:
+	phone_walk = Vector2.ZERO
+	phone_look = Vector2.ZERO
+	phone_buttons = 0
+	phone_until = 0
+	phone_rearm = true
+	if phone_hold != 0:
+		phone_hold = 0
+		hold_action = ""
+		if ui.menu_kind == "radial":
+			ui.close_review_panel()
+			_refresh_review()
+
+func _local_priority() -> void:
+	local_priority_until = Time.get_ticks_msec() + 250
+	_reset_phone()
+
+func _companion_controls(state: Variant) -> void:
+	if state == null or not window_focused or room_change_elapsed > 0.0 or not phase.is_empty() \
+			or Time.get_ticks_msec() < local_priority_until or photos.typing() or ui.is_chat_open() \
+			or get_viewport().gui_get_focus_owner() is LineEdit:
+		_reset_phone()
+		return
+	var axes: Array = state.axes
+	var mask := int(state.buttons)
+	var walk := Vector2(axes[0], axes[1]).limit_length()
+	var look := Vector2(axes[2], axes[3]).limit_length()
+	if phone_rearm:
+		phone_rearm = mask != 0 or not walk.is_zero_approx() or not look.is_zero_approx() \
+			or float(axes[4]) != 0.0 or float(axes[5]) != 0.0
+		if phone_rearm:
+			return
+	var changed := phone_buttons ^ mask
+	phone_buttons = mask
+	phone_walk = walk
+	phone_look = look
+	phone_until = Time.get_ticks_msec() + 250
+	if changed == 0:
+		return
+	_set_input_hint("gamepad")
+	# The triggers are carried independently and reserved by the optical spec.
+	if changed & mask & 2:
+		if not ui.menu_kind.is_empty():
+			_cancel_review_menu()
+		elif placing:
+			_toggle_place()
+		return
+	if changed & mask & 1:
+		var focused := get_viewport().gui_get_focus_owner() as Button
+		if ui.menu_kind == "radial" and phone_hold != 0:
+			ui.radial_button.grab_focus()
+		elif not ui.menu_kind.is_empty() and focused != null and not focused.disabled:
+			focused.pressed.emit()
+		elif not _input_blocked():
+			_interact()
+		return
+	if changed & mask & 32:
+		_toggle_view()
+	if passage == null or not phase.is_empty():
+		return
+	if phone_hold != 0 and (changed & phone_hold) != 0 and (mask & phone_hold) == 0:
+		phone_hold = 0
+		_hold_input(hold_action, false)
+	elif not _input_blocked() and hold_action.is_empty():
+		if changed & mask & 4:
+			_review_action("inventory")
+		elif changed & mask & 24:
+			var bumper := 16 if changed & mask & 16 else 8
+			_hold_input("lens" if bumper == 16 else "chat", true)
+			if not hold_action.is_empty():
+				phone_hold = bumper
+
 func _clear_input() -> void:
+	_reset_phone()
 	touch_keys.clear()
 	dragging = false
 	wait_for_keys_up = true
@@ -656,7 +756,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _move(delta: float) -> void:
 	if _input_blocked():
-		if not focus_blocked:
+		if not focus_blocked and not (phone_hold != 0 and ui.menu_kind == "radial"):
 			_clear_input()
 		focus_blocked = true
 		return
@@ -676,7 +776,9 @@ func _move(delta: float) -> void:
 			_set_input_hint("keyboard")
 	var look := Vector2.ZERO
 	var devices := Input.get_connected_joypads()
-	if not devices.is_empty():
+	if devices.is_empty():
+		stick_rearm = false
+	else:
 		var device := devices[0]
 		var analog := _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
 		look = _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
@@ -687,6 +789,11 @@ func _move(delta: float) -> void:
 			if walk.is_zero_approx():
 				walk = analog
 			_set_input_hint("gamepad")
+	if forward or right or dragging or not walk.is_zero_approx() or not look.is_zero_approx():
+		_local_priority()
+	elif not stick_rearm and not wait_for_keys_up:
+		walk = phone_walk
+		look = phone_look
 	if not look.is_zero_approx():
 		_look(look * minf(delta, .05) * 480.0)
 	if photos.flying():
@@ -997,7 +1104,22 @@ func _hold_input(action: String, pressed: bool) -> void:
 		elif started != "lower":
 			_review_action(started)
 
+func _cancel_review_menu() -> void:
+	hold_action = ""
+	if ui.menu_kind == "receipt":
+		_review_action("receiptDone")
+	elif ui.menu_kind == "boot":
+		_review_action("bootDone")
+	else:
+		_review_action("close")
+
 func _input(event: InputEvent) -> void:
+	if (event is InputEventKey and event.pressed and not event.echo) \
+			or (event is InputEventJoypadButton and event.pressed) \
+			or (event is InputEventJoypadMotion and event.axis <= JOY_AXIS_RIGHT_Y and absf(event.axis_value) > .3) \
+			or (event is InputEventMouseButton and event.pressed) \
+			or (event is InputEventScreenTouch and event.pressed):
+		_local_priority()
 	if passage == null or visitor_id.is_empty() or not window_focused:
 		return
 	var button := ""
@@ -1020,13 +1142,7 @@ func _input(event: InputEvent) -> void:
 		_send({"type": "cancelTransmission"})
 		_abort_passage()
 	elif cancel and not ui.menu_kind.is_empty():
-		hold_action = ""
-		if ui.menu_kind == "receipt":
-			_review_action("receiptDone")
-		elif ui.menu_kind == "boot":
-			_review_action("bootDone")
-		else:
-			_review_action("close")
+		_cancel_review_menu()
 	elif select_up and ui.menu_kind == "radial":
 		ui.radial_button.grab_focus()
 	elif not button.is_empty() and not pressed and not hold_action.is_empty():

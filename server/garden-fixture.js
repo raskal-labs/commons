@@ -12,7 +12,11 @@ const withinBox = (x, z, shape, margin) => {
     Math.abs(dx * s + dz * c) <= shape.d / 2 + margin;
 };
 
-export function gardenFixture() {
+export const genesisScope = Object.freeze({
+  roomId: 'genesis-garden', roomRevision: 'server-export-1-compatibility',
+});
+
+export function gardenFixture(genesis = false) {
   const layout = read('garden/assets/layout.json');
   const henge = read('garden/assets/henge-layout.json');
   const { seats } = read('garden-inspection/manifest.json');
@@ -61,8 +65,9 @@ export function gardenFixture() {
   }
 
   return {
-    scope: gardenScope,
-    scene: 'res://garden-fixture/garden-room.tscn', title: 'Garden review fixture',
+    scope: genesis ? genesisScope : gardenScope,
+    scene: genesis ? 'res://garden/summer_evening_review.tscn' : 'res://garden-fixture/garden-room.tscn',
+    title: genesis ? 'Genesis Garden' : 'Garden review fixture',
     fallbacks: [{ x: .93, z: 5.42, yaw: 0 }], accepts, ground, step, nearestSeat, chat: [],
   };
 }

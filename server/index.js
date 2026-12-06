@@ -62,6 +62,8 @@ if (transmissionMode && (!gardenMode || !process.env.COMMONS_DB.startsWith('/tmp
     process.env.COMMONS_STEVE_ACCOUNT && process.env.COMMONS_STEVE_ACCOUNT !== 'review-stephen')) {
   throw new Error('Transmission requires the disposable review world and synthetic founder identities.');
 }
+const genesisMode = process.env.COMMONS_REVIEW_GENESIS === '1';
+if (genesisMode && !transmissionMode) throw new Error('Genesis integration requires disposable transmission rehearsal.');
 if (!transmissionMode && previewConfig?.worldId === TRANSMISSION_WORLD) {
   throw new Error('This synthetic review world requires transmission mode.');
 }
@@ -123,7 +125,7 @@ function safePose(profile, spawnX) {
   if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
   return roomSpawn(profile, hallAccepts, [fallback, { ...fallback, x: -spawnX }]);
 }
-const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode);
+const rooms = rehearsalMode && rehearsalRooms(db, previewConfig, hallAccepts, gardenMode, genesisMode);
 if (transmission) {
   rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf',
     arrivals: [.93, .23, 1.63].map(x => ({ x, z: 5.42, yaw: Math.PI })) };
@@ -475,7 +477,10 @@ sockets.on('connection', (socket, account) => {
         return room?.ground ? room.chat.slice(-30) : readChat.all().slice(0, 30).reverse();
       };
       if (!context()) return reject(socket, 'Open communications before pairing.');
-      const code = phones.issue(account, socket, context, text => postChat(player, text));
+      const code = phones.issue(account, socket, context, text => postChat(player, text),
+        state => {
+          if (socket.bufferedAmount < 8192) send(socket, { type: 'companionControls', state });
+        });
       return send(socket, { type: 'companionCode', code });
     }
 
