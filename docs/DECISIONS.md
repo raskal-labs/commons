@@ -76,3 +76,5 @@ See [first transmission](FIRST-TRANSMISSION.md) for user-selected fitted Shield 
 ### December 5 disposable review boundary
 
 Use the existing imported Garden fixture to verify the first-transmission flow while joint visual acceptance remains outstanding. The review world uses a visibly labeled primitive stone and synthetic founder identities. The exact fitted Shield 17 source and resident authorization remain separate gates. [Review contract](work/contracts/20261205-COM-first-transmission.md)
+
+- Shield 17 intake: both related source models registered. Select Gemstone 4 for runtime art (same facet count, lighter file, clearer polish and emissive texture), photo-fit v2 for reference. Exact ancestry direction Unknown. No runtime import yet. General non-founder optical fallback remains Proposed; current two synthetic founder tests do not exercise it and the review server returns no offer for unmapped accounts. Add a neutral variant and eligible non-founder tests before extending resident access.
