@@ -15,6 +15,7 @@ var original_materials := {}
 var reduced := false
 var departing := false
 var elapsed := 0.0
+var revealing := false
 
 const DISSOLVE = preload("res://passage_dissolve.gdshader")
 
@@ -22,6 +23,7 @@ func mount(spec: Dictionary, ground: float) -> void:
 	hue = Color(spec.color)
 	position = Vector3(spec.x, ground, spec.z)
 	stone = Node3D.new()
+	stone.scale = Vector3.ONE * float(spec.get("scale", 1.0))
 	add_child(stone)
 	var gem := preload("res://equipment/Shield-17-Gemstone-4-upright.glb").instantiate() as Node3D
 	# Preserve the authored millimetre conversion, then enlarge to 1.12 m in the room.
@@ -125,6 +127,40 @@ func scatter() -> void:
 	add_child(particles)
 	particles.global_position = traveller.global_position + Vector3.UP * .9
 	particles.emitting = true
+
+func reveal(reduce_motion: bool) -> void:
+	if stone.visible:
+		return
+	stone.show()
+	if reduce_motion:
+		return
+	revealing = true
+	var material := ShaderMaterial.new()
+	material.shader = DISSOLVE
+	material.set_shader_parameter("hue", hue)
+	material.set_shader_parameter("strength", 1.0)
+	material.set_shader_parameter("dissolve", 1.0)
+	var meshes := stone.find_children("*", "MeshInstance3D", true, false)
+	var original := {}
+	for mesh in meshes:
+		original[mesh] = mesh.material_override
+		mesh.material_override = material
+	pulse.omni_range = 5.0
+	pulse.light_energy = 3.0
+	traveller = stone
+	scatter()
+	var animation := create_tween().set_parallel()
+	animation.tween_method(func(value: float) -> void: material.set_shader_parameter("dissolve", value), 1.0, 0.0, 1.25)
+	animation.tween_property(pulse, "light_energy", 0.0, 1.5)
+	animation.chain().tween_callback(func() -> void:
+		revealing = false
+		for mesh in original:
+			if is_instance_valid(mesh):
+				mesh.material_override = original[mesh]
+		if is_instance_valid(particles):
+			particles.queue_free()
+			particles = null
+	)
 
 func update_effect(delta: float) -> void:
 	elapsed += delta

@@ -2314,7 +2314,21 @@ test('Live explicitly adopts the incumbent and keeps canonical Garden state isol
   assert.equal((await (await request(inbox + id, 'skye')).json()).canEditNotes, false);
   assert.equal((await request(inbox + id, 'skye', { method: 'PATCH', body: '{"notes":"Spoof"}' })).status, 403);
 
+  assert.equal(hall.room.tableSeats.length, 4);
+  assert.equal(hall.room.stone.revealed, false);
+  inRoom(james, hall, { type: 'beginTransmission' });
+  await msg(james, 'roomChangeRejected');
   async function travel(current) {
+    if (current.room.tableSeats) {
+      let x = current.self.x, z = current.self.z;
+      while (Math.hypot(x, z - 3.6) > .03) {
+        const d = Math.hypot(x,z-3.6), step = Math.min(.5,d);
+        x -= x/d*step; z += (3.6-z)/d*step;
+        inRoom(james,current,{type:'move',x,z,yaw:0});
+      }
+      inRoom(james,current,{type:'sit'});
+      if (!current.room.stone.revealed) await msg(james,'stoneRevealed');
+    }
     inRoom(james, current, { type: 'beginTransmission' });
     const { passage } = await msg(james, 'passageStarted');
     await new Promise(done => setTimeout(done, 1850));

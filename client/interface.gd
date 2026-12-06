@@ -9,6 +9,13 @@ signal seat_requested
 signal room_requested
 signal chat_requested(message: String)
 signal direction_changed(key: String, pressed: bool)
+signal touch_move(value: Vector2)
+signal touch_look(delta: Vector2)
+signal touch_interact
+const TOUCH_PAD = preload("res://touch_pad.gd")
+var circle_pad: Control
+var drag_pad: Control
+var touch_actions: HBoxContainer
 
 const AVATARS = preload("res://avatar_catalog.gd")
 
@@ -315,6 +322,42 @@ func _build_hud() -> void:
 			arrows.add_child(Control.new())
 		else:
 			arrows.add_child(_direction_button(key))
+	if compact_mobile:
+		arrows.hide()
+		circle_pad = TOUCH_PAD.new()
+		overlay.add_child(circle_pad)
+		circle_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+		circle_pad.offset_left = 12
+		circle_pad.offset_right = 112
+		circle_pad.offset_top = -112
+		circle_pad.offset_bottom = -12
+		circle_pad.moved.connect(func(value: Vector2) -> void: touch_move.emit(value))
+		drag_pad = TOUCH_PAD.new()
+		drag_pad.look_pad = true
+		overlay.add_child(drag_pad)
+		drag_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		drag_pad.offset_left = -120
+		drag_pad.offset_right = -12
+		drag_pad.offset_top = -112
+		drag_pad.offset_bottom = -48
+		drag_pad.dragged.connect(func(delta: Vector2) -> void: touch_look.emit(delta))
+		drag_pad.tapped.connect(func() -> void: touch_interact.emit())
+		touch_actions = HBoxContainer.new()
+		overlay.add_child(touch_actions)
+		touch_actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		touch_actions.offset_left = -120
+		touch_actions.offset_top = -44
+		touch_actions.offset_right = -12
+		touch_actions.offset_bottom = -10
+		touch_actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		var interact := _button("Act")
+		interact.pressed.connect(func() -> void: touch_interact.emit())
+		touch_actions.add_child(interact)
+		var view := _button("View")
+		view.pressed.connect(func() -> void: view_requested.emit())
+		touch_actions.add_child(view)
+		view_button.hide()
+		movement_controls = circle_pad
 	var spacer := Control.new()
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -449,7 +492,7 @@ func show_login(reason: String) -> void:
 	finish_room_loading()
 	_close_accent()
 	hud.hide()
-	movement_controls.hide()
+	_set_touch_visible(false)
 	review_bar.hide()
 	close_review_panel()
 	if web_chat != null:
@@ -470,7 +513,7 @@ func configure_room(room: Dictionary, in_test_room: bool) -> void:
 		room_button.text = ("Travel stone: " if fixture_route else "Go to ") + str(room.exit.title)
 		room_confirm.dialog_text = room_button.text + "?"
 	room_button.disabled = false
-	place_button.visible = not test_room and not compact_mobile
+	place_button.visible = not test_room and not compact_mobile and not room.has("tableSeats")
 	sit_button.visible = not test_room or garden_fixture
 	if chat_toggle != null:
 		chat_toggle.visible = not test_room or garden_fixture
@@ -505,7 +548,7 @@ func show_world(history: Array) -> void:
 	lobby.hide()
 	key_field.clear()
 	hud.show()
-	movement_controls.show()
+	_set_touch_visible(true)
 	status.text = ""
 	if web_chat != null:
 		web_chat.show(not test_room or garden_fixture)
@@ -700,13 +743,21 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		return
 	hud.visible = digital and not locked
 	# The movement controls can outlive the digital HUD.
-	movement_controls.visible = not locked
-	movement_controls.modulate.a = 1.0 if touch_mode == 0 or touch_mode == 1 and digital else 0.0
+	_set_touch_visible(not locked and (touch_mode == 0 or touch_mode == 1 and digital))
 	if web_chat != null:
 		web_chat.optical(name)
 		web_chat.setVisible(digital and not locked)
 	elif not digital or locked:
 		close_chat()
+
+func _set_touch_visible(value: bool) -> void:
+	movement_controls.visible = value
+	if compact_mobile:
+		drag_pad.visible = value
+		touch_actions.visible = value
+		if not value:
+			circle_pad.reset()
+			drag_pad.reset()
 
 func toggle_chat() -> void:
 	if web_chat != null:

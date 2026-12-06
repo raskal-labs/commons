@@ -141,11 +141,17 @@ function publicCharacter(profile) {
   return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette,
     ...(profileMode && { accent: profile.accent }) };
 }
+const hallTableSeats = [
+  { seatId: 'hall/south', x: 0, z: 2.27, yaw: 0 },
+  { seatId: 'hall/north', x: 0, z: -2.27, yaw: Math.PI },
+  { seatId: 'hall/west', x: -2.3, z: 0, yaw: -Math.PI / 2 },
+  { seatId: 'hall/east', x: 2.3, z: 0, yaw: Math.PI / 2 },
+];
 function hallAccepts(pose) {
   return Number.isFinite(pose.x) && Number.isFinite(pose.z) && Number.isFinite(pose.yaw) &&
     Math.abs(pose.x) <= 7 && Math.abs(pose.z) <= 7 &&
     Math.hypot(pose.x, pose.z) >= 1.55 &&
-    Math.hypot(pose.x - chair.x, pose.z - chair.z) >= 0.65;
+    (live ? hallTableSeats.every(seat => Math.hypot(pose.x-seat.x,pose.z-seat.z) >= .65) : Math.hypot(pose.x - chair.x, pose.z - chair.z) >= 0.65);
 }
 function safePose(profile, spawnX) {
   const fallback = { x: spawnX, z: 5.7, yaw: 0 };
@@ -159,6 +165,11 @@ insertGardenChat?.setReadBigInts(true);
 if (transmission) {
   rooms.hall.stone = { x: 0, z: 4.65, color: '#47dbaf',
     arrivals: [.93, .23, 1.63].map(x => ({ x, z: 5.42, yaw: Math.PI })) };
+  if (live) {
+    rooms.hall.tableSeats = hallTableSeats;
+    rooms.hall.stoneRevealed = false;
+    Object.assign(rooms.hall.stone, { x: 0, z: 0, ground: .93, scale: .65, color: '#ff333f', table: true });
+  }
   rooms.fixture.stone = { x: .93, z: 6.18, color: '#47dbaf',
     arrivals: [0, -.7, .7].map(x => ({ x, z: 5.7, yaw: 0 })) };
 }
@@ -354,7 +365,7 @@ sockets.on('connection', (socket, account) => {
     send(socket, { type: 'opticalState', state: optical() });
   }
   function canReachStone(player) {
-    return !player.seated && Math.hypot(player.x - room.stone.x, player.z - room.stone.z) <= 1.65;
+    return room.tableSeats ? Boolean(player.seated && player.seatId && room.stoneRevealed) : !player.seated && Math.hypot(player.x - room.stone.x, player.z - room.stone.z) <= 1.65;
   }
   function clearPassage(player) {
     if (!passage) return;
@@ -405,6 +416,7 @@ sockets.on('connection', (socket, account) => {
       publish({ type: 'chair', chair }, room);
     }
     publish({ type: 'left', id: player.id }, room);
+    if (room?.tableSeats && ![...players.values()].some(peer => peer.room === room)) room.stoneRevealed = false;
   }
   let captureToken, gardenCaptureToken;
   function clearGardenCaptureVisit() {
@@ -540,7 +552,7 @@ sockets.on('connection', (socket, account) => {
       if (transmission) {
         if (message.type === 'beginTransmission') {
           if (Object.keys(message).length !== 1 || !canReachStone(player) ||
-              (passage && now <= passage.expires)) return rejectRoom(socket, 'Stand near the Safe Passage stone.');
+              (passage && now <= passage.expires)) return rejectRoom(socket, room.tableSeats ? 'Sit at the table to use Safe Passage.' : 'Stand near the Safe Passage stone.');
           passage = { id: randomUUID(), ready: now + departureMs, expires: now + 8000 };
           if (phones) phones.revoke(account, socket);
           send(socket, { type: 'passageStarted', passage: passage.id });
@@ -634,6 +646,30 @@ sockets.on('connection', (socket, account) => {
         });
         players.set(socket, player);
         publish({ type: 'player', player: presence(player) }, room);
+        return;
+      }
+      if (room.tableSeats && ['place', 'sit', 'stand'].includes(message.type)) {
+        if (message.type === 'place') return reject(socket, 'The Founding Hall chairs belong at the table.');
+        if (message.type === 'sit' && !player.seated) {
+          const occupied = new Set([...players.values()].filter(peer => peer.room === room).map(peer => peer.seatId));
+          const seat = room.tableSeats.filter(seat => !occupied.has(seat.seatId))
+            .map(seat => ({...seat, distance: Math.hypot(seat.x-player.x,seat.z-player.z)}))
+            .filter(seat => seat.distance <= 1.6).sort((a,b) => a.distance-b.distance)[0];
+          if (!seat) return reject(socket, 'Move closer to an unoccupied chair at the table.');
+          player.standingPose = { x: player.x, z: player.z, yaw: player.yaw };
+          const {distance, ...pose} = seat;
+          Object.assign(player, pose, { seated: true });
+          publish({ type: 'player', player: presence(player) }, room);
+          if (!room.stoneRevealed) {
+            room.stoneRevealed = true;
+            publish({type: 'stoneRevealed'}, room);
+          }
+        } else if (message.type === 'stand' && player.seated) {
+          Object.assign(player, player.standingPose, {seated:false});
+          delete player.standingPose;
+          delete player.seatId;
+          publish({type:'player',player:presence(player)},room);
+        }
         return;
       }
       if (room.ground && ['place', 'sit', 'stand', 'chat'].includes(message.type)) {

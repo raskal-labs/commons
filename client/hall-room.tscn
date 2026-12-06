@@ -750,7 +750,7 @@ mesh = SubResource("Mesh_TableInlay")
 
 
 [node name="Chair" parent="." instance=ExtResource("Chair")]
-position = Vector3(1.9, 0, 1.7)
+position = Vector3(0, 0, 2.27)
 rotation = Vector3(0, 0, 0)
 
 [node name="BrassBadge" type="MeshInstance3D" parent="Chair"]
@@ -763,11 +763,11 @@ rotation = Vector3(0, 3.1416, 0)
 
 [node name="WestChair" parent="." instance=ExtResource("Chair")]
 position = Vector3(-2.3, 0, 0)
-rotation = Vector3(0, 1.5708, 0)
+rotation = Vector3(0, -1.5708, 0)
 
 [node name="EastChair" parent="." instance=ExtResource("Chair")]
 position = Vector3(2.3, 0, 0)
-rotation = Vector3(0, -1.5708, 0)
+rotation = Vector3(0, 1.5708, 0)
 
 [node name="Footprint" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.025, 0)

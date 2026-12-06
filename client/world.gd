@@ -52,13 +52,14 @@ var hold_action := ""
 var hold_started := 0
 var held_radial := false
 var near_stone := false
+var hall_seated := false
 var remote_passages := {}
 
 func _in_garden() -> bool:
 	return room.get("scene") in [GARDEN_ROOM, GENESIS_ROOM]
 
 func _seated() -> bool:
-	return garden_seated if _in_garden() else occupant == visitor_id and not visitor_id.is_empty()
+	return garden_seated if _in_garden() else hall_seated if room.has("tableSeats") else occupant == visitor_id and not visitor_id.is_empty()
 
 var room: Dictionary = {}
 var room_change_elapsed := 0.0
@@ -81,6 +82,8 @@ var chair_request_id := ""
 var occupant := ""
 var visitors: Dictionary = {}
 var touch_keys: Dictionary = {}
+var touch_walk := Vector2.ZERO
+var touch_look_dirty := false
 var name_to_send := ""
 var key_to_send := ""
 var waiting_for_join := false
@@ -121,6 +124,21 @@ func _ready() -> void:
 	ui.place_requested.connect(_toggle_place)
 	ui.seat_requested.connect(_toggle_seat)
 	ui.chat_requested.connect(func(message: String) -> void: _send({"type": "chat", "text": message}))
+	ui.touch_move.connect(func(value: Vector2) -> void:
+		touch_walk = value if not _input_blocked() else Vector2.ZERO
+		if not touch_walk.is_zero_approx():
+			_set_input_hint("touch")
+	)
+	ui.touch_look.connect(func(delta: Vector2) -> void:
+		if not _input_blocked():
+			_look(delta)
+			_set_input_hint("touch")
+			touch_look_dirty = true
+	)
+	ui.touch_interact.connect(func() -> void:
+		if not _input_blocked() and not visitor_id.is_empty():
+			_interact()
+	)
 	ui.direction_changed.connect(func(key: String, pressed: bool) -> void:
 		if pressed and not _input_blocked():
 			_set_input_hint("touch")
@@ -176,7 +194,7 @@ func _configure_web_display() -> void:
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
-	window.scaling_3d_scale = 0.75 if window.size.x > width * 1.5 else 1.0
+	window.scaling_3d_scale = 0.65 if ui.compact_mobile else (0.75 if window.size.x > width * 1.5 else 1.0)
 
 func _connect_to_world(display_name: String, room_key: String, outfit: Dictionary) -> void:
 	if waiting_for_join or not visitor_id.is_empty():
@@ -250,7 +268,7 @@ func _process(delta: float) -> void:
 	var size := get_viewport().get_visible_rect().size
 	_update_view(delta)
 	if room.get("scene") == GENESIS_ROOM:
-		GENESIS_PRESENTATION.reflect(test_room, get_viewport().get_camera_3d())
+		GENESIS_PRESENTATION.reflect(test_room, get_viewport().get_camera_3d(), ui.compact_mobile)
 	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y))
 	for entry in visitors.values():
 		var avatar = entry.node
@@ -348,6 +366,7 @@ func _apply_room(message: Dictionary) -> bool:
 			_leave("This room scene is unavailable.")
 			return false
 	room = next
+	hall_seated = false
 	garden_seated = false
 	room_change_elapsed = 0.0
 	placing = false
@@ -364,6 +383,8 @@ func _apply_room(message: Dictionary) -> bool:
 	chair_preview = message.get("chairPreview", {})
 	if message.chair is Dictionary:
 		_apply_chair(message.chair)
+	if room.has("tableSeats"):
+		chair.position = Vector3(0, 0, 2.27)
 	_set_camera(message.self)
 	for player in message.players:
 		_show_player(player)
@@ -373,6 +394,8 @@ func _apply_room(message: Dictionary) -> bool:
 		passage = PASSAGE.new()
 		add_child(passage)
 		passage.mount(room.stone, float(room.stone.ground))
+		if room.stone.get("table", false):
+			passage.stone.visible = bool(room.stone.get("revealed", false))
 		near_stone = _near_passage()
 	_refresh_ui()
 	return true
@@ -420,6 +443,11 @@ func _receive(message: Dictionary) -> void:
 					if passage != null:
 						_start_arrival()
 						_apply_optical(message.get("optical", {}))
+		"stoneRevealed":
+			if passage != null and room.stone.get("table", false):
+				passage.reveal(reduced_motion)
+				near_stone = _near_passage()
+				_refresh_review()
 		"passageStarted":
 			if phase == "request":
 				passage_id = message.passage
@@ -459,6 +487,15 @@ func _receive(message: Dictionary) -> void:
 				camera.position.x = message.self.x
 				camera.position.z = message.self.z
 		"player":
+			if message.player.id == visitor_id and room.has("tableSeats") and bool(message.player.seated) != hall_seated:
+				hall_seated = bool(message.player.seated)
+				camera.position = Vector3(message.player.x, SEATED_HEIGHT + (eye_height - 1.62) * .65 if hall_seated else eye_height, message.player.z)
+				yaw = float(message.player.yaw)
+				pitch = -.18 if hall_seated else -.09
+				camera.rotation = Vector3(pitch, yaw, 0)
+				near_stone = _near_passage()
+				_refresh_ui()
+				_refresh_review()
 			if message.player.id == visitor_id and _in_garden():
 				var player: Dictionary = message.player
 				if bool(player.seated) != garden_seated:
@@ -541,10 +578,10 @@ func _refresh_ui() -> void:
 	var other_name := ""
 	if visitors.has(occupant):
 		other_name = visitors[occupant].name
-	ui.update_room(visitors.size() + 1, placing, _seated(), not occupant.is_empty(), other_name)
+	ui.update_room(visitors.size() + 1, placing, _seated(), not occupant.is_empty() and not room.has("tableSeats"), other_name)
 
 func _toggle_place() -> void:
-	if test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
+	if room.has("tableSeats") or test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
 		return
 	placing = not placing
 	footprint.hide()
@@ -677,6 +714,8 @@ func _companion_controls(state: Variant) -> void:
 func _clear_input() -> void:
 	_reset_phone()
 	touch_keys.clear()
+	touch_walk = Vector2.ZERO
+	touch_look_dirty = false
 	dragging = false
 	wait_for_keys_up = true
 	stick_rearm = true
@@ -751,7 +790,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				_review_action("passage")
 				get_viewport().set_input_as_handled()
 			else:
-				dragging = event.pressed
+				dragging = event.pressed and not ui.compact_mobile
 	elif event is InputEventMouseMotion:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			dragging = false
@@ -780,6 +819,8 @@ func _move(delta: float) -> void:
 	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
 	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
 	var walk := Vector2(right, -forward).limit_length()
+	if not touch_walk.is_zero_approx():
+		walk = touch_walk
 	if forward or right:
 		if touch_keys.is_empty():
 			_set_input_hint("keyboard")
@@ -822,14 +863,17 @@ func _move(delta: float) -> void:
 		if test_room != null or Vector2(next.x, next.z).length() > 1.55:
 			camera.position = next
 	send_elapsed += delta
-	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging):
+	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging or touch_look_dirty):
 		send_elapsed = 0.0
+		touch_look_dirty = false
 		_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})
 
 func _active_room_node() -> Node3D:
 	return test_room if _in_garden() else hall
 
 func _near_passage() -> bool:
+	if passage != null and room.stone.get("table", false):
+		return _seated() and passage.stone.visible and not passage.revealing
 	return passage != null and not _seated() and not photos.owns_view() and 		Vector2(camera.position.x - passage.position.x, camera.position.z - passage.position.z).length() <= 1.59
 
 func _stone_clicked(screen: Vector2) -> bool:
