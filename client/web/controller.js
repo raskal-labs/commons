@@ -111,9 +111,12 @@ for (const element of document.querySelectorAll('.stick, #buttons button')) {
   });
   for (const end of ['pointerup', 'pointercancel', 'lostpointercapture']) {
     element.addEventListener(end, event => {
-      if (held.get(element) === event.pointerId) {
+      if (held.get(element) !== event.pointerId) return;
+      if (end === 'pointerup') {
         release(element);
         sendControls();
+      } else {
+        releaseAll();
       }
     });
   }
