@@ -24,6 +24,8 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 
 ## P1 — independent preparation lanes (start together)
 
+- COM-proxy-transport (In Progress): isolated Unix-socket source and startup refusal checks committed. Complete the non-root fixture and the Caddy/Authelia topology rehearsal before considering adoption. Keep keyed TCP active. [Proxy transport contract](PROXY-TRANSPORT.md)
+
 - COM-integrate (Proposed; depends on GameCube preservation): fetch latest remote refs. Use the [founder descendant and evidence](CURRENT-STATE.md#source-and-deployment). The current documentation incorporates the controls spec at `e018907`. Integrate the founder runtime with current main in an isolated worktree. Keep all refs, the live detached checkout and legacy sources available. Resolve docs semantically; do not independently reimplement ancestor branches. npm ci/test/build:web, matching Godot export templates, native smoke. Verify actual active build hashes and report device coverage. Do not switch live service.
 - COM-workshop (Proposed): Proxmox pct and Fedora 44 template observed on GameCube, no commons-workshop in pct list. Check template provenance, available VMID, actual storage/network/resources and create reproducible unprivileged Fedora workshop. Native systemd by default; Podman/Quadlet only when justified. No broad mounts or privileged nesting.
 - COM-storage (Proposed; after workshop mount/UID plan): establish /bank/commons/workshop narrowly scoped assets, drafts, staging, state, separate from root-private /bank/commons/history and live data. Check ACL/UID/GID mapping; verify restore and bind-mount backup coverage; never expose raw history DB to all participants.
