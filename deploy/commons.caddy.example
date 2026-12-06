@@ -1,12 +1,19 @@
-commons.rsk.al {
-    import sovereign_tls
+# Import into the existing Caddy instance only after reviewing route ownership,
+# local Authelia transport and the effective config. Inject placeholders privately.
+commons.raskal.io {
     route {
         request_header -Remote-User
+        request_header -Remote-Groups
+        request_header -Remote-Name
+        request_header -Remote-Email
         request_header -X-Commons-Proxy-Key
-        import auth_gate
+        forward_auth {$COMMONS_AUTHELIA_UPSTREAM} {
+            uri /api/authz/forward-auth
+            copy_headers Remote-User
+        }
         header Strict-Transport-Security "max-age=31536000"
-        reverse_proxy 10.64.0.4:43120 {
-            header_up X-Commons-Proxy-Key REPLACE_WITH_COMMONS_PROXY_KEY
+        reverse_proxy 127.0.0.1:43121 {
+            header_up X-Commons-Proxy-Key {$COMMONS_CADDY_PROXY_KEY}
         }
     }
 }

@@ -1,0 +1,30 @@
+[Unit]
+Description=Commons candidate on private copied state
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=true
+StateDirectory=commons-candidate
+StateDirectoryMode=0700
+UMask=0077
+EnvironmentFile=/etc/commons-candidate.env
+Environment=COMMONS_HOST=127.0.0.1
+Environment=COMMONS_PORT=43121
+Environment=COMMONS_DB=/var/lib/commons-candidate/commons.sqlite
+Environment=COMMONS_WEB_ROOT=/opt/commons-candidate/current/web
+Environment=COMMONS_PROXY_ONLY=1
+Environment=COMMONS_PROXY_ADDRESS=127.0.0.1
+Environment=COMMONS_ORIGIN=https://commons.raskal.io
+Environment=COMMONS_RESIDENT_GATE=1
+Environment=COMMONS_COMPANION=0
+WorkingDirectory=/opt/commons-candidate/current/runtime
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
