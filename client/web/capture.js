@@ -1,4 +1,5 @@
 (() => {
+  const prefix = location.pathname.startsWith('/tv/') ? '/tv' : '';
   let command, root, openButton, panel, mode, note, category, quality, message, save, retry, receipt;
   let token = '', fixtureVisit = false, settings, pending, generation = 0;
 
@@ -33,7 +34,7 @@
         <textarea maxlength="650" aria-label="Capture note" placeholder="Add a note (optional)" rows="2"></textarea>
         <div class="photo-commit">
           <button class="photo-save">Save shot</button><button class="photo-retry" hidden>Retry upload</button>
-          <a href="/captures" target="_blank" rel="noopener">Capture inbox</a>
+          <a href="${prefix}/captures" target="_blank" rel="noopener">Capture inbox</a>
         </div>
         <div class="photo-message" role="status"></div><a class="photo-receipt" hidden>Open saved shot</a>
       </div>`;
@@ -109,14 +110,14 @@
     try {
       const headers = { 'Content-Type': shot.mime, 'X-Commons-Capture': encodeURIComponent(JSON.stringify(shot.meta)) };
       if (token) headers.Authorization = 'Bearer ' + token;
-      const response = await fetch('/api/captures', { method: 'POST', headers, body: shot.image });
+      const response = await fetch(prefix + '/api/captures', { method: 'POST', headers, body: shot.image });
       if (!response.ok) {
         const details = await response.json().catch(() => ({}));
         throw Error(details.error ?? 'Save failed. Try again.');
       }
       const record = await response.json();
       if (session !== generation) return;
-      receipt.href = '/captures?shot=' + encodeURIComponent(record.id);
+      receipt.href = prefix + '/captures?shot=' + encodeURIComponent(record.id);
       receipt.hidden = fixtureVisit;
       if (note.value === shot.meta.notes) note.value = '';
       message.textContent = fixtureVisit ? 'Saved in this fixture room.' : 'Saved to Capture inbox.';

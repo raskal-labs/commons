@@ -2394,6 +2394,8 @@ test('Web bootstrap shows load progress, feature failures, expired auth and miss
           if (loaderFailure) throw new Error('wasm streaming and buffered fallback failed');
         }
       },
+      location: { pathname: '/' },
+      window: { addEventListener() {} },
       console: { error() {} },
       setTimeout: () => 1,
       clearTimeout() {},
@@ -2412,4 +2414,68 @@ test('Web bootstrap shows load progress, feature failures, expired auth and miss
   const ready = await shell();
   assert.equal(ready.get('startup').dataset.state, 'ready');
   assert.equal(ready.get('startup').hidden, true);
+});
+
+test('TV scoped sessions preserve four residents, two origins and same-account phone controls', async t => {
+  const directory = await mkdtemp('/tmp/commons-tv-integration-');
+  const path = join(directory, 'commons.sqlite');
+  const db = new DatabaseSync(path);
+  db.exec(Object.values(DOMAIN_SCHEMA).slice(0, 2).join('\n') + LEGACY_CAPTURES + DOMAIN_SCHEMA.characters + DOMAIN_SCHEMA.provisional_players);
+  db.exec('INSERT INTO chair VALUES(1,1.9,1.7,0)'); db.close();
+  const env = { COMMONS_LIVE:'1', COMMONS_HOST:'127.0.0.1', COMMONS_DB:path, COMMONS_WEB_ROOT:directory,
+    COMMONS_PROXY_ONLY:'1', COMMONS_RESIDENT_GATE:'1', COMMONS_PROXY_ADDRESS:'127.0.0.1',
+    COMMONS_ORIGIN:'https://commons.raskal.io', COMMONS_INTERNAL_ORIGIN:'https://commons.rsk.al',
+    COMMONS_PROXY_KEY:'synthetic-tv-proxy-key-0123456789', COMMONS_TOKEN:token, COMMONS_COMPANION:'1', COMMONS_AUDITED_STARTUP:'1',
+    COMMONS_STARTUP_SYSTEM_ACTOR_ID:'b1ed8608-f58d-4408-88f7-ac3fc5ed9d33', COMMONS_JAMES_ACCOUNT:'raskal', COMMONS_STEVE_ACCOUNT:'silvratik',
+    COMMONS_DEBUG_ACCOUNT:'debug', COMMONS_SKYE_ACCOUNT:'skye', COMMONS_TV_LAUNCHER:'1' };
+  execFileSync(process.execPath, ['server/index.js','--migrate-live'], {env:{...process.env,...env},stdio:'pipe'});
+  const service = await start(path, env);
+  t.after(async () => { await stop(service); await rm(directory,{recursive:true,force:true}); });
+  const {request:httpRequest} = await import('node:http');
+  const exactFetch = (url, init={}) => new Promise((resolve,reject) => {
+    const request=httpRequest(url,init,response=>{response.resume();response.on('end',()=>resolve({status:response.statusCode,headers:{get:name=>{const value=response.headers[name];return Array.isArray(value)?value[0]:value;}}}));});
+    request.on('error',reject);request.end(init.body);
+  });
+  const internal='https://commons.rsk.al', external='https://commons.raskal.io';
+  const tvHeaders={Host:'commons.rsk.al','X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY,'X-Commons-TV':'1'};
+  const select = async (player, cookie) => {
+    const response=await exactFetch(service.origin+'/tv/player',{method:'POST',headers:{...tvHeaders,Origin:internal,'Content-Type':'application/json',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify({player})});
+    assert.equal(response.status,200); return response.headers.get('set-cookie').split(';')[0];
+  };
+  for(const subject of ['raskal','silvratik','debug','skye']) {
+    for(const origin of [external,internal]) {
+      const options={origin,headers:{Host:new URL(origin).host,'Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}};
+      const client=await connect(service.url,'','',options);await msg(client,'welcome');client.socket.close();await once(client.socket,'close');
+    }
+  }
+  for(const headers of [{...tvHeaders,Host:'commons.raskal.io'}, {Host:'commons.rsk.al','Remote-User':'raskal'}]) {
+    assert.equal((await exactFetch(service.origin+'/tv/player',{method:'POST',headers,body:'{}'})).status,403);
+  }
+  const first=await select('james');
+  const occupied=await connect(service.url,'','',{origin:external,headers:{Host:'commons.raskal.io','Remote-User':'raskal','X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}});
+  await msg(occupied,'welcome');
+  const deniedTV=await connect(service.url.replace('/world','/tv/world'),'','',{origin:internal,headers:{...tvHeaders,Cookie:first}});
+  assert.equal((await once(deniedTV.socket,'close'))[0],4001);
+  assert.equal(occupied.socket.readyState,WebSocket.OPEN);
+  occupied.socket.close();await once(occupied.socket,'close');
+  const james=await connect(service.url.replace('/world','/tv/world'),'','',{origin:internal,headers:{...tvHeaders,Cookie:first,'Remote-User':'silvratik'}});
+  const welcome=await msg(james,'welcome');assert.equal(welcome.self.name,'James');
+  // Cookie has no authority at the public or ordinary internal route.
+  assert.equal((await exactFetch(service.origin+'/session',{headers:{...tvHeaders,Cookie:first}})).status,403);
+  james.send({type:'pairCompanion'});const {code}=await msg(james,'companionCode');
+  async function phone(subject) {
+    const socket=new WebSocket(service.url.replace('/world','/controller/socket'),{origin:external,headers:{Host:'commons.raskal.io','Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}});
+    const messages=[];socket.on('message',b=>messages.push(JSON.parse(b)));await once(socket,'open');socket.send(JSON.stringify({type:'pair',code}));return {socket,messages,send:m=>socket.send(JSON.stringify(m))};
+  }
+  const wrong=await phone('silvratik');assert.equal((await once(wrong.socket,'close'))[0],1008);
+  const right=await phone('raskal');await msg(right,'paired');right.send({type:'controls',sequence:1,axes:[.3,0,0,0,0,0],buttons:0});assert.equal((await msg(james,'companionControls')).state.axes[0],.3);
+  const closed=once(james.socket,'close'), phoneClosed=once(right.socket,'close');
+  const second=await select('stephen',first);await closed;await phoneClosed;
+  assert.equal((await exactFetch(service.origin+'/tv/session',{headers:{...tvHeaders,Cookie:first}})).status,403);
+  const stephen=await connect(service.url.replace('/world','/tv/world'),'','',{origin:internal,headers:{...tvHeaders,Cookie:second}});
+  const other=await msg(stephen,'welcome');assert.notEqual(other.self.characterId,welcome.self.characterId);assert.equal(other.self.name,'Steve');
+  stephen.socket.close();await once(stephen.socket,'close');
+  for(const origin of [undefined,external,'https://wrong.example']) {
+    const denied=new WebSocket(service.url.replace('/world','/tv/world'),{origin,headers:{...tvHeaders,Cookie:second}});assert.match((await once(denied,'error'))[0].message,/403/);
+  }
 });

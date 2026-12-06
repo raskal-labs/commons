@@ -23,7 +23,7 @@
 
   async function start() {
     try {
-      const session = await fetch('/session', { credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+      const session = await fetch((location.pathname.startsWith('/tv/') ? '/tv' : '') + '/session', { credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
       if (!session.ok || !/^application\/json\b/i.test(session.headers.get('content-type') || '')) throw new Error();
       await session.json();
     } catch {
@@ -69,3 +69,9 @@
 
   void start();
 })();
+
+window.addEventListener('keydown', event => {
+  if (event.key === 'F10' && location.pathname.startsWith('/tv/')) {
+    event.preventDefault(); window.parent.postMessage({type:'commons-tv-return'}, location.origin);
+  }
+});

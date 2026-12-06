@@ -155,9 +155,17 @@ func _ready() -> void:
 					var profile = session.get("profile")
 					if profile is Dictionary:
 						ui.remember_character(str(profile.name), str(profile.model), int(profile.palette))
+					if _is_tv():
+						var prefs = JSON.parse_string(str(JavaScriptBridge.eval("JSON.stringify(window.parent.commonsTVSettings())")))
+						if prefs is Dictionary:
+							reduced_motion = bool(prefs.get("motion", false))
+							equipment_audio = bool(prefs.get("audio", true))
+						if not profile is Dictionary:
+							ui.name_field.text = "Resident"
+						ui.call_deferred("_submit_join")
 			request.queue_free()
 		)
-		var origin := str(JavaScriptBridge.eval("window.location.origin"))
+		var origin := str(JavaScriptBridge.eval("window.location.origin + (window.location.pathname.startsWith('/tv/') ? '/tv' : '')"))
 		if request.request(origin + "/session", ["X-Commons-Player-Key: " + browser_key] if not browser_key.is_empty() else []) != OK:
 			request.queue_free()
 
@@ -182,7 +190,7 @@ func _connect_to_world(display_name: String, room_key: String, outfit: Dictionar
 	peer.inbound_buffer_size = 262144
 	var endpoint := "ws://127.0.0.1:43120/world"
 	if OS.has_feature("web"):
-		var origin := str(JavaScriptBridge.eval("window.location.origin"))
+		var origin := str(JavaScriptBridge.eval("window.location.origin + (window.location.pathname.startsWith('/tv/') ? '/tv' : '')"))
 		endpoint = origin.replace("https://", "wss://").replace("http://", "ws://") + "/world"
 	else:
 		var configured := OS.get_environment("COMMONS_WS_URL").strip_edges()
@@ -1051,6 +1059,8 @@ func _review_action(action: String) -> void:
 				tint = 0.0 if tint > .15 else tint + .08
 			elif action == "touch":
 				touch_mode = (touch_mode + 1) % 3
+			if _is_tv() and action in ["motion", "audio"]:
+				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
 			ui.review_panel("options", "Options", "G / RB toggles lens. T / LB opens chat. Hold P / RB for camera.")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
 			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
@@ -1063,7 +1073,7 @@ func _review_action(action: String) -> void:
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
 				ui.review_choice("Disconnect phone", "revokePhone")
-			ui.review_choice("Disconnect", "exit")
+			ui.review_choice("Return to launcher" if _is_tv() else "Disconnect", "exit")
 			ui.review_choice("Close", "close", true)
 		"pairPhone":
 			_set_lens(true)
@@ -1074,6 +1084,8 @@ func _review_action(action: String) -> void:
 			ui.review_panel("pairPhone", "Phone disconnected")
 			ui.review_choice("Close", "close", true)
 		"exit":
+			if _is_tv():
+				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-return'},window.location.origin)")
 			_leave("Disconnected. Join again to resume.")
 			return
 		"close":
@@ -1160,3 +1172,6 @@ func _input(event: InputEvent) -> void:
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+func _is_tv() -> bool:
+	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.pathname.startsWith('/tv/') && window.parent !== window"))

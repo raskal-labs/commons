@@ -1,3 +1,4 @@
+import { tvLauncher } from './tv-launcher.js';
 import { checkIncumbent, checkLiveDatabasePath, hasTable, liveConfig, liveGarden, liveVariants } from './live.js';
 import { companion } from './companion.js';
 import { DOMAIN_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
@@ -43,10 +44,13 @@ if (residentGate && (!proxyOnly || !residentList.every(account => /^[a-zA-Z0-9._
 }
 
 function authenticatedProxy(request) {
+  if (['remote-user', 'x-commons-proxy-key', 'x-commons-tv'].some(name => request.rawHeaders.filter((value, index) => index % 2 === 0 && value.toLowerCase() === name).length > 1)) return false;
   return Boolean(proxyKey && request.socket.remoteAddress === proxyAddress &&
     sameSecret(request.headers['x-commons-proxy-key'], proxyKey) &&
     request.headers['remote-user'] && (!residentGate || residentList.includes(request.headers['remote-user'])));
 }
+
+const tv = tvLauncher({ enabled: process.env.COMMONS_TV_LAUNCHER === '1' && Boolean(live) && proxyOnly, peer: proxyAddress, key: proxyKey, origin: internalOrigin });
 
 const companionEnabled = process.env.COMMONS_COMPANION === '1';
 if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
@@ -181,7 +185,8 @@ const types = new Map([
   ['.svg', 'image/svg+xml'], ['.ico', 'image/x-icon'],
 ]);
 const http = createServer((req, res) => {
-  if (proxyOnly && !authenticatedProxy(req)) {
+  if (tv.prepare(req, res)) return;
+  if (proxyOnly && !req.tvAsset && !authenticatedProxy(req)) {
     res.writeHead(403).end();
     return;
   }
@@ -272,15 +277,16 @@ const http = createServer((req, res) => {
 });
 const sockets = new WebSocketServer({ noServer: true, path: '/world', maxPayload: 8192 });
 http.on('upgrade', (request, socket, head) => {
+  if (tv.prepare(request)) return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
   if (request.url === '/controller/socket' && phones) return phones.upgrade(request, socket, head);
   if (request.url !== '/world') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
   const proxySignedIn = authenticatedProxy(request);
   const origin = request.headers.origin;
-  if ((proxyOnly && !proxySignedIn) || (expectedOrigin(request) && (origin || internalOrigin && request.headers.host === new URL(internalOrigin).host) && origin !== expectedOrigin(request))) {
+  if ((proxyOnly && !proxySignedIn) || (expectedOrigin(request) && (live || origin || internalOrigin && request.headers.host === new URL(internalOrigin).host) && origin !== expectedOrigin(request))) {
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
   }
-  sockets.handleUpgrade(request, socket, head, ws => sockets.emit('connection', ws, proxySignedIn ? request.headers['remote-user'] : null));
+  sockets.handleUpgrade(request, socket, head, ws => { tv.track(request, ws); sockets.emit('connection', ws, proxySignedIn ? request.headers['remote-user'] : null); });
 });
 
 function send(socket, message) {
@@ -446,6 +452,7 @@ sockets.on('connection', (socket, account) => {
       const name = requested || existing?.name;
       if (!name || /[\u0000-\u001f\u007f]/.test(name)) return socket.close(1008, 'Enter a display name');
       const previous = existing && active.get(existing.id);
+      if (socket.commonsTV && previous) return socket.close(4001, 'This player is active in another session. Disconnect there before entering on TV.');
       if (players.size >= 12 && !previous) return socket.close(1008, 'The hall is full');
       if (previous && !previewChair) {
         previous.depart();

@@ -1,4 +1,5 @@
 (() => {
+  const prefix = location.pathname.startsWith('/tv/') ? '/tv' : '';
   let key = '', offset = 0, nextLoad = 0;
   const auth = document.querySelector('#capture-key');
   const filters = document.querySelector('#capture-filters');
@@ -11,7 +12,7 @@
   async function request(path, options = {}) {
     const headers = { ...(options.headers || {}) };
     if (key) headers.Authorization = 'Bearer ' + key;
-    return fetch(path, { ...options, headers });
+    return fetch(prefix + path, { ...options, headers });
   }
 
   function render(shot) {
@@ -26,8 +27,8 @@
     imageLink.target = '_blank';
     imageLink.rel = 'noopener';
     if (!key) {
-      imageLink.href = shot.image;
-      image.src = shot.image;
+      imageLink.href = prefix + shot.image;
+      image.src = prefix + shot.image;
     } else {
       void request(shot.image).then(response => response.blob()).then(bytes => {
         const url = URL.createObjectURL(bytes);
@@ -103,7 +104,7 @@
         message.textContent = '';
         more.hidden = true;
         const link = document.createElement('a');
-        link.href = '/captures';
+        link.href = prefix + '/captures';
         link.textContent = 'View all captures';
         message.append(link);
         return;
@@ -124,7 +125,7 @@
   };
   filters.onsubmit = event => {
     event.preventDefault();
-    if (shotPath) history.replaceState(null, '', '/captures?all=1');
+    if (shotPath) history.replaceState(null, '', prefix + '/captures?all=1');
     void load();
   };
   more.onclick = () => { void load(false); };
