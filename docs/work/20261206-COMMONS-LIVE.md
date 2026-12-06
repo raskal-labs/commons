@@ -1,5 +1,7 @@
 # Canonical Commons Live cutover on GameCube
 
+This procedure uses keyed TCP. The [isolated transport contract](../PROXY-TRANSPORT.md) defines a separate topology that requires operator verification before adoption.
+
 James authorized promotion after deployment validation. Use the four existing Authelia subjects raskal, silvratik, debug and skye. Physical-device play and Stephen’s visual review are independent follow-ups. The hosted rehearsal on ports 43122 and 43123 is excluded from migration and rollback. Production stays on the incumbent until the operator fences it and verifies a consistent copy.
 
 ## Stage the release and routes

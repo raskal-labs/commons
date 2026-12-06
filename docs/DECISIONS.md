@@ -91,3 +91,7 @@ Use Stephen’s delivered Compatibility scene as the pinned Genesis Garden prese
 ## 2026-12-06 · Canonical Live authorization
 
 James authorized GameCube cutover after release, preservation and authenticated edge validation. Stephen’s presentation review and physical-device play continue independently. The Live runtime reuses the pinned Genesis Garden and Safe Passage, binds the four exact Authelia subjects and adopts the authoritative Hall from a fenced, verified copy. The original incumbent and its history remain available for rollback, and the rehearsal stays isolated. An internal Live first-arrival event starts from canonical authority. Prior firsts are Unknown where unsupported by original evidence. [Operator guide](work/20261206-COMMONS-LIVE.md)
+
+## 2026-12-06 · Explicit isolated Commons proxy transport
+
+A proxy key is redundant when a verified Linux filesystem socket limits backend access to Caddy and Commons under an exclusive trusted UID. Preserve keyed TCP as the default and fallback. Require an exact four-subject allowlist, an exact WebSocket Origin and the existing edge header sanitation in isolated mode. The deployed topology remains subject to separate operator verification. [Proxy transport contract](PROXY-TRANSPORT.md)

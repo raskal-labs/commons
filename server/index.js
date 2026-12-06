@@ -1,4 +1,5 @@
 import { checkIncumbent, checkLiveDatabasePath, hasTable, liveConfig, liveGarden, liveVariants } from './live.js';
+import { isolatedTransport } from './isolated-transport.js';
 import { companion } from './companion.js';
 import { DOMAIN_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 import { auditStartup, hasStartupLedger, startupActorConfig } from './startup-audit.js';
@@ -23,22 +24,24 @@ const proxyKey = process.env.COMMONS_PROXY_KEY;
 const proxyAddress = process.env.COMMONS_PROXY_ADDRESS;
 const publicOrigin = process.env.COMMONS_ORIGIN;
 const proxyOnly = process.env.COMMONS_PROXY_ONLY === '1';
-if (proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
+const isolated = isolatedTransport(process.env);
+if (!isolated && proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
   throw new Error('Proxy-only mode requires a proxy key, address, and public origin.');
 }
 
 const residentList = ['JAMES', 'STEVE', 'DEBUG', 'SKYE'].map(role => process.env['COMMONS_' + role + '_ACCOUNT']);
-const live = liveConfig(process.env, residentList);
+const live = liveConfig(process.env, residentList, Boolean(isolated));
 const residentGate = process.env.COMMONS_RESIDENT_GATE === '1';
 if (residentGate && (!proxyOnly || !residentList.every(account => /^[a-zA-Z0-9._@-]{1,128}$/.test(account ?? '')) ||
-    new Set(residentList).size !== 4 || !live && !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
-  throw new Error('Resident gate requires four distinct account subjects and a loopback-only authenticated proxy.');
+    new Set(residentList).size !== 4 || !isolated && !live && !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
+  throw new Error('Resident gate requires four distinct account subjects and an authenticated proxy transport.');
 }
 
 function authenticatedProxy(request) {
-  return Boolean(proxyKey && request.socket.remoteAddress === proxyAddress &&
-    sameSecret(request.headers['x-commons-proxy-key'], proxyKey) &&
-    request.headers['remote-user'] && (!residentGate || residentList.includes(request.headers['remote-user'])));
+  const subject = request.headers['remote-user'];
+  const trusted = isolated ? isolated.accepts(request) : proxyKey && request.socket.remoteAddress === proxyAddress &&
+    sameSecret(request.headers['x-commons-proxy-key'], proxyKey);
+  return Boolean(trusted && subject && (!residentGate || residentList.includes(subject)));
 }
 
 const companionEnabled = process.env.COMMONS_COMPANION === '1';
@@ -78,7 +81,7 @@ if (transmissionMode && (!database.startsWith('/tmp/') ||
   throw new Error('Transmission paths must be local disposable files.');
 }
 const migratingLive = process.argv[2] === '--migrate-live';
-if (migratingLive && !live) throw new Error('Migration requires explicit Live mode.');
+if (migratingLive && (!live || isolated)) throw new Error('Migration requires explicit keyed Live mode.');
 if (live) checkLiveDatabasePath(database);
 mkdirSync(dirname(database), { recursive: true });
 const db = new DatabaseSync(database);
@@ -269,7 +272,7 @@ http.on('upgrade', (request, socket, head) => {
   if (request.url !== '/world') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
   const proxySignedIn = authenticatedProxy(request);
   const origin = request.headers.origin;
-  if ((proxyOnly && !proxySignedIn) || (publicOrigin && origin && origin !== publicOrigin)) {
+  if ((proxyOnly && !proxySignedIn) || (publicOrigin && (isolated || origin) && origin !== publicOrigin)) {
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
   }
@@ -765,7 +768,8 @@ sockets.on('connection', (socket, account) => {
 });
 
 const port = Number(process.env.COMMONS_PORT ?? 43120);
-http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
+if (isolated) isolated.listen(http);
+else http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
 
 function shutdown() {
   shuttingDown = true;

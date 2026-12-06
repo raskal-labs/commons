@@ -15,7 +15,7 @@ import { auditedChair, previewChairConfig } from './preview-chair.js';
 import { auditStartup } from './startup-audit.js';
 import { createCheckpoint, recoverCheckpoint, verifyCheckpoint } from './checkpoint.js';
 import { companion } from './companion.js';
-import { createServer } from 'node:http';
+import { createServer, request as httpRequest } from 'node:http';
 import { DOMAIN_SCHEMA, LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA } from './startup-schema.js';
 
 const token = 'local-test-room-key-2026';
@@ -1384,6 +1384,146 @@ test('C004 keeps pre-audit bytes with an explicit provenance gap and handles cle
 const profileEnv = { ...startupEnv, COMMONS_REVIEW_PROFILES: '1' };
 const accentEdit = accent => ({ type: 'profileAccent', accent });
 const eventCount = (fixture, type) => fixture.events().filter(event => event.type === type).length;
+
+const isolatedSubjects = ['fixture-james', 'fixture-stephen', 'fixture-debug', 'fixture-skye'];
+
+function isolatedEnv(directory) {
+  const { COMMONS_PROXY_ADDRESS, COMMONS_PROXY_KEY, ...review } = previewEnv;
+  return {
+    ...review, ...profileEnv, COMMONS_TOKEN: token, COMMONS_RESIDENT_GATE: '1',
+    COMMONS_COMPANION: '1', COMMONS_PROXY_TRANSPORT: 'isolated',
+    COMMONS_PROXY_SOCKET: join(directory, 'backend.sock'), COMMONS_DB: join(directory, 'db.sqlite'),
+    COMMONS_JAMES_ACCOUNT: isolatedSubjects[0], COMMONS_STEVE_ACCOUNT: isolatedSubjects[1],
+    COMMONS_DEBUG_ACCOUNT: isolatedSubjects[2], COMMONS_SKYE_ACCOUNT: isolatedSubjects[3],
+  };
+}
+
+test('isolated transport fails startup for ambiguous or unsafe configuration', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-uds-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const env = isolatedEnv(directory);
+  const cases = [
+    [{ COMMONS_PROXY_TRANSPORT: 'unknown' }, /Invalid Commons proxy transport/],
+    [{ COMMONS_PROXY_TRANSPORT: 'keyed' }, /Invalid Commons proxy transport/],
+    [{ COMMONS_PORT: '43124' }, /exclusive Unix socket/],
+    [{ COMMONS_PROXY_ADDRESS: '127.0.0.1' }, /exclusive Unix socket/],
+    [{ COMMONS_PROXY_KEY: previewKey }, /exclusive Unix socket/],
+    [{ COMMONS_RESIDENT_GATE: '0' }, /exclusive Unix socket/],
+    [{ COMMONS_ORIGIN: 'http://preview.example' }, /exclusive Unix socket/],
+    [{ COMMONS_PROXY_SOCKET: 'backend.sock' }, /exclusive Unix socket/],
+  ];
+  if (process.platform === 'linux' && process.geteuid() !== 0) {
+    await mkdir(join(directory, 'open'), { mode: 0o755 });
+    await symlink(directory, join(directory, 'linked'));
+    await writeFile(join(directory, 'occupied'), '');
+    await mkdir(join(directory, 'writable'), { mode: 0o777 });
+    await chmod(join(directory, 'writable'), 0o777);
+    await mkdir(join(directory, 'writable/private'), { mode: 0o700 });
+    cases.push(
+      [{ COMMONS_PROXY_SOCKET: join(directory, 'open/backend.sock') }, /mode 0700/],
+      [{ COMMONS_PROXY_SOCKET: join(directory, 'linked/backend.sock') }, /mode 0700/],
+      [{ COMMONS_PROXY_SOCKET: join(directory, 'occupied') }, /already exists/],
+      [{ COMMONS_PROXY_SOCKET: join(directory, 'writable/private/backend.sock') }, /untrusted ancestor/],
+      [{ COMMONS_DEBUG_ACCOUNT: isolatedSubjects[0] }, /four distinct account subjects/],
+    );
+  } else {
+    cases.push([{}, /requires Linux, a non-root UID/]);
+  }
+  for (const [overrides, reason] of cases) {
+    const child = spawn(process.execPath, ['server/index.js'], { env: { ...env, ...overrides } });
+    let error = '';
+    child.stderr.on('data', chunk => { error += chunk; });
+    assert.equal((await once(child, 'close'))[0], 1, error);
+    assert.match(error, reason);
+  }
+  await assert.rejects(stat(env.COMMONS_DB), { code: 'ENOENT' });
+});
+
+function sessionRequest(options) {
+  return new Promise((resolve, reject) => {
+    const request = httpRequest({ ...options, path: '/session' }, response => {
+      let body = '';
+      response.setEncoding('utf8').on('data', chunk => { body += chunk; });
+      response.on('end', () => resolve({ status: response.statusCode, body: body && JSON.parse(body) }));
+    });
+    request.on('error', reject).end();
+  });
+}
+
+test('isolated proxy keeps four persistent profiles and gates HTTP and both WebSockets', {
+  skip: process.platform !== 'linux' || process.geteuid() === 0 ? 'Requires an unprivileged Linux runner' : false,
+}, async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-uds-'));
+  const env = isolatedEnv(directory);
+  const socketPath = env.COMMONS_PROXY_SOCKET;
+  let service;
+  t.after(async () => {
+    if (service?.child.exitCode === null) await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  async function restart() {
+    if (service) await stop(service);
+    const child = spawn(process.execPath, ['server/index.js'], { env });
+    service = { child };
+    child.stderr.pipe(process.stderr);
+    const [ready] = await once(child.stdout, 'data', { signal: AbortSignal.timeout(5000) });
+    assert.match(ready.toString(), /listening on isolated Unix socket/);
+  }
+  await restart();
+  assert.equal((await stat(socketPath)).mode & 0o777, 0o600);
+  const headers = { 'Remote-User': isolatedSubjects[0] };
+  await assert.rejects(sessionRequest({ host: '127.0.0.1', port: 43120, headers }), { code: 'ECONNREFUSED' });
+  const session = remoteUser => sessionRequest({ socketPath,
+    headers: remoteUser ? { 'Remote-User': remoteUser } : {} });
+  for (const invalid of [undefined, 'outsider', isolatedSubjects[0].toUpperCase(),
+    [isolatedSubjects[0], isolatedSubjects[0]]]) {
+    assert.equal((await session(invalid)).status, 403);
+  }
+  for (const route of ['/world', '/controller/socket']) {
+    const url = 'ws+unix://' + socketPath + ':' + route;
+    for (const options of [{ headers }, { headers, origin: 'https://forged.example' },
+      { origin: previewOrigin }, { headers: { 'Remote-User': 'outsider' }, origin: previewOrigin }]) {
+      const denied = new WebSocket(url, options);
+      assert.match((await once(denied, 'error'))[0].message, /403/);
+    }
+    const allowed = new WebSocket(url, { headers, origin: previewOrigin });
+    await once(allowed, 'open', { signal: AbortSignal.timeout(3000) });
+    allowed.close();
+    await once(allowed, 'close');
+  }
+  const profiles = new Map();
+  for (const subject of isolatedSubjects) {
+    const client = await connect('ws+unix://' + socketPath + ':/world', '', '', {
+      headers: { 'Remote-User': subject }, origin: previewOrigin,
+    });
+    const { self } = await msg(client, 'welcome');
+    const signedIn = await session(subject);
+    assert.equal(signedIn.body.profile.characterId, self.characterId);
+    profiles.set(subject, signedIn);
+  }
+  assert.equal(new Set([...profiles.values()].map(result => result.body.profile.characterId)).size, 4);
+
+  // Model the edge contract with an auth fixture which derives identity independently of client headers.
+  const edge = createServer(async (request, response) => {
+    try {
+      const result = await session(request.headers.cookie === 'fixture=approved' ? isolatedSubjects[0] : undefined);
+      response.writeHead(result.status).end(JSON.stringify(result.body));
+    } catch (error) {
+      response.destroy(error);
+    }
+  });
+  t.after(() => edge.close());
+  edge.listen(0, '127.0.0.1');
+  await once(edge, 'listening');
+  const edgeOptions = { host: '127.0.0.1', port: edge.address().port };
+  const forged = { 'Remote-User': isolatedSubjects[3], 'X-Commons-Proxy-Key': previewKey };
+  assert.equal((await sessionRequest({ ...edgeOptions, headers: forged })).status, 403);
+  assert.deepEqual(await sessionRequest({ ...edgeOptions, headers: { ...forged, Cookie: 'fixture=approved' } }),
+    profiles.get(isolatedSubjects[0]));
+
+  await restart();
+  for (const [subject, profile] of profiles) assert.deepEqual(await session(subject), profile);
+});
 
 test('C005 authenticated profiles initialize founders, edit live, and preserve the active owner and spawn', async t => {
   const f = await previewFixture(t);

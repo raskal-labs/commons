@@ -12,18 +12,18 @@ export const liveVariants = new Map([
   ['debug', 'Optical equipment'], ['skye', 'Optical equipment'],
 ]);
 
-export function liveConfig(env, residents) {
+export function liveConfig(env, residents, isolated) {
   if (env.COMMONS_LIVE !== '1') return null;
   const local = ['127.0.0.1', '::1'].includes(env.COMMONS_HOST);
-  const trustedTransport = local
-    ? env.COMMONS_HOST === env.COMMONS_PROXY_ADDRESS
-    : env.COMMONS_HOST === '10.64.0.4' && env.COMMONS_PROXY_ADDRESS === '10.64.0.202';
+  const trustedTransport = isolated || (
+    (local ? env.COMMONS_HOST === env.COMMONS_PROXY_ADDRESS
+      : env.COMMONS_HOST === '10.64.0.4' && env.COMMONS_PROXY_ADDRESS === '10.64.0.202') &&
+    env.COMMONS_PROXY_KEY?.length >= 32 && env.COMMONS_PROXY_KEY !== env.COMMONS_TOKEN
+  );
   if (env.COMMONS_PROXY_ONLY !== '1' || env.COMMONS_RESIDENT_GATE !== '1' ||
       env.COMMONS_COMPANION !== '1' || !trustedTransport ||
-      (!local && env.COMMONS_ORIGIN !== 'https://commons.raskal.io') ||
+      ((isolated || !local) && env.COMMONS_ORIGIN !== 'https://commons.raskal.io') ||
       !env.COMMONS_DB?.startsWith('/') || !env.COMMONS_WEB_ROOT?.startsWith('/') ||
-      env.COMMONS_PROXY_KEY?.length < 32 || !env.COMMONS_PROXY_KEY ||
-      env.COMMONS_PROXY_KEY === env.COMMONS_TOKEN ||
       [...liveVariants.keys()].some((subject, index) => residents[index] !== subject) ||
       Object.entries(env).some(([key, value]) => key.startsWith('COMMONS_REVIEW_') && value === '1')) {
     throw new Error('Invalid Live transport, resident subjects, credentials, paths or review settings.');
