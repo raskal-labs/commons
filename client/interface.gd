@@ -29,6 +29,12 @@ var loading_label: Label
 var overlay: Control
 var lobby: PanelContainer
 var hud: Control
+var top_panel: PanelContainer
+var action_panel: HBoxContainer
+var menu_button: Button
+var stand_button: Button
+var minimal_world := false
+var accent_enabled := false
 var status: Label
 var join_button: Button
 var name_field: LineEdit
@@ -144,7 +150,6 @@ func _build_lobby() -> void:
 	center.add_child(lobby)
 	var column := _column(lobby, 10)
 	column.add_child(_label("COMMONS", 15, BRASS))
-	column.add_child(_label("Founding Hall", 34))
 	name_field = LineEdit.new()
 	name_field.placeholder_text = "Display name"
 	name_field.max_length = 32
@@ -172,7 +177,7 @@ func _build_lobby() -> void:
 	key_field.secret = true
 	key_field.max_length = 256
 	column.add_child(key_field)
-	join_button = _button("Enter hall")
+	join_button = _button("Enter")
 	column.add_child(join_button)
 	connection_note = _label("", 14, MUTED)
 	connection_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -190,7 +195,7 @@ func remember_character(display_name: String, model: String, palette: int) -> vo
 				model_select.select(index)
 				break
 		palette_select.select(clampi(palette + 1, 0, palette_select.item_count - 1))
-	join_button.text = "Return to hall"
+	join_button.text = "Enter"
 
 func enable_proxy_sign_in() -> void:
 	proxy_sign_in = true
@@ -221,6 +226,7 @@ func _build_hud() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var top := PanelContainer.new()
+	top_panel = top
 	hud.add_child(top)
 	top.position = Vector2(12, 12)
 	var title := _column(top, 0)
@@ -270,6 +276,7 @@ func _build_hud() -> void:
 	accent_button.pressed.connect(_open_accent)
 
 	var actions := HBoxContainer.new()
+	action_panel = actions
 	hud.add_child(actions)
 	actions.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	actions.offset_left = -145 if compact_mobile else -264
@@ -404,16 +411,19 @@ func _valid_accent(value: String) -> bool:
 
 func setup_accent(enabled: bool, value: Variant) -> void:
 	_close_accent()
-	accent_button.visible = enabled
+	accent_enabled = enabled
+	accent_button.hide()
 	saved_accent = str(value) if value is String else ""
 	accent_save.disabled = false
-	if enabled and saved_accent.is_empty():
-		_open_accent()
+
 
 func accent_is_open() -> bool:
 	return accent_editor.visible
 
 func _open_accent() -> void:
+	if not accent_enabled:
+		return
+	top_panel.show()
 	accent_editor.show()
 	accent_field.text = saved_accent
 	accent_preview.color = Color(saved_accent) if not saved_accent.is_empty() else Color("#66726f")
@@ -422,6 +432,8 @@ func _open_accent() -> void:
 
 func _close_accent() -> void:
 	accent_editor.hide()
+	if minimal_world:
+		top_panel.hide()
 	accent_field.release_focus()
 
 func _submit_accent() -> void:
@@ -505,6 +517,11 @@ func show_login(reason: String) -> void:
 
 func configure_room(room: Dictionary, in_test_room: bool) -> void:
 	test_room = in_test_room
+	minimal_world = room.has("stone")
+	top_panel.visible = not minimal_world
+	action_panel.visible = not minimal_world
+	room_title.visible = not minimal_world
+	room_status.visible = not minimal_world
 	garden_fixture = bool(room.get("gardenFixture", false))
 	room_title.text = str(room.get("title", "Founding Hall"))
 	room_button.visible = not room.is_empty() and not room.has("stone")
@@ -551,7 +568,7 @@ func show_world(history: Array) -> void:
 	_set_touch_visible(true)
 	status.text = ""
 	if web_chat != null:
-		web_chat.show(not test_room or garden_fixture)
+		web_chat.show(not minimal_world and (not test_room or garden_fixture))
 	else:
 		chat_drawer.hide()
 		chat_field.clear()
@@ -571,7 +588,7 @@ func add_message(entry: Dictionary) -> void:
 
 func update_room(count: int, placing: bool, seated: bool, occupied: bool, other_name: String) -> void:
 	room_status.text = "%d present" % count
-	if compact_mobile:
+	if compact_mobile or minimal_world:
 		instruction.hide()
 	place_button.disabled = occupied
 	place_button.text = "Cancel move" if placing else "Move chair"
@@ -632,13 +649,15 @@ func build_review() -> void:
 	review_veil.color = Color(0, 0, 0, 0)
 	review_bar = VBoxContainer.new()
 	overlay.add_child(review_bar)
-	review_bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	review_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
+	review_bar.offset_top = 12
 	review_bar.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	review_bar.offset_right = -12
 	lens_button = _review_button(review_bar, "", "lens")
 	passage_button = _review_button(review_bar, "Safe Passage", "passage")
 	offer_button = _review_button(review_bar, "Transmission complete", "offer")
-	_review_button(review_bar, "⋯" if compact_mobile else "Options", "options")
+	stand_button = _review_button(review_bar, "Stand", "stand")
+	menu_button = _review_button(review_bar, "⋯", "menu")
 	review_digital = VBoxContainer.new()
 	review_bar.add_child(review_digital)
 	review_photo = _hold_button(review_digital, "Photo", "photo")
@@ -729,24 +748,29 @@ func close_review_panel() -> void:
 	review_menu.reset_size()
 
 func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
-		near_stone: bool, offer: bool, touch_mode: int, camera_available: bool) -> void:
+		near_stone: bool, offer: bool, touch_mode: int, camera_available: bool, seated := false) -> void:
 	review_item = name
 	var digital := name.is_empty() or lowered
 	review_bar.visible = enabled and (not locked or menu_kind == "radial")
-	lens_button.visible = not name.is_empty()
-	lens_button.text = ("Raise " if lowered else "Lower ") + name
+	lens_button.hide()
+	menu_button.text = "⋯" if name.is_empty() else ("◇" if lowered else "◈")
+	menu_button.tooltip_text = "Menu" if name.is_empty() else name
+	stand_button.visible = seated
 	passage_button.visible = near_stone
 	offer_button.visible = offer
-	review_digital.visible = lowered
+	review_digital.hide()
 	review_photo.visible = camera_available
 	if not enabled:
 		return
-	hud.visible = digital and not locked
+	hud.visible = not locked
+	if minimal_world:
+		top_panel.visible = accent_editor.visible
+		action_panel.hide()
 	# The movement controls can outlive the digital HUD.
-	_set_touch_visible(not locked and (touch_mode == 0 or touch_mode == 1 and digital))
+	_set_touch_visible(not locked and (compact_mobile or input_hint == "touch") and (touch_mode == 0 or touch_mode == 1 and digital))
 	if web_chat != null:
 		web_chat.optical(name)
-		web_chat.setVisible(digital and not locked)
+		web_chat.setVisible(not name.is_empty() and lowered and not locked)
 	elif not digital or locked:
 		close_chat()
 

@@ -20,16 +20,16 @@
   function leave() {
     if (!frame) return;
     frame.remove(); frame = null; $('game').hidden = true; $('launcher').hidden = false;
-    $('status').textContent = 'Progress saved by the world. Choose a player to resume.'; $('enter').focus();
+    $('status').textContent = ''; $('enter').focus();
   }
   $('enter').onclick = async () => {
-    if (busy) return; busy = true; $('enter').disabled = true; $('status').textContent = 'Opening your session…';
+    if (busy) return; busy = true; $('enter').disabled = true; $('status').textContent = 'Connecting…';
     try {
       const response = await fetch('/tv/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player, ...(remoteEnter && remote ? {remoteCode:remote.code,remoteSecret:remote.secret} : {}) }) });
       if (!response.ok) throw Error();
       frame = document.createElement('iframe'); frame.title = 'Commons world'; frame.src = '/tv/'; frame.allow = 'gamepad; fullscreen; autoplay';
       $('game').append(frame); $('game').hidden = false; $('launcher').hidden = true; frame.focus();
-    } catch { $('status').textContent = 'The trusted TV session is unavailable. Try again.'; }
+    } catch { $('status').textContent = 'Connection failed. Retry.'; }
     finally { remoteEnter = false; busy = false; $('enter').disabled = false; }
   };
   window.addEventListener('message', event => {

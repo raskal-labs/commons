@@ -260,7 +260,7 @@ func _process(delta: float) -> void:
 	if room_change_elapsed > 0.0:
 		room_change_elapsed += delta
 		if room_change_elapsed > 8.0:
-			_leave("Room change timed out. Join again to resume.")
+			_leave("Travel timed out. Reconnect.")
 		return
 	var start := camera.position
 	_move(delta)
@@ -537,10 +537,13 @@ func _receive(message: Dictionary) -> void:
 				ui.show_notice(message.reason)
 
 func _apply_garden_pose(player: Dictionary) -> void:
+	var was_seated := garden_seated
 	garden_seated = bool(player.seated)
 	var height := float(player.get("eyeY", eye_height + float(player.get("groundY", 0))))
 	camera.position = Vector3(player.x, height, player.z)
 	_refresh_ui()
+	if was_seated != garden_seated and passage != null:
+		_refresh_review()
 
 func _set_camera(player: Dictionary) -> void:
 	eye_height = float(AVATARS.model(str(player.get("model", "court-visitor"))).eyeHeight)
@@ -895,7 +898,7 @@ func _refresh_review() -> void:
 	var name := str(item.get("name", "")) if item.has("itemId") else ""
 	var modal: bool = not ui.menu_kind.is_empty()
 	var travelling := not phase.is_empty()
-	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.capture_allowed)
+	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.capture_allowed, _seated())
 	photos.show_camera(photos.capture_allowed and not travelling and not modal and (name.is_empty() or lowered))
 	photos.optical_camera(name)
 	if not name.is_empty():
@@ -979,7 +982,11 @@ func _step_review(delta: float) -> void:
 	if _near_passage() != near_stone:
 		near_stone = not near_stone
 		_refresh_review()
-	if not hold_action.is_empty() and not held_radial and Time.get_ticks_msec() - hold_started >= 400:
+	if hold_action in ["lens", "lower"] and Time.get_ticks_msec() - hold_started >= 400:
+		hold_action = ""
+		_review_action("menu")
+		return
+	if hold_action in ["chat", "photo"] and not held_radial and Time.get_ticks_msec() - hold_started >= 400:
 		held_radial = true
 		ui.review_radial("radial", "Communications" if hold_action == "chat" else "Camera",
 			"Chat" if hold_action == "chat" else "Photo")
@@ -1013,7 +1020,7 @@ func _apply_optical(state: Dictionary) -> void:
 		_update_view(0)
 		ui.review_panel("boot", "rsk %s os v0.01" % item.name.to_lower())
 		ui.review_brand(OPTICAL.BRAND)
-		ui._review_text(OPTICAL.boot(photos.bridge != null), 15)
+		ui._review_text(OPTICAL.boot(photos.capture_allowed), 15)
 		ui.review_choice("Continue", "bootDone", true)
 	elif ui.menu_kind == "receipt":
 		third_person = receipt_view
@@ -1082,6 +1089,8 @@ func _review_action(action: String) -> void:
 			ui.close_review_panel()
 			_set_lens(not lowered)
 		"chat":
+			if not item.has("itemId"):
+				return
 			ui.close_review_panel()
 			_set_lens(true)
 			_refresh_review()
@@ -1096,11 +1105,32 @@ func _review_action(action: String) -> void:
 			_refresh_review()
 			photos.basic_camera()
 			return
-		"inventory":
+		"stand":
+			if _seated():
+				_toggle_seat()
+			return
+		"menu":
 			if item.has("itemId"):
-				ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
-			else:
-				ui.review_panel("inventory", "Inventory", "No optical equipment equipped.")
+				_set_lens(true)
+			ui.review_panel("menu", str(item.get("name", "Menu")) if item.has("itemId") else "Menu")
+			if item.has("itemId"):
+				ui.review_choice("Chat", "chat")
+				ui.review_choice("Inventory", "inventory")
+				if ui.accent_enabled:
+					ui.review_choice("Accent", "accent")
+				ui.review_choice("Raise lens", "lens")
+			ui.review_choice("Settings", "options")
+			if companion_enabled:
+				ui.review_choice("Pair phone", "pairPhone")
+			ui.review_choice("Exit", "exit")
+			ui.review_choice("Close", "close", true)
+		"accent":
+			ui.close_review_panel()
+			ui._open_accent()
+		"inventory":
+			if not item.has("itemId"):
+				return
+			ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
 			ui.review_choice("Close", "close", true)
 		"options", "motion", "tint", "touch", "audio":
 			if action == "motion":
@@ -1113,7 +1143,7 @@ func _review_action(action: String) -> void:
 				touch_mode = (touch_mode + 1) % 3
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
-			ui.review_panel("options", "Settings", "" if ui.compact_mobile else "G / RB toggles lens. T / LB opens chat.")
+			ui.review_panel("options", "Settings")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
 			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
 			if item.has("itemId"):
@@ -1121,14 +1151,9 @@ func _review_action(action: String) -> void:
 			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
 			if photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
-			ui.review_choice("Chat", "chat")
-			if item.has("itemId"):
-				ui.review_choice("Inventory", "inventory")
 			if companion_enabled:
-				ui.review_choice("Pair phone", "pairPhone")
 				ui.review_choice("Disconnect phone", "revokePhone")
-			ui.review_choice("Return to launcher" if _is_tv() else "Disconnect", "exit")
-			ui.review_choice("Close", "close", true)
+			ui.review_choice("Menu", "menu", true)
 		"pairPhone":
 			_set_lens(true)
 			ui.review_panel("pairPhone", "Pair phone")
@@ -1140,7 +1165,7 @@ func _review_action(action: String) -> void:
 		"exit":
 			if _is_tv():
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-return'},window.location.origin)")
-			_leave("Disconnected. Join again to resume.")
+			_leave("Disconnected.")
 			return
 		"close":
 			ui.close_review_panel()
@@ -1148,6 +1173,8 @@ func _review_action(action: String) -> void:
 	_refresh_review()
 
 func _hold_input(action: String, pressed: bool) -> void:
+	if action in ["chat", "lens", "photo"] and not item.has("itemId"):
+		return
 	if action == "photo" and not photos.capture_allowed:
 		return
 	if pressed:
@@ -1200,17 +1227,21 @@ func _input(event: InputEvent) -> void:
 			KEY_T: button = "chat"
 			KEY_G: button = "toggle"
 			KEY_I: button = "inventory"
+			KEY_ESCAPE: button = "menu"
 	elif event is InputEventJoypadButton:
 		match event.button_index:
 			JOY_BUTTON_RIGHT_SHOULDER: button = "lens"
 			JOY_BUTTON_LEFT_SHOULDER: button = "chat"
 			JOY_BUTTON_X: button = "inventory"
 			JOY_BUTTON_B: cancel = pressed
+			JOY_BUTTON_START: button = "menu"
 	if cancel and phase in ["request", "departure"]:
 		_send({"type": "cancelTransmission"})
 		_abort_passage()
 	elif cancel and not ui.menu_kind.is_empty():
 		_cancel_review_menu()
+	elif button == "menu" and pressed and phase.is_empty() and ui.menu_kind.is_empty() and not ui.is_chat_open():
+		_review_action("menu")
 	elif select_up and ui.menu_kind == "radial":
 		ui.radial_button.grab_focus()
 	elif not button.is_empty() and not pressed and not hold_action.is_empty():

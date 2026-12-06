@@ -5,6 +5,7 @@
   let panel;
   let log;
   let input;
+  let allowed = false;
 
   function adjustViewport() {
     const viewport = window.visualViewport;
@@ -15,6 +16,8 @@
   }
 
   function open() {
+    if (!allowed) return;
+    wrapper.hidden = false;
     panel.hidden = false;
     toggle.hidden = true;
     log.scrollTop = log.scrollHeight;
@@ -27,6 +30,7 @@
     input.value = '';
     panel.hidden = true;
     toggle.hidden = false;
+    wrapper.hidden = true;
   }
 
   function createChat() {
@@ -84,15 +88,15 @@
       if (!wrapper) return;
       close();
       log.replaceChildren();
-      wrapper.hidden = !visible;
+      allowed = visible;
     },
     setVisible(visible) {
       if (!wrapper) return;
+      allowed = visible;
       if (!visible) close();
-      wrapper.hidden = !visible;
     },
     toggle() {
-      if (!wrapper || wrapper.hidden) return;
+      if (!wrapper || !allowed) return;
       if (panel.hidden) open();
       else close();
     },
@@ -101,7 +105,7 @@
       const title = name ? name + ' chat' : 'Room chat';
       panel.setAttribute('aria-label', title);
       panel.querySelector('.chat-header strong').textContent = title;
-      toggle.style.display = name ? 'none' : '';
+      toggle.style.display = 'none';
     },
     append(name, message) {
       if (!log) return;
