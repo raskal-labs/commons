@@ -10,12 +10,15 @@ const message = document.querySelector('#message');
 const sendButton = chat.querySelector('button');
 let socket;
 let sequence = 0;
+let mode = "combined";
 
 function append(entry) {
   const row = document.createElement('li');
   row.textContent = entry.name + ': ' + entry.text;
+  const atBottom = history.scrollHeight - history.scrollTop - history.clientHeight < 80;
   history.append(row);
   if (history.children.length > 30) history.firstElementChild.remove();
+  if (atBottom) history.scrollTop = history.scrollHeight;
 }
 
 pair.querySelector('button').disabled = false;
@@ -35,6 +38,7 @@ pair.addEventListener('submit', event => {
       sequence = 0;
       pair.hidden = true;
       conversation.hidden = false;
+      if (mode === "companion") releaseAll();
       status.textContent = 'Paired to your Commons session.';
       packet.chat.forEach(append);
     } else if (packet.type === 'chat') append(packet.entry);
@@ -96,7 +100,7 @@ function stickPosition(element, event) {
 
 for (const element of document.querySelectorAll('.stick, #buttons button')) {
   element.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || held.has(element)) return;
+    if (mode === "companion" || event.button !== 0 || held.has(element)) return;
     event.preventDefault();
     element.setPointerCapture(event.pointerId);
     held.set(element, event.pointerId);
@@ -123,7 +127,7 @@ for (const element of document.querySelectorAll('.stick, #buttons button')) {
 }
 
 function sendControls() {
-  if (conversation.hidden || socket?.readyState !== WebSocket.OPEN) return;
+  if (mode === "companion" || conversation.hidden || socket?.readyState !== WebSocket.OPEN) return;
   if (document.hidden) return;
   socket.send(JSON.stringify({ type: 'controls', sequence: ++sequence, axes, buttons }));
 }
@@ -135,6 +139,23 @@ function releaseAll() {
     socket.send(JSON.stringify({ type: 'controls', sequence: ++sequence, axes: null, buttons: 0 }));
   }
 }
+
+function setMode(value) {
+  if (!['companion','gamepad','combined'].includes(value)) return;
+  if (value === 'companion') releaseAll();
+  mode = value;
+  document.querySelector('#touch-controls').hidden = mode === 'companion';
+  document.querySelector('#chat-panel').hidden = mode === 'gamepad';
+  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  document.querySelector('#mode-help').textContent = {
+    companion:'Live chat and keyboard. No phone movement packets; use your physical gamepad.',
+    gamepad:'Touch movement and action buttons.',
+    combined:'Touch controls and live chat together.'
+  }[mode];
+  try {localStorage.setItem('commons.phone.mode',mode);} catch {}
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+try {setMode(localStorage.getItem('commons.phone.mode')||'combined');} catch {setMode('combined');}
 
 window.addEventListener('blur', releaseAll);
 document.addEventListener('visibilitychange', () => {

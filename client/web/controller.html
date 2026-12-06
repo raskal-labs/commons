@@ -12,6 +12,13 @@
     <button disabled>Pair</button>
   </form>
   <section id="conversation" hidden>
+    <nav id="phone-modes" aria-label="Phone companion mode">
+      <button type="button" data-mode="companion" aria-pressed="false">Companion</button>
+      <button type="button" data-mode="gamepad" aria-pressed="false">Gamepad</button>
+      <button type="button" data-mode="combined" aria-pressed="true">Combined</button>
+    </nav>
+    <p id="mode-help" role="status"></p>
+    <section id="touch-controls" aria-label="Touch gamepad">
     <div id="sticks">
       <div class="stick" data-axis="0">Move <span></span></div>
       <div class="stick" data-axis="2">Look <span></span></div>
@@ -26,12 +33,15 @@
       <button type="button" data-bit="2">X · Inventory</button>
       <button type="button" data-bit="5">R3 · View</button>
     </div>
+    </section>
+    <section id="chat-panel" aria-label="Chat and keyboard">
     <h2>Chat</h2>
     <ol id="history" aria-label="Recent messages"></ol>
     <form id="chat">
       <label>Message <input id="message" required maxlength="1000" autocomplete="off" enterkeyhint="send"></label>
       <button>Send</button>
     </form>
+    </section>
     <button id="disconnect">Disconnect</button>
   </section>
 </main>
