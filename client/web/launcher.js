@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let player = 'james', busy = false, frame;
+  let player = 'james', busy = false, frame, remote = null, remoteEnter = false;
   const $ = id => document.getElementById(id);
   function settings() {
     try { return JSON.parse(localStorage.getItem('commons.tv.settings.' + player)) || {}; } catch { return {}; }
@@ -25,12 +25,12 @@
   $('enter').onclick = async () => {
     if (busy) return; busy = true; $('enter').disabled = true; $('status').textContent = 'Opening your session…';
     try {
-      const response = await fetch('/tv/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player }) });
+      const response = await fetch('/tv/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player, ...(remoteEnter && remote ? {remoteCode:remote.code,remoteSecret:remote.secret} : {}) }) });
       if (!response.ok) throw Error();
       frame = document.createElement('iframe'); frame.title = 'Commons world'; frame.src = '/tv/'; frame.allow = 'gamepad; fullscreen; autoplay';
       $('game').append(frame); $('game').hidden = false; $('launcher').hidden = true; frame.focus();
     } catch { $('status').textContent = 'The trusted TV session is unavailable. Try again.'; }
-    finally { busy = false; $('enter').disabled = false; }
+    finally { remoteEnter = false; busy = false; $('enter').disabled = false; }
   };
   window.addEventListener('message', event => {
     if (event.origin !== location.origin || event.source !== frame?.contentWindow) return;
@@ -66,5 +66,15 @@
     } else { held = false; backSince = 0; }
     setTimeout(() => poll(performance.now()), 50);
   }
+  async function remotePost(path,body) {const r=await fetch('/tv/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw Error();return r.json();}
+  async function remotePoll(){
+    try { if(!remote){remote=await remotePost('remote-start',{});$('tv-code').textContent=remote.code;}
+      const result=await remotePost('remote-poll',remote);
+      if(result.back) {leave();remote=null;}
+      if(result.player && !frame && !busy){select(result.player);remoteEnter=true;$('enter').click();}
+    } catch { remote=null;$('tv-code').textContent='Reconnecting…'; }
+    setTimeout(remotePoll,1200);
+  }
+  void remotePoll();
   select(player); $('james').focus(); setTimeout(() => poll(performance.now()), 50);
 })();

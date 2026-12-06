@@ -198,6 +198,7 @@ const http = createServer((req, res) => {
     res.writeHead(400).end();
     return;
   }
+  if (path === '/controller/tv') { if (req.tvSession || !authenticatedProxy(req)) return res.writeHead(403).end(); return tv.phone(req,res,req.headers['remote-user'],expectedOrigin(req)); }
   if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
     let author;
     if (rooms && (!live || req.method === 'POST' || req.headers.authorization)) {
@@ -377,6 +378,17 @@ sockets.on('connection', (socket, account) => {
       console.error('Character pose save failed:', previewChair ? error.code : error.message);
     }
   }
+  function issuePhone(player) {
+    const context = () => {
+      if (active.get(character?.id)?.socket !== socket || !players.has(socket) || passage ||
+          (player.optical && !player.optical.lowered) || (rooms && room === rooms.fixture && !room.ground)) return null;
+      return room?.ground ? room.chat.slice(-30) : readChat.all().slice(0,30).reverse();
+    };
+    if (!context()) return null;
+    return phones.issue(account,socket,context,text=>postChat(player,text),state=>{
+      if(socket.bufferedAmount<8192)send(socket,{type:'companionControls',state});
+    });
+  }
   function depart(player) {
     if (phones) phones.revoke(account, socket);
     if (!previewChair || !shuttingDown) savePose();
@@ -505,6 +517,7 @@ sockets.on('connection', (socket, account) => {
       joined.room = room;
       players.set(socket, joined);
       publish({ type: 'player', player: presence(joined) }, room);
+      if (phones && socket.commonsTV) tv.ready(socket, () => issuePhone(joined));
       return;
     }
 
@@ -513,16 +526,8 @@ sockets.on('connection', (socket, account) => {
       return;
     }
     if (phones && proxySignedIn && message.type === 'pairCompanion') {
-      const context = () => {
-        if (active.get(character?.id)?.socket !== socket || !players.has(socket) || passage ||
-            (player.optical && !player.optical.lowered) || (rooms && room === rooms.fixture && !room.ground)) return null;
-        return room?.ground ? room.chat.slice(-30) : readChat.all().slice(0, 30).reverse();
-      };
-      if (!context()) return reject(socket, 'Open communications before pairing.');
-      const code = phones.issue(account, socket, context, text => postChat(player, text),
-        state => {
-          if (socket.bufferedAmount < 8192) send(socket, { type: 'companionControls', state });
-        });
+      const code = issuePhone(player);
+      if (!code) return reject(socket, 'Open communications before pairing.');
       return send(socket, { type: 'companionCode', code });
     }
 

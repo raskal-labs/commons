@@ -3,6 +3,24 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 // Only Caddy can assert the streaming boundary. Never consume browser identity.
 export function tvLauncher({ enabled, peer, key, origin, now = Date.now }) {
   const sessions = new Map();
+  const remotes = new Map();
+  const remoteTTL = 15 * 60_000;
+  function cleanRemotes() { for (const [code, value] of remotes) if (value.expires <= now()) remotes.delete(code); }
+  function reply(res, status, value) { res.writeHead(status, {'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(value)); }
+  function json(req,res,fn) { let body=''; req.on('data',c=>{body+=c;if(body.length>512)req.destroy();}); req.on('end',()=>{let value;try{value=JSON.parse(body);}catch{return reply(res,400,{});}if(!value||typeof value!=='object')return reply(res,400,{});fn(value);}); }
+  function phone(req,res,account,expected) {
+    if (!enabled || req.method!=='POST' || req.headers.origin!==expected || req.headers['content-type']!=='application/json' || !Object.values(accounts).includes(account)) return reply(res,403,{});
+    json(req,res,body=>{cleanRemotes();const remote=remotes.get(String(body.code||'').toUpperCase());if(!remote)return reply(res,404,{});
+      if(body.action==='start'&&!remote.account){remote.account=account;remote.expires=now()+12*3600_000;remote.player=Object.keys(accounts).find(k=>accounts[k]===account);return reply(res,200,{waiting:true});}
+      if(remote.account!==account)return reply(res,403,{});
+      if(body.action==='return'){remote.returnRequested=true;return reply(res,200,{});}
+      if(body.action!=='status'&&body.action!=='start')return reply(res,400,{});
+      if(remote.issue && (body.action==='start'||!remote.issued)){const code=remote.issue();if(code){remote.issued=true;return reply(res,200,{pairCode:code});}}
+      return reply(res,200,{waiting:true});
+    });
+  }
+  function ready(ws, issue) { const remote=remotes.get(ws.commonsRemote); if(remote&&remote.expires>now()){remote.issue=issue;remote.issued=false;} }
+
   const accounts = { james: 'raskal', stephen: 'silvratik' };
   const cookieName = '__Secure-commons-tv';
   function trusted(req) {
@@ -25,21 +43,33 @@ export function tvLauncher({ enabled, peer, key, origin, now = Date.now }) {
     const deny = code => { if (res) res.writeHead(code).end(); return true; };
     if (!trusted(req)) return deny(403);
     delete req.headers['remote-user'];
+    if (res && ['/tv/remote-start','/tv/remote-poll'].includes(req.url)) {
+      if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return deny(403);
+      json(req,res,body=>{cleanRemotes();
+        if(req.url==='/tv/remote-start') { if(remotes.size>=64)return reply(res,503,{});const code=randomBytes(6).toString('hex').toUpperCase();const secret=randomBytes(24).toString('base64url');remotes.set(code,{secret,expires:now()+remoteTTL});return reply(res,200,{code,secret}); }
+        const remote=remotes.get(body.code);if(!remote||remote.secret!==body.secret)return reply(res,404,{});
+        const player=remote.player&&!remote.delivered?remote.player:null;if(player)remote.delivered=true;
+        const back=Boolean(remote.returnRequested);remote.returnRequested=false;return reply(res,200,{player,back});
+      });return true;
+    }
+
     if (req.url === '/tv/player' && res) {
       if (req.method !== 'POST') return deny(405);
       if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/json') return deny(403);
       let body = '';
       req.on('data', chunk => { body += chunk; if (body.length > 128) req.destroy(); });
       req.on('end', () => {
-        let player; try { player = JSON.parse(body).player; } catch { return deny(400); }
+        let player, remoteCode, remoteSecret; try { ({player,remoteCode,remoteSecret}=JSON.parse(body)); } catch { return deny(400); }
         if (!Object.hasOwn(accounts, player)) return deny(400);
+        const remote = remotes.get(remoteCode);
+        if (remoteCode && (!remote || remote.expires <= now() || remote.secret !== remoteSecret || remote.account !== accounts[player])) return deny(403);
         const old = session(req);
         if (old) { old.sockets.forEach(ws => ws.close(1000, 'Switch player')); sessions.delete(old.id); }
         // Bound memory even if trusted clients repeatedly abandon cookies.
         for (const [id, value] of sessions) if (value.expires <= now()) { value.sockets.forEach(ws => ws.close()); sessions.delete(id); }
         if (sessions.size >= 128) return deny(503);
         const id = randomBytes(32).toString('base64url');
-        sessions.set(id, { account: accounts[player], expires: now() + 12 * 3600_000, sockets: new Set() });
+        sessions.set(id, { account: accounts[player], expires: now() + 12 * 3600_000, sockets: new Set(), remoteCode });
         res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store',
           'Set-Cookie': `${cookieName}=${id}; Path=/tv/; HttpOnly; Secure; SameSite=Strict; Max-Age=43200` }).end(JSON.stringify({ player }));
       });
@@ -60,10 +90,11 @@ export function tvLauncher({ enabled, peer, key, origin, now = Date.now }) {
     const value = sessions.get(req.tvSession.id);
     if (!value) return ws.close(1008);
     ws.commonsTV = true;
+    ws.commonsRemote = value.remoteCode;
     value.sockets.add(ws);
     const expiry = setTimeout(() => ws.close(1008, 'TV session expired'), Math.max(1, value.expires - now()));
     expiry.unref();
     ws.on('close', () => { clearTimeout(expiry); value.sockets.delete(ws); });
   }
-  return { prepare, track };
+  return { prepare, track, phone, ready };
 }

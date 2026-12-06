@@ -2433,7 +2433,7 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
   t.after(async () => { await stop(service); await rm(directory,{recursive:true,force:true}); });
   const {request:httpRequest} = await import('node:http');
   const exactFetch = (url, init={}) => new Promise((resolve,reject) => {
-    const request=httpRequest(url,init,response=>{response.resume();response.on('end',()=>resolve({status:response.statusCode,headers:{get:name=>{const value=response.headers[name];return Array.isArray(value)?value[0]:value;}}}));});
+    const request=httpRequest(url,init,response=>{let body='';response.on('data',chunk=>body+=chunk);response.on('end',()=>resolve({status:response.statusCode,body,headers:{get:name=>{const value=response.headers[name];return Array.isArray(value)?value[0]:value;}}}));});
     request.on('error',reject);request.end(init.body);
   });
   const internal='https://commons.rsk.al', external='https://commons.raskal.io';
@@ -2451,7 +2451,19 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
   for(const headers of [{...tvHeaders,Host:'commons.raskal.io'}, {Host:'commons.rsk.al','Remote-User':'raskal'}]) {
     assert.equal((await exactFetch(service.origin+'/tv/player',{method:'POST',headers,body:'{}'})).status,403);
   }
-  const first=await select('james');
+  const post = (path,headers,body) => exactFetch(service.origin+path,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const trusted={...tvHeaders,Origin:internal};
+  const mobile=subject=>({Host:'commons.raskal.io',Origin:external,'Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY});
+  const remoteResponse=await post('/tv/remote-start',trusted,{});assert.equal(remoteResponse.status,200);
+  const remote=JSON.parse(remoteResponse.body);assert.match(remote.code,/^[A-F0-9]{12}$/);
+  assert.equal((await post('/tv/remote-poll',trusted,{...remote,secret:'wrong'})).status,404);
+  assert.equal((await post('/controller/tv',mobile('debug'),{code:remote.code,action:'start'})).status,403);
+  assert.equal((await post('/controller/tv',mobile('raskal'),{code:remote.code,action:'start'})).status,200);
+  assert.equal((await post('/controller/tv',mobile('silvratik'),{code:remote.code,action:'status'})).status,403);
+  assert.equal(JSON.parse((await post('/tv/remote-poll',trusted,remote)).body).player,'james');
+  assert.equal((await post('/tv/player',trusted,{player:'stephen',remoteCode:remote.code,remoteSecret:remote.secret})).status,403);
+  const selected=await post('/tv/player',trusted,{player:'james',remoteCode:remote.code,remoteSecret:remote.secret});assert.equal(selected.status,200);
+  const first=selected.headers.get('set-cookie').split(';')[0];
   const occupied=await connect(service.url,'','',{origin:external,headers:{Host:'commons.raskal.io','Remote-User':'raskal','X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}});
   await msg(occupied,'welcome');
   const deniedTV=await connect(service.url.replace('/world','/tv/world'),'','',{origin:internal,headers:{...tvHeaders,Cookie:first}});
@@ -2462,7 +2474,7 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
   const welcome=await msg(james,'welcome');assert.equal(welcome.self.name,'James');
   // Cookie has no authority at the public or ordinary internal route.
   assert.equal((await exactFetch(service.origin+'/session',{headers:{...tvHeaders,Cookie:first}})).status,403);
-  james.send({type:'pairCompanion'});const {code}=await msg(james,'companionCode');
+  const issued=await post('/controller/tv',mobile('raskal'),{code:remote.code,action:'status'});assert.equal(issued.status,200);const code=JSON.parse(issued.body).pairCode;assert.match(code,/^[A-Za-z0-9_-]{22}$/);
   async function phone(subject) {
     const socket=new WebSocket(service.url.replace('/world','/controller/socket'),{origin:external,headers:{Host:'commons.raskal.io','Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}});
     const messages=[];socket.on('message',b=>messages.push(JSON.parse(b)));await once(socket,'open');socket.send(JSON.stringify({type:'pair',code}));return {socket,messages,send:m=>socket.send(JSON.stringify(m))};
