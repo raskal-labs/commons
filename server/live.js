@@ -17,7 +17,7 @@ export function liveConfig(env, residents) {
   const local = ['127.0.0.1', '::1'].includes(env.COMMONS_HOST);
   const trustedTransport = local
     ? env.COMMONS_HOST === env.COMMONS_PROXY_ADDRESS
-    : env.COMMONS_HOST === '10.64.0.4' && env.COMMONS_PROXY_ADDRESS === '10.64.0.202';
+    : env.COMMONS_HOST === '10.64.0.214' && env.COMMONS_PROXY_ADDRESS === '10.64.0.202';
   if (env.COMMONS_PROXY_ONLY !== '1' || env.COMMONS_RESIDENT_GATE !== '1' ||
       env.COMMONS_COMPANION !== '1' || !trustedTransport ||
       (!local && env.COMMONS_ORIGIN !== 'https://commons.raskal.io') ||

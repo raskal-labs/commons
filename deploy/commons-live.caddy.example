@@ -13,7 +13,7 @@ commons.raskal.io {
         header Cache-Control "private, no-store"
         @resident header_regexp commonsResident Remote-User ^(raskal|silvratik|debug|skye)$
         handle @resident {
-            reverse_proxy 10.64.0.4:43124 {
+            reverse_proxy 10.64.0.214:43124 {
                 header_up X-Commons-Proxy-Key __ORIGIN_KEY__
             }
         }
