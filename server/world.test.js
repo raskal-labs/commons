@@ -2288,7 +2288,9 @@ test('Live explicitly adopts the incumbent and keeps canonical Garden state isol
     const raw = await request('/index.wasm', 'raskal', { method: 'HEAD', headers: { 'Accept-Encoding': 'gzip;q=0' } });
     assert.equal(raw.headers.get('content-encoding'), null);
     assert.equal(Number(raw.headers.get('content-length')), config.fileSizes['index.wasm']);
-    assert.equal((await request('/controller', 'raskal')).status, 200);
+    const controller = await request('/controller', 'raskal');
+    assert.equal(controller.status, 200);
+    assert.match(controller.headers.get('content-security-policy'), /connect-src 'self' wss:\/\/preview\.example\/controller\/socket$/);
   }
 
   const roster = new Map();

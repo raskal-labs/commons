@@ -215,7 +215,10 @@ const http = createServer((req, res) => {
   if (path.startsWith('/controller')) {
     if (!phones || path !== '/controller' && path !== '/controller.js' && path !== '/controller.css') return res.writeHead(404).end();
     path = path === '/controller' ? '/controller.html' : path;
-    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+    const socketOrigin = live ? new URL(publicOrigin).origin.replace(/^http/, 'ws') : null;
+    res.setHeader('Content-Security-Policy',
+      "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" +
+      (socketOrigin ? "; connect-src 'self' " + socketOrigin + '/controller/socket' : ''));
   }
   if (url.pathname === '/controller.html') return res.writeHead(404).end();
   if (path === '/captures') path = '/captures.html';
