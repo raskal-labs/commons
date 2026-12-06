@@ -2,7 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { seedFounders } from './characters.js';
 import { AUDIT_SCHEMA, openEventLog, sqliteTransaction } from './event-log.js';
 import { bindPreviewScope } from './preview-chair.js';
-import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, PREVIEW_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION, TRANSMISSION_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
+import { ADD_CAPTURE_AUTHOR, DOMAIN_SCHEMA, LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA, PREVIEW_SCHEMA, PROFILE_SCHEMA, PROFILE_STARTUP_VERSION, STARTUP_VERSION, TRANSMISSION_SCHEMA, TRANSMISSION_WORLD } from './startup-schema.js';
 
 const LEDGER_SCHEMA = `
   CREATE TABLE startup_migrations (
@@ -56,6 +56,7 @@ function inspectSchema(db, profileMode, transmission) {
     if (!actual) return [name, 'missing'];
     if (normalize(actual) === normalize(sql)) return [name, 'known'];
     if (name === 'captures' && normalize(actual) === legacy) return [name, 'legacy'];
+    if (name === 'review_transmission' && normalize(actual) === normalize(LEGACY_TRANSMISSION_SCHEMA)) return [name, 'previous_transmission'];
     return [name, 'incompatible'];
   }));
   // Unknown objects can change write semantics or indicate a different database.
@@ -136,7 +137,7 @@ export function auditStartup(db, config, actorId, profileMode = false) {
     const { schema, unexpected } = inspectSchema(db, user_version === 2, config.worldId === TRANSMISSION_WORLD);
     const adopted = schema.startup_migrations !== 'missing';
     const shapes = Object.values(schema);
-    if ((user_version !== 0 && !(profileMode && user_version === 2 && adopted)) || unexpected || shapes.includes('incompatible') || (adopted && shapes.some(shape => shape !== 'known'))) {
+    if ((user_version !== 0 && !(profileMode && user_version === 2 && adopted)) || unexpected || shapes.includes('incompatible') || (adopted && shapes.some(shape => !['known', 'previous_transmission'].includes(shape)))) {
       throw new Error('Unsupported startup schema.');
     }
     if (user_version === 2 && db.prepare('PRAGMA foreign_key_check').get()) {
@@ -207,6 +208,13 @@ export function auditStartup(db, config, actorId, profileMode = false) {
       }
       db.exec('PRAGMA user_version = 2');
     }
+    if (schema.review_transmission === 'previous_transmission') {
+      db.exec(`ALTER TABLE review_transmission RENAME TO previous_transmission;
+        ${TRANSMISSION_SCHEMA}
+        INSERT INTO review_transmission SELECT * FROM previous_transmission;
+        DROP TABLE previous_transmission;`);
+      changes.push({ kind: 'transmission_variants_added' });
+    }
     if (profileMode) {
       const defaults = db.prepare(`INSERT INTO player_accents
         SELECT c.id, ? FROM characters c JOIN provisional_players p ON p.owner = c.owner
@@ -240,7 +248,7 @@ export function startupReport(db, config, actorId) {
     ? ledgerSummary(db, actorId, stream.watermark, version) : null;
   const actorCollision = schema.preview_chair_actors === 'known' && systemActorCollision(db, actorId);
   const state = domainState(db, schema);
-  const consistent = integrity && referencesValid && [0, 2].includes(userVersion) && Object.values(schema).every(shape => shape === 'known') && !unexpected &&
+  const consistent = integrity && referencesValid && [0, 2].includes(userVersion) && Object.values(schema).every(shape => ['known', 'previous_transmission'].includes(shape)) && !unexpected &&
     scopeMatches && validStream(stream) && Boolean(ledger?.consistent) && !actorCollision &&
     state.chairSeedPresent && state.aliasesPresent && state.orphanedBindings === 0;
   return { consistent, integrity, userVersion, schema, unexpected, scopeMatches, stream, ledger, actorCollision, ...state };

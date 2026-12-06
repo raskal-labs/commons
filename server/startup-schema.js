@@ -58,7 +58,7 @@ export const PROFILE_SCHEMA = Object.freeze({
 });
 
 export const TRANSMISSION_WORLD = 'commons-transmission-review';
-export const TRANSMISSION_SCHEMA = `CREATE TABLE review_transmission (
+export const LEGACY_TRANSMISSION_SCHEMA = `CREATE TABLE review_transmission (
   character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id),
   garden INTEGER NOT NULL DEFAULT 0 CHECK (garden IN (0, 1)),
   arrived INTEGER NOT NULL DEFAULT 0 CHECK (arrived IN (0, 1)),
@@ -72,3 +72,6 @@ export const TRANSMISSION_SCHEMA = `CREATE TABLE review_transmission (
   CHECK ((item_id IS NULL AND item_name IS NULL AND offer_ack = 0 AND receipt_ack = 0)
     OR (item_id IS NOT NULL AND item_name IS NOT NULL AND presented = 1))
 ) STRICT;`;
+
+export const TRANSMISSION_SCHEMA = LEGACY_TRANSMISSION_SCHEMA.replace(
+  "'Scouter', 'Visor'", "'Scouter', 'Visor', 'Optical equipment'");

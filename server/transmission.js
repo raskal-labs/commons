@@ -7,6 +7,8 @@ export const arrivalMs = 900;
 const variants = new Map([
   ['review-james', 'Scouter'],
   ['review-stephen', 'Visor'],
+  ['review-debug', 'Optical equipment'],
+  ['review-skye', 'Optical equipment'],
 ]);
 
 export function openTransmission(db) {

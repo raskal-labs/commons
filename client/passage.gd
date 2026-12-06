@@ -23,13 +23,17 @@ func mount(spec: Dictionary, ground: float) -> void:
 	position = Vector3(spec.x, ground, spec.z)
 	stone = Node3D.new()
 	add_child(stone)
-	var mesh := PrismMesh.new()
-	mesh.size = Vector3(.52, 1.13, .41)
-	var solid := MeshInstance3D.new()
-	solid.mesh = mesh
-	solid.position.y = .64
-	solid.material_override = luminous(hue.darkened(.55))
-	stone.add_child(solid)
+	var gem := preload("res://equipment/Shield-17-Gemstone-4-upright.glb").instantiate() as Node3D
+	# Preserve the authored millimetre conversion, then enlarge to 1.12 m in the room.
+	var mount_point := Node3D.new()
+	mount_point.scale = Vector3.ONE * 40.0
+	stone.add_child(mount_point)
+	mount_point.add_child(gem)
+	for mesh in mount_point.find_children("*", "MeshInstance3D", true, false):
+		var polish := mesh.get_active_material(0).duplicate() as StandardMaterial3D
+		polish.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		polish.albedo_color.a = .92
+		mesh.set_surface_override_material(0, polish)
 	var rune_ink := luminous(hue.lightened(.65))
 	for segment in [
 		[Vector2(0, -.21), Vector2(0, .21)],
@@ -47,11 +51,11 @@ func mount(spec: Dictionary, ground: float) -> void:
 		stroke.mesh = bar
 		stroke.material_override = rune_ink
 		var center := (from + to) * .5
-		stroke.position = Vector3(center.x, .54 + center.y, .213)
+		stroke.position = Vector3(center.x, .54 + center.y, .185)
 		stroke.rotation.z = (to - from).angle() - PI * .5
 		stone.add_child(stroke)
 	var sign := Label3D.new()
-	sign.text = "Safe Passage\nReview placeholder"
+	sign.text = "Safe Passage"
 	sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	sign.font_size = 38
 	sign.pixel_size = .004

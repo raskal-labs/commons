@@ -116,6 +116,8 @@ function startupEvent(version, { kind, object, baseline, characterId, count, roo
     if (!Object.hasOwn(DOMAIN_SCHEMA, object) &&
         !(version === PROFILE_STARTUP_VERSION && (Object.hasOwn(PROFILE_SCHEMA, object) || object === 'review_transmission'))) throw new Error('Unknown startup schema object.');
     payload.object = object;
+  } else if (version === PROFILE_STARTUP_VERSION && kind === 'transmission_variants_added') {
+    payload.object = 'review_transmission';
   } else if (version === PROFILE_STARTUP_VERSION && kind === 'hall_poses_adopted') {
     if (!Number.isSafeInteger(count) || count < 1) throw new Error('Invalid adopted pose count.');
     Object.assign(payload, { count, roomId: validateId('room', roomId), roomRevision: validateId('session', roomRevision) });

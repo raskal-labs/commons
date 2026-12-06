@@ -611,6 +611,23 @@ func review_panel(kind: String, title: String, description := "") -> void:
 		_review_text(description, 15)
 	review_menu.show()
 
+func review_brand(art: String) -> void:
+	var label := _label(art, clampi(int(get_viewport().get_visible_rect().size.x / 20.0), 9, 16), Color("#ffe275"))
+	var fixed := SystemFont.new()
+	fixed.font_names = PackedStringArray(["monospace"])
+	label.add_theme_font_override("font", fixed)
+	label.add_theme_constant_override("line_spacing", -3)
+	menu_content.add_child(label)
+	var prompt := _label("> _", 26, Color("#ffe275"))
+	prompt.add_theme_font_override("font", fixed)
+	menu_content.add_child(prompt)
+
+func review_pair_code(code: String) -> void:
+	var field := LineEdit.new()
+	field.text = code
+	field.editable = false
+	menu_content.add_child(field)
+
 func review_choice(caption: String, action: String, focus := false) -> void:
 	var button := _review_button(menu_content, caption, action)
 	if focus:
