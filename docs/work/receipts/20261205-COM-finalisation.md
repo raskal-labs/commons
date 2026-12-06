@@ -1,5 +1,7 @@
 # December 5/6 Commons finalisation receipt
 
+The [Genesis integration receipt](20261205-COM-genesis-integration.md) records the subsequent supplied Garden import and virtual controls.
+
 **Verified for the disposable headless review.** The exact selected Shield 17 runs through Hall → Safe Passage → Garden → optical boot and receipt. An authenticated phone can pair with the active same-owner session for chat. The native/physical controller still drives the game. **Blocked for production promotion** pending Stephen's acceptance and production world/ownership migration. The [GameCube guide](../20261205-GAMECUBE.md) contains local release, staged installation, rollback and optional Apple TV instructions.
 
 ## Evidence matrix

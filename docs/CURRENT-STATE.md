@@ -90,3 +90,7 @@ Fresh archived C006-B2A offline reproduction Verified. Garden convergence remain
 ## December 5/6 finalisation
 
 **Verified** for the disposable review build at `842381d` on Linux x86-64. The exact Gemstone 4 runs in both review rooms. Forty-four repository tests, native Godot rehearsals, packaged PCK startup and loopback transfer passed. Neutral equipment ownership and same-owner phone chat passed protocol checks. No physical devices were exercised. **Blocked** for production adoption until Stephen accepts the Garden and travel presentation and the production migration and edge are verified. The earlier exact-asset blocker is resolved for the selected runtime parent. [Finalisation receipt](work/receipts/20261205-COM-finalisation.md) · [GameCube design](work/20261205-GAMECUBE.md)
+
+## December 5 · Genesis Garden Server Export 1 integration
+
+**Verified** in the disposable multiplayer review package at `abe49ba`. Stephen’s supplied Compatibility scene runs on the existing Hall–Garden route, with Commons camera and multiplayer authority. The paired phone sends sticks, buttons and triggers with local input priority and a neutral timeout. All 44 repository tests and the packaged native two-client rehearsal passed. **Blocked** for live promotion until Stephen’s acceptance, canonical production state migration and the authenticated host cutover checks. Physical and graphical device coverage remains **Unknown**. [Integration receipt](work/receipts/20261205-COM-genesis-integration.md) · [Operator guide](work/20261205-GAMECUBE.md)

@@ -11,10 +11,10 @@ projects:
     lifecycle: active
     current: >-
       The isolated Dec 5 review packages Founding Hall, Shield 17 Safe Passage,
-      the disposable Genesis Garden, scoped optical gifts and paired phone chat.
+      the supplied Genesis Garden in a disposable multiplayer world, scoped optical
+      gifts and paired phone controls.
       Headless server, native and export checks passed. The last recorded GameCube
-      live checkout is e5094a5 and was outside the review. Canonical Garden and
-      physical devices await acceptance.
+      live checkout is e5094a5 and was outside the review. Production adoption and physical device validation remain open.
     next_checkpoint: >-
       Compare the pinned Garden, travel and optical fit with Stephen and record
       physical phone/controller and browser results. Verify the private GameCube
@@ -31,9 +31,10 @@ projects:
         source: docs/DECISIONS.md
       - id: commons-phone-check
         kind: question
-        text: Verify entry, camera, keyboard and paired chat on physical phones.
+        text: Verify entry, camera, keyboard and paired controls and chat on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/work/receipts/20261205-COM-genesis-integration.md
       - docs/work/receipts/20261205-COM-finalisation.md
       - docs/README.md
       - docs/CURRENT-STATE.md

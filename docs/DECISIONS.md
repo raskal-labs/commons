@@ -83,3 +83,7 @@ Use the existing imported Garden fixture to verify the first-transmission flow w
 ### December 5 finalisation and host boundary
 
 The selected Gemstone 4 parent is mounted with unchanged source bytes and a review world transform. Keep the Photo-fit v2 child as a separate visual reference. Debug and Skye receive neutral optical equipment only when explicitly eligible. The paired phone review implements chat through the active player and leaves controller input for a separately verified increment. The canonical Garden, real grants and migration remain blocked pending review. GameCube packaging and exact commands live in the [operator guide](work/20261205-GAMECUBE.md). The receipt describes which tests passed and which acceptance remains open. [Finalisation receipt](work/receipts/20261205-COM-finalisation.md)
+
+## 2026-12-05 · Genesis Garden Server Export 1 review integration
+
+Use Stephen’s delivered Compatibility scene as the pinned Genesis Garden presentation within Commons. Preserve the earlier PR2 fixture and the Forward+ authored source separately. In the disposable world, register `genesis-garden` at `server-export-1-compatibility`. Reuse Commons movement bounds, seats, room visits, captures, and Safe Passage authority. Godot runs the authored scenery, lighting, reflection and koi with Commons owning camera and input. James’s production authorization depends on the release gates, including Stephen’s acceptance and a real preservation migration. [Source register](SOURCES.md) · [Operator guide](work/20261205-GAMECUBE.md)
