@@ -1,13 +1,1 @@
-{
-  "env": {},
-  "apps": [
-    {
-      "name": "Commons",
-      "cmd": "/usr/bin/chromium --ozone-platform=wayland --kiosk --no-first-run --disable-dev-shm-usage --host-resolver-rules=\"MAP commons.rsk.al 10.64.0.202\" https://commons.rsk.al/tv/launcher",
-      "auto-detach": false,
-      "wait-all": true,
-      "exit-timeout": 5,
-      "image-path": "/opt/commons-tv-art/garden-cover.png"
-    }
-  ]
-}
+{"env": {}, "apps": [{"name": "Commons", "cmd": "/usr/bin/chromium --ozone-platform=wayland --kiosk --no-first-run --disable-dev-shm-usage https://commons.rsk.al/tv/launcher", "auto-detach": false, "wait-all": true, "exit-timeout": 5, "image-path": "/opt/commons-tv-art/garden-cover.png"}]}
