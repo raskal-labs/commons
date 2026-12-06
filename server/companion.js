@@ -26,7 +26,7 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
   }
 
   function upgrade(request, socket, head) {
-    if (!authenticated(request) || request.headers.origin !== origin) {
+    if (!authenticated(request) || request.headers.origin !== (typeof origin === 'function' ? origin(request) : origin)) {
       return socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     }
     sockets.handleUpgrade(request, socket, head, phone => {

@@ -1,0 +1,14 @@
+sunshine.rsk.al {
+ import sovereign_tls
+ route {
+  @outside not remote_ip 10.64.0.0/24 10.128.0.0/24
+  respond @outside 403
+  header Cache-Control "private, no-store"
+  reverse_proxy https://10.64.0.214:47990 {
+   transport http {
+    tls_server_name sunshine.rsk.al
+    tls_trust_pool file /etc/caddy/sunshine-upstream.pem
+   }
+  }
+ }
+}

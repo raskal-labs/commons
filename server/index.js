@@ -29,6 +29,13 @@ if (proxyOnly && (!proxyKey || !proxyAddress || !publicOrigin)) {
 
 const residentList = ['JAMES', 'STEVE', 'DEBUG', 'SKYE'].map(role => process.env['COMMONS_' + role + '_ACCOUNT']);
 const live = liveConfig(process.env, residentList);
+const internalOrigin = process.env.COMMONS_INTERNAL_ORIGIN;
+if (internalOrigin && (!live || internalOrigin !== 'https://commons.rsk.al' || publicOrigin !== 'https://commons.raskal.io')) {
+  throw new Error('Invalid Commons internal origin.');
+}
+function expectedOrigin(request) {
+  return internalOrigin && request.headers.host === new URL(internalOrigin).host ? internalOrigin : publicOrigin;
+}
 const residentGate = process.env.COMMONS_RESIDENT_GATE === '1';
 if (residentGate && (!proxyOnly || !residentList.every(account => /^[a-zA-Z0-9._@-]{1,128}$/.test(account ?? '')) ||
     new Set(residentList).size !== 4 || !live && !['127.0.0.1', '::1'].includes(process.env.COMMONS_HOST ?? '127.0.0.1'))) {
@@ -43,7 +50,7 @@ function authenticatedProxy(request) {
 
 const companionEnabled = process.env.COMMONS_COMPANION === '1';
 if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
-const phones = companionEnabled && companion({ origin: publicOrigin, authenticated: authenticatedProxy, send });
+const phones = companionEnabled && companion({ origin: expectedOrigin, authenticated: authenticatedProxy, send });
 
 const previewConfig = live || previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
@@ -198,7 +205,7 @@ const http = createServer((req, res) => {
       }
     }
     const origin = req.headers.origin;
-    const allowedOrigin = publicOrigin ?? 'http://' + req.headers.host;
+    const allowedOrigin = expectedOrigin(req) ?? 'http://' + req.headers.host;
     if (req.method !== 'GET' && req.method !== 'HEAD' && origin && origin !== allowedOrigin) {
       res.writeHead(403).end();
       return;
@@ -215,7 +222,7 @@ const http = createServer((req, res) => {
   if (path.startsWith('/controller')) {
     if (!phones || path !== '/controller' && path !== '/controller.js' && path !== '/controller.css') return res.writeHead(404).end();
     path = path === '/controller' ? '/controller.html' : path;
-    const socketOrigin = live ? new URL(publicOrigin).origin.replace(/^http/, 'ws') : null;
+    const socketOrigin = live ? new URL(expectedOrigin(req)).origin.replace(/^http/, 'ws') : null;
     res.setHeader('Content-Security-Policy',
       "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'" +
       (socketOrigin ? "; connect-src 'self' " + socketOrigin + '/controller/socket' : ''));
@@ -269,7 +276,7 @@ http.on('upgrade', (request, socket, head) => {
   if (request.url !== '/world') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
   const proxySignedIn = authenticatedProxy(request);
   const origin = request.headers.origin;
-  if ((proxyOnly && !proxySignedIn) || (publicOrigin && origin && origin !== publicOrigin)) {
+  if ((proxyOnly && !proxySignedIn) || (expectedOrigin(request) && (origin || internalOrigin && request.headers.host === new URL(internalOrigin).host) && origin !== expectedOrigin(request))) {
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
   }
