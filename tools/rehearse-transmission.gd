@@ -97,6 +97,38 @@ func _rehearse() -> void:
 		tap(world, JOY_BUTTON_RIGHT_SHOULDER, false)
 		if not require(world.lowered and world.ui.menu_kind.is_empty(), "Neutral RB release did not leave the lens lowered"):
 			return
+	var chat_world := worlds[0]
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, true)
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, false)
+	if not require(chat_world.ui.is_chat_open() and chat_world._input_blocked(), "LB tap must open native chat and suspend movement"):
+		return
+	chat_world.ui.chat_field.grab_focus()
+	await process_frame
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_G
+	key.pressed = true
+	chat_world._input(key)
+	if not require(chat_world.lowered and chat_world.ui.is_chat_open(), "A typing field must retain lens and chat state"):
+		return
+	chat_world.ui.chat_field.text = "Native review chat"
+	chat_world.ui.chat_field.text_submitted.emit("Native review chat")
+	if not await until(func() -> bool: return "James: Native review chat" in worlds[1].ui.messages,
+			"Native chat did not reach the other Garden resident"):
+		return
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, true)
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, false)
+	if not require(not chat_world.ui.is_chat_open(), "Second LB tap must close chat"):
+		return
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, true)
+	if not await until(func() -> bool: return chat_world.ui.menu_kind == "radial", "LB hold never opened communications"):
+		return
+	if not require(chat_world.ui.radial_action == "chat", "Communications radial must offer chat"):
+		return
+	chat_world._notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	tap(chat_world, JOY_BUTTON_LEFT_SHOULDER, false)
+	if not require(chat_world.ui.menu_kind.is_empty() and chat_world.hold_action.is_empty() and
+			not chat_world.ui.is_chat_open(), "Focus loss must cancel the radial without submitting"):
+		return
 	if not await until(func() -> bool: return worlds[0].visitors.size() == 1 and worlds[1].visitors.size() == 1,
 			"Both residents did not rejoin each other in Garden"):
 		return
@@ -105,5 +137,5 @@ func _rehearse() -> void:
 		return
 	for world in worlds:
 		world._leave("Native review completed")
-	print("Native two-client review passed: Hall, normal and reduced-motion Garden arrival, both boots, receipts, RB tap/hold and peer equipment.")
+	print("Native two-client review passed: Hall, normal and reduced-motion Garden arrival, both boots, receipts, RB and LB tap/hold, native chat, focus loss and peer equipment.")
 	quit()
