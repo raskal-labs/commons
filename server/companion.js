@@ -1,9 +1,10 @@
-import { randomBytes } from 'node:crypto';
+import { randomInt } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
 
 export function companion({ origin, authenticated, send, ttl = 60_000, now = Date.now }) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096 });
   const sessions = new Map();
+  const failed = new Map();
 
   function revoke(account, game) {
     const session = sessions.get(account);
@@ -15,7 +16,7 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
 
   function issue(account, game, context, chat, controls) {
     revoke(account, game);
-    const code = randomBytes(16).toString('base64url');
+    const code = String(randomInt(1000000)).padStart(6, '0');
     sessions.set(account, { game, code, expires: now() + ttl, context, chat, controls });
     return code;
   }
@@ -61,10 +62,15 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
         if (!session) {
           const pending = sessions.get(account);
           const context = pending?.context();
+          const time = now();
+          const recent = (failed.get(account) || []).filter(t => time - t < 60_000);
+          if (recent.length >= 5) return phone.close(1008, 'Try again in a minute');
           if (!pending?.code || pending.expires <= now() || !context ||
               message?.type !== 'pair' || message.code !== pending.code) {
+            if (pending?.code) failed.set(account, [...recent, time]);
             return phone.close(1008, 'Pairing unavailable');
           }
+          failed.delete(account);
           clearTimeout(deadline);
           session = pending;
           delete session.code;

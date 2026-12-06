@@ -65,3 +65,11 @@
 
 #commons-chat.optical { color: #ffe275; }
 #commons-chat.optical :is(button, input, .chat-panel) { border-color: #b89b42; }
+
+@media (pointer: coarse) {
+  #commons-chat { font-size: 13px; right: max(8px, env(safe-area-inset-right)); }
+  #commons-chat button { min-height: 34px; padding: 5px 8px; }
+  #commons-chat input { font-size: 16px; min-height: 36px; }
+  #commons-chat .chat-panel { width: min(280px, calc(100vw - 16px)); padding: 8px; gap: 5px; }
+  #commons-chat .chat-log { height: 100px; }
+}

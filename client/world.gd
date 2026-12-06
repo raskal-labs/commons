@@ -424,6 +424,7 @@ func _receive(message: Dictionary) -> void:
 			if phase == "request":
 				passage_id = message.passage
 				phase = "departure"
+				ui.show_room_loading("Preparing passage…")
 				effect_clock = 0.0
 				travel_view = third_person
 				third_person = not reduced_motion or third_person
@@ -850,8 +851,8 @@ func _refresh_review() -> void:
 	var name := str(item.get("name", "")) if item.has("itemId") else ""
 	var modal: bool = not ui.menu_kind.is_empty()
 	var travelling := not phase.is_empty()
-	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.bridge != null)
-	photos.show_camera(not travelling and not modal and (name.is_empty() or lowered))
+	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.capture_allowed)
+	photos.show_camera(photos.capture_allowed and not travelling and not modal and (name.is_empty() or lowered))
 	photos.optical_camera(name)
 	if not name.is_empty():
 		ui.optical_tint.color = OPTICAL.color_for(name)
@@ -873,6 +874,7 @@ func _abort_passage() -> void:
 		passage.reset()
 	phase = ""
 	room_change_elapsed = 0
+	ui.finish_room_loading()
 	_clear_input()
 	_refresh_review()
 
@@ -882,6 +884,7 @@ func _start_arrival() -> void:
 	third_person = not reduced_motion or travel_view
 	_update_view(0)
 	phase = "arrival"
+	ui.show_room_loading("Arriving…")
 	effect_clock = 0
 	passage.start(get_viewport().get_camera_3d(), _active_room_node(), ui.review_veil, local_avatar, false, reduced_motion)
 	_refresh_review()
@@ -912,10 +915,12 @@ func _step_review(delta: float) -> void:
 				if effect_clock > 4.0:
 					_send({"type": "cancelTransmission"})
 					_abort_passage()
+					ui.show_notice("Safe Passage did not respond. Try again.")
 			"departure":
 				passage.update_effect(delta)
 				if effect_clock >= 1.94:
 					phase = "waiting"
+					ui.show_room_loading("Entering " + str(room.exit.title) + "…")
 					room_change_elapsed = .001
 					_send({"type": "changeRoom", "roomId": room.exit.roomId,
 						"roomRevision": room.exit.roomRevision, "passage": passage_id})
@@ -1001,6 +1006,7 @@ func _review_action(action: String) -> void:
 				return
 			ui.close_review_panel()
 			phase = "request"
+			ui.show_room_loading("Requesting Safe Passage…")
 			effect_clock = 0.0
 			_send({"type": "move", "x": camera.position.x, "z": camera.position.z, "yaw": yaw})
 			_send({"type": "beginTransmission"})
@@ -1039,6 +1045,8 @@ func _review_action(action: String) -> void:
 			_clear_input()
 			return
 		"photo":
+			if not photos.capture_allowed:
+				return
 			ui.close_review_panel()
 			_set_lens(true)
 			_refresh_review()
@@ -1061,15 +1069,17 @@ func _review_action(action: String) -> void:
 				touch_mode = (touch_mode + 1) % 3
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
-			ui.review_panel("options", "Options", "G / RB toggles lens. T / LB opens chat. Hold P / RB for camera.")
+			ui.review_panel("options", "Settings", "" if ui.compact_mobile else "G / RB toggles lens. T / LB opens chat.")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
 			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
-			ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
+			if item.has("itemId"):
+				ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
 			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
-			if photos.bridge != null:
+			if photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
 			ui.review_choice("Chat", "chat")
-			ui.review_choice("Inventory", "inventory")
+			if item.has("itemId"):
+				ui.review_choice("Inventory", "inventory")
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
 				ui.review_choice("Disconnect phone", "revokePhone")
@@ -1094,6 +1104,8 @@ func _review_action(action: String) -> void:
 	_refresh_review()
 
 func _hold_input(action: String, pressed: bool) -> void:
+	if action == "photo" and not photos.capture_allowed:
+		return
 	if pressed:
 		if not hold_action.is_empty():
 			return

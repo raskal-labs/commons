@@ -1,16 +1,17 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
 
 // Only Caddy can assert the streaming boundary. Never consume browser identity.
 export function tvLauncher({ enabled, peer, key, origin, now = Date.now }) {
   const sessions = new Map();
   const remotes = new Map();
+  const failed = new Map();
   const remoteTTL = 15 * 60_000;
   function cleanRemotes() { for (const [code, value] of remotes) if (value.expires <= now()) remotes.delete(code); }
   function reply(res, status, value) { res.writeHead(status, {'Content-Type':'application/json','Cache-Control':'no-store'}).end(JSON.stringify(value)); }
   function json(req,res,fn) { let body=''; req.on('data',c=>{body+=c;if(body.length>512)req.destroy();}); req.on('end',()=>{let value;try{value=JSON.parse(body);}catch{return reply(res,400,{});}if(!value||typeof value!=='object')return reply(res,400,{});fn(value);}); }
   function phone(req,res,account,expected) {
     if (!enabled || req.method!=='POST' || req.headers.origin!==expected || req.headers['content-type']!=='application/json' || !Object.values(accounts).includes(account)) return reply(res,403,{});
-    json(req,res,body=>{cleanRemotes();const remote=remotes.get(String(body.code||'').toUpperCase());if(!remote)return reply(res,404,{});
+    json(req,res,body=>{cleanRemotes();const time=now();const recent=(failed.get(account)||[]).filter(t=>time-t<60_000);if(recent.length>=5)return reply(res,429,{});const remote=remotes.get(String(body.code||''));if(!remote){failed.set(account,[...recent,time]);return reply(res,404,{});}
       if(body.action==='start'&&!remote.account){remote.account=account;remote.expires=now()+12*3600_000;remote.player=Object.keys(accounts).find(k=>accounts[k]===account);return reply(res,200,{waiting:true});}
       if(remote.account!==account)return reply(res,403,{});
       if(body.action==='return'){remote.returnRequested=true;return reply(res,200,{});}
@@ -46,7 +47,7 @@ export function tvLauncher({ enabled, peer, key, origin, now = Date.now }) {
     if (res && ['/tv/remote-start','/tv/remote-poll'].includes(req.url)) {
       if(req.method!=='POST'||req.headers.origin!==origin||req.headers['content-type']!=='application/json')return deny(403);
       json(req,res,body=>{cleanRemotes();
-        if(req.url==='/tv/remote-start') { if(remotes.size>=64)return reply(res,503,{});const code=randomBytes(6).toString('hex').toUpperCase();const secret=randomBytes(24).toString('base64url');remotes.set(code,{secret,expires:now()+remoteTTL});return reply(res,200,{code,secret}); }
+        if(req.url==='/tv/remote-start') { if(remotes.size>=64)return reply(res,503,{});let code;do {code=String(randomInt(1000000)).padStart(6,'0');} while(remotes.has(code));const secret=randomBytes(24).toString('base64url');remotes.set(code,{secret,expires:now()+remoteTTL});return reply(res,200,{code,secret}); }
         const remote=remotes.get(body.code);if(!remote||remote.secret!==body.secret)return reply(res,404,{});
         const player=remote.player&&!remote.delivered?remote.player:null;if(player)remote.delivered=true;
         const back=Boolean(remote.returnRequested);remote.returnRequested=false;return reply(res,200,{player,back});

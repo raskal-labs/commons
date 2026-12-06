@@ -2455,7 +2455,7 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
   const trusted={...tvHeaders,Origin:internal};
   const mobile=subject=>({Host:'commons.raskal.io',Origin:external,'Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY});
   const remoteResponse=await post('/tv/remote-start',trusted,{});assert.equal(remoteResponse.status,200);
-  const remote=JSON.parse(remoteResponse.body);assert.match(remote.code,/^[A-F0-9]{12}$/);
+  const remote=JSON.parse(remoteResponse.body);assert.match(remote.code,/^\d{6}$/);
   assert.equal((await post('/tv/remote-poll',trusted,{...remote,secret:'wrong'})).status,404);
   assert.equal((await post('/controller/tv',mobile('debug'),{code:remote.code,action:'start'})).status,403);
   assert.equal((await post('/controller/tv',mobile('raskal'),{code:remote.code,action:'start'})).status,200);
@@ -2474,7 +2474,7 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
   const welcome=await msg(james,'welcome');assert.equal(welcome.self.name,'James');
   // Cookie has no authority at the public or ordinary internal route.
   assert.equal((await exactFetch(service.origin+'/session',{headers:{...tvHeaders,Cookie:first}})).status,403);
-  const issued=await post('/controller/tv',mobile('raskal'),{code:remote.code,action:'status'});assert.equal(issued.status,200);const code=JSON.parse(issued.body).pairCode;assert.match(code,/^[A-Za-z0-9_-]{22}$/);
+  const issued=await post('/controller/tv',mobile('raskal'),{code:remote.code,action:'status'});assert.equal(issued.status,200);const code=JSON.parse(issued.body).pairCode;assert.match(code,/^\d{6}$/);
   async function phone(subject) {
     const socket=new WebSocket(service.url.replace('/world','/controller/socket'),{origin:external,headers:{Host:'commons.raskal.io','Remote-User':subject,'X-Commons-Proxy-Key':env.COMMONS_PROXY_KEY}});
     const messages=[];socket.on('message',b=>messages.push(JSON.parse(b)));await once(socket,'open');socket.send(JSON.stringify({type:'pair',code}));return {socket,messages,send:m=>socket.send(JSON.stringify(m))};

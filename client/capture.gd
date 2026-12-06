@@ -14,6 +14,7 @@ var tripod_preview := false
 var busy := false
 var visit_token := ""
 var fixture_visit := false
+const CAMERA_RELEASED := false # No gameplay camera item has been released yet.
 var capture_allowed := false
 var capture_visible := false
 
@@ -59,7 +60,7 @@ func enter_world(token: String, palette: int, model: String, fixture := false) -
 		local_avatar.style("", palette, model)
 		visit_token = token
 		fixture_visit = fixture
-		capture_allowed = true
+		capture_allowed = CAMERA_RELEASED
 		show_camera(true)
 
 func leave_world() -> void:

@@ -24,7 +24,7 @@ function append(entry) {
 pair.querySelector('button').disabled = false;
 pair.addEventListener('submit', event => {
   event.preventDefault();
-  if (socket || !/^[\w-]{22}$/.test(code.value.trim())) return;
+  if (socket || !/^\d{6}$/.test(code.value.trim())) return;
   const challenge = code.value.trim();
   code.value = '';
   const endpoint = new URL('/controller/socket', location.href);
@@ -165,5 +165,5 @@ document.addEventListener('visibilitychange', () => {
 const tvForm=document.querySelector('#tv-pair'), tvStatus=document.querySelector('#tv-status'), tvCode=document.querySelector('#tv-code'), tvReturn=document.querySelector('#tv-return');
 let tvActive=null,tvPending=false;
 async function tvPost(action,code){const r=await fetch('/controller/tv',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code})});if(!r.ok)throw Error();return r.json();}
-tvForm.addEventListener('submit',async e=>{e.preventDefault();if(tvPending||socket)return;const value=tvCode.value.trim().toUpperCase();if(!/^[A-F0-9]{12}$/.test(value))return;tvPending=true;tvForm.querySelector('button').disabled=true;tvStatus.textContent='Starting your character on TV…';try{let result=await tvPost('start',value);tvActive=value;for(let i=0;i<90;i++){if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();tvReturn.hidden=false;tvStatus.textContent='TV linked. Use the controls below.';return;}await new Promise(r=>setTimeout(r,1500));result=await tvPost('status',value);}throw Error();}catch{tvStatus.textContent='TV unavailable or code expired. Check the TV code and try again.';}finally{tvPending=false;tvForm.querySelector('button').disabled=false;}});
+tvForm.addEventListener('submit',async e=>{e.preventDefault();if(tvPending||socket)return;const value=tvCode.value.trim().toUpperCase();if(!/^\d{6}$/.test(value))return;tvPending=true;tvForm.querySelector('button').disabled=true;tvStatus.textContent='Starting your character on TV…';try{let result=await tvPost('start',value);tvActive=value;for(let i=0;i<90;i++){if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();tvReturn.hidden=false;tvStatus.textContent='TV linked. Use the controls below.';return;}await new Promise(r=>setTimeout(r,1500));result=await tvPost('status',value);}throw Error();}catch{tvStatus.textContent='TV unavailable or code expired. Check the TV code and try again.';}finally{tvPending=false;tvForm.querySelector('button').disabled=false;}});
 tvReturn.onclick=async()=>{if(!tvActive)return;try{await tvPost('return',tvActive);socket?.close();tvReturn.hidden=true;tvActive=null;tvStatus.textContent='Returned to launcher. Enter the new TV code.';}catch{tvStatus.textContent='Return failed. Reopen Commons on TV.';}};

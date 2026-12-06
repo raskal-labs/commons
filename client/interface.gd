@@ -16,6 +16,9 @@ const INK := Color("#f1e6cf")
 const BRASS := Color("#dbb985")
 const MUTED := Color("#b3c4ba")
 
+var compact_mobile := false
+var loading_panel: PanelContainer
+var loading_label: Label
 var overlay: Control
 var lobby: PanelContainer
 var hud: Control
@@ -56,6 +59,7 @@ var web_chat: JavaScriptObject
 var web_chat_send: JavaScriptObject
 
 func _ready() -> void:
+	compact_mobile = OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches"))
 	overlay = Control.new()
 	add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -69,6 +73,7 @@ func _ready() -> void:
 	_build_lobby()
 	_build_hud()
 	build_review()
+	_build_loading()
 	notice_timer = Timer.new()
 	notice_timer.one_shot = true
 	notice_timer.timeout.connect(func() -> void: status.text = "")
@@ -82,12 +87,12 @@ func _style(background: Color, border: Color, radius: int, padding: int) -> Styl
 	box.set_border_width_all(1)
 	box.set_corner_radius_all(radius)
 	for side in [SIDE_LEFT, SIDE_RIGHT, SIDE_TOP, SIDE_BOTTOM]:
-		box.set_content_margin(side, padding)
+		box.set_content_margin(side, maxi(4, roundi(padding * .55)) if compact_mobile else padding)
 	return box
 
 func _theme() -> Theme:
 	var theme := Theme.new()
-	theme.default_font_size = 17
+	theme.default_font_size = 13 if compact_mobile else 17
 	theme.set_color("font_color", "Label", INK)
 	theme.set_color("default_color", "RichTextLabel", INK)
 	theme.set_stylebox("panel", "PanelContainer", _style(Color("#132624ef"), Color("#9c7d4d"), 14, 17))
@@ -105,7 +110,7 @@ func _theme() -> Theme:
 func _label(value: String, size: int, color: Color = INK) -> Label:
 	var label := Label.new()
 	label.text = value
-	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_font_size_override("font_size", maxi(11, roundi(size * .75)) if compact_mobile else size)
 	label.add_theme_color_override("font_color", color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
@@ -113,12 +118,12 @@ func _label(value: String, size: int, color: Color = INK) -> Label:
 func _button(value: String) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size.y = 44
+	button.custom_minimum_size.y = 34 if compact_mobile else 44
 	return button
 
 func _column(parent: Control, spacing: int) -> VBoxContainer:
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", spacing)
+	column.add_theme_constant_override("separation", maxi(3, roundi(spacing * .6)) if compact_mobile else spacing)
 	parent.add_child(column)
 	return column
 
@@ -128,7 +133,7 @@ func _build_lobby() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lobby = PanelContainer.new()
-	lobby.custom_minimum_size.x = 324
+	lobby.custom_minimum_size.x = 245 if compact_mobile else 324
 	center.add_child(lobby)
 	var column := _column(lobby, 10)
 	column.add_child(_label("COMMONS", 15, BRASS))
@@ -260,7 +265,7 @@ func _build_hud() -> void:
 	var actions := HBoxContainer.new()
 	hud.add_child(actions)
 	actions.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	actions.offset_left = -264
+	actions.offset_left = -145 if compact_mobile else -264
 	actions.offset_right = -12
 	actions.offset_top = 15
 	actions.add_theme_constant_override("separation", 6)
@@ -303,7 +308,7 @@ func _build_hud() -> void:
 	overlay.add_child(arrows)
 	arrows.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	arrows.offset_left = 12
-	arrows.offset_top = -115
+	arrows.offset_top = -100 if compact_mobile else -115
 	arrows.hide()
 	for key in ["", "forward", "", "left", "back", "right"]:
 		if key.is_empty():
@@ -397,7 +402,7 @@ func accent_result(message: Dictionary) -> void:
 
 func _direction_button(key: String) -> Button:
 	var button := _button("")
-	button.custom_minimum_size = Vector2(49, 49)
+	button.custom_minimum_size = Vector2(44, 44) if compact_mobile else Vector2(49, 49)
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = "Walk " + key
 	var axis: Vector2 = {
@@ -441,6 +446,7 @@ func set_connecting() -> void:
 
 func show_login(reason: String) -> void:
 	room_confirm.hide()
+	finish_room_loading()
 	_close_accent()
 	hud.hide()
 	movement_controls.hide()
@@ -464,17 +470,35 @@ func configure_room(room: Dictionary, in_test_room: bool) -> void:
 		room_button.text = ("Travel stone: " if fixture_route else "Go to ") + str(room.exit.title)
 		room_confirm.dialog_text = room_button.text + "?"
 	room_button.disabled = false
-	place_button.visible = not test_room
+	place_button.visible = not test_room and not compact_mobile
 	sit_button.visible = not test_room or garden_fixture
 	if chat_toggle != null:
 		chat_toggle.visible = not test_room or garden_fixture
 
-func show_room_loading() -> void:
+func _build_loading() -> void:
+	loading_panel = PanelContainer.new()
+	overlay.add_child(loading_panel)
+	loading_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	loading_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	loading_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	var content := _column(loading_panel, 8)
+	loading_label = _label("", 18, BRASS)
+	content.add_child(loading_label)
+	var progress := ProgressBar.new()
+	progress.custom_minimum_size = Vector2(210 if compact_mobile else 290, 10)
+	progress.show_percentage = false
+	progress.indeterminate = true
+	content.add_child(progress)
+	loading_panel.hide()
+
+func show_room_loading(message := "Changing rooms…") -> void:
 	room_button.disabled = true
-	show_notice("Changing rooms…")
+	loading_label.text = message
+	loading_panel.show()
 
 func finish_room_loading() -> void:
 	room_button.disabled = false
+	loading_panel.hide()
 
 func show_world(history: Array) -> void:
 	_close_accent()
@@ -504,6 +528,8 @@ func add_message(entry: Dictionary) -> void:
 
 func update_room(count: int, placing: bool, seated: bool, occupied: bool, other_name: String) -> void:
 	room_status.text = "%d present" % count
+	if compact_mobile:
+		instruction.hide()
 	place_button.disabled = occupied
 	place_button.text = "Cancel move" if placing else "Move chair"
 	sit_button.disabled = occupied and not seated
@@ -569,7 +595,7 @@ func build_review() -> void:
 	lens_button = _review_button(review_bar, "", "lens")
 	passage_button = _review_button(review_bar, "Safe Passage", "passage")
 	offer_button = _review_button(review_bar, "Transmission complete", "offer")
-	_review_button(review_bar, "Options", "options")
+	_review_button(review_bar, "⋯" if compact_mobile else "Options", "options")
 	review_digital = VBoxContainer.new()
 	review_bar.add_child(review_digital)
 	review_photo = _hold_button(review_digital, "Photo", "photo")
@@ -599,7 +625,7 @@ func _hold_button(parent: Control, caption: String, action: String) -> Button:
 
 func _review_text(value: String, size: int) -> void:
 	var label := _label(value, size, Color("#ffe275"))
-	label.custom_minimum_size.x = minf(360, get_viewport().get_visible_rect().size.x - 52)
+	label.custom_minimum_size.x = minf(225 if compact_mobile else 360, get_viewport().get_visible_rect().size.x - 32)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_content.add_child(label)
 
