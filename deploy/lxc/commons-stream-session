@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+pipewire &
+pipewire-pulse &
+wireplumber &
+exec /usr/bin/sunshine "$HOME/.config/sunshine/sunshine.conf"

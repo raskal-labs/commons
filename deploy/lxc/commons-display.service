@@ -1,0 +1,23 @@
+[Unit]
+Description=Commons dedicated headless Wayland and Sunshine session
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=commons-stream
+Group=commons-stream
+RuntimeDirectory=commons-stream
+RuntimeDirectoryMode=0700
+Environment=XDG_RUNTIME_DIR=/run/commons-stream
+Environment=WLR_BACKENDS=headless
+Environment=WLR_HEADLESS_OUTPUTS=1
+Environment=WLR_RENDERER=gles2
+Environment=WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/sway -c /etc/commons-stream/sway.conf
+Restart=on-failure
+RestartSec=3
+StandardOutput=append:/var/log/commons-display.log
+StandardError=append:/var/log/commons-display.log
+[Install]
+WantedBy=multi-user.target

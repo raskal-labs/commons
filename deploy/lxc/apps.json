@@ -1,0 +1,1 @@
+{"env":{},"apps":[{"name":"Commons","cmd":"/usr/bin/chromium --ozone-platform=wayland --kiosk --no-first-run --disable-dev-shm-usage https://commons.raskal.io/","auto-detach":false,"wait-all":true,"exit-timeout":5,"image-path":""}]}
