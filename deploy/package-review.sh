@@ -44,7 +44,8 @@ if [ "$mode" = review ]; then
     cp "$source_dir/tools/review-transmission.js" "$release/runtime/tools/"
     cp "$source_dir"/deploy/commons-candidate* "$source_dir/deploy/commons.caddy.example" "$release/config/"
 else
-    cp "$source_dir"/deploy/commons-live.* "$source_dir/deploy/verify-live-copy.mjs" "$release/config/"
+    cp "$source_dir"/deploy/commons-live.* "$source_dir/deploy/verify-live-copy.mjs" \
+        "$source_dir/deploy/live-snapshot.sh" "$source_dir/tools/smoke-browser.mjs" "$release/config/"
 fi
 printf '%s\n' "$mode" > "$release/MODE"
 printf '%s\n' "$revision" > "$release/REVISION"

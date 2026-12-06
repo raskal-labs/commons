@@ -16,7 +16,7 @@ import { auditStartup } from './startup-audit.js';
 import { createCheckpoint, recoverCheckpoint, verifyCheckpoint } from './checkpoint.js';
 import { companion } from './companion.js';
 import { createServer } from 'node:http';
-import { LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA } from './startup-schema.js';
+import { DOMAIN_SCHEMA, LEGACY_CAPTURES, LEGACY_TRANSMISSION_SCHEMA } from './startup-schema.js';
 
 const token = 'local-test-room-key-2026';
 
@@ -1759,7 +1759,8 @@ test('C006-A Godot scene and session harness', {
 
 test('provisional Garden scopes movement, paired seats, chat and captures through checkpoint recovery', async t => {
   const f = await checkpointFixture(t, { startup: profileEnv });
-  const env = { ...f.env, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1' };
+  const env = { ...f.env, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1',
+    COMMONS_WEB_ROOT: process.env.COMMONS_WEB_ROOT ?? f.root };
   const service = await f.fixture.restart(undefined, env);
   if (process.env.COMMONS_TEST_GODOT) {
     const output = execFileSync(process.env.COMMONS_TEST_GODOT, [
@@ -2188,4 +2189,225 @@ test('phone pairing challenge expires at its deadline', async t => {
   time = 60_000;
   socket.send(JSON.stringify({ type: 'pair', code }));
   assert.equal((await closed)[0], 1008);
+});
+
+test('Live explicitly adopts the incumbent and keeps canonical Garden state isolated and durable', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-live-test-'));
+  const baseline = join(directory, 'incumbent.sqlite');
+  const migrationDirectory = join(directory, 'live');
+  const path = join(migrationDirectory, 'commons.sqlite');
+  const release = process.env.COMMONS_TEST_LIVE_RELEASE;
+  const webRoot = release ? join(release, 'web') : directory;
+  const runtime = release ? join(release, 'runtime') : '.';
+  const proxyKey = 'private-local-fixture-key-0123456789';
+  const env = {
+    COMMONS_LIVE: '1', COMMONS_HOST: '127.0.0.1', COMMONS_PORT: '0', COMMONS_DB: path,
+    COMMONS_WEB_ROOT: webRoot, COMMONS_PROXY_ONLY: '1', COMMONS_RESIDENT_GATE: '1',
+    COMMONS_PROXY_ADDRESS: '127.0.0.1', COMMONS_ORIGIN: previewOrigin, COMMONS_PROXY_KEY: proxyKey,
+    COMMONS_TOKEN: token, COMMONS_COMPANION: '1', COMMONS_AUDITED_STARTUP: '1',
+    COMMONS_STARTUP_SYSTEM_ACTOR_ID: 'b1ed8608-f58d-4408-88f7-ac3fc5ed9d33',
+    COMMONS_JAMES_ACCOUNT: 'raskal', COMMONS_STEVE_ACCOUNT: 'silvratik',
+    COMMONS_DEBUG_ACCOUNT: 'debug', COMMONS_SKYE_ACCOUNT: 'skye',
+  };
+  const serverPath = resolve(runtime, 'server/index.js');
+  const migrate = more => execFileSync(process.execPath, [serverPath, '--migrate-live'], {
+    env: { ...env, ...more }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const options = account => ({ origin: previewOrigin, headers: { 'Remote-User': account, 'X-Commons-Proxy-Key': proxyKey } });
+  let service;
+  t.after(async () => {
+    if (service?.child.exitCode === null) await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+  const incumbent = new DatabaseSync(baseline);
+  incumbent.exec(Object.values(DOMAIN_SCHEMA).slice(0, 2).join('\n') +
+    LEGACY_CAPTURES + DOMAIN_SCHEMA.characters + DOMAIN_SCHEMA.provisional_players);
+  incumbent.exec(`INSERT INTO chair VALUES (1, 3, 2, 81);
+    INSERT INTO chat VALUES (40, 'Original', 'An incumbent message', 1);
+    INSERT INTO characters VALUES ('00000000-0000-4000-8000-000000000001', 'account:raskal', 0,
+      'Original James', 'court-visitor', 1, 0, 5.7, 0);
+    INSERT INTO provisional_players VALUES ('james', 'account:raskal');`);
+  const id = '00000000-0000-4000-8000-000000000002';
+  const asset = 'founding-hall/2026-12-01/' + id + '.png';
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/1xkAAAAASUVORK5CYII=', 'base64');
+  incumbent.prepare('INSERT INTO captures VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(id, '2026-12-01T00:00:00Z', 'founding-hall', 'incumbent', 81, 'raskal', 'player',
+      'photo', 'Mentioned', 'Original note', '{}', asset);
+  await mkdir(join(directory, 'captures', dirname(asset)), { recursive: true });
+  await writeFile(join(directory, 'captures', asset), png);
+  await mkdir(migrationDirectory);
+  await backup(incumbent, path);
+  incumbent.close();
+  await cp(join(directory, 'captures'), join(migrationDirectory, 'captures'), { recursive: true });
+
+  assert.throws(() => migrate({ COMMONS_DB: join(directory, 'absent.sqlite') }), /existing copied incumbent/);
+  assert.throws(() => migrate({ COMMONS_JAMES_ACCOUNT: 'review-james' }), /Invalid Live/);
+  assert.throws(() => migrate({ COMMONS_REVIEW_GENESIS: '1' }), /Invalid Live/);
+  const reviewCopy = join(migrationDirectory, 'review.sqlite');
+  await cp(path, reviewCopy);
+  const review = new DatabaseSync(reviewCopy);
+  review.exec(LEGACY_TRANSMISSION_SCHEMA);
+  review.close();
+  assert.throws(() => migrate({ COMMONS_DB: reviewCopy }), /valid incumbent Hall/);
+  assert.equal(migrate(), migrate(), 'migration rerun must preserve the watermark');
+  const verifier = release ? join(release, 'config/verify-live-copy.mjs') : 'deploy/verify-live-copy.mjs';
+  assert.equal(JSON.parse(execFileSync(process.execPath, [verifier, baseline, path])).preserved.captures, 1);
+  const runtimeDb = new DatabaseSync(path);
+  t.after(() => runtimeDb.close());
+  assert.equal(runtimeDb.prepare("SELECT COUNT(*) AS n FROM audit_events WHERE type LIKE '%arrival%'").get().n, 0);
+  service = await start(path, env, runtime);
+  const request = (route, account, init = {}) => fetch(service.origin + route, {
+    ...init, headers: { ...(account ? options(account).headers : {}), ...init.headers },
+  });
+
+  for (const [subject, headers] of [[null, {}], [null, { 'Remote-User': 'raskal' }], ['outsider', {}]]) {
+    for (const route of ['/', '/index.js', '/index.wasm', '/index.pck', '/session', '/controller', '/captures', '/api/captures']) {
+      assert.equal((await request(route, subject, { headers })).status, 403, route);
+    }
+  }
+  for (const url of [service.url, service.url.replace('/world', '/controller/socket')]) {
+    for (const rejected of [{ origin: previewOrigin, headers: { 'Remote-User': 'raskal' } },
+      options('outsider'), { ...options('raskal'), origin: 'https://untrusted.example' }]) {
+      const socket = new WebSocket(url, rejected);
+      assert.match((await once(socket, 'error'))[0].message, /403/);
+    }
+  }
+  if (release) {
+    const html = await (await request('/', 'raskal')).text();
+    const config = JSON.parse(html.match(/id="godot-config">([^<]+)/)[1]);
+    assert.match(html, /Connecting to Commons/);
+    for (const [asset, mime] of [['index.wasm', 'application/wasm'], ['index.pck', 'application/octet-stream'],
+      ['index.js', 'text/javascript'], ['startup.js', 'text/javascript'], ['index.audio.worklet.js', 'text/javascript']]) {
+      const response = await request('/' + asset, 'raskal', { headers: { 'Accept-Encoding': 'gzip' } });
+      assert.equal(response.status, 200);
+      assert.ok(response.headers.get('content-type').startsWith(mime));
+      assert.deepEqual(createHash('sha256').update(Buffer.from(await response.arrayBuffer())).digest('hex'),
+        checkpointSha(await readFile(join(webRoot, asset))));
+      if (config.fileSizes[asset]) assert.equal(config.fileSizes[asset], (await stat(join(webRoot, asset))).size);
+    }
+    const raw = await request('/index.wasm', 'raskal', { method: 'HEAD', headers: { 'Accept-Encoding': 'gzip;q=0' } });
+    assert.equal(raw.headers.get('content-encoding'), null);
+    assert.equal(Number(raw.headers.get('content-length')), config.fileSizes['index.wasm']);
+    assert.equal((await request('/controller', 'raskal')).status, 200);
+  }
+
+  const roster = new Map();
+  for (const [subject, item] of [['raskal', 'Scouter'], ['silvratik', 'Visor'],
+    ['debug', 'Optical equipment'], ['skye', 'Optical equipment']]) {
+    const client = await connect(service.url, '', '', options(subject));
+    const welcome = await msg(client, 'welcome');
+    assert.equal(welcome.optical.name, item);
+    assert.equal(welcome.companion, true);
+    roster.set(subject, { client, welcome });
+  }
+  assert.equal(new Set([...roster.values()].map(({ welcome }) => welcome.self.characterId)).size, 4);
+  const { client: james, welcome: hall } = roster.get('raskal');
+  assert.equal(hall.self.characterId, '00000000-0000-4000-8000-000000000001');
+  assert.equal(hall.self.name, 'Original James');
+  assert.equal(hall.self.x, 0);
+  assert.equal(hall.chair.revision, 81);
+  assert.equal(hall.chat[0].text, 'An incumbent message');
+  const inbox = '/api/captures/';
+  assert.equal((await (await request(inbox + id, 'raskal')).json()).canEditNotes, true);
+  assert.equal((await (await request(inbox + id, 'skye')).json()).canEditNotes, false);
+  assert.equal((await request(inbox + id, 'skye', { method: 'PATCH', body: '{"notes":"Spoof"}' })).status, 403);
+
+  async function travel(current) {
+    inRoom(james, current, { type: 'beginTransmission' });
+    const { passage } = await msg(james, 'passageStarted');
+    await new Promise(done => setTimeout(done, 1850));
+    james.send({ ...roomIntent(current), passage });
+    return msg(james, 'roomChanged');
+  }
+  const garden = await travel(hall);
+  assert.equal(garden.room.roomId, 'genesis-garden');
+  await new Promise(done => setTimeout(done, 950));
+  inRoom(james, garden, { type: 'transmissionPresented' });
+  await msg(james, 'opticalState');
+  inRoom(james, garden, { type: 'receiveOptical' });
+  const { state } = await msg(james, 'opticalState');
+  assert.ok(state.itemId);
+  inRoom(james, garden, { type: 'chat', text: 'Canonical Garden test' });
+  await msg(james, 'chat');
+  const captureHeaders = { Authorization: 'Bearer ' + garden.captureToken, 'Content-Type': 'image/png',
+    'X-Commons-Capture': encodeURIComponent(JSON.stringify({ mode: 'player', kind: 'photo' })) };
+  assert.equal((await request('/api/captures', 'skye', { method: 'POST', body: png, headers: captureHeaders })).status, 403);
+  const shot = await request('/api/captures', 'raskal', { method: 'POST', body: png, headers: captureHeaders });
+  assert.equal(shot.status, 201);
+  const record = await shot.json();
+  assert.equal(record.room, 'genesis-garden');
+
+  james.send({ type: 'pairCompanion' });
+  const { code } = await msg(james, 'companionCode');
+  const phone = new WebSocket(service.url.replace('/world', '/controller/socket'), options('raskal'));
+  const messages = [];
+  phone.on('message', bytes => messages.push(JSON.parse(bytes)));
+  await once(phone, 'open');
+  phone.send(JSON.stringify({ type: 'pair', code }));
+  await msg({ messages }, 'paired');
+  phone.send(JSON.stringify({ type: 'controls', sequence: 1, axes: [.5, 0, 0, 0, 0, .8], buttons: 1 }));
+  assert.equal((await msg(james, 'companionControls')).state.axes[0], .5);
+  const back = await travel(garden);
+  await travel(back);
+  await stop(service);
+  service = await start(path, env, runtime);
+  const returning = await connect(service.url, '', '', options('raskal'));
+  const restored = await msg(returning, 'welcome');
+  assert.equal(restored.room.roomId, 'genesis-garden');
+  assert.equal(restored.optical.itemId, state.itemId);
+  assert.equal(restored.chat.at(-1).text, 'Canonical Garden test');
+  assert.deepEqual(Buffer.from(await (await request(record.image, 'skye')).arrayBuffer()), png);
+  const firsts = runtimeDb.prepare("SELECT environment_id, payload FROM audit_events WHERE type = 'transmission.first_live_arrival'").all();
+  assert.equal(firsts.length, 1);
+  assert.equal(firsts[0].environment_id, 'live');
+  assert.equal(JSON.parse(firsts[0].payload).characterId, hall.self.characterId);
+});
+
+test('Web bootstrap shows load progress, feature failures, expired auth and missing engine assets', async () => {
+  const { runInNewContext } = await import('node:vm');
+  const startup = await readFile(new URL('../client/web/startup.js', import.meta.url), 'utf8');
+  function shell({ redirect, missing = [], noScript, loaderFailure } = {}) {
+    const nodes = new Map(['startup', 'startup-message', 'startup-progress', 'startup-retry',
+      'godot-config', 'canvas'].map(id => [id, { hidden: id !== 'startup', dataset: {}, removeAttribute() {} }]));
+    nodes.get('godot-config').textContent = '{}';
+    const context = {
+      document: {
+        currentScript: { dataset: { engine: 'index.js' } },
+        getElementById: id => nodes.get(id),
+        createElement: () => ({}),
+        head: { appendChild: element => noScript ? element.onerror() : element.onload() },
+      },
+      fetch: async () => {
+        if (redirect) throw new Error('redirect');
+        return { ok: true, headers: { get: () => 'application/json' }, json: async () => ({}) };
+      },
+      Engine: class {
+        static getMissingFeatures({ threads }) {
+          assert.equal(threads, false);
+          return missing;
+        }
+        async startGame({ onProgress }) {
+          onProgress(30, 40);
+          assert.equal(nodes.get('startup-progress').value, 30);
+          if (loaderFailure) throw new Error('wasm streaming and buffered fallback failed');
+        }
+      },
+      console: { error() {} },
+      setTimeout: () => 1,
+      clearTimeout() {},
+    };
+    runInNewContext(startup, context);
+    return new Promise(resolve => setImmediate(() => resolve(nodes)));
+  }
+  for (const [options, expected] of [[{ redirect: true }, /sign in/],
+    [{ missing: ['WebGL2'] }, /WebGL2/], [{ noScript: true }, /game files/], [{ loaderFailure: true }, /game files/]]) {
+    const nodes = await shell(options);
+    assert.equal(nodes.get('startup').dataset.state, 'error');
+    assert.equal(nodes.get('startup').hidden, false);
+    assert.equal(nodes.get('startup-retry').hidden, false);
+    assert.match(nodes.get('startup-message').textContent, expected);
+  }
+  const ready = await shell();
+  assert.equal(ready.get('startup').dataset.state, 'ready');
+  assert.equal(ready.get('startup').hidden, true);
 });
