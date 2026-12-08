@@ -4,3 +4,6 @@
 /public/
 .env
 .env.*
+
+# Local MPFB dependencies and private reference renders
+/.private-mpfb/
