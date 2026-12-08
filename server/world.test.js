@@ -111,6 +111,32 @@ test('two visitors share moves and chat, enforce occupancy, and reopen a saved l
   }
 });
 
+test('pinned Pocket web font retains authenticated static GET/HEAD and missing-file boundaries', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-font-static-'));
+  const web = join(directory, 'web');
+  await mkdir(web);
+  const font = await readFile(new URL('../client/assets/pocket/v1.7/PocketTextReview-Regular.woff', import.meta.url));
+  const filename = 'PocketTextReview-Regular.woff';
+  await writeFile(join(web, filename), font);
+  const headers = { 'X-Commons-Proxy-Key': 'synthetic-font-proxy-key', 'Remote-User': 'font-review' };
+  const service = await start(join(directory, 'world.sqlite'), {
+    COMMONS_WEB_ROOT: web, COMMONS_PROXY_ONLY: '1', COMMONS_PROXY_ADDRESS: '127.0.0.1',
+    COMMONS_PROXY_KEY: headers['X-Commons-Proxy-Key'], COMMONS_ORIGIN: 'https://commons.example',
+  });
+  t.after(async () => { await stop(service); await rm(directory, {recursive:true,force:true}); });
+  assert.equal((await fetch(service.origin + '/' + filename)).status, 403);
+  const get = await fetch(service.origin + '/' + filename, {headers});
+  assert.equal(get.status, 200);
+  assert.equal(get.headers.get('content-type'), 'font/woff');
+  assert.equal(get.headers.get('x-content-type-options'), 'nosniff');
+  assert.deepEqual(Buffer.from(await get.arrayBuffer()), font);
+  const head = await fetch(service.origin + '/' + filename, {headers, method:'HEAD'});
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get('content-length'), String(font.length));
+  assert.equal((await head.arrayBuffer()).byteLength, 0);
+  assert.equal((await fetch(service.origin + '/missing.woff', {headers})).status, 404);
+});
+
 test('proxy-only access requires the trusted gateway credentials and rejects other browser origins', async t => {
   const directory = await mkdtemp(join(tmpdir(), 'commons-proxy-test-'));
   const headers = { 'X-Commons-Proxy-Key': 'test-proxy-credential', 'Remote-User': 'account' };

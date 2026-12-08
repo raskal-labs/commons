@@ -1,10 +1,11 @@
+@font-face { font-family: Pocket; src: url('PocketTextReview-Regular.woff') format('woff'); font-display: swap; }
 #commons-chat {
   position: fixed;
   right: max(12px, env(safe-area-inset-right));
   bottom: calc(max(12px, env(safe-area-inset-bottom)) + var(--keyboard-inset, 0px));
   z-index: 3;
-  color: #f1e6cf;
-  font: 17px system-ui, sans-serif;
+  color: #ffe275;
+  font: 17px Pocket, system-ui, sans-serif;
   text-align: left;
 }
 
@@ -67,9 +68,27 @@
 #commons-chat.optical :is(button, input, .chat-panel) { border-color: #b89b42; }
 
 @media (pointer: coarse) {
-  #commons-chat { font-size: 13px; right: 50%; transform: translateX(50%); }
-  #commons-chat button { min-height: 34px; padding: 5px 8px; }
-  #commons-chat input { font-size: 16px; min-height: 36px; }
-  #commons-chat .chat-panel { width: min(280px, calc(100vw - 16px)); padding: 8px; gap: 5px; }
+  #commons-chat { font-size: 16px; right: 50%; transform: translateX(50%); }
+  #commons-chat button { min-height: 44px; padding: 5px 8px; }
+  #commons-chat input { font-size: 16px; min-height: 44px; }
+  #commons-chat .chat-panel { width: min(300px, calc(100vw - max(24px, env(safe-area-inset-left) + env(safe-area-inset-right)))); padding: 8px; gap: 5px; }
   #commons-chat .chat-log { height: 100px; }
 }
+
+/* Native adaptation of the referenced Resonance player treatment; see source receipt. */
+#commons-chat.optical :is(button, input, .chat-panel) { border-radius: 4px; border-color: #ffe27588; }
+#commons-chat.optical .chat-panel {
+  background: linear-gradient(126deg, color-mix(in srgb, var(--player-accent) 19%, transparent), transparent 52%, color-mix(in srgb, var(--player-accent) 10%, transparent)), #050a12e0;
+  box-shadow: inset 0 0 20px color-mix(in srgb, var(--player-accent) 12%, transparent), 0 0 24px color-mix(in srgb, var(--player-accent) 20%, transparent);
+  position: relative; isolation: isolate;
+}
+#commons-chat.optical .chat-panel::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
+  background: repeating-linear-gradient(180deg, transparent 0 2px, color-mix(in srgb, var(--player-accent) 14%, transparent) 2px 3px, transparent 3px 5px);
+}
+#commons-chat.optical :is(button, input) { background: #050a1288; }
+#commons-chat.optical button:active { background: #ffe275; color: #10151a; }
+#commons-chat.optical :focus-visible { outline-color: #ffe275; }
+#commons-chat.optical input { font-size: 16px; }
+#commons-chat .chat-log { flex-shrink: 1; }
+#commons-chat .chat-header, #commons-chat .chat-form { flex-shrink: 0; }

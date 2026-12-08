@@ -11,6 +11,8 @@ var label: Label3D
 var coat: StandardMaterial3D
 var skin: StandardMaterial3D
 var stride := 0.0
+var walk_weight := 0.0
+var seat_weight := 0.0
 
 func _ready() -> void:
 	label = Label3D.new()
@@ -92,16 +94,18 @@ func style(display_name: String, palette: int, model_id := "court-visitor") -> v
 	label.visible = not display_name.is_empty()
 
 func pose(seated: bool, speed: float, delta: float) -> void:
-	var hip := .48 if seated else .69
+	seat_weight = move_toward(seat_weight, 1.0 if seated else 0.0, delta * 5.0) if delta > 0 else (1.0 if seated else 0.0)
+	var hip := lerpf(.69, .48, seat_weight)
 	upper.position.y = hip
 	label.position.y = (hip + 1.09) * model_root.scale.y
 	var walking := clampf(speed / 2.5, 0.0, 1.0) if not seated else 0.0
-	stride += delta * (4.0 + 6.0 * walking)
+	walk_weight = move_toward(walk_weight, walking, delta * 5.0) if delta > 0 else walking
+	stride += delta * (2.0 + 8.0 * walk_weight)
 	for index in range(2):
-		var swing := sin(stride + index * PI) * walking
+		var swing := sin(stride + index * PI) * walk_weight
 		legs[index].position.y = hip
-		legs[index].rotation.x = 1.0 if seated else swing * .52
-		arms[index].rotation.x = .25 if seated else -swing * .37
+		legs[index].rotation.x = lerpf(swing * .52, 1.0, seat_weight)
+		arms[index].rotation.x = lerpf(-swing * .37, .25, seat_weight)
 
 func _material(color: String) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()

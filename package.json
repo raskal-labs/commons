@@ -8,7 +8,7 @@
   },
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test server/world.test.js server/contracts.test.js server/event-log.test.js server/tv-launcher.test.js",
+    "test": "node --test server/world.test.js server/contracts.test.js server/event-log.test.js server/tv-launcher.test.js tools/interface.test.mjs",
     "build:web": "sh deploy/build-web.sh"
   },
   "dependencies": {

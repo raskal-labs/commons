@@ -19,10 +19,13 @@ projects:
       Physical streamed input is Blocked: virtual event nodes are not available
       in CT108; the next namespace forwarding prototype needs explicit approval.
     next_checkpoint: >-
-      Approve and isolate the exact virtual-device forwarding experiment, then
-      verify real Apple TV/controller and same-account phone gameplay. Preserve
-      CT108 isolation and public Authelia, and record Stephen's Garden acceptance.
-      See docs/work/receipts/20261206-COM-tv-launcher.md.
+      Debug independently reviews the uncommitted COM-embodiment-interface-20261206
+      source, exact integrated Web artifact and requirements matrix, then runs full
+      isolated multiplayer/profile/progression and rendered browser acceptance.
+      Integration and deployment remain supervisor-owned; physical iPhone/controller
+      and Stephen's Garden acceptance are separate. Any later exact virtual-device
+      forwarding experiment still needs its prior explicit authorization.
+      See docs/work/receipts/20261206-COM-embodiment-interface.md.
     issues:
       - id: commons-room-baseline
         kind: question
@@ -37,6 +40,9 @@ projects:
         text: Verify entry, camera, keyboard and paired controls and chat on physical phones.
         source: docs/ROADMAP.md
     evidence:
+      - docs/work/receipts/20261206-COM-embodiment-interface.md
+      - docs/work/20261206-EMBODIMENT-MATRIX.md
+      - docs/work/contracts/20261206-COM-embodiment-interface.json
       - docs/work/receipts/20261206-COM-tv-launcher.md
       - docs/work/contracts/20261206-COM-tv-launcher.md
       - docs/work/receipts/20261205-COM-genesis-integration.md

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-embodiment-interface-20261206",
+  "authority": "James authorized one consolidated Commons implementation pass on December 6 and requested DevKit submission. Debug supervises isolated source work and tests, then independently reviews integration and deployment.",
+  "scope": [
+    "Audit Commons requirements, Atlas records, prior contracts and receipts against the live d9c1c92 source. Fix related omissions in one pass; report unrelated findings separately.",
+    "Diagnose mobile viewport, CSS canvas, DPR, render resolution, aspect, touch detection and saved settings. Increase mobile FOV modestly, reduce text, panels and padding while preserving readable text and usable touch targets; test portrait and landscape.",
+    "Repair menu anchoring, resize, safe-area bounds, scrolling and persistent back/close controls across repeated nested navigation.",
+    "Before receipt retain minimal transitional HUD. After receipt every in-world menu and contextual action, including Safe Passage, sit/stand, travel, chat, inventory, settings and touch controls, uses shared Scouter/Visor styling whether raised or lowered. Reuse or adapt actual Resonance player-effect holographic background, tinted by player accent, with yellow UI. Preserve progression and physical raised/lowered semantics.",
+    "Mobile default circular analogue movement and circular drag/look pad with tap interaction and pressed feedback; investigate arrow/square regression. Arrows optional only. Preserve keyboard, mouse and gamepad parity.",
+    "Locate canonical Pocket Fonts and Symbols, integrate actual versioned assets and semantic glyph mapping, dynamic keyboard/mouse/touch/gamepad/Joy-Con prompts and pressed/held/disabled states with fallback.",
+    "First-person arms relaxed at outer lower sides, subtle walking swing and contextual raise. Fix local third-person zero-speed pose bug using actual movement; improve local/remote walk, idle and seated transitions for both founders.",
+    "Produce integrated source, regression tests, build and visual evidence, update specifications, execution plan and requirements traceability matrix."
+  ],
+  "excluded": [
+    "No live database or production service changes by Codex; no commits, pushes or privilege escalation.",
+    "No garden redesign, replacement, new camera/drone features, unrelated refactors or physical controller forwarding.",
+    "No unapproved dependencies or invented physical-device acceptance."
+  ],
+  "repository": "raskal-labs/commons",
+  "branch": "work/embodiment-interface-20261206",
+  "base": "d9c1c929ff77cd421ed6e8838a155636c1329ef2",
+  "inputs": [
+    "AGENTS.md, docs/README.md, docs/CURRENT-STATE.md, docs/EXECUTION-PLAN.md, docs/DECISIONS.md, docs/CONTROL-PRESETS.md, docs/FIRST-TRANSMISSION.md and existing contracts/receipts.",
+    "Read-only prior playtest note in /lab/commons-lxc-20261206/docs/EXECUTION-PLAN.md; preserve original checkout.",
+    "Read-only /lab/pocket-ui, /lab/pocket-glyph-refinement-20261201, /lab/pocket, /lab/resonance-antigravity/resonance, relevant /lab/atlas/repo records. Resolve canonical assets by provenance. Concurrent Pocket production run exists; use accepted pinned assets, not unstable edits.",
+    "Known defects: client/interface.gd review_menu reset_size; client/hall.tscn FOV 70; client/world.gd local_avatar.pose(_seated(), 0.0, delta); client/first_person_hands.gd narrows hands on narrow screens. Live authenticated identity mapping is correct."
+  ],
+  "constraints": [
+    "One isolated worktree, workspace-write, no escalation. Use disposable SQLite and captures; preserve stable IDs, profiles, state, garden, identity and equipment progression.",
+    "Follow reuse policy; pin actual asset versions and licenses. Use existing Godot/Node toolchain and build scripts. If toolchain unavailable record blocker and do possible tests without claiming successful build.",
+    "Keep costs bounded; distinguish source, integration, deployment and physical acceptance."
+  ],
+  "budget": "One Codex run, 5400 seconds wall clock; no automatic retries or secondary agents.",
+  "checkpoint": "Stop before deployment with source, requirements matrix, tests/build receipts and gaps. Debug independently reviews, commits and integrates; deploy only accepted work with rollback checkpoint and Atlas reconciliation. Physical iPhone playtest separate.",
+  "acceptance_criteria": [
+    "Menu matrix covers reachable pre/post receipt actions, raised/lowered, repeated nesting, resize and safe-area containment; no conventional post-receipt menu styling.",
+    "Viewport/DPR measurements and actual cause of arrow/square regression; circular default, optional arrows, FOV and typography comparisons, accessible touch targets.",
+    "Actual Resonance reference and Pocket source revisions/hashes/licenses, optical color system, semantic glyph/input switching and fallback; no unearned features.",
+    "Local and remote idle/walk/seated evidence for both founders and relaxed first-person arms; no room/camera regressions.",
+    "Node tests, headless Godot and web export attempted with actual results; isolated multiplayer, profile and progression regression checks; screenshots where possible. Clearly separate simulated from physical acceptance.",
+    "Exact changed files and base, test commands/results, traceability matrix and reproducible release inputs; no live mutations. Independent supervisor review before integration/deployment."
+  ]
+}

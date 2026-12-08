@@ -1,0 +1,425 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-embodiment-interface-20261206",
+  "base": "d9c1c929ff77cd421ed6e8838a155636c1329ef2",
+  "branch": "work/embodiment-interface-20261206",
+  "implementation_commit": null,
+  "captured_at": "2026-12-07T04:22:15.940720+00:00",
+  "source_files": [
+    {
+      "path": ".gitignore",
+      "bytes": 68,
+      "sha256": "02c3dbfc4389465f16a4df269a9ccc5d18d8ef8cf8491acaf9aa57f463ac86ab"
+    },
+    {
+      "path": "PROJECT.yaml",
+      "bytes": 3253,
+      "sha256": "2eedb9152ccef5a088f93d4c4dc7d37eca0f37d6ad57f1a900d6326723cc5e53"
+    },
+    {
+      "path": "client/assets/pocket/actions.json",
+      "bytes": 711,
+      "sha256": "6e097f7c91a0986c222861fef5f9780cf22453e2672c9d62443b66caf5ff2ec6"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/LICENSE.txt",
+      "bytes": 1011,
+      "sha256": "5d363554d677f7978dfbcb197936fc3d8d58e396052b7f93d795b2e7a326636e"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketSymbolsReview-Regular.ttf",
+      "bytes": 6676,
+      "sha256": "9e1bad495777c9df753b0791531c66af8d3b9f9d36b9ff69d0479bf61a25dd0d"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketSymbolsReview-Regular.ttf.import",
+      "bytes": 825,
+      "sha256": "a96fafb74ec7010397f047b0edf8288a411966d29789e40222b99b29bccc0b4f"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketTextReview-Regular.ttf",
+      "bytes": 42688,
+      "sha256": "2eac965aeac12f5b6417e426769aa7c2fa9957522b6e2651268ea5b3edd07871"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketTextReview-Regular.ttf.import",
+      "bytes": 816,
+      "sha256": "a6038b406790263709bb81c1983341715038454f5f77346af90d2bfaffcb738d"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketTextReview-Regular.woff",
+      "bytes": 11540,
+      "sha256": "c936b9578b124000a11e5145f6e94d63b4afc70725b085e7aa2600df22da710d"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/PocketTextReview-Regular.woff.import",
+      "bytes": 819,
+      "sha256": "01b0781361475ad7c32b64f21bd03010b5391675b774b6acea4fdcf06897e491"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/controller-map.json",
+      "bytes": 3213,
+      "sha256": "b9ceb91892ae6aa757354f7a7022c08436caa1f0460909dca405073081a60dcd"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/manifest.json",
+      "bytes": 1114,
+      "sha256": "3d4426e1dd1f7888776ec02d84a3c40130afbfc75e731c97192bbcfd374cdd11"
+    },
+    {
+      "path": "client/avatar.gd",
+      "bytes": 4444,
+      "sha256": "64ba31649b1326102cf9565aad20faab6fff2fcc078b71ac8d06cddb55a8f2fe"
+    },
+    {
+      "path": "client/export_presets.cfg",
+      "bytes": 815,
+      "sha256": "884413a2b22a4a89eeac81e26edbb7800053133780cd62fd31c587c97f83d74b"
+    },
+    {
+      "path": "client/first_person_hands.gd",
+      "bytes": 1819,
+      "sha256": "706bb2a3ff600054b04bedd071db305d09fcbbab2d48ea8deae061f5f10babce"
+    },
+    {
+      "path": "client/input_prompts.gd",
+      "bytes": 2953,
+      "sha256": "b0893175940491110c62985e7f5a85560dec03ecdff1fcf161ca17b4cec819bf"
+    },
+    {
+      "path": "client/input_prompts.gd.uid",
+      "bytes": 20,
+      "sha256": "79e21ee941c9a035364e5c69c7fb266ad4c2347413a77897e0435567ca8335f0"
+    },
+    {
+      "path": "client/interface.gd",
+      "bytes": 39365,
+      "sha256": "d858ec72aaf1693313ce5cc66282c22a4a0062c97f4c68444346972ecdaa97a9"
+    },
+    {
+      "path": "client/optical_glass.gdshader",
+      "bytes": 704,
+      "sha256": "2a70371bd6fbec34cef41fbce8caf1859bb8a7051d31fecc9574026af4ae01ef"
+    },
+    {
+      "path": "client/optical_glass.gdshader.uid",
+      "bytes": 19,
+      "sha256": "21ddf1d076ecb2994683a216305cd307b6070b97c01d361940cd167c3666e361"
+    },
+    {
+      "path": "client/touch_pad.gd",
+      "bytes": 2344,
+      "sha256": "a524a175251525491b285bdd37fc15a4534e295402977320450bacc32307b277"
+    },
+    {
+      "path": "client/web/chat.css",
+      "bytes": 3340,
+      "sha256": "55ca4348b396bf57e644c16eed184ab00acdb379c6670a76e7fa03aa06f73f0e"
+    },
+    {
+      "path": "client/web/chat.js",
+      "bytes": 4129,
+      "sha256": "58b3d341840fddfa7e6aa04f3367d567f2433de2ab783a89f98f008dfdd87726"
+    },
+    {
+      "path": "client/web/display.js",
+      "bytes": 1766,
+      "sha256": "208a6afc6121f7a474b0ce27d35685537acef12f77c967ac93c9b4e43ec56d15"
+    },
+    {
+      "path": "client/web/shell.html",
+      "bytes": 988,
+      "sha256": "3d6e7b8f2220eb293e9cf6714ee6ab84814cb108f5b90ec8ef395b598b66353b"
+    },
+    {
+      "path": "client/world.gd",
+      "bytes": 48950,
+      "sha256": "f95b789dda769b914df12a5e5c610a4dae42463d9b4622d11f05f62e1266c16a"
+    },
+    {
+      "path": "deploy/build-garden-room-fixture.sh",
+      "bytes": 782,
+      "sha256": "0b01faad910922fc3d70cf32d09060aa3cbb0ad53c7abd0b49422289cd0da906"
+    },
+    {
+      "path": "deploy/build-web.sh",
+      "bytes": 989,
+      "sha256": "62fb849e6bf3ef7e9940d5e38ff881d606fbc378bda0d10cf615819f0c7c8510"
+    },
+    {
+      "path": "docs/CAMERA-KIT.md",
+      "bytes": 36428,
+      "sha256": "2f84577ebb2a459d21aa73c91c267b3efbd58f5f1a2ad0995c573d91770d7bf1"
+    },
+    {
+      "path": "docs/CONTROL-PRESETS.md",
+      "bytes": 18383,
+      "sha256": "cd482a93115daae633d776c2ec8e07fe6f97b67a605b847177df214da80e36b7"
+    },
+    {
+      "path": "docs/CURRENT-STATE.md",
+      "bytes": 17112,
+      "sha256": "d9bdf011fcf0ac47e63d41c29a45411f2c861dfe2c7d24d7c5a0061fa2eb314d"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "bytes": 16113,
+      "sha256": "f72dd729699a8548dcfca8c78e1685f48feeb8956b70ae1b2432861adc7f05ff"
+    },
+    {
+      "path": "docs/EXECUTION-PLAN.md",
+      "bytes": 27970,
+      "sha256": "7b9f8ab9d49ca656ff9127bb8856f827bd8bcf528e9fe37d6daa7cafc81be40e"
+    },
+    {
+      "path": "docs/FIRST-TRANSMISSION.md",
+      "bytes": 14514,
+      "sha256": "fb1dcfd471a708a3762bea9ad3eeb0dd1a5be63647456dc5f5bd6fed9a670d13"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 3409,
+      "sha256": "71c69de6a4f7c453fa4ed5d667cac79e187f4c37d15da745b9b51e712751e021"
+    },
+    {
+      "path": "docs/work/20261206-EMBODIMENT-MATRIX.md",
+      "bytes": 8395,
+      "sha256": "51d06c2cd5bff6ac746281b0d5d82e9dc465ceeac5e39da3a56c2f1446a90f15"
+    },
+    {
+      "path": "docs/work/contracts/20261206-COM-embodiment-interface.json",
+      "bytes": 5508,
+      "sha256": "2af499a752e99cc756542c7e76b7ea83338f599e0e8803c257a23f974f6471de"
+    },
+    {
+      "path": "docs/work/contracts/20261206-COM-embodiment-interface.md",
+      "bytes": 3449,
+      "sha256": "4c777d2523e40b05a716252c64f46fee3a301b82e7aa8ba353cd8a4336875283"
+    },
+    {
+      "path": "package.json",
+      "bytes": 434,
+      "sha256": "f0f62837c6f2ff8daee77d84d6c356fb968b9874ead50ec13a7a30074610efab"
+    },
+    {
+      "path": "server/index.js",
+      "bytes": 41791,
+      "sha256": "d7daaab3c9c4c06b79561377dd0473c69b8d8b7dcf1ab3d862d8d034cdcb903d"
+    },
+    {
+      "path": "server/world.test.js",
+      "bytes": 142133,
+      "sha256": "08d4f5ab2ad8c40e365eda48839ab03e3c59457d83c38355ca02f98af35f064e"
+    },
+    {
+      "path": "tools/check-embodiment-pack.gd",
+      "bytes": 1073,
+      "sha256": "092940179f606eca39a4f694e24e82d6cdb1a961e35666cfaa769f54d2203033"
+    },
+    {
+      "path": "tools/interface.test.mjs",
+      "bytes": 2796,
+      "sha256": "c56795fbdaf481d242a22ecfea8fe6041400186bead744f5732e13066d64244a"
+    },
+    {
+      "path": "tools/probe-embodiment-browser.mjs",
+      "bytes": 366,
+      "sha256": "ed8112252e2ccdc6794c1f6943bf5c9c4d53cdc151823f8ed8ee38f4d1d18202"
+    },
+    {
+      "path": "tools/test-embodiment.gd",
+      "bytes": 13514,
+      "sha256": "ae0255ceb396c773b66e19aa70baf07dbc6d08206e80aff8a4593d59a80c8be6"
+    }
+  ],
+  "receipt_envelopes_excluded_from_content_hashes": [
+    "docs/work/receipts/20261206-COM-embodiment-interface.md",
+    "docs/work/receipts/20261206-COM-embodiment-source-inputs.json"
+  ],
+  "integrated_artifact_root": ".review/genesis-web",
+  "artifact_manifest_sha256": "dcd2eb7ea11f14d15d37c6935b6d7f0559ddfec72fb0dcf0bedb8af4438b2074",
+  "artifacts": [
+    {
+      "path": "LICENSE-Pocket.txt",
+      "bytes": 1011,
+      "sha256": "5d363554d677f7978dfbcb197936fc3d8d58e396052b7f93d795b2e7a326636e"
+    },
+    {
+      "path": "PocketTextReview-Regular.woff",
+      "bytes": 11540,
+      "sha256": "c936b9578b124000a11e5145f6e94d63b4afc70725b085e7aa2600df22da710d"
+    },
+    {
+      "path": "art/garden-cover.png",
+      "bytes": 761359,
+      "sha256": "fa6d372d1d33b404a42d65739641effb98fce55c7b1cc493212bd18b257214a1"
+    },
+    {
+      "path": "art/garden-icon.png",
+      "bytes": 125707,
+      "sha256": "597267a48ae78992d1100d9362545d24a79409171d0ae074d9e366dbae185e06"
+    },
+    {
+      "path": "art/garden-landscape.png",
+      "bytes": 2558963,
+      "sha256": "4d28d86388106227a021305cce2c89e6938444b5ae48b6fef6382741c6a92776"
+    },
+    {
+      "path": "art/garden-portrait.png",
+      "bytes": 2558641,
+      "sha256": "6d8a12c4bac87d4b65e74276b56f2383d39a010491734e592225a010fc52c35c"
+    },
+    {
+      "path": "capture.css",
+      "bytes": 2416,
+      "sha256": "c2a06ca884a9b5051a15aecf613abd11dd7d92eb821ccf7adb43381eabdd1cbd"
+    },
+    {
+      "path": "capture.js",
+      "bytes": 7751,
+      "sha256": "71a4d92d3c66601b139892fcff8342fca72bb799f238c2b1105db2eabb777482"
+    },
+    {
+      "path": "captures.html",
+      "bytes": 1513,
+      "sha256": "feece176e6984d565ac4d2ac132edaedda16b314257052c38eefb928bc594d5c"
+    },
+    {
+      "path": "chat.css",
+      "bytes": 3340,
+      "sha256": "55ca4348b396bf57e644c16eed184ab00acdb379c6670a76e7fa03aa06f73f0e"
+    },
+    {
+      "path": "chat.js",
+      "bytes": 4129,
+      "sha256": "58b3d341840fddfa7e6aa04f3367d567f2433de2ab783a89f98f008dfdd87726"
+    },
+    {
+      "path": "controller.css",
+      "bytes": 1617,
+      "sha256": "b4b577d22e350a0bc6bb5d2cc92ebd3b310132c32ad2ad4fadf00a9db5067013"
+    },
+    {
+      "path": "controller.html",
+      "bytes": 2525,
+      "sha256": "ca6144765ced3313e802ace69122d9650a0fa29e86ac457a6f001aca820dbbf4"
+    },
+    {
+      "path": "controller.js",
+      "bytes": 8098,
+      "sha256": "06b9e2c91b13b63b99f80979f29562577b2169a3d440241e2099cd3229a17a9b"
+    },
+    {
+      "path": "display.js",
+      "bytes": 1766,
+      "sha256": "208a6afc6121f7a474b0ce27d35685537acef12f77c967ac93c9b4e43ec56d15"
+    },
+    {
+      "path": "inbox.js",
+      "bytes": 5272,
+      "sha256": "7375e0106fe5aad245c33f413d74a279fe3f99966057d41127497e798a1805e6"
+    },
+    {
+      "path": "index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "path": "index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "path": "index.html",
+      "bytes": 1373,
+      "sha256": "4db5b7720464211505b849b2e4b3c04f0552eea73735ce2f68965a7f90abe6a4"
+    },
+    {
+      "path": "index.js",
+      "bytes": 279896,
+      "sha256": "758e5316e01b0dca8f7ed55c658734452cab7bbcfd50d0e89f4444f2294c0efc"
+    },
+    {
+      "path": "index.js.gz",
+      "bytes": 68704,
+      "sha256": "e475861de3c48c196abff0bac661dc282648368da97d462f9aff0e7eb1de0bda"
+    },
+    {
+      "path": "index.pck",
+      "bytes": 45056592,
+      "sha256": "9ff298eaf59763886e1115c851354f6148aeb979aa712d5570539325a4072094"
+    },
+    {
+      "path": "index.pck.gz",
+      "bytes": 43815705,
+      "sha256": "b37178cb161e8dcef6d74f9c6be64a7cfae9d05bd18ae40dc09bab8099c4d178"
+    },
+    {
+      "path": "index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "path": "index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "path": "index.wasm.gz",
+      "bytes": 10142412,
+      "sha256": "7133be1c85d9dd205241ec7c4604277fa24702f962a88db3e68068faba6fc7a8"
+    },
+    {
+      "path": "launcher.css",
+      "bytes": 2010,
+      "sha256": "8c9c3e88a1e5d2ad7373a85cb4a39dc10a1edce699c6ffc9a5b72fbd7af9691d"
+    },
+    {
+      "path": "launcher.html",
+      "bytes": 1664,
+      "sha256": "e4ffadfadb8b5582ee55742157ae5d12c881b036fb4dc094a1a962fe5b9adfab"
+    },
+    {
+      "path": "launcher.js",
+      "bytes": 5271,
+      "sha256": "4258141ed89a7d83d6c081af7a49d761e32af3bc36c57b37360c9446a5920d19"
+    },
+    {
+      "path": "startup.css",
+      "bytes": 571,
+      "sha256": "14678c3dcf6a2597a1ab2be8bc2660576ef93d1cf5ef40a5098a5ec32f5ac3c6"
+    },
+    {
+      "path": "startup.js",
+      "bytes": 2889,
+      "sha256": "33bbf7eb71390f760e1cd8a4b21877a049dcc5bc5e12c40b0ddb104a1388f3ff"
+    }
+  ],
+  "checks": {
+    "native": {
+      "checks": 2957,
+      "failures": 0,
+      "exit": 0
+    },
+    "direct_offline_node": {
+      "tests": 13,
+      "failures": 0
+    },
+    "full_npm": {
+      "exit": 124,
+      "status": "Blocked",
+      "reason": "loopback EPERM / pending service startup"
+    },
+    "pack_probe": {
+      "exit": 0
+    },
+    "pack_startup": {
+      "exit": 0
+    },
+    "browser": {
+      "status": "Blocked",
+      "physical_devices": []
+    }
+  }
+}

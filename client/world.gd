@@ -48,6 +48,7 @@ var reduced_motion := false
 var equipment_audio := true
 var tint := .08
 var touch_mode := 0
+var local_speed := 0.0
 var hold_action := ""
 var hold_started := 0
 var held_radial := false
@@ -97,6 +98,7 @@ var dragging := false
 
 func _ready() -> void:
 	camera.rotation.x = pitch
+	camera.fov = 76.0 if ui.compact_mobile else 70.0
 	add_child(photos)
 	third_camera.fov = camera.fov
 	camera.cull_mask &= ~THIRD_AVATAR_LAYER
@@ -105,6 +107,10 @@ func _ready() -> void:
 	local_avatar = AVATAR.new()
 	add_child(local_avatar)
 	local_avatar.hide()
+	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void:
+		_clear_input()
+		ui.refresh_prompts()
+	)
 	ui.view_requested.connect(_toggle_view)
 	camera.add_child(view_hands)
 	view_hands.hide()
@@ -147,6 +153,7 @@ func _ready() -> void:
 			touch_keys.erase(key)
 	)
 	footprint.hide()
+	_load_interface_settings()
 	if OS.has_feature("web"):
 		_configure_web_display()
 		get_viewport().size_changed.connect(_configure_web_display)
@@ -195,6 +202,9 @@ func _configure_web_display() -> void:
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
 	window.scaling_3d_scale = 0.65 if ui.compact_mobile else (0.75 if window.size.x > width * 1.5 else 1.0)
+	camera.fov = 76.0 if ui.compact_mobile else 70.0
+	third_camera.fov = camera.fov
+	JavaScriptBridge.eval("window.commonsDisplay && window.commonsDisplay.record(%s)" % JSON.stringify({"logical": [width, height], "window": [window.size.x, window.size.y], "scale3d": window.scaling_3d_scale, "fov": camera.fov, "touch": ui.compact_mobile}))
 
 func _connect_to_world(display_name: String, room_key: String, outfit: Dictionary) -> void:
 	if waiting_for_join or not visitor_id.is_empty():
@@ -262,20 +272,25 @@ func _process(delta: float) -> void:
 		if room_change_elapsed > 8.0:
 			_leave("Travel timed out. Reconnect.")
 		return
+	_step_player(delta)
+
+func _step_player(delta: float) -> void:
 	var start := camera.position
 	_move(delta)
+	# Horizontal displacement measures realised movement, including bounds and seat blocking.
+	local_speed = Vector2(camera.position.x - start.x, camera.position.z - start.z).length() / maxf(delta, .001)
 	photos.step(delta)
 	var size := get_viewport().get_visible_rect().size
 	_update_view(delta)
 	if room.get("scene") == GENESIS_ROOM:
 		GENESIS_PRESENTATION.reflect(test_room, get_viewport().get_camera_3d(), ui.compact_mobile)
-	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y))
+	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y), not ui.menu_kind.is_empty() and item.has("itemId"))
 	for entry in visitors.values():
 		var avatar = entry.node
-		var distance: float = avatar.position.distance_to(entry.target)
+		var before: Vector3 = avatar.position
 		avatar.position = avatar.position.lerp(entry.target, minf(1.0, delta * 14.0))
 		avatar.rotation.y = lerp_angle(avatar.rotation.y, entry.yaw, minf(1.0, delta * 14.0))
-		avatar.pose(entry.seated, distance * 14.0, delta)
+		avatar.pose(entry.seated, before.distance_to(avatar.position) / maxf(delta, .001), delta)
 
 func _leave(reason: String) -> void:
 	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
@@ -515,6 +530,7 @@ func _receive(message: Dictionary) -> void:
 			ui.add_message(message.entry)
 		"profileAccentAck":
 			ui.accent_result(message)
+			_refresh_review()
 		"chairAck":
 			if chair_request_id.is_empty() or message.get("requestId") != chair_request_id:
 				return
@@ -628,7 +644,7 @@ func _update_view(delta: float) -> void:
 		ground = camera.position.y - eye_height
 	local_avatar.position = Vector3(camera.position.x, ground, camera.position.z)
 	local_avatar.rotation.y = yaw
-	local_avatar.pose(_seated(), 0.0, delta)
+	local_avatar.pose(_seated(), local_speed, delta)
 	var target := local_avatar.position + Vector3.UP * 1.15
 	var offset := Vector3(0, 1.2, 2.7).rotated(Vector3.UP, yaw)
 	third_camera.position = target + offset
@@ -718,6 +734,7 @@ func _clear_input() -> void:
 	_reset_phone()
 	touch_keys.clear()
 	touch_walk = Vector2.ZERO
+	ui.reset_touch()
 	touch_look_dirty = false
 	dragging = false
 	wait_for_keys_up = true
@@ -736,6 +753,7 @@ func _notification(what: int) -> void:
 func _set_input_hint(device: String) -> void:
 	if ui.input_hint != device:
 		ui.input_hint = device
+		ui.refresh_prompts()
 		_refresh_ui()
 
 func _look(relative: Vector2) -> void:
@@ -832,7 +850,7 @@ func _move(delta: float) -> void:
 	if devices.is_empty():
 		stick_rearm = false
 	else:
-		var device := devices[0]
+		var device: int = ui.GLYPHS.active_device if devices.has(ui.GLYPHS.active_device) else devices[0]
 		var analog := _stick(device, JOY_AXIS_LEFT_X, JOY_AXIS_LEFT_Y)
 		look = _stick(device, JOY_AXIS_RIGHT_X, JOY_AXIS_RIGHT_Y)
 		if stick_rearm:
@@ -898,6 +916,7 @@ func _refresh_review() -> void:
 	var name := str(item.get("name", "")) if item.has("itemId") else ""
 	var modal: bool = not ui.menu_kind.is_empty()
 	var travelling := not phase.is_empty()
+	ui.glass_material.set_shader_parameter("reduced_motion", reduced_motion)
 	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.capture_allowed, _seated())
 	photos.show_camera(photos.capture_allowed and not travelling and not modal and (name.is_empty() or lowered))
 	photos.optical_camera(name)
@@ -1110,15 +1129,13 @@ func _review_action(action: String) -> void:
 				_toggle_seat()
 			return
 		"menu":
-			if item.has("itemId"):
-				_set_lens(true)
 			ui.review_panel("menu", str(item.get("name", "Menu")) if item.has("itemId") else "Menu")
 			if item.has("itemId"):
 				ui.review_choice("Chat", "chat")
 				ui.review_choice("Inventory", "inventory")
 				if ui.accent_enabled:
 					ui.review_choice("Accent", "accent")
-				ui.review_choice("Raise lens", "lens")
+				ui.review_choice("Raise lens" if lowered else "Lower lens", "lens")
 			ui.review_choice("Settings", "options")
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
@@ -1132,7 +1149,7 @@ func _review_action(action: String) -> void:
 				return
 			ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
 			ui.review_choice("Close", "close", true)
-		"options", "motion", "tint", "touch", "audio":
+		"options", "motion", "tint", "touch", "audio", "touchLayout":
 			if action == "motion":
 				reduced_motion = not reduced_motion
 			elif action == "audio":
@@ -1141,6 +1158,10 @@ func _review_action(action: String) -> void:
 				tint = 0.0 if tint > .15 else tint + .08
 			elif action == "touch":
 				touch_mode = (touch_mode + 1) % 3
+			elif action == "touchLayout":
+				ui.reset_touch()
+				ui.touch_arrows = not ui.touch_arrows
+			_save_interface_settings()
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
 			ui.review_panel("options", "Settings")
@@ -1148,6 +1169,7 @@ func _review_action(action: String) -> void:
 			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
 			if item.has("itemId"):
 				ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
+			ui.review_choice("Movement: " + ("Arrows" if ui.touch_arrows else "Circle"), "touchLayout")
 			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
 			if photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
@@ -1166,6 +1188,12 @@ func _review_action(action: String) -> void:
 			if _is_tv():
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-return'},window.location.origin)")
 			_leave("Disconnected.")
+			return
+		"back":
+			_review_action("menu")
+			return
+		"cancelPanel":
+			_cancel_review_menu()
 			return
 		"close":
 			ui.close_review_panel()
@@ -1215,6 +1243,18 @@ func _input(event: InputEvent) -> void:
 			or (event is InputEventMouseButton and event.pressed) \
 			or (event is InputEventScreenTouch and event.pressed):
 		_local_priority()
+	if event is InputEventScreenTouch and event.pressed:
+		_set_input_hint("touch")
+	elif event is InputEventKey and event.pressed and not event.echo:
+		_set_input_hint("keyboard")
+	elif event is InputEventJoypadButton and event.pressed or event is InputEventJoypadMotion and event.axis <= JOY_AXIS_RIGHT_Y and absf(event.axis_value) > .3:
+		var changed_device: bool = ui.GLYPHS.active_device != event.device
+		ui.GLYPHS.active_device = event.device
+		_set_input_hint("gamepad")
+		if changed_device:
+			ui.refresh_prompts()
+	elif event is InputEventMouseButton and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+		_set_input_hint("mouse")
 	if passage == null or visitor_id.is_empty() or not window_focused:
 		return
 	var button := ""
@@ -1262,3 +1302,33 @@ func _input(event: InputEvent) -> void:
 
 func _is_tv() -> bool:
 	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.pathname.startsWith('/tv/') && window.parent !== window"))
+
+func _save_interface_settings() -> void:
+	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows}
+	if OS.has_feature("web"):
+		JavaScriptBridge.eval("try { localStorage.setItem('commons.interface.v1', %s); } catch (_) {}" % JSON.stringify(JSON.stringify(prefs)))
+	else:
+		var config := ConfigFile.new()
+		config.set_value("interface", "preferences", prefs)
+		config.save("user://interface.cfg")
+
+func _load_interface_settings() -> void:
+	var prefs: Variant = null
+	if OS.has_feature("web"):
+		prefs = JSON.parse_string(str(JavaScriptBridge.eval("(() => { try { return localStorage.getItem('commons.interface.v1') || 'null'; } catch (_) { return 'null'; } })()")))
+	else:
+		var config := ConfigFile.new()
+		if config.load("user://interface.cfg") == OK:
+			prefs = config.get_value("interface", "preferences", {})
+	if not prefs is Dictionary:
+		return
+	if prefs.get("motion") is bool:
+		reduced_motion = prefs.motion
+	if prefs.get("audio") is bool:
+		equipment_audio = prefs.audio
+	if prefs.get("tint") is float or prefs.get("tint") is int:
+		tint = clampf(float(prefs.tint), 0.0, .24)
+	if prefs.get("touch") is float or prefs.get("touch") is int:
+		touch_mode = clampi(int(prefs.touch), 0, 2)
+	if prefs.get("arrows") is bool:
+		ui.touch_arrows = prefs.arrows

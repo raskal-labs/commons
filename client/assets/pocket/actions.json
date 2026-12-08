@@ -1,0 +1,13 @@
+{
+  "interact": {"keyboard":"E","mouse":"Click","touch":"Tap","gamepad":"south"},
+  "stand": {"keyboard":"E","mouse":"Click","touch":"Tap","gamepad":"south"},
+  "view": {"keyboard":"V","touch":"Tap","gamepad":"R3"},
+  "menu": {"keyboard":"Esc","touch":"Tap","gamepad":"Start"},
+  "close": {"keyboard":"Esc","touch":"Tap","gamepad":"east"},
+  "back": {"keyboard":"Esc","touch":"Tap","gamepad":"east"},
+  "cancelPanel": {"keyboard":"Esc","touch":"Tap","gamepad":"east"},
+  "chat": {"keyboard":"T","touch":"Tap","gamepad":"lb"},
+  "lens": {"keyboard":"G","touch":"Tap","gamepad":"rb"},
+  "inventory": {"keyboard":"I","touch":"Tap","gamepad":"west"},
+  "passage": {"keyboard":"E","touch":"Tap","gamepad":"south"}
+}

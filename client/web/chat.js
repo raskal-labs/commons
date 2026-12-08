@@ -56,13 +56,13 @@
     toggle.addEventListener('click', open);
     wrapper.querySelector('.chat-close').addEventListener('click', () => {
       close();
-      toggle.focus({ preventScroll: true });
+      document.getElementById('canvas')?.focus({ preventScroll: true });
     });
     panel.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         event.stopPropagation();
         close();
-        toggle.focus({ preventScroll: true });
+        document.getElementById('canvas')?.focus({ preventScroll: true });
       }
     });
     wrapper.querySelector('form').addEventListener('submit', event => {
@@ -100,7 +100,8 @@
       if (panel.hidden) open();
       else close();
     },
-    optical(name) {
+    optical(name, accent = '#78c8cf') {
+      if (/^#[0-9a-f]{6}$/i.test(accent)) wrapper.style.setProperty('--player-accent', accent);
       wrapper.classList.toggle('optical', Boolean(name));
       const title = name ? name + ' chat' : 'Room chat';
       panel.setAttribute('aria-label', title);

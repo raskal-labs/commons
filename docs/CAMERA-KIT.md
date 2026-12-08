@@ -225,3 +225,7 @@ Keep player pose separate from lens pose. Retain existing capture values `player
 ### C006-A rehearsal gate
 
 The opt-in room rehearsal hides the capture controls and disables the capture HTTP API for the whole rehearsal. The existing Hall inbox has no per-visit authorization for reads or writes in flight. The normal Hall capture controls and clean output path remain available under their existing mode.
+
+## December 6 embodiment source review
+
+The [embodiment contract](work/contracts/20261206-COM-embodiment-interface.json) implements a bounded refinement using the existing founder scenes and asset revisions. Local third person animates from realised horizontal movement (including blocking), rather than a constant zero speed. Peer gait follows actual interpolation displacement. Walk weight and seat transitions ease into/out of the existing poses. First-person hands remain relaxed at the lower outer sides of the current aspect, with subtle walking swing and a contextual raise; authored model bytes, camera height, room content and capture authority are unchanged. Mobile FOV is 76° versus desktop 70°. Native transform/path checks are **Verified** only within the [receipt](work/receipts/20261206-COM-embodiment-interface.md); rendered outfit fit, seating and real-device framing remain **Unknown**.

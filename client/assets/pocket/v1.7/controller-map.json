@@ -1,0 +1,170 @@
+[
+  {
+    "codepoint": "U+E000",
+    "character": "",
+    "name": "Button A",
+    "token": "[btn-a]"
+  },
+  {
+    "codepoint": "U+E001",
+    "character": "",
+    "name": "Button B",
+    "token": "[btn-b]"
+  },
+  {
+    "codepoint": "U+E002",
+    "character": "",
+    "name": "Button X",
+    "token": "[btn-x]"
+  },
+  {
+    "codepoint": "U+E003",
+    "character": "",
+    "name": "Button Y",
+    "token": "[btn-y]"
+  },
+  {
+    "codepoint": "U+E004",
+    "character": "",
+    "name": "Button C",
+    "token": "[btn-c]"
+  },
+  {
+    "codepoint": "U+E005",
+    "character": "",
+    "name": "Button L",
+    "token": "[btn-l]"
+  },
+  {
+    "codepoint": "U+E006",
+    "character": "",
+    "name": "Button R",
+    "token": "[btn-r]"
+  },
+  {
+    "codepoint": "U+E007",
+    "character": "",
+    "name": "Button L2",
+    "token": "[btn-l2]"
+  },
+  {
+    "codepoint": "U+E008",
+    "character": "",
+    "name": "Button R2",
+    "token": "[btn-r2]"
+  },
+  {
+    "codepoint": "U+E010",
+    "character": "",
+    "name": "D-pad up",
+    "token": "[dpad-up]"
+  },
+  {
+    "codepoint": "U+E011",
+    "character": "",
+    "name": "D-pad right",
+    "token": "[dpad-right]"
+  },
+  {
+    "codepoint": "U+E012",
+    "character": "",
+    "name": "D-pad down",
+    "token": "[dpad-down]"
+  },
+  {
+    "codepoint": "U+E013",
+    "character": "",
+    "name": "D-pad left",
+    "token": "[dpad-left]"
+  },
+  {
+    "codepoint": "U+E014",
+    "character": "",
+    "name": "D-pad up-right",
+    "token": "[dpad-up-right]"
+  },
+  {
+    "codepoint": "U+E015",
+    "character": "",
+    "name": "D-pad down-right",
+    "token": "[dpad-down-right]"
+  },
+  {
+    "codepoint": "U+E016",
+    "character": "",
+    "name": "D-pad down-left",
+    "token": "[dpad-down-left]"
+  },
+  {
+    "codepoint": "U+E017",
+    "character": "",
+    "name": "D-pad up-left",
+    "token": "[dpad-up-left]"
+  },
+  {
+    "codepoint": "U+E018",
+    "character": "",
+    "name": "D-pad neutral",
+    "token": "[dpad]"
+  },
+  {
+    "codepoint": "U+E020",
+    "character": "",
+    "name": "Analog up",
+    "token": "[analog-up]"
+  },
+  {
+    "codepoint": "U+E021",
+    "character": "",
+    "name": "Analog right",
+    "token": "[analog-right]"
+  },
+  {
+    "codepoint": "U+E022",
+    "character": "",
+    "name": "Analog down",
+    "token": "[analog-down]"
+  },
+  {
+    "codepoint": "U+E023",
+    "character": "",
+    "name": "Analog left",
+    "token": "[analog-left]"
+  },
+  {
+    "codepoint": "U+E024",
+    "character": "",
+    "name": "Analog up-right",
+    "token": "[analog-up-right]"
+  },
+  {
+    "codepoint": "U+E025",
+    "character": "",
+    "name": "Analog down-right",
+    "token": "[analog-down-right]"
+  },
+  {
+    "codepoint": "U+E026",
+    "character": "",
+    "name": "Analog down-left",
+    "token": "[analog-down-left]"
+  },
+  {
+    "codepoint": "U+E027",
+    "character": "",
+    "name": "Analog up-left",
+    "token": "[analog-up-left]"
+  },
+  {
+    "codepoint": "U+E028",
+    "character": "",
+    "name": "Analog neutral",
+    "token": "[analog]"
+  },
+  {
+    "codepoint": "U+E029",
+    "character": "",
+    "name": "Analog press",
+    "token": "[analog-press]"
+  }
+]

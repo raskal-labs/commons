@@ -193,7 +193,7 @@ function captureAuthor(req, proxySignedIn) {
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'], ['.js', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'], ['.wasm', 'application/wasm'], ['.pck', 'application/octet-stream'], ['.png', 'image/png'],
-  ['.svg', 'image/svg+xml'], ['.ico', 'image/x-icon'],
+  ['.svg', 'image/svg+xml'], ['.ico', 'image/x-icon'], ['.woff', 'font/woff'],
 ]);
 const http = createServer((req, res) => {
   if (tv.prepare(req, res)) return;

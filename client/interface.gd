@@ -16,6 +16,7 @@ const TOUCH_PAD = preload("res://touch_pad.gd")
 var circle_pad: Control
 var drag_pad: Control
 var touch_actions: HBoxContainer
+var interact_button: Button
 
 const AVATARS = preload("res://avatar_catalog.gd")
 
@@ -23,6 +24,17 @@ const INK := Color("#f1e6cf")
 const BRASS := Color("#dbb985")
 const MUTED := Color("#b3c4ba")
 
+const GLYPHS = preload("res://input_prompts.gd")
+const GLASS = preload("res://optical_glass.gdshader")
+var glass_material := ShaderMaterial.new()
+var optical_active := false
+var glass_surfaces: Array[ColorRect] = []
+var arrow_controls: Control
+var touch_arrows := false
+var menu_scroll: ScrollContainer
+var menu_footer: HBoxContainer
+var menu_back: Button
+var menu_close: Button
 var compact_mobile := false
 var loading_panel: PanelContainer
 var loading_label: Label
@@ -45,6 +57,7 @@ var outfit_changed := false
 var connection_note: Label
 var room_status: Label
 var accent_button: Button
+var accent_home: Control
 var accent_editor: VBoxContainer
 var accent_field: LineEdit
 var accent_preview: ColorRect
@@ -65,6 +78,7 @@ var garden_fixture := false
 var test_room := false
 var chat_field: LineEdit
 var chat_drawer: PanelContainer
+var native_chat_title: Label
 var messages: Array[String] = []
 var notice_timer: Timer
 var proxy_sign_in := false
@@ -72,7 +86,10 @@ var web_chat: JavaScriptObject
 var web_chat_send: JavaScriptObject
 
 func _ready() -> void:
-	compact_mobile = OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(pointer: coarse)').matches"))
+	compact_mobile = DisplayServer.is_touchscreen_available() or (OS.has_feature("web") and bool(JavaScriptBridge.eval("matchMedia('(any-pointer: coarse)').matches || navigator.maxTouchPoints > 0")))
+	if compact_mobile:
+		input_hint = "touch"
+	glass_material.shader = GLASS
 	overlay = Control.new()
 	add_child(overlay)
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -91,6 +108,8 @@ func _ready() -> void:
 	notice_timer.one_shot = true
 	notice_timer.timeout.connect(func() -> void: status.text = "")
 	add_child(notice_timer)
+	get_viewport().size_changed.connect(_queue_layout)
+	_queue_layout()
 	show_login("")
 
 func _style(background: Color, border: Color, radius: int, padding: int) -> StyleBoxFlat:
@@ -105,7 +124,9 @@ func _style(background: Color, border: Color, radius: int, padding: int) -> Styl
 
 func _theme() -> Theme:
 	var theme := Theme.new()
-	theme.default_font_size = 13 if compact_mobile else 17
+	theme.default_font = preload("res://assets/pocket/v1.7/PocketTextReview-Regular.ttf")
+	theme.default_font.fallbacks = [ThemeDB.fallback_font]
+	theme.default_font_size = 16 if compact_mobile else 17
 	theme.set_color("font_color", "Label", INK)
 	theme.set_color("default_color", "RichTextLabel", INK)
 	theme.set_stylebox("panel", "PanelContainer", _style(Color("#132624ef"), Color("#9c7d4d"), 14, 17))
@@ -123,15 +144,16 @@ func _theme() -> Theme:
 func _label(value: String, size: int, color: Color = INK) -> Label:
 	var label := Label.new()
 	label.text = value
-	label.add_theme_font_size_override("font_size", maxi(11, roundi(size * .75)) if compact_mobile else size)
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", maxi(14, roundi(size * .85)) if compact_mobile else size)
+	label.set_meta("base_ink", color)
+	label.add_theme_color_override("font_color", Color("#ffe275") if optical_active else color)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return label
 
 func _button(value: String) -> Button:
 	var button := Button.new()
 	button.text = value
-	button.custom_minimum_size.y = 34 if compact_mobile else 44
+	button.custom_minimum_size = Vector2(44, 44)
 	return button
 
 func _column(parent: Control, spacing: int) -> VBoxContainer:
@@ -151,12 +173,13 @@ func _build_lobby() -> void:
 	var column := _column(lobby, 10)
 	column.add_child(_label("COMMONS", 15, BRASS))
 	name_field = LineEdit.new()
+	name_field.custom_minimum_size.y = 44
 	name_field.placeholder_text = "Display name"
 	name_field.max_length = 32
 	column.add_child(name_field)
 	model_select = OptionButton.new()
 	model_select.tooltip_text = "Avatar"
-	model_select.custom_minimum_size.y = 40
+	model_select.custom_minimum_size.y = 44
 	column.add_child(model_select)
 	for id in AVATARS.CATALOG.data.models:
 		model_select.add_item(str(AVATARS.model(id).label))
@@ -167,12 +190,13 @@ func _build_lobby() -> void:
 	)
 	palette_select = OptionButton.new()
 	palette_select.tooltip_text = "Coat and skin palette"
-	palette_select.custom_minimum_size.y = 40
+	palette_select.custom_minimum_size.y = 44
 	column.add_child(palette_select)
 	for description in AVATARS.CATALOG.data.palettes:
 		palette_select.add_item(str(description))
 	palette_select.item_selected.connect(func(_index: int) -> void: outfit_changed = true)
 	key_field = LineEdit.new()
+	key_field.custom_minimum_size.y = 44
 	key_field.placeholder_text = "Room key"
 	key_field.secret = true
 	key_field.max_length = 256
@@ -230,6 +254,7 @@ func _build_hud() -> void:
 	hud.add_child(top)
 	top.position = Vector2(12, 12)
 	var title := _column(top, 0)
+	accent_home = title
 	room_title = _label("Founding Hall", 23)
 	title.add_child(room_title)
 	room_button = _button("")
@@ -256,6 +281,7 @@ func _build_hud() -> void:
 	accent_editor.add_child(accent_preview)
 	accent_editor.add_child(_label("sRGB hex colour", 14))
 	accent_field = LineEdit.new()
+	accent_field.custom_minimum_size.y = 44
 	accent_field.placeholder_text = "#rrggbb"
 	accent_field.max_length = 7
 	accent_field.accessibility_name = "Player accent sRGB hex colour"
@@ -271,7 +297,7 @@ func _build_hud() -> void:
 	accent_save.pressed.connect(_submit_accent)
 	accent_editor.add_child(accent_save)
 	var done := _button("Close")
-	done.pressed.connect(_close_accent)
+	done.pressed.connect(func() -> void: review_action.emit("close"))
 	accent_editor.add_child(done)
 	accent_button.pressed.connect(_open_accent)
 
@@ -318,7 +344,7 @@ func _build_hud() -> void:
 	var arrows := GridContainer.new()
 	arrows.columns = 3
 	arrows.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	movement_controls = arrows
+	arrow_controls = arrows
 	overlay.add_child(arrows)
 	arrows.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	arrows.offset_left = 12
@@ -329,42 +355,47 @@ func _build_hud() -> void:
 			arrows.add_child(Control.new())
 		else:
 			arrows.add_child(_direction_button(key))
-	if compact_mobile:
-		arrows.hide()
-		circle_pad = TOUCH_PAD.new()
-		overlay.add_child(circle_pad)
-		circle_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		circle_pad.offset_left = 12
-		circle_pad.offset_right = 112
-		circle_pad.offset_top = -112
-		circle_pad.offset_bottom = -12
-		circle_pad.moved.connect(func(value: Vector2) -> void: touch_move.emit(value))
-		drag_pad = TOUCH_PAD.new()
-		drag_pad.look_pad = true
-		overlay.add_child(drag_pad)
-		drag_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		drag_pad.offset_left = -120
-		drag_pad.offset_right = -12
-		drag_pad.offset_top = -112
-		drag_pad.offset_bottom = -48
-		drag_pad.dragged.connect(func(delta: Vector2) -> void: touch_look.emit(delta))
-		drag_pad.tapped.connect(func() -> void: touch_interact.emit())
-		touch_actions = HBoxContainer.new()
-		overlay.add_child(touch_actions)
-		touch_actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
-		touch_actions.offset_left = -120
-		touch_actions.offset_top = -44
-		touch_actions.offset_right = -12
-		touch_actions.offset_bottom = -10
-		touch_actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-		var interact := _button("Act")
-		interact.pressed.connect(func() -> void: touch_interact.emit())
-		touch_actions.add_child(interact)
-		var view := _button("View")
-		view.pressed.connect(func() -> void: view_requested.emit())
-		touch_actions.add_child(view)
-		view_button.hide()
-		movement_controls = circle_pad
+	# Build once for every device; last meaningful input controls visibility.
+	arrows.hide()
+	circle_pad = TOUCH_PAD.new()
+	overlay.add_child(circle_pad)
+	circle_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	circle_pad.offset_left = 12
+	circle_pad.offset_right = 112
+	circle_pad.offset_top = -160
+	circle_pad.offset_bottom = -60
+	circle_pad.moved.connect(func(value: Vector2) -> void: touch_move.emit(value))
+	drag_pad = TOUCH_PAD.new()
+	drag_pad.look_pad = true
+	overlay.add_child(drag_pad)
+	drag_pad.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	drag_pad.offset_left = -112
+	drag_pad.offset_right = -12
+	drag_pad.offset_top = -160
+	drag_pad.offset_bottom = -60
+	drag_pad.dragged.connect(func(delta: Vector2) -> void: touch_look.emit(delta))
+	drag_pad.tapped.connect(func() -> void: touch_interact.emit())
+	touch_actions = HBoxContainer.new()
+	overlay.add_child(touch_actions)
+	touch_actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	touch_actions.offset_left = -120
+	touch_actions.offset_top = -54
+	touch_actions.offset_right = -12
+	touch_actions.offset_bottom = -10
+	touch_actions.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	var interact := _button("Act")
+	interact_button = interact
+	interact.custom_minimum_size.x = 64
+	GLYPHS.decorate(interact, "interact", "touch")
+	interact.pressed.connect(func() -> void: touch_interact.emit())
+	touch_actions.add_child(interact)
+	var view := _button("View")
+	view.custom_minimum_size.x = 64
+	GLYPHS.decorate(view, "view", "touch")
+	view.pressed.connect(func() -> void: view_requested.emit())
+	touch_actions.add_child(view)
+	view_button.hide()
+	movement_controls = circle_pad
 	var spacer := Control.new()
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -384,14 +415,24 @@ func _build_hud() -> void:
 	chat_drawer.offset_top = -311
 	chat_drawer.offset_bottom = -94
 	var chat_column := _column(chat_drawer, 6)
+	var chat_header := HBoxContainer.new()
+	chat_column.add_child(chat_header)
+	native_chat_title = _label("Room chat", 16)
+	native_chat_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	chat_header.add_child(native_chat_title)
+	var close_chat_button := _button("Close")
+	chat_header.add_child(close_chat_button)
+	close_chat_button.pressed.connect(close_chat)
 	log = RichTextLabel.new()
 	log.fit_content = false
 	log.scroll_following = true
-	log.custom_minimum_size.y = 140
+	log.custom_minimum_size.y = 60
+	log.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	chat_column.add_child(log)
 	var chat_row := HBoxContainer.new()
 	chat_column.add_child(chat_row)
 	chat_field = LineEdit.new()
+	chat_field.custom_minimum_size.y = 44
 	chat_field.placeholder_text = "Message"
 	chat_field.max_length = 1000
 	chat_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -424,7 +465,10 @@ func _open_accent() -> void:
 	if not accent_enabled:
 		return
 	top_panel.show()
+	review_panel("accent", "Accent")
+	accent_editor.reparent(menu_content)
 	accent_editor.show()
+	_queue_layout()
 	accent_field.text = saved_accent
 	accent_preview.color = Color(saved_accent) if not saved_accent.is_empty() else Color("#66726f")
 	accent_status.text = "Choose your accent" if saved_accent.is_empty() else "Saved " + saved_accent
@@ -432,6 +476,8 @@ func _open_accent() -> void:
 
 func _close_accent() -> void:
 	accent_editor.hide()
+	if is_instance_valid(menu_content) and accent_editor.get_parent() == menu_content:
+		accent_editor.reparent(accent_home)
 	if minimal_world:
 		top_panel.hide()
 	accent_field.release_focus()
@@ -467,10 +513,10 @@ func _direction_button(key: String) -> Button:
 	button.draw.connect(func() -> void:
 		var center := button.size * 0.5
 		var side := axis.orthogonal()
-		button.draw_line(center - axis * 8, center + axis * 8, INK, 2.2, true)
+		button.draw_line(center - axis * 8, center + axis * 8, Color("#ffe275") if optical_active else INK, 2.2, true)
 		button.draw_polyline(PackedVector2Array([
 			center + side * 5, center + axis * 8, center - side * 5,
-		]), INK, 2.2, true)
+		]), Color("#ffe275") if optical_active else INK, 2.2, true)
 	)
 	button.button_down.connect(func() -> void: direction_changed.emit(key, true))
 	button.button_up.connect(func() -> void: direction_changed.emit(key, false))
@@ -500,6 +546,7 @@ func set_connecting() -> void:
 	connection_note.text = "Connecting…"
 
 func show_login(reason: String) -> void:
+	apply_optical(false)
 	room_confirm.hide()
 	finish_room_loading()
 	_close_accent()
@@ -533,7 +580,7 @@ func configure_room(room: Dictionary, in_test_room: bool) -> void:
 	place_button.visible = not test_room and not compact_mobile and not room.has("tableSeats")
 	sit_button.visible = not test_room or garden_fixture
 	if chat_toggle != null:
-		chat_toggle.visible = not test_room or garden_fixture
+		chat_toggle.visible = not minimal_world and (not test_room or garden_fixture)
 
 func _build_loading() -> void:
 	loading_panel = PanelContainer.new()
@@ -543,12 +590,15 @@ func _build_loading() -> void:
 	loading_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	var content := _column(loading_panel, 8)
 	loading_label = _label("", 18, BRASS)
+	loading_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(loading_label)
 	var progress := ProgressBar.new()
-	progress.custom_minimum_size = Vector2(210 if compact_mobile else 290, 10)
+	progress.custom_minimum_size = Vector2(0, 10)
+	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	progress.show_percentage = false
 	progress.indeterminate = true
 	content.add_child(progress)
+	_add_glass(loading_panel)
 	loading_panel.hide()
 
 func show_room_loading(message := "Changing rooms…") -> void:
@@ -658,6 +708,7 @@ func build_review() -> void:
 	offer_button = _review_button(review_bar, "Transmission complete", "offer")
 	stand_button = _review_button(review_bar, "Stand", "stand")
 	menu_button = _review_button(review_bar, "⋯", "menu")
+	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
 	review_digital = VBoxContainer.new()
 	review_bar.add_child(review_digital)
 	review_photo = _hold_button(review_digital, "Photo", "photo")
@@ -667,42 +718,70 @@ func build_review() -> void:
 	review_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
 	review_menu.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	review_menu.grow_vertical = Control.GROW_DIRECTION_BOTH
-	menu_content = _column(review_menu, 9)
+	_add_glass(review_menu)
+	var frame := _column(review_menu, 6)
+	menu_scroll = ScrollContainer.new()
+	menu_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	menu_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	frame.add_child(menu_scroll)
+	menu_content = _column(menu_scroll, 6)
+	menu_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_footer = HBoxContainer.new()
+	frame.add_child(menu_footer)
+	menu_back = _review_button(menu_footer, "Back", "back")
+	menu_back.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	menu_close = _review_button(menu_footer, "Close", "cancelPanel")
+	menu_close.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for panel in [top_panel, loading_panel, chat_drawer]:
+		if is_instance_valid(panel):
+			_add_glass(panel)
 	review_bar.hide()
 	review_menu.hide()
 
 func _review_button(parent: Control, caption: String, action: String) -> Button:
 	var button := _button(caption)
+	button.clip_text = parent == menu_content
 	parent.add_child(button)
-	button.add_theme_color_override("font_color", Color("#ffe275"))
+	GLYPHS.decorate(button, action, input_hint)
 	button.pressed.connect(func() -> void: review_action.emit(action))
 	return button
 
 func _hold_button(parent: Control, caption: String, action: String) -> Button:
 	var button := _button(caption)
 	parent.add_child(button)
+	GLYPHS.decorate(button, action, input_hint)
+	button.accessibility_description = "Tap to open; hold for actions"
 	button.button_down.connect(func() -> void: review_hold.emit(action, true))
 	button.button_up.connect(func() -> void: review_hold.emit(action, false))
 	return button
 
 func _review_text(value: String, size: int) -> void:
 	var label := _label(value, size, Color("#ffe275"))
-	label.custom_minimum_size.x = minf(225 if compact_mobile else 360, get_viewport().get_visible_rect().size.x - 32)
+	label.custom_minimum_size.x = 0
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_content.add_child(label)
 
 func review_panel(kind: String, title: String, description := "") -> void:
+	close_chat()
 	close_review_panel()
 	menu_kind = kind
 	_review_text(title, 21)
 	if not description.is_empty():
 		_review_text(description, 15)
+	menu_back.visible = kind not in ["menu", "boot", "receipt", "offer"]
+	menu_footer.show()
+	menu_close.set_meta("caption", "Continue" if kind in ["boot", "receipt"] else "Close")
+	GLYPHS.decorate(menu_close, "cancelPanel", input_hint)
+	menu_scroll.scroll_vertical = 0
 	review_menu.show()
+	_queue_layout()
 
 func review_brand(art: String) -> void:
 	var label := _label(art, clampi(int(get_viewport().get_visible_rect().size.x / 20.0), 9, 16), Color("#ffe275"))
 	var fixed := SystemFont.new()
 	fixed.font_names = PackedStringArray(["monospace"])
+	label.clip_text = true
 	label.add_theme_font_override("font", fixed)
 	label.add_theme_constant_override("line_spacing", -3)
 	menu_content.add_child(label)
@@ -712,12 +791,19 @@ func review_brand(art: String) -> void:
 
 func review_pair_code(code: String) -> void:
 	var field := LineEdit.new()
+	field.custom_minimum_size.y = 44
 	field.text = code
 	field.editable = false
 	menu_content.add_child(field)
 
 func review_choice(caption: String, action: String, focus := false) -> void:
+	if action in ["bootDone", "receiptDone"]:
+		if focus:
+			menu_close.grab_focus()
+		return
 	var button := _review_button(menu_content, caption, action)
+	GLYPHS.decorate(button, action, input_hint)
+	_queue_layout()
 	if focus:
 		button.grab_focus()
 
@@ -736,6 +822,7 @@ func review_radial(kind: String, title: String, action: String) -> void:
 	center.grow_horizontal = Control.GROW_DIRECTION_BOTH
 
 func close_review_panel() -> void:
+	_close_accent()
 	menu_kind = ""
 	review_status = null
 	preview_lens = null
@@ -745,17 +832,22 @@ func close_review_panel() -> void:
 		menu_content.remove_child(child)
 		child.queue_free()
 	review_menu.hide()
-	review_menu.reset_size()
+	# Layout is derived from safe bounds after containers settle; never reset anchored offsets.
 
 func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		near_stone: bool, offer: bool, touch_mode: int, camera_available: bool, seated := false) -> void:
 	review_item = name
+	apply_optical(not name.is_empty())
 	var digital := name.is_empty() or lowered
 	review_bar.visible = enabled and (not locked or menu_kind == "radial")
 	lens_button.hide()
 	menu_button.text = "⋯" if name.is_empty() else ("◇" if lowered else "◈")
+	menu_button.set_meta("caption", menu_button.text)
+	GLYPHS.decorate(menu_button, "menu", input_hint)
 	menu_button.tooltip_text = "Menu" if name.is_empty() else name
 	stand_button.visible = seated
+	interact_button.set_meta("caption", "Stand" if seated else "Travel" if near_stone else "Sit")
+	GLYPHS.decorate(interact_button, "interact", "touch")
 	passage_button.visible = near_stone
 	offer_button.visible = offer
 	review_digital.hide()
@@ -767,21 +859,30 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		top_panel.visible = accent_editor.visible
 		action_panel.hide()
 	# The movement controls can outlive the digital HUD.
-	_set_touch_visible(not locked and (compact_mobile or input_hint == "touch") and (touch_mode == 0 or touch_mode == 1 and digital))
+	_set_touch_visible(not locked, touch_mode == 2 or touch_mode == 1 and not digital)
+	if is_instance_valid(native_chat_title):
+		native_chat_title.text = "Room chat" if name.is_empty() else name + " chat"
 	if web_chat != null:
-		web_chat.optical(name)
+		web_chat.optical(name, "#" + optical_accent().to_html(false))
 		web_chat.setVisible(not name.is_empty() and lowered and not locked)
 	elif not digital or locked:
 		close_chat()
 
-func _set_touch_visible(value: bool) -> void:
-	movement_controls.visible = value
-	if compact_mobile:
-		drag_pad.visible = value
-		touch_actions.visible = value
-		if not value:
-			circle_pad.reset()
-			drag_pad.reset()
+func _set_touch_visible(value: bool, hide_art := false) -> void:
+	var show_controls := value and (compact_mobile or input_hint == "touch")
+	movement_controls.visible = show_controls and not touch_arrows
+	arrow_controls.visible = show_controls and touch_arrows
+	drag_pad.visible = show_controls
+	circle_pad.modulate.a = 0.0 if hide_art else 1.0
+	drag_pad.modulate.a = 0.0 if hide_art else 1.0
+	arrow_controls.visible = arrow_controls.visible and not hide_art
+	# Hidden preference retains the circular input regions without visible artwork.
+	if show_controls and hide_art:
+		circle_pad.show()
+	touch_actions.visible = show_controls and not hide_art
+	if not show_controls:
+		circle_pad.reset()
+		drag_pad.reset()
 
 func toggle_chat() -> void:
 	if web_chat != null:
@@ -827,5 +928,122 @@ func review_hologram(lens: MeshInstance3D, rotate: bool) -> void:
 		preview_lens = lens
 
 func _process(delta: float) -> void:
+	_layout_review()
+	for glass in glass_surfaces:
+		glass.size = glass.get_parent().get_parent().size
 	if is_instance_valid(preview_lens):
 		preview_lens.rotation.y += delta * .65
+
+func _add_glass(panel: Control) -> void:
+	# A Node2D is ignored by Container layout and preserves normal draw order:
+	# panel background, glass, then readable controls. No top-level canvas item.
+	var surface := Node2D.new()
+	panel.add_child(surface)
+	panel.move_child(surface, 0)
+	var glass := ColorRect.new()
+	glass.name = "OpticalGlass"
+	glass_surfaces.append(glass)
+	glass.material = glass_material
+	glass.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.add_child(glass)
+	glass.visible = optical_active
+
+func optical_accent() -> Color:
+	if _valid_accent(saved_accent):
+		return Color(saved_accent)
+	return Color("#ff78bc") if review_item == "Scouter" else Color("#5ce5dd") if review_item == "Visor" else Color("#c6c1ae")
+
+func apply_optical(enabled: bool) -> void:
+	var accent := optical_accent()
+	glass_material.set_shader_parameter("accent", accent)
+	circle_pad.optical = enabled
+	drag_pad.optical = enabled
+	if optical_active == enabled:
+		return
+	optical_active = enabled
+	overlay.theme = _optical_theme() if enabled else _theme()
+	for label in overlay.find_children("*", "Label", true, false):
+		if label.has_meta("base_ink"):
+			label.add_theme_color_override("font_color", Color("#ffe275") if enabled else label.get_meta("base_ink"))
+	for glass in glass_surfaces:
+		glass.visible = enabled
+	circle_pad.queue_redraw()
+	drag_pad.queue_redraw()
+
+func _optical_theme() -> Theme:
+	var theme := _theme()
+	var yellow := Color("#ffe275")
+	for type in ["Label", "Button", "LineEdit", "OptionButton", "CheckButton"]:
+		theme.set_color("font_color", type, yellow)
+		theme.set_color("font_hover_color", type, yellow.lightened(.15))
+		theme.set_color("font_pressed_color", type, Color("#10151a"))
+		theme.set_color("font_disabled_color", type, Color("#928750"))
+	theme.set_color("default_color", "RichTextLabel", yellow)
+	theme.set_stylebox("panel", "PanelContainer", _style(Color("#050a128a"), Color("#ffe27588"), 5, 10))
+	for type in ["Button", "OptionButton", "LineEdit"]:
+		theme.set_stylebox("normal", type, _style(Color("#050a1266"), Color("#ffe27588"), 4, 7))
+		theme.set_stylebox("hover", type, _style(Color("#ffe27522"), yellow, 4, 7))
+		theme.set_stylebox("pressed", type, _style(yellow, yellow, 4, 7))
+		theme.set_stylebox("focus", type, _style(Color.TRANSPARENT, yellow, 4, 7))
+		theme.set_stylebox("disabled", type, _style(Color("#050a1255"), Color("#92875066"), 4, 7))
+	return theme
+
+func safe_rect() -> Rect2:
+	var full := get_viewport().get_visible_rect()
+	if OS.has_feature("web"):
+		var bounds: Variant = JSON.parse_string(str(JavaScriptBridge.eval("JSON.stringify(window.commonsDisplay ? window.commonsDisplay.safeRect() : null)")))
+		if bounds is Array and bounds.size() == 4:
+			return Rect2(float(bounds[0]), float(bounds[1]), maxf(1, float(bounds[2])), maxf(1, float(bounds[3])))
+	return full.grow(-12)
+
+func _queue_layout() -> void:
+	_layout_review.call_deferred()
+
+func _layout_review() -> void:
+	if not is_instance_valid(review_menu):
+		return
+	var safe := safe_rect()
+	var width := minf(300 if compact_mobile else 420, safe.size.x)
+	# Content is scrollable. Footer remains outside the scroll region.
+	var height := minf(menu_content.get_combined_minimum_size().y + (54 if menu_footer.visible else 0) + 24, safe.size.y)
+	if review_menu.anchor_left != 0.0:
+		review_menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	var target_size := Vector2(width, height)
+	if not review_menu.size.is_equal_approx(target_size):
+		review_menu.size = target_size
+	var target_position := safe.position + (safe.size - review_menu.size) * .5
+	if not review_menu.position.is_equal_approx(target_position):
+		review_menu.position = target_position
+	review_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	review_bar.size = review_bar.get_combined_minimum_size()
+	review_bar.position = Vector2(safe.end.x - review_bar.size.x, safe.position.y)
+	circle_pad.position = Vector2(safe.position.x, safe.end.y - 152)
+	drag_pad.position = Vector2(safe.end.x - 100, safe.end.y - 152)
+	touch_actions.position = Vector2(safe.end.x - touch_actions.size.x, safe.end.y - 44)
+	arrow_controls.position = circle_pad.position
+	if is_instance_valid(loading_panel) and loading_panel.visible:
+		loading_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		loading_panel.size.x = width
+		loading_panel.size.y = minf(loading_panel.get_combined_minimum_size().y, safe.size.y)
+		loading_panel.position = safe.position + (safe.size - loading_panel.size) * .5
+	if is_instance_valid(chat_drawer):
+		chat_drawer.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		chat_drawer.size = Vector2(minf(300, safe.size.x), minf(217, safe.size.y))
+		chat_drawer.position = safe.end - chat_drawer.size
+
+func refresh_prompts() -> void:
+	for button in overlay.find_children("*", "Button", true, false):
+		if button.has_meta("prompt_action"):
+			GLYPHS.decorate(button, str(button.get_meta("prompt_action")), input_hint)
+
+func reset_touch() -> void:
+	circle_pad.reset()
+	drag_pad.reset()
+
+func _chat_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and is_chat_open():
+		close_chat()
+		get_viewport().set_input_as_handled()
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	_chat_key_input(event)

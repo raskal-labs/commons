@@ -1,6 +1,8 @@
 /client/.godot/
-/node_modules/
+/node_modules
 /data/
 /public/
 .env
 .env.*
+
+.review/
