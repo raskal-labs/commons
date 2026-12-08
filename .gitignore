@@ -6,3 +6,12 @@
 .env.*
 
 .review/
+
+# Private founder footage extracts, renders and raw test logs
+/.private-founder-review/
+
+# Disposable standalone art import caches and Blender backups
+/assets/avatars/founder-candidate-v3/.godot/
+/assets/avatars/founder-candidate-v3/**/*.blend1
+
+/assets/avatars/founder-candidate-v3/**/*.import

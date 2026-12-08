@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "workId": "COM-founder-embodiment-art-20261208",
+  "status": "Proposed",
+  "base": "bc167a8626154b94518957549276c9e446709d41",
+  "files": [
+    {
+      "path": "README.md",
+      "bytes": 4660,
+      "sha256": "954d5bb3e325e69881de95fb322857b0f15f6d2f26cab0446c54f16cdc04ef93"
+    },
+    {
+      "path": "adapter-manifest.json",
+      "bytes": 22505,
+      "sha256": "5da5f5674cf299170deb2d4f83650b71586b319ff4f4ee9bb906f7daf106e69d"
+    },
+    {
+      "path": "binary-checks.json",
+      "bytes": 3142,
+      "sha256": "c9101ce31ad9d25d7340b2ce163fda9390b5fd11ad8ddbc5d08598cd4567defb"
+    },
+    {
+      "path": "export/bridge-officer-arms.glb",
+      "bytes": 113216,
+      "sha256": "728a5932d4867310351cd4e6042150517527f36d5683da58eb86886940af0ca6"
+    },
+    {
+      "path": "export/bridge-officer.glb",
+      "bytes": 523492,
+      "sha256": "9918ca0e94ce8648ca2f1893083a95fadd41d320f3eb3d2ddbfea71d244d413b"
+    },
+    {
+      "path": "export/flight-pilot-arms.glb",
+      "bytes": 136132,
+      "sha256": "37577c769009d1c533bac065f58dbed4b5d6e310f12dd0cecc4057ee41546e91"
+    },
+    {
+      "path": "export/flight-pilot.glb",
+      "bytes": 698016,
+      "sha256": "bd0a855564375d6fd75b23b760fd724c366e75eed0a27851b63a1d3fbf022d3e"
+    },
+    {
+      "path": "export/generic.glb",
+      "bytes": 58012,
+      "sha256": "a2267b67313207ea666716fe6aaaf25de9334dfa458c30fb800b6a1842724c39"
+    },
+    {
+      "path": "export/scouter.glb",
+      "bytes": 36548,
+      "sha256": "b91ddd8ebcfae37ba72456fbac8ef139be8e0c3468e945d6729d02a59497db39"
+    },
+    {
+      "path": "export/visor.glb",
+      "bytes": 58004,
+      "sha256": "346e8e04a93af175bb006be90056b71f8a1590ab2337c2a243ae510136c9c621"
+    },
+    {
+      "path": "fixture/inspect.gd",
+      "bytes": 597,
+      "sha256": "424b8e9bc3a3f95f99430471a9d2b34ec89526135d7f216d897cc4cbd6cc1392"
+    },
+    {
+      "path": "fixture/inspect.gd.uid",
+      "bytes": 20,
+      "sha256": "7f57b5f92add5a8ba09d88611b6e3d9ac1c339c319bb6b6bf4b47245c59b1f6b"
+    },
+    {
+      "path": "fixture/review.gd",
+      "bytes": 3767,
+      "sha256": "f05b4ef707df6dd8dd70c308f258dc7b242b0d5516897d22b07eba60c64c2a3a"
+    },
+    {
+      "path": "fixture/review.gd.uid",
+      "bytes": 20,
+      "sha256": "9539f53cbe1e4ade2098adb30b8fd2d6b9ef32acbadbd321997f19fd237196b7"
+    },
+    {
+      "path": "fixture/review.tscn",
+      "bytes": 171,
+      "sha256": "2d4de2a1dd65d0a5a23f336075738edf55e28e26db8940f4815960e24fe5fde9"
+    },
+    {
+      "path": "fixture/test_import.gd",
+      "bytes": 5878,
+      "sha256": "0191089c8eccb695bd3bfc5c9466a93eda0a2a3fd15ad27c2030a54a03f2c2df"
+    },
+    {
+      "path": "fixture/test_import.gd.uid",
+      "bytes": 20,
+      "sha256": "7c4f34329bd51b53e67634d6089f6f1a24bbcbdc0ff4cbf20398322f84035c75"
+    },
+    {
+      "path": "geometry.json",
+      "bytes": 1450,
+      "sha256": "c64781f3a611b55b2cef9e97f3e6fe6e1de90a2f5b051530177b3dfe67c13b1a"
+    },
+    {
+      "path": "godot-checks.json",
+      "bytes": 1018,
+      "sha256": "ed3e8d13cab9e910f5c11a37f8963327d04f4bbe91c6746e0f12a99bb5054de4"
+    },
+    {
+      "path": "project.godot",
+      "bytes": 460,
+      "sha256": "74a8157d8c854245c2b9e4a9cf7ce42a411d19f08c3983df3c573230489ab647"
+    },
+    {
+      "path": "provenance.json",
+      "bytes": 5791,
+      "sha256": "b703b2dabd3897857899b9d31b6628e7447de050c2696f20a7045448ddefd5d2"
+    },
+    {
+      "path": "scenes/bridge-officer-arms.tscn",
+      "bytes": 223,
+      "sha256": "f96523835a9a934596180576a0dd4a64f87108dd77d9983cea8fd03626b6e37d"
+    },
+    {
+      "path": "scenes/bridge-officer.tscn",
+      "bytes": 213,
+      "sha256": "06ff4fe5f049adb95eaa2b170a8959b2423b6a080836f1346be511e39a78311b"
+    },
+    {
+      "path": "scenes/flight-pilot-arms.tscn",
+      "bytes": 219,
+      "sha256": "bee2393e5362c0c40f7a83dab1ca72593d3866b1cee508baee9b7b39a89de121"
+    },
+    {
+      "path": "scenes/flight-pilot.tscn",
+      "bytes": 209,
+      "sha256": "1df990d6b30c47bdff23a739258a24021ccd5a2b3c6b3bcbf7263bfe39152785"
+    },
+    {
+      "path": "source/.gdignore",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "source/commons-founders.blend",
+      "bytes": 6606456,
+      "sha256": "8a6f0ed595306814c1bd36304a90c78a2d681bec77a2074cafecb8efaa87aa61"
+    },
+    {
+      "path": "source-checks.json",
+      "bytes": 1528,
+      "sha256": "fb048915bd2dcf80592003465679860bbe941ad6b6783a07c5ff1c79e1e24586"
+    }
+  ],
+  "privateEvidence": {
+    "path": ".private-founder-review/review-evidence.json",
+    "renderCount": 43,
+    "sheetCount": 10,
+    "notForRelease": true
+  },
+  "tests": {
+    "binary": "Verified, seven GLBs",
+    "source": "Verified, matching arm sources and actual skinned seated deformation",
+    "godot": "Verified, 57 checks",
+    "existingOffline": "Verified, 13 direct tests",
+    "fullWorld": "Blocked, ws not installed",
+    "webExport": "Blocked, matching isolated templates absent",
+    "physicalDevices": "Unknown",
+    "residentApproval": "Unknown"
+  },
+  "noCommitIntegrationOrPublication": true
+}

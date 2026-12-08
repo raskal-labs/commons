@@ -1,0 +1,12 @@
+; Independent art review fixture. Never the production Commons project.
+config_version=5
+[application]
+config/name="Commons founder art candidate — disposable fixture"
+run/main_scene="res://fixture/review.tscn"
+[display]
+window/size/viewport_width=960
+window/size/viewport_height=640
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.10,0.14,0.15,1)
