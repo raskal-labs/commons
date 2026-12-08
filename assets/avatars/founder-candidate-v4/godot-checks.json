@@ -1,0 +1,37 @@
+{
+  "bridge-officer": {
+    "bones": 30,
+    "eyeHeight": 1.71,
+    "seatedHead": "(0.0, 1.227616, 0.0)",
+    "seatedKnee": "(0.12224, 0.551603, -0.419007)",
+    "standingHead": "(0.0, 1.59, 0.000028)"
+  },
+  "checks": 57,
+  "failures": [],
+  "flight-pilot": {
+    "bones": 30,
+    "eyeHeight": 1.51,
+    "seatedHead": "(0.0, 1.070035, 0.0)",
+    "seatedKnee": "(0.107936, 0.487995, -0.370001)",
+    "standingHead": "(0.0, 1.39, 0.0)"
+  },
+  "generic": {
+    "downCentre": "(0.0, -0.002, -0.127004)",
+    "sweptMaxX": 0.126000002026558,
+    "sweptMinX": -0.126000002026558,
+    "upCentre": "(0.0, 0.087424, -0.132861)"
+  },
+  "scouter": {
+    "downCentre": "(0.0695, 0.0025, -0.127764)",
+    "sweptMaxX": 0.122000008821487,
+    "sweptMinX": 0.017000000923872,
+    "upCentre": "(0.0695, 0.087073, -0.128311)"
+  },
+  "status": "Verified",
+  "visor": {
+    "downCentre": "(0.0, -0.002, -0.127004)",
+    "sweptMaxX": 0.126000002026558,
+    "sweptMinX": -0.126000002026558,
+    "upCentre": "(0.0, 0.087424, -0.132861)"
+  }
+}

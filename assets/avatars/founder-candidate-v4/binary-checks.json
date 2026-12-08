@@ -1,0 +1,120 @@
+{
+  "result": "Verified",
+  "checks": "glTF headers, finite positions, normalized weights, skeleton/socket names, animation set, fixed vs pivot hierarchy, lens width, explicit irises, alpha, no emission/light/texture/reference embeds",
+  "assets": {
+    "bridge-officer-arms.glb": {
+      "sha256": "f5ad818994bce1a2277d455e2b4e1ab4d3d45bacce6c763654206b4f458f1d26",
+      "bytes": 117024,
+      "triangles": 2464,
+      "exportedVertices": 1320,
+      "weightedVertices": 1320,
+      "usedJoints": 16,
+      "meshes": 2,
+      "materials": 2,
+      "bones": 30,
+      "animations": [
+        "first_person_relaxed"
+      ],
+      "status": "Verified"
+    },
+    "bridge-officer.glb": {
+      "sha256": "169320e8c9af6cc1001a147d48071eb4d55a1bbb433a76a8d8997beafb9f2a0e",
+      "bytes": 604372,
+      "triangles": 13480,
+      "exportedVertices": 7232,
+      "weightedVertices": 7232,
+      "usedJoints": 27,
+      "meshes": 9,
+      "materials": 9,
+      "bones": 30,
+      "animations": [
+        "idle",
+        "interact",
+        "sit",
+        "walk"
+      ],
+      "status": "Verified"
+    },
+    "flight-pilot-arms.glb": {
+      "sha256": "c18fe977ee9a604e0eea1482ac8a4c3880992acdd27c25a6295f105cce8b96a7",
+      "bytes": 158724,
+      "triangles": 3040,
+      "exportedVertices": 1676,
+      "weightedVertices": 1676,
+      "usedJoints": 16,
+      "meshes": 2,
+      "materials": 2,
+      "bones": 30,
+      "animations": [
+        "first_person_relaxed"
+      ],
+      "status": "Verified"
+    },
+    "flight-pilot.glb": {
+      "sha256": "d6ee029207a579d6c1471b680962d726dabb24014ea451b4713437bc75fb6c44",
+      "bytes": 708468,
+      "triangles": 15232,
+      "exportedVertices": 8392,
+      "weightedVertices": 8392,
+      "usedJoints": 27,
+      "meshes": 7,
+      "materials": 7,
+      "bones": 30,
+      "animations": [
+        "idle",
+        "interact",
+        "sit",
+        "walk"
+      ],
+      "status": "Verified"
+    },
+    "generic.glb": {
+      "sha256": "c5a4f14e5bbccded33689b6abd482305980b07e63366cc139d3959a1ef12992c",
+      "bytes": 59204,
+      "triangles": 2252,
+      "exportedVertices": 1351,
+      "weightedVertices": 0,
+      "usedJoints": 0,
+      "meshes": 4,
+      "materials": 3,
+      "bones": 0,
+      "animations": [
+        "lowered",
+        "raised"
+      ],
+      "status": "Verified"
+    },
+    "scouter.glb": {
+      "sha256": "4373d2156f0f8dda147155d147f4663014ab16252f8a77c8a705a1a5263e5988",
+      "bytes": 36064,
+      "triangles": 1328,
+      "exportedVertices": 785,
+      "weightedVertices": 0,
+      "usedJoints": 0,
+      "meshes": 4,
+      "materials": 3,
+      "bones": 0,
+      "animations": [
+        "lowered",
+        "raised"
+      ],
+      "status": "Verified"
+    },
+    "visor.glb": {
+      "sha256": "c23a0ed333208a1ce397f928707c2b3dd41c1106b433815b6b2178af8b8f7bdd",
+      "bytes": 59204,
+      "triangles": 2252,
+      "exportedVertices": 1351,
+      "weightedVertices": 0,
+      "usedJoints": 0,
+      "meshes": 4,
+      "materials": 3,
+      "bones": 0,
+      "animations": [
+        "lowered",
+        "raised"
+      ],
+      "status": "Verified"
+    }
+  }
+}
