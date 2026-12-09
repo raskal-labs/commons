@@ -1,0 +1,19 @@
+# Offline founder MPFB candidates
+
+Work order ATLAS-CODEX-01 / COM-founder-mpfb-20261208. Review only. Supervisor owns independent acceptance and integration. Read the [contract](../../docs/work/contracts/COM-founder-mpfb-20261208.md) and [receipt](../../docs/work/receipts/COM-founder-mpfb-20261208.md).
+
+From the assigned checkout, run `sh tools/founder-mpfb/run.sh`. This verifies already staged inputs, installs the staged official CC0 system pack under `.private-mpfb/profile`, enables only the pinned local MPFB extension, and runs Blender 4.3.2 offline with two CPU threads. No network acquisition or package installation. `--no-render` skips studio renders. One Blender job at a time. Running regenerates private output; archive a candidate first if it must remain immutable.
+
+`presets.json` is the reproducible morph/material/stature configuration. The script uses MPFB `HumanService`, `TargetService` and native fitted assets; it never constructs a substitute head. Native `.mpfb.json` presets preserve the authored macro/micro targets and asset UUIDs. Their extra `commons_authoring` metadata describes baked stature calibration; use the script to reproduce exact height and derived eye/hair materials. Importing a native preset by itself does not execute those extra transformations.
+
+Private deliverables are in `.private-mpfb/output`: packed editable `.blend`, two skinned GLBs with embedded textures, native MPFB presets, measurements, asset provenance and license texts. Native topology/helpers/morph keys stay in the editable source. Only export copies bake shape mixes, masks and subdivision; native rig weights remain. No optional LOD has been made or measured. Source includes `author.py` and `presets.json` as Blender text blocks.
+
+The source opens with the isolated profile by setting `BLENDER_USER_RESOURCES="$PWD/.private-mpfb/profile/blender"` and `BLENDER_USER_CONFIG="$PWD/.private-mpfb/profile/blender/config"` before launching `/usr/bin/blender .private-mpfb/output/founders-mpfb-candidate-01.blend`. Textures are packed. Never use this profile for a live checkout.
+
+Run `python3 tools/founder-mpfb/inspect-glb.py` for actual accessor triangle counts, embedded image/material counts, joints and hashes. Run `sh tools/founder-mpfb/fixture.sh` to copy current client source into an ignored disposable fixture, import the GLBs in Godot 4.7.2 and check metre scale, skeleton and texture resources alongside actual Hall/Garden. The fixture does not run the server or use a database. A headless dummy-renderer check cannot approve visual material parity, ground contact, performance or likeness.
+
+`python3 tools/founder-mpfb/contact-sheet.py` produces a **private** comparison layout from actual renders and the private reference crop. Do not release or track that layout or any reference pixels. Initial superseded images, if present, are separate from the current review set.
+
+No resemblance approval. Missing beard/moustache assets and exact hairstyles prevent full facial acceptance. Placeholder casual clothes do not replace the original flight-pilot and bridge-officer costume requirements. Runtime skeleton retargeting, camera/seat integration, optics fitting and physical-device review remain separate work.
+
+The current run's revised render process returned exit 143 after two James views. Remaining revised views are **Blocked**; no automatic heavy render retry was made. Superseded initial-pass images are segregated and do not depict the final source. `finalize-materials.py` recovered both GLBs from the saved source and detached verified constant opaque alpha links; `measure-seated.py` recovered seated rig measurements without rendering. These are lightweight recovery helpers. The current comparison layout explicitly labels unavailable views. The complete render path remains in `author.py` for a separately supervised resume.

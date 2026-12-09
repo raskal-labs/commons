@@ -94,3 +94,7 @@ Use the [contributor handoff](CODEX-HANDOFF.md). Record task ID, status, branch/
 - C006-B2A (In Progress): archived offline acceptance independently reproduced. Stephen's PR2 and the B1 diagnostic are source-pinned, and matched camera artifacts are ready. Joint visual approval with Stephen gates baseline adoption and convergence. [Receipt](work/receipts/20261203-A-B2A-review.md)
 - C006-B2B (In Progress for the bounded disposable fixture; canonical integration Blocked): authenticated Hall–Garden rehearsal, movement, paired seats, scoped chat and capture, room poses and checkpoint recovery passed locally. Canonical room registration waits for B2A visual approval and release authorization. [Receipt](work/receipts/20261203-A-B2B-fixture.md)
 - C007 (In Progress): bounded controls rehearsal passed with synthetic Godot input and two-client protocol smoke. Browser, hardware and full Modern parity remain open. [Receipt](work/receipts/20261203-A-C007-controls.md)
+
+## December 8 · COM-founder-mpfb-20261208
+
+- **In Progress** — offline native MPFB founder authoring, assigned branch `work/founder-mpfb-20261208`, base `5be9536`, uncommitted. Source/presets/rigged textured GLBs, exact stature and Godot resource/scale staging **Verified**. Beard/exact hair and complete current review renders **Blocked**; graphical/device/seat-contact review **Unknown**. Supervisor owns independent acceptance and integration; navigation and live artwork remain untouched. [Contract](work/contracts/COM-founder-mpfb-20261208.md) · [Receipt](work/receipts/COM-founder-mpfb-20261208.md)
