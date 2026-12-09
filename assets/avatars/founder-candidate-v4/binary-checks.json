@@ -3,8 +3,8 @@
   "checks": "glTF headers, finite positions, normalized weights, skeleton/socket names, animation set, fixed vs pivot hierarchy, lens width, explicit irises, alpha, no emission/light/texture/reference embeds",
   "assets": {
     "bridge-officer-arms.glb": {
-      "sha256": "f5ad818994bce1a2277d455e2b4e1ab4d3d45bacce6c763654206b4f458f1d26",
-      "bytes": 117024,
+      "sha256": "8dc02989e3d57869dbd61e3bb3781907ada6c2d118d6d1507388ea92d3565026",
+      "bytes": 116844,
       "triangles": 2464,
       "exportedVertices": 1320,
       "weightedVertices": 1320,
@@ -18,11 +18,11 @@
       "status": "Verified"
     },
     "bridge-officer.glb": {
-      "sha256": "169320e8c9af6cc1001a147d48071eb4d55a1bbb433a76a8d8997beafb9f2a0e",
-      "bytes": 604372,
-      "triangles": 13480,
-      "exportedVertices": 7232,
-      "weightedVertices": 7232,
+      "sha256": "4e4535a391a25871a44e802082c37a267319eeec7d069d1e73a5e59fdc9ec3fc",
+      "bytes": 701044,
+      "triangles": 16936,
+      "exportedVertices": 8894,
+      "weightedVertices": 8894,
       "usedJoints": 27,
       "meshes": 9,
       "materials": 9,
@@ -36,11 +36,11 @@
       "status": "Verified"
     },
     "flight-pilot-arms.glb": {
-      "sha256": "c18fe977ee9a604e0eea1482ac8a4c3880992acdd27c25a6295f105cce8b96a7",
-      "bytes": 158724,
+      "sha256": "cc4f7ba7e5e29ddfb48119c516da90c688b2611d89b439b9141e2d3c4053cbe4",
+      "bytes": 146008,
       "triangles": 3040,
-      "exportedVertices": 1676,
-      "weightedVertices": 1676,
+      "exportedVertices": 1632,
+      "weightedVertices": 1632,
       "usedJoints": 16,
       "meshes": 2,
       "materials": 2,
@@ -51,11 +51,11 @@
       "status": "Verified"
     },
     "flight-pilot.glb": {
-      "sha256": "d6ee029207a579d6c1471b680962d726dabb24014ea451b4713437bc75fb6c44",
-      "bytes": 708468,
-      "triangles": 15232,
-      "exportedVertices": 8392,
-      "weightedVertices": 8392,
+      "sha256": "2fcfe52d5b0abf97b6d9d21c46a6dcbae3295214b2763945502c342287edf091",
+      "bytes": 772788,
+      "triangles": 18688,
+      "exportedVertices": 9746,
+      "weightedVertices": 9746,
       "usedJoints": 27,
       "meshes": 7,
       "materials": 7,
@@ -69,8 +69,8 @@
       "status": "Verified"
     },
     "generic.glb": {
-      "sha256": "c5a4f14e5bbccded33689b6abd482305980b07e63366cc139d3959a1ef12992c",
-      "bytes": 59204,
+      "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+      "bytes": 59200,
       "triangles": 2252,
       "exportedVertices": 1351,
       "weightedVertices": 0,
@@ -85,8 +85,8 @@
       "status": "Verified"
     },
     "scouter.glb": {
-      "sha256": "4373d2156f0f8dda147155d147f4663014ab16252f8a77c8a705a1a5263e5988",
-      "bytes": 36064,
+      "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+      "bytes": 36060,
       "triangles": 1328,
       "exportedVertices": 785,
       "weightedVertices": 0,
@@ -101,8 +101,8 @@
       "status": "Verified"
     },
     "visor.glb": {
-      "sha256": "c23a0ed333208a1ce397f928707c2b3dd41c1106b433815b6b2178af8b8f7bdd",
-      "bytes": 59204,
+      "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+      "bytes": 59200,
       "triangles": 2252,
       "exportedVertices": 1351,
       "weightedVertices": 0,

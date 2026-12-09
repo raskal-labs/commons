@@ -24,7 +24,7 @@
       }
     ]
   },
-  "checks": 110,
+  "checks": 133,
   "failures": [],
   "flight-pilot": {
     "bodyArmsShareOneInstance": true,

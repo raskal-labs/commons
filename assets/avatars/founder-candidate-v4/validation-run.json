@@ -1,0 +1,194 @@
+{
+  "status": "Verified",
+  "steps": [
+    {
+      "name": "binary",
+      "command": [
+        "/usr/bin/python3",
+        "tools/founder-art-v4/check_assets.py"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/binary.log"
+    },
+    {
+      "name": "source",
+      "command": [
+        "/usr/bin/blender",
+        "-b",
+        "-t",
+        "2",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "tools/founder-art-v4/check_source.py"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/source.log"
+    },
+    {
+      "name": "parity",
+      "command": [
+        "/usr/bin/blender",
+        "-b",
+        "-t",
+        "2",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "tools/founder-art-v4/check_export_parity.py"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/parity.log"
+    },
+    {
+      "name": "clearance",
+      "command": [
+        "/usr/bin/blender",
+        "-b",
+        "-t",
+        "2",
+        "--python-exit-code",
+        "1",
+        "--python",
+        "tools/founder-art-v4/check_clearance.py"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/clearance.log"
+    },
+    {
+      "name": "import",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--path",
+        "/lab/commons-founder-art-v04-finish-20261208/assets/avatars/founder-candidate-v4",
+        "--editor",
+        "--import",
+        "--quit"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/import.log"
+    },
+    {
+      "name": "fixture-import",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--path",
+        "/lab/commons-founder-art-v04-finish-20261208/assets/avatars/founder-candidate-v4",
+        "--script",
+        "res://fixture/test_import.gd"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/fixture-import.log"
+    },
+    {
+      "name": "fixture-palette",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--path",
+        "/lab/commons-founder-art-v04-finish-20261208/assets/avatars/founder-candidate-v4",
+        "--script",
+        "res://fixture/test_palette.gd"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/fixture-palette.log"
+    },
+    {
+      "name": "fixture-callbacks",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--path",
+        "/lab/commons-founder-art-v04-finish-20261208/assets/avatars/founder-candidate-v4",
+        "--script",
+        "res://fixture/test_callbacks.gd"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/fixture-callbacks.log"
+    },
+    {
+      "name": "node-contracts.test",
+      "command": [
+        "node",
+        "server/contracts.test.js"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/node-contracts.test.log"
+    },
+    {
+      "name": "node-event-log.test",
+      "command": [
+        "node",
+        "server/event-log.test.js"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/node-event-log.test.log"
+    },
+    {
+      "name": "node-tv-launcher.test",
+      "command": [
+        "node",
+        "server/tv-launcher.test.js"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/node-tv-launcher.test.log"
+    },
+    {
+      "name": "node-interface.test",
+      "command": [
+        "node",
+        "tools/interface.test.mjs"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/node-interface.test.log"
+    },
+    {
+      "name": "web-export",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--path",
+        "/lab/commons-founder-art-v04-finish-20261208/assets/avatars/founder-candidate-v4",
+        "--export-release",
+        "Web Review",
+        "/lab/commons-founder-art-v04-finish-20261208/.private-founder-v4/web/index.html"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/web-export.log"
+    },
+    {
+      "name": "packed-startup",
+      "command": [
+        "/var/tmp/commons-build.4xrN1C/godot",
+        "--headless",
+        "--main-pack",
+        "/lab/commons-founder-art-v04-finish-20261208/.private-founder-v4/web/index.pck",
+        "--quit-after",
+        "60"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/packed-startup.log"
+    },
+    {
+      "name": "manifest",
+      "command": [
+        "/usr/bin/python3",
+        "tools/founder-art-v4/write_manifest.py"
+      ],
+      "exitCode": 0,
+      "log": ".private-founder-v4/logs/reproduce-20261208T111312Z/manifest.log"
+    }
+  ],
+  "assetSha256": {
+    "bridge-officer-arms.glb": "8dc02989e3d57869dbd61e3bb3781907ada6c2d118d6d1507388ea92d3565026",
+    "bridge-officer.glb": "4e4535a391a25871a44e802082c37a267319eeec7d069d1e73a5e59fdc9ec3fc",
+    "flight-pilot-arms.glb": "cc4f7ba7e5e29ddfb48119c516da90c688b2611d89b439b9141e2d3c4053cbe4",
+    "flight-pilot.glb": "2fcfe52d5b0abf97b6d9d21c46a6dcbae3295214b2763945502c342287edf091",
+    "generic.glb": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+    "scouter.glb": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+    "visor.glb": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0"
+  },
+  "note": "Headless logical/import checks and optional offline Web packaging; no graphical/device acceptance"
+}

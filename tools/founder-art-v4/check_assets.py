@@ -16,6 +16,8 @@ def accessor(g,b,i):
  f={5120:'b',5121:'B',5122:'h',5123:'H',5125:'I',5126:'f'}[a['componentType']];z=struct.calcsize(f)*n;offset=v.get('byteOffset',0)+a.get('byteOffset',0);stride=v.get('byteStride',z)
  return [struct.unpack_from('<'+f*n,b,offset+j*stride) for j in range(a['count'])]
 
+expected={'flight-pilot','bridge-officer','flight-pilot-arms','bridge-officer-arms','scouter','visor','generic'}
+assert {p.stem for p in (OUT/'export').glob('*.glb')}==expected
 evidence={};all_mats={}
 for p in sorted((OUT/'export').glob('*.glb')):
  g,b=glb(p);assert not g.get('images') and not g.get('textures');assert not g.get('cameras');assert 'KHR_lights_punctual' not in g.get('extensionsUsed',[])
@@ -58,7 +60,7 @@ for p in sorted((OUT/'export').glob('*.glb')):
 def linear(h):
  rgb=[int(h[i:i+2],16)/255 for i in (0,2,4)]
  return [v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in rgb]
-for name,h in [('iris_blue','3D82B8'),('iris_blue_hazel','477F81'),('iris_hazel_centre','9E925A')]:
+for name,h in [('iris_blue','3D82B8'),('iris_blue_hazel','477F81'),('iris_hazel_centre','9E925A'),('iris_green','63866B')]:
  actual=all_mats[name]['pbrMetallicRoughness']['baseColorFactor'][:3];assert max(abs(a-b) for a,b in zip(actual,linear(h)))<1e-6
 # Strict privacy boundary: no image URI, video, personal still, absolute private path in exported files.
 for p in (OUT/'export').glob('*.glb'):

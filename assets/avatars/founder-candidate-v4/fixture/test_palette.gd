@@ -17,6 +17,28 @@ func protected_materials(model: Node) -> Array:
 			if m.resource_name != "uniform_palette":
 				result.append([part, s, m, (m as StandardMaterial3D).albedo_color])
 	return result
+func check_imported_masks(model: Node, label: String, all_zones: bool) -> void:
+	var found := {}
+	for part in model.find_children("*", "MeshInstance3D", true, false):
+		for surface in range(part.mesh.get_surface_count()):
+			if part.mesh.surface_get_material(surface).resource_name != "uniform_palette":
+				continue
+			var arrays: Array = part.mesh.surface_get_arrays(surface)
+			var uv: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+			var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+			check(uv.size() == arrays[Mesh.ARRAY_VERTEX].size(), label + " exported mask per vertex")
+			check(colours.size() == uv.size(), label + " actual exported default colours")
+			var valid := true
+			var non_white := false
+			for i in range(uv.size()):
+				valid = valid and uv[i] in [Vector2(1,0), Vector2(0,1), Vector2(0,0), Vector2(1,1)]
+				found[uv[i]] = true
+				non_white = non_white or colours[i].r < .8
+			check(valid, label + " exact TEXCOORD_0 zone tags after import")
+			check(non_white, label + " authored cloth defaults survived export")
+	check(found.has(Vector2(1,0)) and found.has(Vector2(0,1)), label + " cloth and trim coverage")
+	if all_zones:
+		check(found.size() == 4, label + " four independently coloured zones")
 func run() -> void:
 	var evidence := {}
 	for id in ["flight-pilot", "bridge-officer"]:
@@ -24,6 +46,8 @@ func run() -> void:
 		var arms: Node3D = load("res://export/%s-arms.glb" % id).instantiate()
 		var peer: Node3D = load("res://export/%s.glb" % id).instantiate()
 		root.add_child(body); root.add_child(arms); root.add_child(peer)
+		check_imported_masks(body, id + " body", true)
+		check_imported_masks(arms, id + " arms", id == "flight-pilot")
 		var active: ShaderMaterial = Palette.create(id)
 		var independent: ShaderMaterial = Palette.create(id)
 		check(active != independent, id + " independent player material instances")

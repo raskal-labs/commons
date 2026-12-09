@@ -17,18 +17,23 @@ for id,E,kinds in [('flight-pilot',1.51,['scouter','generic']),('bridge-officer'
    surfaces.append((o.name,tree([o.matrix_world@v.co for v in o.data.vertices],[list(f.vertices) for f in o.data.polygons])))
  for kind in kinds:
   item=bpy.data.objects[kind];lens=next(o for o in item.children_recursive if o.name.startswith(('SingleEyeLens','ContinuousLens')))
-  pivot=lens.parent;hits=[];samples=[]
-  for degrees in [0,13,26,39,52,65,78,91,104]:
+  pivot=lens.parent;moving=[o for o in pivot.children_recursive if o.type=='MESH'];hits=[];samples=[]
+  for degrees in range(0,89,2):
    pivot.rotation_euler.x=math.radians(degrees);bpy.context.view_layer.update()
-   matrix=Matrix.Translation((0,0,E))@lens.matrix_world
-   vertices=[matrix@v.co for v in lens.data.vertices]
-   lens_tree=tree(vertices,[list(f.vertices) for f in lens.data.polygons])
-   intersections={name:len(lens_tree.overlap(bvh)) for name,bvh in surfaces if lens_tree.overlap(bvh)}
-   # Nearest geometric separation, unsigned; do not call it clearance if intersecting.
-   distance=min(bvh.find_nearest(v)[3] for _,bvh in surfaces for v in vertices)
+   intersections={};distances=[]
+   for part in moving:
+    matrix=Matrix.Translation((0,0,E))@part.matrix_world
+    vertices=[matrix@v.co for v in part.data.vertices]
+    moving_tree=tree(vertices,[list(f.vertices) for f in part.data.polygons])
+    for name,bvh in surfaces:
+     overlaps=moving_tree.overlap(bvh)
+     if overlaps:intersections[part.name+' / '+name]=len(overlaps)
+     distances.extend(bvh.find_nearest(v)[3] for v in vertices)
+   distance=min(distances)
    samples.append({'hingeDegrees':degrees,'minimumSampledSurfaceDistanceMetres':distance,'intersections':intersections})
    if intersections:hits.append(degrees)
-  report[id+'/'+kind]={'status':'Verified' if not hits else 'Blocked','sampledLensSurfaceIntersectionsAtDegrees':hits,'samples':samples}
+  report[id+'/'+kind]={'status':'Verified' if not hits else 'Blocked','sampledMovingSurfaceIntersectionsAtDegrees':hits,'samples':samples}
   pivot.rotation_euler.x=0
-(OUT/'clearance-checks.json').write_text(json.dumps({'scope':'Rest head + hair/ears/lids/brows vs actual lens triangles, 9 hinge samples; not housing contact, continuous sweep, animated/body/seat or solid-volume proof','cases':report},indent=2)+'\n')
+(OUT/'clearance-checks.json').write_text(json.dumps({'scope':'Rest head + hair/ears/lids/brows vs lens, rim and hinge-link triangles, 45 hinge samples; fixed mount contact, continuous sweep, animated/body/seat and solid-volume proof excluded','cases':report},indent=2)+'\n')
 print(json.dumps(report,indent=2))
+assert all(v['status']=='Verified' for v in report.values()), 'Sampled moving-assembly intersections remain'

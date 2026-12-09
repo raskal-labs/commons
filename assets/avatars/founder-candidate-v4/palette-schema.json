@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "status": "Proposed",
+  "encoding": "sRGB six-digit hex (transport includes #); shader uniforms use source_color; authored COLOR_0 is linear",
+  "zones": {
+    "primary": {
+      "TEXCOORD_0": [
+        1,
+        0
+      ],
+      "materials": [
+        "jacket",
+        "uniform",
+        "trousers_pilot",
+        "trousers_officer"
+      ]
+    },
+    "secondary": {
+      "TEXCOORD_0": [
+        0,
+        1
+      ],
+      "materials": [
+        "jacket_edge",
+        "teal_piping"
+      ]
+    },
+    "leather": {
+      "TEXCOORD_0": [
+        0,
+        0
+      ],
+      "materials": [
+        "harness",
+        "boot",
+        "sole"
+      ]
+    },
+    "metal": {
+      "TEXCOORD_0": [
+        1,
+        1
+      ],
+      "materials": [
+        "metal"
+      ]
+    }
+  },
+  "material": "uniform_palette",
+  "defaultPreservation": "ALBEDO=clamp(authored_linear_COLOR*selected_linear_role/default_linear_role,0,1); preserves dark trousers/boots and panel contrasts. No biological, hair, iris, glass or housing surface is assigned this shader.",
+  "schemes": {
+    "flight-pilot": [
+      {
+        "id": "film-default",
+        "primary": "#885039",
+        "secondary": "#623b2c",
+        "leather": "#333333",
+        "metal": "#a8afb0"
+      },
+      {
+        "id": "coordinated-dark",
+        "primary": "#28383f",
+        "secondary": "#397a7b",
+        "leather": "#282c30",
+        "metal": "#acb6bb"
+      },
+      {
+        "id": "field",
+        "primary": "#455b50",
+        "secondary": "#b0a17a",
+        "leather": "#40352d",
+        "metal": "#b4aaa0"
+      }
+    ],
+    "bridge-officer": [
+      {
+        "id": "film-default",
+        "primary": "#222c31",
+        "secondary": "#397a7b",
+        "leather": "#333333",
+        "metal": "#a8afb0"
+      },
+      {
+        "id": "coordinated-dark",
+        "primary": "#343744",
+        "secondary": "#aa7855",
+        "leather": "#282c30",
+        "metal": "#acb6bb"
+      },
+      {
+        "id": "field",
+        "primary": "#4a5551",
+        "secondary": "#92b1ad",
+        "leather": "#40352d",
+        "metal": "#b4aaa0"
+      }
+    ]
+  },
+  "persistenceSpec": "PALETTE-ADAPTER.md",
+  "runtimePersistenceImplemented": false
+}

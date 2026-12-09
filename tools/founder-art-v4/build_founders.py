@@ -1,5 +1,5 @@
 """Original Commons founder candidate. Blender 4.3.2; no external assets/dependencies.
-Run from repo: blender -b -t 2 --python tools/founder-art/build_founders.py
+Run from repo: blender -b -t 2 --python tools/founder-art-v4/build_founders.py
 All shapes, skin weights, actions and optical assemblies authored here. Metres, +Y forward
 in Blender -> -Z forward in glTF/Godot, +Z up -> +Y up. Private references never embedded.
 """
@@ -34,6 +34,8 @@ def material(name,h,rough=.7,metal=0,alpha=1):
     M[name]=m; return m
 for a in [('skin_pilot','#BC9278',.83),('skin_officer','#CAA58D',.83),('lip','#966F60',.86),('ear_inner','#A87C67',.86),('jacket','#885039',.86),('jacket_edge','#623B2C',.8),('uniform','#222C31',.87),('teal_piping','#397A7B',.69),('harness','#333333',.76),('trousers_pilot','#3B3B3A',.91),('trousers_officer','#252D32',.91),('boot','#2C3031',.65),('sole','#1C2022',.94),('hair_pilot','#30241D',.88),('hair_officer','#49372A',.88),('beard_pilot','#3E3530',.91),('beard_officer','#4D3E33',.91),('sclera','#D6D6CB',.64),('iris_blue','#3D82B8',.62),('iris_blue_hazel','#477F81',.62),('iris_hazel_centre','#9E925A',.64),('iris_green','#63866B',.62),('pupil','#111C23',.66),('metal','#A8AFB0',.34,.68),('hinge_dark','#424B50',.46,.55),('pink_glass','#FF78BC',.24,.08,.33),('teal_glass','#5CE5DD',.24,.08,.30),('neutral_glass','#C6C1AE',.28,.06,.29)]: material(*a)
 material('uniform_palette','#FFFFFF',.82)
+uniform_node=M['uniform_palette'].node_tree.nodes.new('ShaderNodeVertexColor');uniform_node.layer_name='Color'
+M['uniform_palette'].node_tree.links.new(uniform_node.outputs['Color'],M['uniform_palette'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
 material('face_palette','#FFFFFF',.85)
 face_node=M['face_palette'].node_tree.nodes.new('ShaderNodeVertexColor');face_node.layer_name='Color'
 M['face_palette'].node_tree.links.new(face_node.outputs['Color'],M['face_palette'].node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
@@ -447,7 +449,7 @@ def equipment(kind):
     moving=list(objects)
     for o in moving:o.parent=pivot
     # Explicit self-contained equipment animations, same geometry every context.
-    for state,angle in [('lowered',0),('raised',math.radians(104))]:
+    for state,angle in [('lowered',0),('raised',math.radians(88))]:
         a=bpy.data.actions.new(state);pivot.animation_data_create();pivot.animation_data.action=a;pivot.rotation_euler.x=angle;pivot.keyframe_insert('rotation_euler',frame=1);pivot.keyframe_insert('rotation_euler',frame=12)
         tr=pivot.animation_data.nla_tracks.new();tr.name=state;tr.strips.new(state,1,a);tr.mute=True
     pivot.animation_data.action=None;pivot.rotation_euler=(0,0,0)
@@ -485,8 +487,12 @@ def export_rig(path,rig):
     for dup in split:
         mat=dup.data.materials[0].name
         if mat in zones:
+            # Primitive operators may have their own active UVMap: remove it so the
+            # palette tag is always TEXCOORD_0. glTF flips Blender V on export.
+            for old_uv in list(dup.data.uv_layers):dup.data.uv_layers.remove(old_uv)
             uv=dup.data.uv_layers.new(name='palette_zone')
-            for loop in uv.data:loop.uv=zones[mat]
+            u,v=zones[mat]
+            for loop in uv.data:loop.uv=(u,1-v)
             attr=dup.data.color_attributes.new(name='Color',type='FLOAT_COLOR',domain='CORNER')
             for c in attr.data:c.color=M[mat].diffuse_color
             dup.data.materials.clear();dup.data.materials.append(M['uniform_palette'])

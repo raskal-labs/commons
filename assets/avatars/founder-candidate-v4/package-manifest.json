@@ -1,0 +1,304 @@
+{
+  "schemaVersion": 1,
+  "workId": "COM-founder-art-v04-finish-20261208",
+  "base": "a615cdf829bb25955a307dcc9c9824c6260962de",
+  "status": "Verified",
+  "excludes": "This manifest itself, import caches, backups, private reference/render/log pixels",
+  "files": [
+    {
+      "path": "assets/avatars/founder-candidate-v4/PALETTE-ADAPTER.md",
+      "sha256": "c315a06d5cb76a7b157df23f8dacff6c05cf7bead234166a61c7855bb4c25095",
+      "bytes": 4213
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/README.md",
+      "sha256": "57b180db89daf1dbfd67051703e5993bc21dd0c428a4cccf9098e28c4b15ed3a",
+      "bytes": 3218
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/adapter-manifest.json",
+      "sha256": "9048b78af85cdae28734eb4ac86f8a6b0af000877d55e51ad4d59d3eb6dad21e",
+      "bytes": 25667
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/binary-checks.json",
+      "sha256": "5c941493a825627e394659fdd268c77d31c1d950f5ac6bd0abe5fb4ab55fd27c",
+      "bytes": 3134
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/callback-checks.json",
+      "sha256": "076ab7babad9ccafd77954756faa9725022a795169e86537f2bf551d17354c26",
+      "bytes": 61
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/clearance-checks.json",
+      "sha256": "93873de0204a3ecbd40057bafaf6a84194a811bd054021a06448cacfa5fa0176",
+      "bytes": 28035
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/bridge-officer-arms.glb",
+      "sha256": "8dc02989e3d57869dbd61e3bb3781907ada6c2d118d6d1507388ea92d3565026",
+      "bytes": 116844
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/bridge-officer.glb",
+      "sha256": "4e4535a391a25871a44e802082c37a267319eeec7d069d1e73a5e59fdc9ec3fc",
+      "bytes": 701044
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/flight-pilot-arms.glb",
+      "sha256": "cc4f7ba7e5e29ddfb48119c516da90c688b2611d89b439b9141e2d3c4053cbe4",
+      "bytes": 146008
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/flight-pilot.glb",
+      "sha256": "2fcfe52d5b0abf97b6d9d21c46a6dcbae3295214b2763945502c342287edf091",
+      "bytes": 772788
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/generic.glb",
+      "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+      "bytes": 59200
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/scouter.glb",
+      "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+      "bytes": 36060
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export/visor.glb",
+      "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+      "bytes": 59200
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export-parity-checks.json",
+      "sha256": "63697fafa9c1317f98a9507f52f2c9e40446b0cf105682e6dc13ba2eb3ad9e3e",
+      "bytes": 1910
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/export_presets.cfg",
+      "sha256": "130f3d4990c60d8a5055f8a615480d178ce3b3ba386397eb3940c3c53ba7430e",
+      "bytes": 527
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/inspect.gd",
+      "sha256": "424b8e9bc3a3f95f99430471a9d2b34ec89526135d7f216d897cc4cbd6cc1392",
+      "bytes": 597
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/inspect.gd.uid",
+      "sha256": "7f57b5f92add5a8ba09d88611b6e3d9ac1c339c319bb6b6bf4b47245c59b1f6b",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/optical.gd",
+      "sha256": "4e6f896e6222ef27f84e7154c74ad987ab04410e6885872d85fec35588ecca71",
+      "bytes": 633
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/optical.gd.uid",
+      "sha256": "0140e9f08e9d211e359acddc76f9117688aa6950a35fd998e2984b52ecf0652e",
+      "bytes": 19
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/palette.gd",
+      "sha256": "41f011ee1c590de56f42ffcf8e01477b0cd244595c55985900abf8a99657b6ab",
+      "bytes": 1435
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/palette.gd.uid",
+      "sha256": "52eb01a04a41c2bfa9dd92f6f201f8dddaf972be950de523d5036f4bdcdcc2c3",
+      "bytes": 19
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/review.gd",
+      "sha256": "7a08d36bbe1a5de6202c16a5904f1f60d33cd2df79a82793142e59ae726adca0",
+      "bytes": 5417
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/review.gd.uid",
+      "sha256": "9539f53cbe1e4ade2098adb30b8fd2d6b9ef32acbadbd321997f19fd237196b7",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/review.tscn",
+      "sha256": "2d4de2a1dd65d0a5a23f336075738edf55e28e26db8940f4815960e24fe5fde9",
+      "bytes": 171
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_callbacks.gd",
+      "sha256": "f26a59e88ec8c129903af5ddae5f5f536d10f53a4e368869ea0c67081a5dbb43",
+      "bytes": 1514
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_callbacks.gd.uid",
+      "sha256": "b0e2c8537c026e59ad8c49358a1335135052932936a7622daec683a4f0d66c84",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_import.gd",
+      "sha256": "0191089c8eccb695bd3bfc5c9466a93eda0a2a3fd15ad27c2030a54a03f2c2df",
+      "bytes": 5878
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_import.gd.uid",
+      "sha256": "7c4f34329bd51b53e67634d6089f6f1a24bbcbdc0ff4cbf20398322f84035c75",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_palette.gd",
+      "sha256": "afb53dc64071dc77b6f0806bd55c935eb8aedcf5651882c7298e0ffd6a6c8338",
+      "bytes": 4618
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/test_palette.gd.uid",
+      "sha256": "a1662c6b1883bc6cca044f01e9547eed0a91b82acf1fde207e7fbb657fd770b2",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/uniform.gdshader",
+      "sha256": "ab78d364aa2402f6d3498a9af83773da40a1ecc3d74f41309500f93ce6b1d30a",
+      "bytes": 1146
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/fixture/uniform.gdshader.uid",
+      "sha256": "e8f11d033d6fae4c5d75c1dec5e44cd6bd52b80de9d727f66eed4184e21ce9a7",
+      "bytes": 20
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/geometry.json",
+      "sha256": "3ec80f1f882db60e7f8d6172666450cb930468650882d85c4e27f44dbf19d5fe",
+      "bytes": 1366
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/godot-checks.json",
+      "sha256": "f4ad500397eda77b3e35d1b8de16ed9a8b572422a5a36d6b37912aae6997b45b",
+      "bytes": 1020
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/palette-checks.json",
+      "sha256": "69d25fddd19ddcad57db48136382772608ffb4f5d8b299c72f64d11939169fbd",
+      "bytes": 1140
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/palette-schema.json",
+      "sha256": "02a36215c5761620d0be6b08ac81dc3583cfc982dbbb85717fdd13c401a5e720",
+      "bytes": 2231
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/project.godot",
+      "sha256": "74a8157d8c854245c2b9e4a9cf7ce42a411d19f08c3983df3c573230489ab647",
+      "bytes": 460
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/provenance.json",
+      "sha256": "cda6889cd1b13324118c51be0caa0788b8e1578073835424aeb53c01b9d328e6",
+      "bytes": 8141
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/review-evidence-summary.json",
+      "sha256": "813d0b3d4d3c0032fbd8536cf13fe75a59fcbb80f7df902ccaa82b40a499d92c",
+      "bytes": 13873
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/bridge-officer-arms.tscn",
+      "sha256": "f96523835a9a934596180576a0dd4a64f87108dd77d9983cea8fd03626b6e37d",
+      "bytes": 223
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/bridge-officer.tscn",
+      "sha256": "06ff4fe5f049adb95eaa2b170a8959b2423b6a080836f1346be511e39a78311b",
+      "bytes": 213
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/flight-pilot-arms.tscn",
+      "sha256": "bee2393e5362c0c40f7a83dab1ca72593d3866b1cee508baee9b7b39a89de121",
+      "bytes": 219
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/flight-pilot.tscn",
+      "sha256": "1df990d6b30c47bdff23a739258a24021ccd5a2b3c6b3bcbf7263bfe39152785",
+      "bytes": 209
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/generic.tscn",
+      "sha256": "bdda999c3e67b1ee21db85e4a5d2f711ef37679e1ecefa04e237a8bfaad5fb34",
+      "bytes": 293
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/scouter.tscn",
+      "sha256": "8920756450f50b661cd4f734af0c7a5ef868292677cbc829d1770c5167bcf80f",
+      "bytes": 293
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/scenes/visor.tscn",
+      "sha256": "1da45d73021700129f77fa3317f8faabe462845ac5a9c2d592d915fe79b92490",
+      "bytes": 289
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/source/.gdignore",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/source/commons-founders.blend",
+      "sha256": "f8d43d7a60ece32d6c92956ae418b5f82a574c2b6c476bfe790908f4b376940b",
+      "bytes": 6816104
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/source-checks.json",
+      "sha256": "9ceead29586ec4e3a1091a287eebffed7f91c4a6aca3e590db080764d6ee0c6a",
+      "bytes": 1530
+    },
+    {
+      "path": "assets/avatars/founder-candidate-v4/validation-run.json",
+      "sha256": "d75169f09f95787751fe4677db3e60e09662dd25d80123a08e2aa178a1205e2f",
+      "bytes": 5874
+    },
+    {
+      "path": "tools/founder-art-v4/build_founders.py",
+      "sha256": "2f52262f3bb513548bc0fa66c6b5c2a7cefaf989f927dc8a18378af832e5e746",
+      "bytes": 39500
+    },
+    {
+      "path": "tools/founder-art-v4/check_assets.py",
+      "sha256": "0730c6e0af2ec8845e0649fa5cfabb38de84050383d177ea4dae690324a0b18e",
+      "bytes": 5590
+    },
+    {
+      "path": "tools/founder-art-v4/check_clearance.py",
+      "sha256": "66955286aa3f4753e8b57de5f60ed12838af6e7107a7d7d7e274874416ec6726",
+      "bytes": 2621
+    },
+    {
+      "path": "tools/founder-art-v4/check_export_parity.py",
+      "sha256": "e5c937de1f5963636d3524db7deaee093f155e08ee9cceed5e74465b1044f790",
+      "bytes": 4890
+    },
+    {
+      "path": "tools/founder-art-v4/check_source.py",
+      "sha256": "4e79abac66371b384ce56f0123cfc42e73d253360c1d27e8fe23c239eca5801f",
+      "bytes": 2942
+    },
+    {
+      "path": "tools/founder-art-v4/make_review_sheets.py",
+      "sha256": "ca809c8076e6fccf5b3fb51a1a70441e96637dd5761ed05d736f509525ba86d3",
+      "bytes": 4321
+    },
+    {
+      "path": "tools/founder-art-v4/render_review.py",
+      "sha256": "8cae3f31ed4a90013c812b6d3a4a46b990eee90aa1a8e53f3c5b7b4d8dd0c806",
+      "bytes": 7986
+    },
+    {
+      "path": "tools/founder-art-v4/run_checks.py",
+      "sha256": "84b5cf77f9669e1b0f7e922622991fb0bb32bca279f685b83da9d31358dd1f01",
+      "bytes": 3319
+    },
+    {
+      "path": "tools/founder-art-v4/write_manifest.py",
+      "sha256": "763d17512f5065661422e2588085f569ee1fa6d30de7866e4d6d23d7918a8e29",
+      "bytes": 15211
+    }
+  ]
+}
