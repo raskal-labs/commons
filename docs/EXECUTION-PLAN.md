@@ -6,6 +6,8 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 
 [Event logging](EVENT-LOGGING.md) owns the preservation and audit contract. P0 starts now and P2 adds the durable runtime.
 
+**December 6 production repair — In Progress:** malformed deployed Caddy resident matcher is Verified; route-only correction Proposed and prepared. Real signed-in iPhone gameplay remains Blocked pending supervising operator application and acceptance. [Review](work/20261206-PRODUCTION-REVIEW.md) · [Runnable checklist](work/20261206-SUPERVISED-EDGE-FIX.md). Retain current release, data, auth policy and rollback.
+
 ## Critical path and parallel work
 
 | Milestone | Needs | Can proceed alongside |

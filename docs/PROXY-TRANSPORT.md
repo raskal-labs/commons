@@ -19,3 +19,7 @@ Before any adoption, rehearse on a disposable host with the pinned Caddy and Aut
 ## Research preflight
 
 Reuse the existing Caddy forward-auth route, the built-in Node HTTP/IPC listener, Linux pathname socket permissions and the existing resident/profile gates. The Node and Linux interfaces are upstream references, and the implementation adds no dependencies or copied upstream code. Caddy syntax and its authentication contract are references pending a topology rehearsal against the operator's pinned binaries. [Linux unix(7)](https://man7.org/linux/man-pages/man7/unix.7.html) · [Node 24 net API](https://nodejs.org/docs/latest-v24.x/api/net.html) · [Caddy forward_auth](https://caddyserver.com/docs/caddyfile/directives/forward_auth) · [Caddy reverse_proxy](https://caddyserver.com/docs/caddyfile/directives/reverse_proxy)
+
+## December 6 deployed matcher correction
+
+**Verified** defect; production correction **Proposed**. Installed Caddy 2.11.4 parses the deployed `not header Remote-User raskal silvratik debug skye` as a negated conjunction of Remote-User=raskal and Debug=skye, rejecting normal residents. Use the anchored four-subject regex in the existing template; retain forward-auth and the keyed transport. The [review](work/20261206-PRODUCTION-REVIEW.md) records installed-binary regression evidence; the [supervised repair](work/20261206-SUPERVISED-EDGE-FIX.md) preserves the actual shared auth snippet, route and rollback. No adoption of isolated transport is part of this repair.
