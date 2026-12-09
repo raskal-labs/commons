@@ -57,6 +57,8 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 
 ## P3 — playable spatial foundation and convergence
 
+- COM-genesis-walkable-expansion-20261208 (In Progress for independent Debug acceptance; Verified offline): measured traversal expansion from the exact pinned release scene, shared server/client navigation, isolated candidate and explicit closed regions. No worker deployment. [Contract](work/contracts/20261208-COM-genesis-walkable-expansion.md) · [Receipt](work/receipts/20261208-COM-genesis-walkable-expansion.md) · [Map](work/20261208-GENESIS-WALKABLE-MAP.svg).
+
 - C006-A / COM-preview room lifecycle (Verified for the bounded opt-in rehearsal): rehearse transitions between actual Hall and an opt-in test room with disposable state. [Contract](work/contracts/C006-A-COM-room-lifecycle.md) · [Receipt](work/receipts/C006-A-COM-room-lifecycle.md)
 - C006-B1 / authored garden import (Verified for the bounded offline inspection after independent reproduction): inspect the pinned December 2 Garden in a separate Godot project. [Contract](work/contracts/C006-B1-COM-garden-import.md) · [Receipt](work/receipts/C006-B1-COM-garden-import.md)
 - COM-preview (Proposed; after contracts, profiles; can start before next garden delivery): preserve both hall layouts as named refs; consolidate Founding Hall and Steve's court into isolated multi-room Godot preview using actual source assets, stable placements, metre scale, datum, seat anchors, collision and navigation. Room-specific presence/chat and safe transitions; compare exact references and matched views. Do not invent missing room geometry.

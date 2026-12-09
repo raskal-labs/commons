@@ -1,5 +1,7 @@
 extends Node3D
 
+const GENESIS_NAV := preload("res://genesis-release/navigation.gd")
+
 const SPEED := 3.6
 const BOUNDS := 7.0
 const SEATED_HEIGHT := 1.03
@@ -369,6 +371,9 @@ func _apply_room(message: Dictionary) -> bool:
 					or next.get("roomRevision") != "server-export-1-compatibility":
 				_leave("The Genesis Garden revision is unavailable.")
 				return false
+			if next.get("navigation", {}).get("revision", "") != GENESIS_NAV.REVISION or next.get("navigation", {}).get("sha256", "") != GENESIS_NAV.digest():
+				_leave("The Genesis Garden navigation revision is unavailable.")
+				return false
 			test_room = GENESIS_PRESENTATION.instantiate()
 			if test_room == null:
 				_leave("The verified Genesis Garden scene could not load.")
@@ -658,6 +663,8 @@ func _update_view(delta: float) -> void:
 	var offset := Vector3(0, 1.2, 2.7).rotated(Vector3.UP, yaw)
 	third_camera.position = target + offset
 	var bound := 4.0 if test_room != null and not _in_garden() else 7.0
+	if room.get("roomId", "") == "genesis-garden":
+		bound = maxf(absf(float(GENESIS_NAV.DATA.data.minX)), absf(float(GENESIS_NAV.DATA.data.minZ)))
 	third_camera.position.x = clampf(third_camera.position.x, -bound, bound)
 	third_camera.position.z = clampf(third_camera.position.z, -bound, bound)
 	third_camera.look_at(target)
@@ -884,14 +891,23 @@ func _move(delta: float) -> void:
 	if not walk.is_zero_approx():
 		var direction := Vector3(walk.x, 0, walk.y).rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)
-		var bounds := BOUNDS if test_room == null or _in_garden() else 4.0
-		next.x = clampf(next.x, -bounds, bounds)
-		next.z = clampf(next.z, -bounds, bounds)
-		if _in_garden():
-			next.x = clampf(next.x, -6.98, 6.98)
-			next.z = clampf(next.z, -6.98, 6.98)
-		if test_room != null or Vector2(next.x, next.z).length() > 1.55:
-			camera.position = next
+		if room.get("roomId", "") == "genesis-garden":
+			var start := Vector2(camera.position.x, camera.position.z)
+			var target := Vector2(next.x, next.z)
+			if GENESIS_NAV.segment(start, target):
+				var floor_y: Variant = GENESIS_NAV.ground(target)
+				if floor_y != null:
+					next.y = eye_height + float(floor_y)
+					camera.position = next
+		else:
+			var bounds := BOUNDS if test_room == null or _in_garden() else 4.0
+			next.x = clampf(next.x, -bounds, bounds)
+			next.z = clampf(next.z, -bounds, bounds)
+			if _in_garden():
+				next.x = clampf(next.x, -6.98, 6.98)
+				next.z = clampf(next.z, -6.98, 6.98)
+			if test_room != null or Vector2(next.x, next.z).length() > 1.55:
+				camera.position = next
 	send_elapsed += delta
 	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging or touch_look_dirty):
 		send_elapsed = 0.0

@@ -28,7 +28,7 @@ cp -r "$source_dir/server" "$release/runtime/"
 rm -r "$release/runtime/server/fixtures"
 rm "$release/runtime/server/"*.test.js
 cp "$source_dir/client/assets/avatars/catalog.json" "$release/runtime/client/assets/avatars/"
-for asset in garden/assets/layout.json garden/assets/henge-layout.json garden-fixture/garden-ground.json; do
+for asset in garden/assets/layout.json garden/assets/henge-layout.json garden-fixture/garden-ground.json genesis-release/navigation-v1.json; do
     install -D -m 0644 "$source_dir/client/$asset" "$release/runtime/client/$asset"
 done
 mkdir "$release/runtime/client/garden-inspection"

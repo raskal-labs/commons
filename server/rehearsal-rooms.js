@@ -24,11 +24,14 @@ export function rehearsalRooms(db, hallScope, hallAccepts, garden, genesis) {
 }
 
 export function roomOffer(room, visit) {
+  const stoneGround = room.stone && (room.stone.ground ?? (room.ground ? room.ground(room.stone) : 0));
+  if (room.stone && !Number.isFinite(stoneGround)) throw new Error('Passage stone has no supported ground.');
   return {
     ...room.scope, visit, scene: room.scene, title: room.title,
-    ...(room.stone && { stone: { x: room.stone.x, z: room.stone.z, ground: room.stone.ground ?? room.ground?.(room.stone) ?? 0, color: room.stone.color, ...(room.stone.table && {table:true, scale:room.stone.scale, revealed:room.stoneRevealed}) } }),
+    ...(room.stone && { stone: { x: room.stone.x, z: room.stone.z, ground: stoneGround, color: room.stone.color, ...(room.stone.table && {table:true, scale:room.stone.scale, revealed:room.stoneRevealed}) } }),
     ...(room.tableSeats && {tableSeats:room.tableSeats}),
     exit: { ...room.exit.scope, title: room.exit.title },
     ...(room.ground && { gardenFixture: true }),
+    ...(room.navigation && { navigation: room.navigation }),
   };
 }

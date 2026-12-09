@@ -1,0 +1,664 @@
+{
+  "schemaVersion": 1,
+  "contract": "ATLAS-CODEX-01",
+  "workId": "COM-genesis-walkable-expansion-20261208",
+  "status": "In Progress",
+  "base": "d9c1c929ff77cd421ed6e8838a155636c1329ef2",
+  "branch": "work/genesis-walkable-expansion-20261208",
+  "committed": false,
+  "deployed": false,
+  "sources": [
+    {
+      "path": ".gitignore",
+      "bytes": 70,
+      "sha256": "ae760ee0eb1cc170654fbaa4ab629903307439d23889cd090119e529d9e89365"
+    },
+    {
+      "path": "client/export_presets.cfg",
+      "bytes": 786,
+      "sha256": "aa0093c299dab547f17a7416eed50e5b4dd11ee224c1cdb2d811b59f6bf5b5e9"
+    },
+    {
+      "path": "client/genesis-release/navigation-v1.json",
+      "bytes": 650797,
+      "sha256": "e10267632b74a165f7831f59be43678d842268f7ea57544b6e7c0ebea57396fa"
+    },
+    {
+      "path": "client/genesis-release/navigation.gd",
+      "bytes": 2736,
+      "sha256": "9c187f0a428a4d3f50f691b636e89d3d82ccb32b36500a2eacaba44773b51cef"
+    },
+    {
+      "path": "client/genesis-release/navigation.gd.uid",
+      "bytes": 19,
+      "sha256": "749f0aa9916c9a829153a7bd79b76daab642650c97e8c9c7090e9c16b3da2be6"
+    },
+    {
+      "path": "client/world.gd",
+      "bytes": 46343,
+      "sha256": "331124dd4b900658ebd6318b6c92eaccea07603fad9bcb995e34ff2f1165161d"
+    },
+    {
+      "path": "deploy/build-garden-room-fixture.sh",
+      "bytes": 753,
+      "sha256": "1b10bfe8f3ee62f05d6f9d65a50ab349f82351edb043fabebc09f8ac744dfc01"
+    },
+    {
+      "path": "deploy/package-review.sh",
+      "bytes": 2719,
+      "sha256": "b0402dc298cca3b7978c1cf476cda247a5b14acd7c5dbcf842e15a300444ac1f"
+    },
+    {
+      "path": "docs/CURRENT-STATE.md",
+      "bytes": 17046,
+      "sha256": "acc112dcefbc7ef07c4497a31b2efc1b979be3727417e9f168abe3085a0500b4"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "bytes": 15988,
+      "sha256": "2038e654af2c8274385bc6fb1e2744279bb91c617386e92a8b2c3acf3feed31f"
+    },
+    {
+      "path": "docs/EXECUTION-PLAN.md",
+      "bytes": 26836,
+      "sha256": "334d1a39f70a33ca58e3fc3943243c5a1c95b5f21296a1744f13fcbb7e542821"
+    },
+    {
+      "path": "docs/GENESIS-GARDEN-REVIEW.md",
+      "bytes": 7700,
+      "sha256": "78a32ec2b5b0b555da124a4f93074845d2a4e3843ff75c9493710e8be7b956bc"
+    },
+    {
+      "path": "docs/work/20261208-GENESIS-WALKABLE-INTEGRATION.md",
+      "bytes": 3962,
+      "sha256": "db3c7a417c1e581a0186974e280001478094befdfaaf93797f10609ebf945978"
+    },
+    {
+      "path": "docs/work/20261208-GENESIS-WALKABLE-MAP.svg",
+      "bytes": 136018,
+      "sha256": "d182b659f5c5f537d617353ae5d799308e8489d8bc64de97a86fa81187295fa8"
+    },
+    {
+      "path": "docs/work/contracts/20261208-COM-genesis-walkable-expansion.md",
+      "bytes": 4637,
+      "sha256": "257cbea8dc78abe6df72247bd6c6f78598266aa2a90de54bf62a66e01c4411a7"
+    },
+    {
+      "path": "docs/work/receipts/20261208-COM-genesis-walkable-geometry.json",
+      "bytes": 10984,
+      "sha256": "2652b6a8836578f0e87906cbdfe2abeac46df24eb4ff6b12403533530d915c5f"
+    },
+    {
+      "path": "docs/work/receipts/20261208-COM-genesis-walkable-routes.json",
+      "bytes": 5401,
+      "sha256": "30c933453b9957d5b3b521386f5e5bb4cc72e65bae1bc70abded954639491319"
+    },
+    {
+      "path": "package.json",
+      "bytes": 443,
+      "sha256": "9a925cf63d78795248c9fdcbf25cd9c6f6e9ca04c2b991e5b3898082cf196c1d"
+    },
+    {
+      "path": "server/garden-fixture.js",
+      "bytes": 3353,
+      "sha256": "cc42652f8812cf3bc292bc0b129e0954c65a00714b29d2ba0c2d3d02ae2e34bd"
+    },
+    {
+      "path": "server/genesis-navigation.js",
+      "bytes": 4708,
+      "sha256": "6724b80e1b640dcacf505412a46ee79eb5a40144f531e0013362b6dbf1fc4a7a"
+    },
+    {
+      "path": "server/genesis-navigation.test.js",
+      "bytes": 5695,
+      "sha256": "00a4d2683acd2cd35ec1742d78bd668bec9dda434c0fb48757f3c98954c452e1"
+    },
+    {
+      "path": "server/index.js",
+      "bytes": 42087,
+      "sha256": "14a89558f1f0479d7534cf7fef7306ee13e3209522ecd31540d1b5428cf1fe48"
+    },
+    {
+      "path": "server/rehearsal-rooms.js",
+      "bytes": 1968,
+      "sha256": "380e58cd00993af955b9a2994acd46593556ab404d8f5e096c8a1d6ff47414d0"
+    },
+    {
+      "path": "tools/extract-genesis-navigation.gd",
+      "bytes": 5203,
+      "sha256": "7ee23131ecde43c4f5596c2848cf8502aa7bb34d74c7f31955ae4843f9cb3774"
+    },
+    {
+      "path": "tools/generate-genesis-navigation.mjs",
+      "bytes": 12640,
+      "sha256": "3ef69e2b6f2886f4233802f0ff4a86193820b70ce642da387ff255722a36250e"
+    },
+    {
+      "path": "tools/report-genesis-navigation.mjs",
+      "bytes": 6625,
+      "sha256": "5e6f280a42b72aa587e5c10614b5c83ea6778dccd4bb697c7030def344e7cde2"
+    },
+    {
+      "path": "tools/test-genesis-navigation.gd",
+      "bytes": 5179,
+      "sha256": "4c09ae2459661a7bfe185ec5e63c012850acdea7e32740bed7ab84db1d3ddd91"
+    },
+    {
+      "path": "tools/test-genesis-protocol.mjs",
+      "bytes": 11944,
+      "sha256": "61f0dc6e3122bf14a5117e5c516458a28f35e778005588682eaeedf9d9261352"
+    }
+  ],
+  "preservedInputs": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1525,
+      "sha256": "8c695ff72dbbfcf0bab3546b48d47a35f3cc17aaf5d27665ca67b97fbd296754"
+    },
+    {
+      "path": "README.md",
+      "bytes": 8152,
+      "sha256": "269eac23888c5b1447a4eb4c04a201488b529102152a2381b997d3ac270e5e21"
+    },
+    {
+      "path": "docs/UPSTREAM-REUSE.md",
+      "bytes": 10639,
+      "sha256": "7ea7445120a5fea5a347980010deff3183385391f59b8a17d24c11b174837dc2"
+    },
+    {
+      "path": "package-lock.json",
+      "bytes": 910,
+      "sha256": "a0ac0071f9f2426168cdb0eca63a2ffa80e68de4681c28601d12aa6ccb5e8abe"
+    },
+    {
+      "path": "client/genesis-release/presentation.gd",
+      "bytes": 2275,
+      "sha256": "39c2a09a71dcc11e234b5d30974bb66f4f514e0ba3ee662c504b22fe1dac4292"
+    },
+    {
+      "path": "client/genesis-release/compatibility.pack",
+      "bytes": 19951956,
+      "sha256": "cc6fb754a5fcd520c69ca3a06757b3a01ced55fab0908d38be2d3dcd1ec1712b"
+    },
+    {
+      "path": "client/garden-fixture/garden-room.tscn",
+      "bytes": 3802,
+      "sha256": "0693324b04a29197edbd836d8257858a4de2b951ceb214e198c16fffc125db37"
+    },
+    {
+      "path": "client/garden-fixture/garden-ground.json",
+      "bytes": 3556,
+      "sha256": "566cb0af52a7e9d2c1184e0ffc270ad88898050d2b5ed151cf5617027f16403a"
+    },
+    {
+      "path": "client/garden-fixture/assembly.gd",
+      "bytes": 1731,
+      "sha256": "592b1f22be3fe2cbc4e43b902736f5385e98afea02c747e632f0036064d10613"
+    },
+    {
+      "path": "client/garden/assets/layout.json",
+      "bytes": 1272,
+      "sha256": "23d586b5b63ca2386be9e6da25d22dab72fac3e3e8a412bc901dda1cf0f90fcb"
+    },
+    {
+      "path": "client/garden/assets/henge-layout.json",
+      "bytes": 34390,
+      "sha256": "211b2777befcc6df77e7f7ca75b15a354460ca5f8fc81bac0c86591315f2b89c"
+    },
+    {
+      "path": "client/garden/assets/instances.json",
+      "bytes": 161820,
+      "sha256": "4f3d6f67da8cc7f1e4cc5d4e541f39b2a5a39cfa814e6a00f570e743aacb050c"
+    },
+    {
+      "path": "client/garden-inspection/manifest.json",
+      "bytes": 847058,
+      "sha256": "1a5f1c3398ffd0d24c9d78af524b1cf0a0966cb3fb5f9a94c585f2501de37dad"
+    }
+  ],
+  "readOnlyInterfaceInputs": [
+    {
+      "snapshot": ".review/evidence/interface-world-read.gd",
+      "sha256": "84594207c87e5f7d58c4b078c16063f2af8ce6bfe8c052fa7420d52a770e5dc7",
+      "currentFileMatchesSnapshot": true
+    },
+    {
+      "path": "/lab/commons-embodiment-interface-v2-20261208/docs/work/receipts/20261208-COM-embodiment-interface-v2.md",
+      "bytes": 12698,
+      "sha256": "0dbf823791d7413a5dcc299b5d6cac7e1ce365e0d08632f12686d7ba0eaa9b39"
+    }
+  ],
+  "toolchain": {
+    "node": "24.22.1",
+    "ws": "8.23.1",
+    "godot": {
+      "path": "/var/tmp/commons-build.4xrN1C/godot",
+      "bytes": 146414384,
+      "sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e"
+    },
+    "webTemplate": {
+      "path": ".review/xdg/godot/export_templates/4.7.2.stable/web_nothreads_release.zip",
+      "bytes": 10245903,
+      "sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0"
+    }
+  },
+  "tests": {
+    "offlineNode": {
+      "status": "Verified",
+      "tests": 17,
+      "failures": 0
+    },
+    "syntheticServer": {
+      "status": "Verified",
+      "moves": 534,
+      "twoPlayer": true,
+      "freshProcessResume": true,
+      "captureBytesPersisted": true,
+      "realTransport": false
+    },
+    "sourceNative": {
+      "status": "Verified",
+      "checks": 18240,
+      "failures": 0
+    },
+    "candidatePckNative": {
+      "status": "Verified",
+      "checks": 18240,
+      "failures": 0
+    },
+    "webBuild": {
+      "status": "Verified",
+      "exit": 0
+    },
+    "fullNpmTest": {
+      "status": "Blocked",
+      "timeoutSeconds": 45,
+      "exit": 124,
+      "reason": "Loopback listen EPERM"
+    },
+    "chromium": {
+      "status": "Blocked",
+      "exit": 133,
+      "reason": "Sandbox host shutdown Operation not permitted"
+    },
+    "physicalDevices": "Unknown"
+  },
+  "payloads": [
+    {
+      "path": ".review/candidate/runtime/client/assets/avatars/catalog.json",
+      "bytes": 1200,
+      "sha256": "c3c59874f04df4f555408c257e312b7e74fbb7f652fda5ba80fb44b0be86f419"
+    },
+    {
+      "path": ".review/candidate/runtime/client/garden/assets/henge-layout.json",
+      "bytes": 34390,
+      "sha256": "211b2777befcc6df77e7f7ca75b15a354460ca5f8fc81bac0c86591315f2b89c"
+    },
+    {
+      "path": ".review/candidate/runtime/client/garden/assets/layout.json",
+      "bytes": 1272,
+      "sha256": "23d586b5b63ca2386be9e6da25d22dab72fac3e3e8a412bc901dda1cf0f90fcb"
+    },
+    {
+      "path": ".review/candidate/runtime/client/garden-fixture/garden-ground.json",
+      "bytes": 3556,
+      "sha256": "566cb0af52a7e9d2c1184e0ffc270ad88898050d2b5ed151cf5617027f16403a"
+    },
+    {
+      "path": ".review/candidate/runtime/client/garden-inspection/manifest.json",
+      "bytes": 1024,
+      "sha256": "699f7efd3f3af9826c90cccac6303f8f054d14f9a4eaac9d35ba85f3ec7a6eea"
+    },
+    {
+      "path": ".review/candidate/runtime/client/genesis-release/navigation-v1.json",
+      "bytes": 650797,
+      "sha256": "e10267632b74a165f7831f59be43678d842268f7ea57544b6e7c0ebea57396fa"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/LICENSE",
+      "bytes": 1183,
+      "sha256": "2b29dcfe0d6471f7e8c92c5fb38c9f93edee10330937055440192f1832b1ecef"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/README.md",
+      "bytes": 15322,
+      "sha256": "a20e3ef3800e3a9dc7ed9b666a93fb39f464fee2f48858967844801c8b3b9027"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/browser.js",
+      "bytes": 176,
+      "sha256": "010da44addea1d88b2b732540c3f1fd0cbcb28926b96623d4c64222e0ead2d0e"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/index.js",
+      "bytes": 796,
+      "sha256": "924564d5be26d59b9682c4263f68320e48dde7240bd2d1ad17ec305537429dd2"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/buffer-util.js",
+      "bytes": 3555,
+      "sha256": "b5e59e83798d6668423ca20844ab9bc1c834896aaf660131351f95d664b358c0"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/constants.js",
+      "bytes": 503,
+      "sha256": "391e823142b8b370e55a2fd32b022deaf03b8415c56000009674ebc86a0b4f86"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/event-target.js",
+      "bytes": 7321,
+      "sha256": "c45d3c6e12d170c860c0c3f1a050aa0f864d9806632b609a1e607d675aba128c"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/extension.js",
+      "bytes": 6183,
+      "sha256": "852564f0f6b460287043803eae732666fb5610f676874354fc89f06aa4e986ed"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/limiter.js",
+      "bytes": 1034,
+      "sha256": "e0469d4b83f6ba764b15f80e1766b75c136fbff68f048f4c050f0b1c7f065f69"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/permessage-deflate.js",
+      "bytes": 14626,
+      "sha256": "e9fa0aeadec0ea20d42d041126c6d37f0bd1f8bcb724ec126d7b10dbf97ac6eb"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/receiver.js",
+      "bytes": 18201,
+      "sha256": "1e78866feb22c538077a30873fe0f527b84cc7a575fb0e1bcf16cdc3ab37709e"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/sender.js",
+      "bytes": 16962,
+      "sha256": "b343e24310aeb924e713767fb7cd445bccf4f3cc3504ceb2c56ce76b89c1cf45"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/stream.js",
+      "bytes": 4204,
+      "sha256": "a56fcb6e2b152097ee820b6f5410b1f71e59819b45d08d9f8bda588fe39070ec"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/subprotocol.js",
+      "bytes": 1498,
+      "sha256": "be3f6323d6f549568577dcba9004c1479d95c65a7abb0fe0c582875b9fac0b7c"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/validation.js",
+      "bytes": 3903,
+      "sha256": "41ce8e83d0d434132e1704895fedb91f6703a701b42d91c80954ab29b2845593"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/websocket-server.js",
+      "bytes": 17167,
+      "sha256": "b2beb104dd570adbf6b93c5d927b6e7c0dd4726008ec4015280b2e0f407a0c1b"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/lib/websocket.js",
+      "bytes": 39737,
+      "sha256": "cf4c7fffcbd2d1301d02422deb4afcbdcfeeaa9d92b1c54aa5d8da19fffd8f16"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/package.json",
+      "bytes": 1829,
+      "sha256": "7e86832df7a87ed86b4359211597b5fc517eba99ea5a4105f87e6fac4b2ac335"
+    },
+    {
+      "path": ".review/candidate/runtime/node_modules/ws/wrapper.mjs",
+      "bytes": 554,
+      "sha256": "fe154662301fd558f935f9c217fccbe7a7dac02ff39e648a000589403ff27c7f"
+    },
+    {
+      "path": ".review/candidate/runtime/package-lock.json",
+      "bytes": 910,
+      "sha256": "a0ac0071f9f2426168cdb0eca63a2ffa80e68de4681c28601d12aa6ccb5e8abe"
+    },
+    {
+      "path": ".review/candidate/runtime/package.json",
+      "bytes": 443,
+      "sha256": "9a925cf63d78795248c9fdcbf25cd9c6f6e9ca04c2b991e5b3898082cf196c1d"
+    },
+    {
+      "path": ".review/candidate/runtime/server/captures.js",
+      "bytes": 11229,
+      "sha256": "50821d7b1af557e584d4bd89ad3b38fee04ee803a217f2aa4b3d30ff76de5369"
+    },
+    {
+      "path": ".review/candidate/runtime/server/characters.js",
+      "bytes": 6111,
+      "sha256": "b66f248a8b0956196848553b879b55d7470ec453fc3a7fcd788df1612a7d8989"
+    },
+    {
+      "path": ".review/candidate/runtime/server/checkpoint-cli.js",
+      "bytes": 2133,
+      "sha256": "35dd1b39341fc8ea93711f534ce8c4781594c47655cdd36ec9467bfa63277cd1"
+    },
+    {
+      "path": ".review/candidate/runtime/server/checkpoint.js",
+      "bytes": 16603,
+      "sha256": "6d8debb1706289de9f7fab40b51ba0b8cd92822a3927595b3ef783f1e669346b"
+    },
+    {
+      "path": ".review/candidate/runtime/server/companion.js",
+      "bytes": 4808,
+      "sha256": "144745d22fc2f45a3001396c538aec6692b973029345881c058ea50b2864d7e8"
+    },
+    {
+      "path": ".review/candidate/runtime/server/contracts.js",
+      "bytes": 7801,
+      "sha256": "cf84d58b1ddde9468407a8291bb015218e199f3473d95eed84ea028697528059"
+    },
+    {
+      "path": ".review/candidate/runtime/server/event-log.js",
+      "bytes": 20309,
+      "sha256": "056e9599f7a42a5c41a2892ed0f70e473ac705afe19bf5d1b0dffbd61dd5a40a"
+    },
+    {
+      "path": ".review/candidate/runtime/server/garden-fixture.js",
+      "bytes": 3353,
+      "sha256": "cc42652f8812cf3bc292bc0b129e0954c65a00714b29d2ba0c2d3d02ae2e34bd"
+    },
+    {
+      "path": ".review/candidate/runtime/server/genesis-navigation.js",
+      "bytes": 4708,
+      "sha256": "6724b80e1b640dcacf505412a46ee79eb5a40144f531e0013362b6dbf1fc4a7a"
+    },
+    {
+      "path": ".review/candidate/runtime/server/index.js",
+      "bytes": 42087,
+      "sha256": "14a89558f1f0479d7534cf7fef7306ee13e3209522ecd31540d1b5428cf1fe48"
+    },
+    {
+      "path": ".review/candidate/runtime/server/live.js",
+      "bytes": 3185,
+      "sha256": "c1e228c2dffe0c867041b54f7efb72d93f193a8f91b7f33afbed607631274b0a"
+    },
+    {
+      "path": ".review/candidate/runtime/server/preview-chair.js",
+      "bytes": 4615,
+      "sha256": "40a85ac55873a6b784e13859ffd2f5fe8501ec8e9f990e6a1e531c1c997d0c59"
+    },
+    {
+      "path": ".review/candidate/runtime/server/rehearsal-rooms.js",
+      "bytes": 1968,
+      "sha256": "380e58cd00993af955b9a2994acd46593556ab404d8f5e096c8a1d6ff47414d0"
+    },
+    {
+      "path": ".review/candidate/runtime/server/room-spawns.js",
+      "bytes": 1073,
+      "sha256": "587f40671e8e00ae50a5d2a5b5630a1f6c80e5a22eaff8d5173303f1f50acb08"
+    },
+    {
+      "path": ".review/candidate/runtime/server/startup-audit.js",
+      "bytes": 14567,
+      "sha256": "027ba95ac980a9daaf3da58dadcd431001550149ebec4f807a023104814a6660"
+    },
+    {
+      "path": ".review/candidate/runtime/server/startup-report.js",
+      "bytes": 672,
+      "sha256": "5715e2781230d1ab9a3fb4c9d34ea41c2fb00c237ceaa03da0f41433b95d3940"
+    },
+    {
+      "path": ".review/candidate/runtime/server/startup-schema.js",
+      "bytes": 3857,
+      "sha256": "f6fe38c270f3fb266dd7de955c0455f1a976e7652adb3843b460a456b6ad0951"
+    },
+    {
+      "path": ".review/candidate/runtime/server/transmission.js",
+      "bytes": 3382,
+      "sha256": "34ccce5d2bd2944682b60ecda76d08d4b0e80ee27786ff2ae7fbcf14f8f2e8a8"
+    },
+    {
+      "path": ".review/candidate/runtime/server/tv-launcher.js",
+      "bytes": 6848,
+      "sha256": "cce04c8a6d09f7079a58b5712c10201f83042ca541370dc673256307b60a6c06"
+    },
+    {
+      "path": ".review/candidate/runtime/tools/test-genesis-protocol.mjs",
+      "bytes": 11944,
+      "sha256": "61f0dc6e3122bf14a5117e5c516458a28f35e778005588682eaeedf9d9261352"
+    },
+    {
+      "path": ".review/candidate/web/art/garden-cover.png",
+      "bytes": 761359,
+      "sha256": "fa6d372d1d33b404a42d65739641effb98fce55c7b1cc493212bd18b257214a1"
+    },
+    {
+      "path": ".review/candidate/web/art/garden-icon.png",
+      "bytes": 125707,
+      "sha256": "597267a48ae78992d1100d9362545d24a79409171d0ae074d9e366dbae185e06"
+    },
+    {
+      "path": ".review/candidate/web/art/garden-landscape.png",
+      "bytes": 2558963,
+      "sha256": "4d28d86388106227a021305cce2c89e6938444b5ae48b6fef6382741c6a92776"
+    },
+    {
+      "path": ".review/candidate/web/art/garden-portrait.png",
+      "bytes": 2558641,
+      "sha256": "6d8a12c4bac87d4b65e74276b56f2383d39a010491734e592225a010fc52c35c"
+    },
+    {
+      "path": ".review/candidate/web/capture.css",
+      "bytes": 2416,
+      "sha256": "c2a06ca884a9b5051a15aecf613abd11dd7d92eb821ccf7adb43381eabdd1cbd"
+    },
+    {
+      "path": ".review/candidate/web/capture.js",
+      "bytes": 7751,
+      "sha256": "71a4d92d3c66601b139892fcff8342fca72bb799f238c2b1105db2eabb777482"
+    },
+    {
+      "path": ".review/candidate/web/captures.html",
+      "bytes": 1513,
+      "sha256": "feece176e6984d565ac4d2ac132edaedda16b314257052c38eefb928bc594d5c"
+    },
+    {
+      "path": ".review/candidate/web/chat.css",
+      "bytes": 1884,
+      "sha256": "4f4ead8203505e5d9132815e7e481056bd08b1ec7ca511228559b0c2e22d5708"
+    },
+    {
+      "path": ".review/candidate/web/chat.js",
+      "bytes": 3957,
+      "sha256": "137e365f5fc344b6f2d4db525e4e1c02550bcb5571963e6b8531553a0af61d0e"
+    },
+    {
+      "path": ".review/candidate/web/controller.css",
+      "bytes": 1617,
+      "sha256": "b4b577d22e350a0bc6bb5d2cc92ebd3b310132c32ad2ad4fadf00a9db5067013"
+    },
+    {
+      "path": ".review/candidate/web/controller.html",
+      "bytes": 2525,
+      "sha256": "ca6144765ced3313e802ace69122d9650a0fa29e86ac457a6f001aca820dbbf4"
+    },
+    {
+      "path": ".review/candidate/web/controller.js",
+      "bytes": 8098,
+      "sha256": "06b9e2c91b13b63b99f80979f29562577b2169a3d440241e2099cd3229a17a9b"
+    },
+    {
+      "path": ".review/candidate/web/inbox.js",
+      "bytes": 5272,
+      "sha256": "7375e0106fe5aad245c33f413d74a279fe3f99966057d41127497e798a1805e6"
+    },
+    {
+      "path": ".review/candidate/web/index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "path": ".review/candidate/web/index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "path": ".review/candidate/web/index.html",
+      "bytes": 1336,
+      "sha256": "999daddefe58a9e6e0ab4f4ba605371101def17b1a5387a1073ab516d8df19fd"
+    },
+    {
+      "path": ".review/candidate/web/index.js",
+      "bytes": 279896,
+      "sha256": "758e5316e01b0dca8f7ed55c658734452cab7bbcfd50d0e89f4444f2294c0efc"
+    },
+    {
+      "path": ".review/candidate/web/index.js.gz",
+      "bytes": 68704,
+      "sha256": "e475861de3c48c196abff0bac661dc282648368da97d462f9aff0e7eb1de0bda"
+    },
+    {
+      "path": ".review/candidate/web/index.pck",
+      "bytes": 45662552,
+      "sha256": "07c145ddb5c480643b33d7504c32e4825d11375694e2dfb9f4c4917b1a1d1309"
+    },
+    {
+      "path": ".review/candidate/web/index.pck.gz",
+      "bytes": 43905720,
+      "sha256": "5c1928b0e492afd583fae1964e8e7db593f7a614d713f1d6901e0556a98b91f0"
+    },
+    {
+      "path": ".review/candidate/web/index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "path": ".review/candidate/web/index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "path": ".review/candidate/web/index.wasm.gz",
+      "bytes": 10142412,
+      "sha256": "7133be1c85d9dd205241ec7c4604277fa24702f962a88db3e68068faba6fc7a8"
+    },
+    {
+      "path": ".review/candidate/web/launcher.css",
+      "bytes": 2010,
+      "sha256": "8c9c3e88a1e5d2ad7373a85cb4a39dc10a1edce699c6ffc9a5b72fbd7af9691d"
+    },
+    {
+      "path": ".review/candidate/web/launcher.html",
+      "bytes": 1664,
+      "sha256": "e4ffadfadb8b5582ee55742157ae5d12c881b036fb4dc094a1a962fe5b9adfab"
+    },
+    {
+      "path": ".review/candidate/web/launcher.js",
+      "bytes": 5271,
+      "sha256": "4258141ed89a7d83d6c081af7a49d761e32af3bc36c57b37360c9446a5920d19"
+    },
+    {
+      "path": ".review/candidate/web/startup.css",
+      "bytes": 571,
+      "sha256": "14678c3dcf6a2597a1ab2be8bc2660576ef93d1cf5ef40a5098a5ec32f5ac3c6"
+    },
+    {
+      "path": ".review/candidate/web/startup.js",
+      "bytes": 2889,
+      "sha256": "33bbf7eb71390f760e1cd8a4b21877a049dcc5bc5e12c40b0ddb104a1388f3ff"
+    }
+  ],
+  "exclusions": "This manifest excludes itself and the prose receipt to avoid hash cycles; source bundle includes both. Generated imports, credentials, private data and raw logs are excluded from source bundle."
+}

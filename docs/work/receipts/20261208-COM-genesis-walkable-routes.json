@@ -1,0 +1,290 @@
+{
+  "revision": "genesis-walkable-1",
+  "sha256": "e10267632b74a165f7831f59be43678d842268f7ea57544b6e7c0ebea57396fa",
+  "reachableCells": 36076,
+  "area": 2254.75,
+  "envelope": {
+    "minX": -35.75,
+    "maxX": 35.75,
+    "minZ": -35.25,
+    "maxZ": 34.5
+  },
+  "minY": -0.02,
+  "maxY": 0.34921,
+  "routes": [
+    {
+      "name": "east-ring",
+      "requested": [
+        21,
+        0
+      ],
+      "end": {
+        "x": 20.875,
+        "z": 0.125,
+        "yaw": 0
+      },
+      "length": 25.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.116455,
+      "steps": 102
+    },
+    {
+      "name": "west-ring",
+      "requested": [
+        -21,
+        0
+      ],
+      "end": {
+        "x": -20.875,
+        "z": -0.125,
+        "yaw": 0
+      },
+      "length": 33.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.10588,
+      "steps": 134
+    },
+    {
+      "name": "north-bank",
+      "requested": [
+        0,
+        -28
+      ],
+      "end": {
+        "x": -0.125,
+        "z": -27.875,
+        "yaw": 0
+      },
+      "length": 45.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.29664,
+      "steps": 182
+    },
+    {
+      "name": "south-bank",
+      "requested": [
+        0,
+        28
+      ],
+      "end": {
+        "x": 4.375,
+        "z": 27.875,
+        "yaw": 0
+      },
+      "length": 50.07106335201776,
+      "minY": -0.02,
+      "maxY": 0.31237000000000004,
+      "steps": 201
+    },
+    {
+      "name": "northeast-bank",
+      "requested": [
+        25,
+        -20
+      ],
+      "end": {
+        "x": 24.875,
+        "z": -19.875,
+        "yaw": 0
+      },
+      "length": 83.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.214575,
+      "steps": 334
+    },
+    {
+      "name": "southwest-bank",
+      "requested": [
+        -25,
+        20
+      ],
+      "end": {
+        "x": -24.875,
+        "z": 19.875,
+        "yaw": 0
+      },
+      "length": 51.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.285875,
+      "steps": 206
+    },
+    {
+      "name": "east-path",
+      "requested": [
+        20,
+        -4
+      ],
+      "end": {
+        "x": 19.875,
+        "z": -3.875,
+        "yaw": 0
+      },
+      "length": 28.32106335201776,
+      "minY": -0.02,
+      "maxY": 0.116455,
+      "steps": 114
+    },
+    {
+      "name": "northwest-path",
+      "requested": [
+        -17,
+        -13
+      ],
+      "end": {
+        "x": -16.625,
+        "z": -12.625,
+        "yaw": 0
+      },
+      "length": 35.57106335201776,
+      "minY": -0.02,
+      "maxY": 0.10588,
+      "steps": 143
+    },
+    {
+      "name": "south-path",
+      "requested": [
+        1,
+        21
+      ],
+      "end": {
+        "x": 1.625,
+        "z": 20.625,
+        "yaw": 0
+      },
+      "length": 16.07106335201776,
+      "minY": -0.00855,
+      "maxY": 0.0265,
+      "steps": 65
+    }
+  ],
+  "annularSectors": [
+    {
+      "sector": 0,
+      "status": "Verified",
+      "start": {
+        "x": 20.875,
+        "z": 0.125,
+        "yaw": 0
+      },
+      "end": {
+        "x": 14.875,
+        "z": 14.875,
+        "yaw": 0
+      },
+      "reason": "Connected measured annular route",
+      "steps": 83
+    },
+    {
+      "sector": 1,
+      "status": "Blocked",
+      "start": {
+        "x": 14.875,
+        "z": 14.875,
+        "yaw": 0
+      },
+      "end": {
+        "x": 1.625,
+        "z": 20.625,
+        "yaw": 0
+      },
+      "reason": "No supported connected route within the 16..26m annulus; use a court detour",
+      "steps": 0
+    },
+    {
+      "sector": 2,
+      "status": "Blocked",
+      "start": {
+        "x": 1.625,
+        "z": 20.625,
+        "yaw": 0
+      },
+      "end": {
+        "x": -14.875,
+        "z": 15.125,
+        "yaw": 0
+      },
+      "reason": "No supported connected route within the 16..26m annulus; use a court detour",
+      "steps": 0
+    },
+    {
+      "sector": 3,
+      "status": "Verified",
+      "start": {
+        "x": -14.875,
+        "z": 15.125,
+        "yaw": 0
+      },
+      "end": {
+        "x": -20.875,
+        "z": 0.125,
+        "yaw": 0
+      },
+      "reason": "Connected measured annular route",
+      "steps": 96
+    },
+    {
+      "sector": 4,
+      "status": "Blocked",
+      "start": {
+        "x": -20.875,
+        "z": 0.125,
+        "yaw": 0
+      },
+      "end": {
+        "x": -14.875,
+        "z": -14.875,
+        "yaw": 0
+      },
+      "reason": "No supported connected route within the 16..26m annulus; use a court detour",
+      "steps": 0
+    },
+    {
+      "sector": 5,
+      "status": "Verified",
+      "start": {
+        "x": -14.875,
+        "z": -14.875,
+        "yaw": 0
+      },
+      "end": {
+        "x": -0.125,
+        "z": -20.875,
+        "yaw": 0
+      },
+      "reason": "Connected measured annular route",
+      "steps": 83
+    },
+    {
+      "sector": 6,
+      "status": "Verified",
+      "start": {
+        "x": -0.125,
+        "z": -20.875,
+        "yaw": 0
+      },
+      "end": {
+        "x": 14.875,
+        "z": -14.875,
+        "yaw": 0
+      },
+      "reason": "Connected measured annular route",
+      "steps": 94
+    },
+    {
+      "sector": 7,
+      "status": "Blocked",
+      "start": {
+        "x": 14.875,
+        "z": -14.875,
+        "yaw": 0
+      },
+      "end": {
+        "x": 20.875,
+        "z": 0.125,
+        "yaw": 0
+      },
+      "reason": "No supported connected route within the 16..26m annulus; use a court detour",
+      "steps": 0
+    }
+  ]
+}
