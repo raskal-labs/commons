@@ -1,3 +1,4 @@
+import { genesisNavigation } from './genesis-navigation.js';
 import { readFileSync } from 'node:fs';
 
 const read = path => JSON.parse(readFileSync(new URL('../client/' + path, import.meta.url), 'utf8'));
@@ -69,5 +70,6 @@ export function gardenFixture(genesis = false) {
     scene: genesis ? 'res://garden/summer_evening_review.tscn' : 'res://garden-fixture/garden-room.tscn',
     title: genesis ? 'Genesis Garden' : 'Garden review fixture',
     fallbacks: [{ x: .93, z: 5.42, yaw: 0 }], accepts, ground, step, nearestSeat, chat: [],
+    ...(genesis ? genesisNavigation() : {}),
   };
 }

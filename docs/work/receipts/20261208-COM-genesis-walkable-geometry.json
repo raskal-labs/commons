@@ -1,0 +1,466 @@
+{
+  "source": {
+    "instancesSha256": "edfb3e53070df6a20f2c3f299455f6adab430679dfa00324c3cecc971d09e3c7",
+    "kind": "source",
+    "packSha256": "cc6fb754a5fcd520c69ca3a06757b3a01ced55fab0908d38be2d3dcd1ec1712b",
+    "scene": "res://garden/summer_evening_review.tscn"
+  },
+  "geometrySha256": "f8b1a52a9265ced2e6ea43d4a3dc5c26099a5d8c62936c0d61b2d199e3844a15",
+  "navigationSha256": "e10267632b74a165f7831f59be43678d842268f7ea57544b6e7c0ebea57396fa",
+  "groundTriangles": 25144,
+  "baseTriangles": 128,
+  "coveredCells": 42652,
+  "obstacleBoxes": 38504,
+  "heightChecks": 1402784,
+  "maxAboveSource": 0.041499999999999995,
+  "maxBelowSource": 0.0465,
+  "reachableCells": 36076,
+  "reachableArea": 2254.75,
+  "allowedEnvelope": {
+    "minX": -35.75,
+    "maxX": 35.75,
+    "minZ": -35.25,
+    "maxZ": 34.5
+  },
+  "grid": {
+    "minX": -36,
+    "minZ": -35.5,
+    "step": 0.25,
+    "width": 288,
+    "depth": 284
+  },
+  "closedSafeCells": 2126,
+  "inventoryMeshes": 1483,
+  "groundMeshes": [
+    {
+      "kind": "ground",
+      "material": "Weathered basalt",
+      "min": [
+        -17.5380249023438,
+        -0.179999992251396,
+        -13.0708017349243
+      ],
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/Water_court_\u2022_radial_stonework_Weathered_basalt",
+      "size": [
+        38.3098754882812,
+        0.206499993801117,
+        34.0984191894531
+      ]
+    },
+    {
+      "kind": "ground",
+      "material": "Tumbled limestone",
+      "min": [
+        -5.98804044723511,
+        -0.025000000372529,
+        -5.98804044723511
+      ],
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/Water_court_\u2022_radial_stonework_Tumbled_limestone",
+      "size": [
+        11.9760808944702,
+        0.0327744781970978,
+        11.9760808944702
+      ]
+    },
+    {
+      "kind": "ground",
+      "material": "Aged brass",
+      "min": [
+        -4.83400011062622,
+        0.0109999999403954,
+        -4.83400011062622
+      ],
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/Water_court_\u2022_radial_stonework_Aged_brass",
+      "size": [
+        9.66800022125244,
+        0.00399999972432852,
+        9.66800022125244
+      ]
+    },
+    {
+      "kind": "base_ground",
+      "material": "Distant forest floor",
+      "min": [
+        -118,
+        -0.115000002086163,
+        -118
+      ],
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/Folded_distant_ridges_Distant_forest_floor",
+      "size": [
+        236,
+        0.100000001490116,
+        236
+      ]
+    },
+    {
+      "kind": "ground",
+      "material": "Moss fibres",
+      "min": [
+        -36,
+        -0.0120000001043081,
+        -35.5
+      ],
+      "path": "/GenesisGarden/Moss/Node/Moss_cushions",
+      "size": [
+        72,
+        0.365119993686676,
+        71
+      ]
+    }
+  ],
+  "physicalExamples": [
+    {
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/GardenBatch_court_3/0",
+      "bounds": [
+        -0.545147597789764,
+        0.909405887126923,
+        0.452499985694885,
+        0.547500014305115,
+        3.15486001968384,
+        3.79560136795044
+      ]
+    },
+    {
+      "path": "/GenesisGarden/Court/AuxScene/Genesis_Garden_\u2022_arcade_study_A/GardenBatch_court_14/0",
+      "bounds": [
+        23.78615186907871,
+        23.99292756817719,
+        -0.10000000000000009,
+        1.03825342655182,
+        -8.365118043641019,
+        -8.158342344542572
+      ]
+    },
+    {
+      "path": "/GenesisGarden/Stones/Stonehenge \u2022 fresh reconstruction/Stone 1",
+      "bounds": [
+        -0.971399962902069,
+        0.977799952030182,
+        0,
+        3,
+        18.3265991210938,
+        19.6765995025635
+      ]
+    },
+    {
+      "path": "/GenesisGarden/Stones/Stonehenge \u2022 fresh reconstruction/Stone 16",
+      "bounds": [
+        -1.16839993000031,
+        1.11259996891022,
+        0,
+        3,
+        -20.0552997589111,
+        -17.9449005126953
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-0",
+      "bounds": [
+        7.49554634094238,
+        7.74134635925293,
+        0.0354999974370003,
+        0.0764999911189079,
+        -9.52787399291992,
+        -9.28207397460938
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-1",
+      "bounds": [
+        5.37027025222778,
+        5.61607027053833,
+        0.0354999974370003,
+        0.0764999911189079,
+        -10.9080438613892,
+        -10.6622438430786
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-2",
+      "bounds": [
+        0.512447118759155,
+        0.758247137069702,
+        0.0354999974370003,
+        0.0764999911189079,
+        -12.2096939086914,
+        -11.9638938903809
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-3",
+      "bounds": [
+        -2.01818060874939,
+        -1.77238070964813,
+        0.0354999974370003,
+        0.0764999911189079,
+        -12.0770702362061,
+        -11.8312702178955
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-4",
+      "bounds": [
+        -5.80346059799194,
+        -5.5576605796814,
+        0.0354999974370003,
+        0.0764999911189079,
+        -10.8105325698853,
+        -10.5647325515747
+      ]
+    },
+    {
+      "path": "/GenesisGarden/SummerEvening/ground-fixture-5",
+      "bounds": [
+        -7.90432548522949,
+        -7.65852546691895,
+        0.0354999974370003,
+        0.0764999911189079,
+        -9.39348220825195,
+        -9.14768218994141
+      ]
+    }
+  ],
+  "materialClassification": [
+    {
+      "kind": "base_ground",
+      "material": "Distant forest floor",
+      "instances": 1
+    },
+    {
+      "kind": "excluded_backdrop_or_water",
+      "material": "",
+      "instances": 1
+    },
+    {
+      "kind": "excluded_backdrop_or_water",
+      "material": "Ridge 0",
+      "instances": 1
+    },
+    {
+      "kind": "excluded_backdrop_or_water",
+      "material": "Ridge 1",
+      "instances": 1
+    },
+    {
+      "kind": "excluded_backdrop_or_water",
+      "material": "Ridge 2",
+      "instances": 1
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Cypress foliage",
+      "instances": 99
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Fern and willow foliage",
+      "instances": 129
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Flowering plants",
+      "instances": 310
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Ivy leaf | ambientCG 029",
+      "instances": 17
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Rose petal pigment",
+      "instances": 64
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Sedge",
+      "instances": 188
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Wild iris",
+      "instances": 66
+    },
+    {
+      "kind": "excluded_soft_plant",
+      "material": "Woody runner",
+      "instances": 17
+    },
+    {
+      "kind": "ground",
+      "material": "Aged brass",
+      "instances": 1
+    },
+    {
+      "kind": "ground",
+      "material": "Moss fibres",
+      "instances": 1
+    },
+    {
+      "kind": "ground",
+      "material": "Tumbled limestone",
+      "instances": 1
+    },
+    {
+      "kind": "ground",
+      "material": "Weathered basalt",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Aged brass",
+      "instances": 10
+    },
+    {
+      "kind": "obstacle",
+      "material": "Cedar bark",
+      "instances": 7
+    },
+    {
+      "kind": "obstacle",
+      "material": "Fine silver filaments",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Honed pale travertine",
+      "instances": 10
+    },
+    {
+      "kind": "obstacle",
+      "material": "Leaf veins",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Moss on stone",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Polished branching silver",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Tumbled limestone",
+      "instances": 9
+    },
+    {
+      "kind": "obstacle",
+      "material": "Turquoise leaf enamel",
+      "instances": 1
+    },
+    {
+      "kind": "obstacle",
+      "material": "Weathered basalt",
+      "instances": 10
+    },
+    {
+      "kind": "solid",
+      "material": "",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Aged brass",
+      "instances": 5
+    },
+    {
+      "kind": "solid",
+      "material": "Fresh bluestone",
+      "instances": 49
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete",
+      "instances": 33
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 1",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 2",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 3",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 4",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 5",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Freshly dressed silcrete climbing leaves 6",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Honed pale travertine",
+      "instances": 5
+    },
+    {
+      "kind": "solid",
+      "material": "Moss on stone",
+      "instances": 46
+    },
+    {
+      "kind": "solid",
+      "material": "Rill water",
+      "instances": 1
+    },
+    {
+      "kind": "solid",
+      "material": "Tumbled limestone",
+      "instances": 4
+    },
+    {
+      "kind": "solid",
+      "material": "Undressed outlying sarsen",
+      "instances": 6
+    },
+    {
+      "kind": "solid",
+      "material": "Weathered basalt",
+      "instances": 51
+    },
+    {
+      "kind": "solid_low",
+      "material": "Bark",
+      "instances": 192
+    },
+    {
+      "kind": "solid_low",
+      "material": "Cedar bark",
+      "instances": 99
+    }
+  ],
+  "policy": {
+    "detailedSeamReach": 0.5,
+    "playerMargin": 0.22,
+    "verticalClearance": 2.2,
+    "lowObstacleTolerance": 0.04,
+    "sampledHeightTolerance": 0.05,
+    "maximumSlopeDegrees": 30,
+    "maximumCellRise": 0.18,
+    "maximumSegment": 0.8,
+    "speed": 3.6,
+    "terrainExtentSource": "Exact packed Moss_cushions; backdrop used only for covered seams",
+    "completeCoverage": "Projected triangle union subtraction; no missing-floor zero fallback",
+    "softPlants": "Leaves, flowers, sedge, ivy and thin woody runners are non-solid; rocks, benches, stones, posts and tree bark block movement"
+  },
+  "steepTerrainTriangles": 2,
+  "mossMaximumMeasuredSlopeDegrees": 31.085587385928758
+}

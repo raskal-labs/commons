@@ -1,3 +1,4 @@
+import { movementAuthority } from './genesis-navigation.js';
 import { tvLauncher } from './tv-launcher.js';
 import { checkIncumbent, checkLiveDatabasePath, hasTable, liveConfig, liveGarden, liveVariants } from './live.js';
 import { companion } from './companion.js';
@@ -136,6 +137,7 @@ let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
 const profiles = characters(db, previewChair?.log, previewConfig, startupLog, profileMode);
 const active = new Map();
+const spendMovement = movementAuthority();
 let shuttingDown = false;
 function publicCharacter(profile) {
   return { characterId: profile.id, name: profile.name, model: profile.model, palette: profile.palette,
@@ -711,11 +713,12 @@ sockets.on('connection', (socket, account) => {
         send(socket, { type: 'profileAccentAck', status: 'save_failed' });
       }
     } else if (message.type === 'move' && !player.seated && chair.occupant !== player.id) {
-      const next = position(message.x, message.z, 7);
+      const movementLimit = room?.movementLimit ?? 7;
+      const next = position(message.x, message.z, movementLimit);
       if (!next || !Number.isFinite(message.yaw)) return;
       const pose = { ...next, yaw: message.yaw % (Math.PI * 2) };
       if (rooms && (!Number.isFinite(message.x) || !Number.isFinite(message.z) ||
-          Math.abs(message.x) > 7 || Math.abs(message.z) > 7 ||
+          Math.abs(message.x) > movementLimit || Math.abs(message.z) > movementLimit ||
           (room === rooms.fixture && !room.accepts(pose)))) {
         if (room.ground) send(socket, { type: 'poseCorrection', self: presence(player) });
         return;
@@ -725,7 +728,9 @@ sockets.on('connection', (socket, account) => {
         return send(socket, { type: 'poseCorrection', self: presence(player) });
       }
       if (room?.ground) {
-        if (!room.step(player, pose)) return send(socket, { type: 'poseCorrection', self: presence(player) });
+        if (!room.step(player, pose) || (room.navigation && !spendMovement(character?.id, Math.hypot(pose.x - player.x, pose.z - player.z)))) {
+          return send(socket, { type: 'poseCorrection', self: presence(player) });
+        }
         player.groundY = room.ground(pose);
       }
       Object.assign(player, pose);
