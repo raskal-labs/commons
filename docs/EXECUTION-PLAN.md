@@ -11,6 +11,11 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 - COM-tv-launcher (**Verified** for deployed UI/art): exact LXC release `bd35b1a`, single James/Stephen selection page with Controller/Settings, scoped TV identity and actual Garden camera art. [Contract](work/contracts/20261206-COM-tv-launcher.md) · [Deployment receipt](work/receipts/20261206-COM-tv-launcher.md).
 - COM-tv-input (**Blocked**): no physical device mount or blanket input-major rule. LXC exact-device hotplug failed; subsequent mount-namespace prototype rejected by automatic approval review. Specific approval needed before continuing that prototype. Next checkpoint: exact-node forwarding/removal/isolation checks, then actual paired Apple TV/controller and phone play. Current physical coverage **Unknown**; do not re-pair or replace existing Sunshine credentials.
 
+## December 7 Pacific · embodiment interface v2
+
+- COM-embodiment-interface-v2-20261208 (**In Progress**, supervisor review): assigned branch from exact `bc167a8`; source/disposable tests only. Default movement circle plus world drag/object tap, owned optical tab gestures, raised-lens shared chat, alternate presets and B asset callback seam. [Contract](work/contracts/20261208-COM-embodiment-interface-v2.md) · [matrix](work/20261208-EMBODIMENT-MATRIX.md) · [receipt](work/receipts/20261208-COM-embodiment-interface-v2.md).
+- Full multiplayer/profile/progression regression and Chromium startup **Blocked** in this sandbox. Physical iPhone/controller and rendered B-asset acceptance **Unknown**. Independent supervisor owns full regression, reconciliation and acceptance; no integration/deployment/commit is authorized here.
+
 ## December 6 embodiment/interface review
 
 - COM-embodiment-interface-20261206 (**In Progress**, source review): authorized consolidated pass on `d9c1c92`, assigned isolated branch. Native menu/input/avatar checks and integrated Web export are **Verified** only within the [receipt](work/receipts/20261206-COM-embodiment-interface.md). [Contract](work/contracts/20261206-COM-embodiment-interface.json) · [requirements/menu matrix](work/20261206-EMBODIMENT-MATRIX.md).

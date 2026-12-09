@@ -15,6 +15,7 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 | Work on the shared workshop or prepare Dolphin migration | [Workshop and deployment notes](development/WORKSHOP.md) |
 | Find original source packages, concept art or proof of a decision | [Source and asset register](SOURCES.md) and [Commons Space](https://chatgpt.com/space/page_6b0eb2a160a88191bccfd5b2d2960383) |
 
+- [December 7 Pacific v2 controls/optical matrix](work/20261208-EMBODIMENT-MATRIX.md) and [B runtime asset interface](work/20261208-EMBODIMENT-ASSET-INTERFACE.md) track the next source-only review.
 - [December 6 embodiment requirements and menu matrix](work/20261206-EMBODIMENT-MATRIX.md) tracks the consolidated source review and device gaps.
 
 ## Specifications

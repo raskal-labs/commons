@@ -47,7 +47,7 @@ func run() -> void:
 				check(ui.circle_pad.visible and not ui.arrow_controls.visible, "Circles are default")
 				await settle()
 				check(ui.safe_rect().grow(1).encloses(ui.circle_pad.get_global_rect()), "Movement pad safe-area bounds")
-				check(ui.safe_rect().grow(1).encloses(ui.drag_pad.get_global_rect()), "Look pad safe-area bounds")
+				check(ui.safe_rect().grow(1).encloses(ui.drag_pad.get_global_rect()), "Alternate look pad safe-area bounds")
 				check(ui.safe_rect().grow(1).encloses(ui.touch_actions.get_global_rect()), "Touch action safe-area bounds")
 				check(ui.interact_button.size.y >= 44 and ui.menu_button.size.y >= 44 and ui.menu_button.size.x >= 44, "Touch actions retain 44px targets")
 				check(not ui.passage_button.clip_text and ui.passage_button.size.x >= ui.passage_button.get_combined_minimum_size().x, "Contextual action labels retain intrinsic width")
@@ -87,31 +87,8 @@ func run() -> void:
 	ui.review_panel("menu", "Menu")
 	check(not ui.is_chat_open(), "Nested menu closes the previous chat focus surface")
 	ui.close_review_panel()
-	# Touch ownership, circular hit bounds, cancellation and two independent fingers.
-	ui._layout_review()
-	var move = ui.circle_pad
-	var look = ui.drag_pad
-	var event := InputEventScreenTouch.new()
-	event.index = 3
-	event.position = move.get_global_rect().get_center() + Vector2(20, 0)
-	event.pressed = true
-	move._input(event)
-	check(move.finger == 3 and move.knob.x > 0, "Movement finger captured with analogue displacement")
-	event.index = 4
-	event.position = look.get_global_rect().get_center()
-	look._input(event)
-	check(look.finger == 4 and move.finger == 3, "Separate move/look fingers")
-	var drag := InputEventScreenDrag.new()
-	drag.index = 4
-	drag.position = event.position + Vector2(18, 0)
-	look._input(drag)
-	check(look.travelled == 18 and look.knob.x > 0, "Look drag gives pressed feedback")
-	event.pressed = false
-	event.canceled = true
-	look._input(event)
-	check(look.finger == -1, "Canceled look releases ownership")
+	# The dedicated touch-v2 fixture dispatches native events through the gesture router.
 	ui.reset_touch()
-	check(move.finger == -1 and move.knob == Vector2.ZERO, "Focus/modal clear returns neutral")
 	# Real founder scene poses, including smooth walk/idle/seat recovery.
 	for model in ["bridge-officer", "flight-pilot"]:
 		var avatar = load("res://avatar.gd").new()
@@ -177,7 +154,7 @@ func run() -> void:
 	check(world.touch_mode == 2 and world.tint == 0, "Malformed preferences are clamped or ignored")
 	# Hidden artwork retains input regions; modal locking disables them.
 	ui.set_review_layer(true, "Visor", true, false, false, false, 2, false)
-	check(ui.circle_pad.visible and ui.circle_pad.modulate.a == 0 and ui.drag_pad.visible, "Hidden controls keep input regions")
+	check(ui.circle_pad.visible and ui.circle_pad.modulate.a == 0 and not ui.drag_pad.visible, "Hidden controls keep default movement region only")
 	ui.set_review_layer(true, "Visor", true, true, false, false, 2, false)
 	check(not ui.circle_pad.visible and not ui.drag_pad.visible, "Modal blocks touch regions")
 	var prompts = load("res://input_prompts.gd")

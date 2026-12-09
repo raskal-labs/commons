@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-embodiment-interface-v2-20261208",
+  "base": "bc167a8626154b94518957549276c9e446709d41",
+  "commit": "Uncommitted; no integration authorized",
+  "source_inputs": [
+    {
+      "path": "client/interaction-seats.json",
+      "bytes": 1948,
+      "sha256": "411eab2fd0d5679bad1f7241515dc32d9a90d3caffec97b7f37cdf831d773c57"
+    },
+    {
+      "path": "client/interaction_targets.gd",
+      "bytes": 2256,
+      "sha256": "2afbc250e022527380ad5b7f99aecac3c6168fb219478a31f50fd46ac6fc8a9d"
+    },
+    {
+      "path": "client/interaction_targets.gd.uid",
+      "bytes": 19,
+      "sha256": "032f5c07a3407a2cdcbf79706dfbe8ed18014f5197926727c9ce670d61b7c711"
+    },
+    {
+      "path": "client/interface.gd",
+      "bytes": 43149,
+      "sha256": "d866baff460c5a0d170e932ac7f7fd23142e170696799d64297ccab31dedf756"
+    },
+    {
+      "path": "client/optical.gd",
+      "bytes": 5951,
+      "sha256": "1e1268e714f78633520234161acb1057d5b131b7f8acd081c1b19958c4dff793"
+    },
+    {
+      "path": "client/touch_gestures.gd",
+      "bytes": 3993,
+      "sha256": "fb682c396ff2883617a46470de4eb951ff20a0dc37ea45a6d40e1901ff23e062"
+    },
+    {
+      "path": "client/touch_gestures.gd.uid",
+      "bytes": 20,
+      "sha256": "d82b2afe6706435e27c58e716cdc1343d6b330fee62817d478a4413894ae801e"
+    },
+    {
+      "path": "client/touch_pad.gd",
+      "bytes": 1339,
+      "sha256": "ba72ef389a6c8477baf8c9e885c84c5b0916e1d11c5e107eba0303a95556c390"
+    },
+    {
+      "path": "client/touch_pad.gd.uid",
+      "bytes": 20,
+      "sha256": "436469d24516fce460054989d7ce6c54aff19a44d1c4a6fe799ecc93e87359a5"
+    },
+    {
+      "path": "client/world.gd",
+      "bytes": 53821,
+      "sha256": "84594207c87e5f7d58c4b078c16063f2af8ce6bfe8c052fa7420d52a770e5dc7"
+    },
+    {
+      "path": "docs/CAMERA-KIT.md",
+      "bytes": 37058,
+      "sha256": "3c8b178c277f223abd22f241b00461852615601fe00999e8c2d8c7ab0c71ea16"
+    },
+    {
+      "path": "docs/CONTROL-PRESETS.md",
+      "bytes": 20150,
+      "sha256": "9709bb1e99f76eb0d58db16aade2a664814071ed9ed7336315a5cdc5ec560a39"
+    },
+    {
+      "path": "docs/CURRENT-STATE.md",
+      "bytes": 18026,
+      "sha256": "9eb36c5448fe2a997cbbe4a82f159c3a678a463854178b06baa5beaa2c6772f9"
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "bytes": 16981,
+      "sha256": "ca5d8c8e890217a1c55a7c72f5faef0c5a8550be64311f0ae13925fad7b3b738"
+    },
+    {
+      "path": "docs/EXECUTION-PLAN.md",
+      "bytes": 28801,
+      "sha256": "b424cba8f6758eed3707d380a81d2baa68c453d1563cbb4eb5164fac90f40304"
+    },
+    {
+      "path": "docs/FIRST-TRANSMISSION.md",
+      "bytes": 16220,
+      "sha256": "a0332ea180c95f4269a09c747d75bb84931e1fa1feb63f650cef44f3b2f7b669"
+    },
+    {
+      "path": "docs/README.md",
+      "bytes": 3607,
+      "sha256": "54346d97f6426e0040819d1aad8fce8e2df0d7cb95970969d569967b65a44649"
+    },
+    {
+      "path": "docs/work/20261208-EMBODIMENT-ASSET-INTERFACE.md",
+      "bytes": 4881,
+      "sha256": "522c0db417b4b56b287d630c48d382239f71b0953be8e10f53a16d21b525c50e"
+    },
+    {
+      "path": "docs/work/20261208-EMBODIMENT-MATRIX.md",
+      "bytes": 4879,
+      "sha256": "5f8c4cc33ef206b282942baed19a8e402489357fe6b5b5c50fc164c930c7180e"
+    },
+    {
+      "path": "docs/work/contracts/20261208-COM-embodiment-interface-v2.md",
+      "bytes": 2924,
+      "sha256": "a5dabfd4b18a1db6a4a39cdf93d3f17179d0fcb658cb2cecf437444150c086f0"
+    },
+    {
+      "path": "tools/fixtures/optical-runtime-visual.gd",
+      "bytes": 173,
+      "sha256": "c795a012e479fc06da90e3b2297df1eea22d2195030ac59e12d12945ea27f370"
+    },
+    {
+      "path": "tools/interface.test.mjs",
+      "bytes": 3203,
+      "sha256": "063a1ecb1e42bb6ad56185dd908a35b66bc7deffae22c9f296b17757871b8b6c"
+    },
+    {
+      "path": "tools/test-embodiment.gd",
+      "bytes": 12607,
+      "sha256": "ecda9dec3c08901ba1b2479ee0a419ea8c3920a3edb9802ea20ac3ffde08c7a1"
+    },
+    {
+      "path": "tools/test-touch-garden-v2.gd",
+      "bytes": 3207,
+      "sha256": "773d4152252fc525d792b97d2868d6b21c819bd723bd2482192cba4d5eb1a9a0"
+    },
+    {
+      "path": "tools/test-touch-v2.gd",
+      "bytes": 15370,
+      "sha256": "1e8e58ef39f14b59e5637a52922f6e9c432660aad597ad6c48a91e839e3b79f7"
+    }
+  ],
+  "preserved_inputs": [
+    {
+      "path": "client/assets/avatars/catalog.json",
+      "bytes": 1200,
+      "sha256": "c3c59874f04df4f555408c257e312b7e74fbb7f652fda5ba80fb44b0be86f419"
+    },
+    {
+      "path": "client/garden-inspection/manifest.json",
+      "bytes": 847058,
+      "sha256": "1a5f1c3398ffd0d24c9d78af524b1cf0a0966cb3fb5f9a94c585f2501de37dad"
+    },
+    {
+      "path": "client/garden/assets/instances.json",
+      "bytes": 161820,
+      "sha256": "4f3d6f67da8cc7f1e4cc5d4e541f39b2a5a39cfa814e6a00f570e743aacb050c"
+    },
+    {
+      "path": "client/genesis-release/compatibility.pack",
+      "bytes": 19951956,
+      "sha256": "cc6fb754a5fcd520c69ca3a06757b3a01ced55fab0908d38be2d3dcd1ec1712b"
+    },
+    {
+      "path": "client/assets/pocket/v1.7/manifest.json",
+      "bytes": 1114,
+      "sha256": "3d4426e1dd1f7888776ec02d84a3c40130afbfc75e731c97192bbcfd374cdd11"
+    },
+    {
+      "path": "client/avatar.gd",
+      "bytes": 4444,
+      "sha256": "64ba31649b1326102cf9565aad20faab6fff2fcc078b71ac8d06cddb55a8f2fe"
+    },
+    {
+      "path": "client/first_person_hands.gd",
+      "bytes": 1819,
+      "sha256": "706bb2a3ff600054b04bedd071db305d09fcbbab2d48ea8deae061f5f10babce"
+    },
+    {
+      "path": "client/assets/avatars/bridge-officer-hands.tscn",
+      "bytes": 5310,
+      "sha256": "6b8c5d4669b121b16ec7872f9dc5b5ff9ea5bf9399b9ed23bfcc6d52b67bceea"
+    },
+    {
+      "path": "client/assets/avatars/bridge-officer.tscn",
+      "bytes": 12382,
+      "sha256": "85c097fdd3e32f0ba46a339ff71ec6965b49b1e64619b18ec9bac912c924070c"
+    },
+    {
+      "path": "client/assets/avatars/flight-pilot-hands.tscn",
+      "bytes": 5744,
+      "sha256": "492260753b7676289332ef3fba6e8f54c4b46bb16b61edcf513585d40678da87"
+    },
+    {
+      "path": "client/assets/avatars/flight-pilot.tscn",
+      "bytes": 15066,
+      "sha256": "f1688f525378f1bd93f81a4cfdb807e605f595b565392a056d42ffa9de82fd96"
+    },
+    {
+      "path": "assets/avatars/bridge-officer-hands.glb",
+      "bytes": 11924,
+      "sha256": "8d1afeb560b2c81ab06a23bb662afcc8843f1bbca9fa09962535de1c4222e857"
+    },
+    {
+      "path": "assets/avatars/bridge-officer.glb",
+      "bytes": 43964,
+      "sha256": "507c2797914968e4397031ea8f4bb2737a5aa004f9464bdf5e136758b04f93ff"
+    },
+    {
+      "path": "assets/avatars/flight-pilot-hands.glb",
+      "bytes": 13284,
+      "sha256": "6ab1642513235fbf2f85d91fc03e2974fb26c6ef23643e3b3d49821d9b30b41c"
+    },
+    {
+      "path": "assets/avatars/flight-pilot.glb",
+      "bytes": 49696,
+      "sha256": "e2d661c81756116ad512d854fc9cb20dd9a1d890799af3a31f6c56713a61fe63"
+    }
+  ],
+  "web_payloads": [
+    {
+      "path": ".review/genesis-web-final/LICENSE-Pocket.txt",
+      "bytes": 1011,
+      "sha256": "5d363554d677f7978dfbcb197936fc3d8d58e396052b7f93d795b2e7a326636e"
+    },
+    {
+      "path": ".review/genesis-web-final/PocketTextReview-Regular.woff",
+      "bytes": 11540,
+      "sha256": "c936b9578b124000a11e5145f6e94d63b4afc70725b085e7aa2600df22da710d"
+    },
+    {
+      "path": ".review/genesis-web-final/art/garden-cover.png",
+      "bytes": 761359,
+      "sha256": "fa6d372d1d33b404a42d65739641effb98fce55c7b1cc493212bd18b257214a1"
+    },
+    {
+      "path": ".review/genesis-web-final/art/garden-icon.png",
+      "bytes": 125707,
+      "sha256": "597267a48ae78992d1100d9362545d24a79409171d0ae074d9e366dbae185e06"
+    },
+    {
+      "path": ".review/genesis-web-final/art/garden-landscape.png",
+      "bytes": 2558963,
+      "sha256": "4d28d86388106227a021305cce2c89e6938444b5ae48b6fef6382741c6a92776"
+    },
+    {
+      "path": ".review/genesis-web-final/art/garden-portrait.png",
+      "bytes": 2558641,
+      "sha256": "6d8a12c4bac87d4b65e74276b56f2383d39a010491734e592225a010fc52c35c"
+    },
+    {
+      "path": ".review/genesis-web-final/capture.css",
+      "bytes": 2416,
+      "sha256": "c2a06ca884a9b5051a15aecf613abd11dd7d92eb821ccf7adb43381eabdd1cbd"
+    },
+    {
+      "path": ".review/genesis-web-final/capture.js",
+      "bytes": 7751,
+      "sha256": "71a4d92d3c66601b139892fcff8342fca72bb799f238c2b1105db2eabb777482"
+    },
+    {
+      "path": ".review/genesis-web-final/captures.html",
+      "bytes": 1513,
+      "sha256": "feece176e6984d565ac4d2ac132edaedda16b314257052c38eefb928bc594d5c"
+    },
+    {
+      "path": ".review/genesis-web-final/chat.css",
+      "bytes": 3340,
+      "sha256": "55ca4348b396bf57e644c16eed184ab00acdb379c6670a76e7fa03aa06f73f0e"
+    },
+    {
+      "path": ".review/genesis-web-final/chat.js",
+      "bytes": 4129,
+      "sha256": "58b3d341840fddfa7e6aa04f3367d567f2433de2ab783a89f98f008dfdd87726"
+    },
+    {
+      "path": ".review/genesis-web-final/controller.css",
+      "bytes": 1617,
+      "sha256": "b4b577d22e350a0bc6bb5d2cc92ebd3b310132c32ad2ad4fadf00a9db5067013"
+    },
+    {
+      "path": ".review/genesis-web-final/controller.html",
+      "bytes": 2525,
+      "sha256": "ca6144765ced3313e802ace69122d9650a0fa29e86ac457a6f001aca820dbbf4"
+    },
+    {
+      "path": ".review/genesis-web-final/controller.js",
+      "bytes": 8098,
+      "sha256": "06b9e2c91b13b63b99f80979f29562577b2169a3d440241e2099cd3229a17a9b"
+    },
+    {
+      "path": ".review/genesis-web-final/display.js",
+      "bytes": 1766,
+      "sha256": "208a6afc6121f7a474b0ce27d35685537acef12f77c967ac93c9b4e43ec56d15"
+    },
+    {
+      "path": ".review/genesis-web-final/inbox.js",
+      "bytes": 5272,
+      "sha256": "7375e0106fe5aad245c33f413d74a279fe3f99966057d41127497e798a1805e6"
+    },
+    {
+      "path": ".review/genesis-web-final/index.audio.position.worklet.js",
+      "bytes": 2973,
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8"
+    },
+    {
+      "path": ".review/genesis-web-final/index.audio.worklet.js",
+      "bytes": 7298,
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3"
+    },
+    {
+      "path": ".review/genesis-web-final/index.html",
+      "bytes": 1373,
+      "sha256": "8b8af26bcf56dff1351647f2e753875b1d6cf36abb6abe5f2d47388e8fbf270b"
+    },
+    {
+      "path": ".review/genesis-web-final/index.js",
+      "bytes": 279896,
+      "sha256": "758e5316e01b0dca8f7ed55c658734452cab7bbcfd50d0e89f4444f2294c0efc"
+    },
+    {
+      "path": ".review/genesis-web-final/index.js.gz",
+      "bytes": 68704,
+      "sha256": "e475861de3c48c196abff0bac661dc282648368da97d462f9aff0e7eb1de0bda"
+    },
+    {
+      "path": ".review/genesis-web-final/index.pck",
+      "bytes": 45071152,
+      "sha256": "9e3865b6a4b0a041340c87ff9838b9f0c537ed38889a85b528b87bf22e972a18"
+    },
+    {
+      "path": ".review/genesis-web-final/index.pck.gz",
+      "bytes": 43829222,
+      "sha256": "7cace5091434c32de22498dc5e828e9280bd5eebcb7765fae0176a7d47d97089"
+    },
+    {
+      "path": ".review/genesis-web-final/index.png",
+      "bytes": 21443,
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e"
+    },
+    {
+      "path": ".review/genesis-web-final/index.wasm",
+      "bytes": 39514754,
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0"
+    },
+    {
+      "path": ".review/genesis-web-final/index.wasm.gz",
+      "bytes": 10142412,
+      "sha256": "7133be1c85d9dd205241ec7c4604277fa24702f962a88db3e68068faba6fc7a8"
+    },
+    {
+      "path": ".review/genesis-web-final/launcher.css",
+      "bytes": 2010,
+      "sha256": "8c9c3e88a1e5d2ad7373a85cb4a39dc10a1edce699c6ffc9a5b72fbd7af9691d"
+    },
+    {
+      "path": ".review/genesis-web-final/launcher.html",
+      "bytes": 1664,
+      "sha256": "e4ffadfadb8b5582ee55742157ae5d12c881b036fb4dc094a1a962fe5b9adfab"
+    },
+    {
+      "path": ".review/genesis-web-final/launcher.js",
+      "bytes": 5271,
+      "sha256": "4258141ed89a7d83d6c081af7a49d761e32af3bc36c57b37360c9446a5920d19"
+    },
+    {
+      "path": ".review/genesis-web-final/startup.css",
+      "bytes": 571,
+      "sha256": "14678c3dcf6a2597a1ab2be8bc2660576ef93d1cf5ef40a5098a5ec32f5ac3c6"
+    },
+    {
+      "path": ".review/genesis-web-final/startup.js",
+      "bytes": 2889,
+      "sha256": "33bbf7eb71390f760e1cd8a4b21877a049dcc5bc5e12c40b0ddb104a1388f3ff"
+    }
+  ],
+  "evidence": [
+    {
+      "path": ".review/logs/offline-tests.log",
+      "bytes": 1568,
+      "sha256": "1f31c980227d238571a9c43a0ff38aabe0ad3d3926e6fdcc67e09af724028e2d"
+    },
+    {
+      "path": ".review/logs/embodiment-final-clean.log",
+      "bytes": 359,
+      "sha256": "ccf6f1e1d4a781e822adae1c47f92873ebbd65f6ea909c42d6f0c7b339480891"
+    },
+    {
+      "path": ".review/logs/touch-v2-final.log",
+      "bytes": 391,
+      "sha256": "f1adbfa214ffad18c2633d8cf54e01e516007c8775ecc443e98690045b49d84a"
+    },
+    {
+      "path": ".review/logs/pack-touch-v2-final.log",
+      "bytes": 391,
+      "sha256": "f1adbfa214ffad18c2633d8cf54e01e516007c8775ecc443e98690045b49d84a"
+    },
+    {
+      "path": ".review/logs/garden-touch-final.log",
+      "bytes": 716,
+      "sha256": "8bb1c5f842c6c1c08766743f58c31fb3ad55d41c1a03c837fec01217b2d5fb13"
+    },
+    {
+      "path": ".review/logs/pack-garden-touch-final.log",
+      "bytes": 716,
+      "sha256": "8bd1566fcf6d3f26dcb33dc233cdd292fff4299e78f11835be45bbde2c146bf8"
+    },
+    {
+      "path": ".review/logs/pack-check-final.log",
+      "bytes": 370,
+      "sha256": "065dd1856cb354071ae8132eec15c378b77fc67f42346f16cc93e7e7c5c12ffe"
+    },
+    {
+      "path": ".review/logs/pack-startup-final.log",
+      "bytes": 322,
+      "sha256": "e8b714e51f816f7e99aa169bca40a94f9ba3eb058a88ea79662a8a9630e1ae13"
+    },
+    {
+      "path": ".review/logs/source-startup-final.log",
+      "bytes": 322,
+      "sha256": "e8b714e51f816f7e99aa169bca40a94f9ba3eb058a88ea79662a8a9630e1ae13"
+    }
+  ],
+  "limitations": [
+    "Full network Node regression blocked by sandbox EPERM; prior supplied 51-test baseline is not a rerun.",
+    "Chromium startup blocked; no physical-device or graphical-rendering acceptance.",
+    "Garden query fixture uses exact CPU placement metadata; GPU instance readback and mobile cost unknown.",
+    "B final scenes were not supplied or altered; synthetic callback compatibility only."
+  ]
+}

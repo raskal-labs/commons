@@ -12,6 +12,7 @@ signal direction_changed(key: String, pressed: bool)
 signal touch_move(value: Vector2)
 signal touch_look(delta: Vector2)
 signal touch_interact
+signal touch_target(target: String)
 const TOUCH_PAD = preload("res://touch_pad.gd")
 var circle_pad: Control
 var drag_pad: Control
@@ -31,6 +32,13 @@ var optical_active := false
 var glass_surfaces: Array[ColorRect] = []
 var arrow_controls: Control
 var touch_arrows := false
+var touch_dual := false
+var gestures = preload("res://touch_gestures.gd").new()
+var optical_tab: Control
+var tab_glyph: Label
+var touch_enabled := false
+var tab_allowed: Callable
+var tab_mouse_down := false
 var menu_scroll: ScrollContainer
 var menu_footer: HBoxContainer
 var menu_back: Button
@@ -104,11 +112,17 @@ func _ready() -> void:
 	_build_hud()
 	build_review()
 	_build_loading()
+	gestures.ui = self
+	add_child(gestures)
+	gestures.tapped.connect(func(target: String) -> void: touch_target.emit(target))
+	gestures.tab_action.connect(func(action: String) -> void: review_action.emit(action))
+	get_viewport().size_changed.connect(reset_touch)
 	notice_timer = Timer.new()
 	notice_timer.one_shot = true
 	notice_timer.timeout.connect(func() -> void: status.text = "")
 	add_child(notice_timer)
 	get_viewport().size_changed.connect(_queue_layout)
+	overlay.move_child(optical_tab, overlay.get_child_count() - 1)
 	_queue_layout()
 	show_login("")
 
@@ -373,8 +387,6 @@ func _build_hud() -> void:
 	drag_pad.offset_right = -12
 	drag_pad.offset_top = -160
 	drag_pad.offset_bottom = -60
-	drag_pad.dragged.connect(func(delta: Vector2) -> void: touch_look.emit(delta))
-	drag_pad.tapped.connect(func() -> void: touch_interact.emit())
 	touch_actions = HBoxContainer.new()
 	overlay.add_child(touch_actions)
 	touch_actions.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -523,6 +535,7 @@ func _direction_button(key: String) -> Button:
 	return button
 
 func _toggle_chat() -> void:
+	reset_touch()
 	chat_drawer.visible = not chat_drawer.visible
 	if not chat_drawer.visible:
 		chat_field.release_focus()
@@ -709,6 +722,29 @@ func build_review() -> void:
 	stand_button = _review_button(review_bar, "Stand", "stand")
 	menu_button = _review_button(review_bar, "⋯", "menu")
 	menu_button.size_flags_horizontal = Control.SIZE_SHRINK_END
+	optical_tab = Control.new()
+	overlay.add_child(optical_tab)
+	optical_tab.custom_minimum_size = Vector2(56, 48)
+	optical_tab.size = Vector2(56, 48)
+	optical_tab.mouse_filter = Control.MOUSE_FILTER_STOP
+	optical_tab.focus_mode = Control.FOCUS_ALL
+	optical_tab.accessibility_name = "Optical menu. Swipe down to lower lens, up to raise lens."
+	optical_tab.tooltip_text = "Optical menu · swipe down to lower, up to raise"
+	tab_glyph = _label("◈", 24, Color("#ffe275"))
+	optical_tab.add_child(tab_glyph)
+	tab_glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tab_glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tab_glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tab_glyph.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	optical_tab.draw.connect(func() -> void:
+		var shape := _style(Color(optical_accent(), .28), optical_accent(), 14, 0)
+		optical_tab.draw_style_box(shape, Rect2(Vector2(5, 8), optical_tab.size - Vector2(10, 16)))
+		if optical_tab.has_focus():
+			optical_tab.draw_rect(Rect2(Vector2.ONE, optical_tab.size - Vector2.ONE * 2), Color("#ffe275"), false, 2)
+	)
+	optical_tab.gui_input.connect(_tab_input)
+	optical_tab.focus_entered.connect(optical_tab.queue_redraw)
+	optical_tab.focus_exited.connect(optical_tab.queue_redraw)
 	review_digital = VBoxContainer.new()
 	review_bar.add_child(review_digital)
 	review_photo = _hold_button(review_digital, "Photo", "photo")
@@ -763,6 +799,7 @@ func _review_text(value: String, size: int) -> void:
 	menu_content.add_child(label)
 
 func review_panel(kind: String, title: String, description := "") -> void:
+	reset_touch()
 	close_chat()
 	close_review_panel()
 	menu_kind = kind
@@ -841,6 +878,9 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 	var digital := name.is_empty() or lowered
 	review_bar.visible = enabled and (not locked or menu_kind == "radial")
 	lens_button.hide()
+	menu_button.visible = name.is_empty()
+	optical_tab.visible = enabled and not name.is_empty() and (not locked or menu_kind == "menu")
+	optical_tab.queue_redraw()
 	menu_button.text = "⋯" if name.is_empty() else ("◇" if lowered else "◈")
 	menu_button.set_meta("caption", menu_button.text)
 	GLYPHS.decorate(menu_button, "menu", input_hint)
@@ -864,22 +904,23 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		native_chat_title.text = "Room chat" if name.is_empty() else name + " chat"
 	if web_chat != null:
 		web_chat.optical(name, "#" + optical_accent().to_html(false))
-		web_chat.setVisible(not name.is_empty() and lowered and not locked)
-	elif not digital or locked:
+		web_chat.setVisible(not name.is_empty() and not locked)
+	elif locked:
 		close_chat()
 
 func _set_touch_visible(value: bool, hide_art := false) -> void:
 	var show_controls := value and (compact_mobile or input_hint == "touch")
+	touch_enabled = show_controls
 	movement_controls.visible = show_controls and not touch_arrows
 	arrow_controls.visible = show_controls and touch_arrows
-	drag_pad.visible = show_controls
+	drag_pad.visible = show_controls and touch_dual
 	circle_pad.modulate.a = 0.0 if hide_art else 1.0
 	drag_pad.modulate.a = 0.0 if hide_art else 1.0
 	arrow_controls.visible = arrow_controls.visible and not hide_art
 	# Hidden preference retains the circular input regions without visible artwork.
 	if show_controls and hide_art:
 		circle_pad.show()
-	touch_actions.visible = show_controls and not hide_art
+	touch_actions.hide() # View remains available on keyboard/gamepad; no permanent touch action strip.
 	if not show_controls:
 		circle_pad.reset()
 		drag_pad.reset()
@@ -1003,20 +1044,25 @@ func _layout_review() -> void:
 	if not is_instance_valid(review_menu):
 		return
 	var safe := safe_rect()
-	var width := minf(300 if compact_mobile else 420, safe.size.x)
+	var menu_safe := safe
+	if optical_tab.visible and menu_kind == "menu":
+		menu_safe.position.y += 52
+		menu_safe.size.y = maxf(44, menu_safe.size.y - 52)
+	var width := minf(300 if compact_mobile else 420, menu_safe.size.x)
 	# Content is scrollable. Footer remains outside the scroll region.
-	var height := minf(menu_content.get_combined_minimum_size().y + (54 if menu_footer.visible else 0) + 24, safe.size.y)
+	var height := minf(menu_content.get_combined_minimum_size().y + (54 if menu_footer.visible else 0) + 24, menu_safe.size.y)
 	if review_menu.anchor_left != 0.0:
 		review_menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	var target_size := Vector2(width, height)
 	if not review_menu.size.is_equal_approx(target_size):
 		review_menu.size = target_size
-	var target_position := safe.position + (safe.size - review_menu.size) * .5
+	var target_position := menu_safe.position + (menu_safe.size - review_menu.size) * .5
 	if not review_menu.position.is_equal_approx(target_position):
 		review_menu.position = target_position
 	review_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	review_bar.size = review_bar.get_combined_minimum_size()
-	review_bar.position = Vector2(safe.end.x - review_bar.size.x, safe.position.y)
+	review_bar.position = Vector2(safe.end.x - review_bar.size.x, safe.position.y + (52 if optical_tab.visible else 0))
+	optical_tab.position = Vector2(safe.end.x - optical_tab.size.x, safe.position.y)
 	circle_pad.position = Vector2(safe.position.x, safe.end.y - 152)
 	drag_pad.position = Vector2(safe.end.x - 100, safe.end.y - 152)
 	touch_actions.position = Vector2(safe.end.x - touch_actions.size.x, safe.end.y - 44)
@@ -1037,8 +1083,32 @@ func refresh_prompts() -> void:
 			GLYPHS.decorate(button, str(button.get_meta("prompt_action")), input_hint)
 
 func reset_touch() -> void:
-	circle_pad.reset()
-	drag_pad.reset()
+	tab_mouse_down = false
+	gestures.reset()
+
+func tab_available() -> bool:
+	return tab_allowed.is_valid() and tab_allowed.call() and optical_tab.is_visible_in_tree() and menu_kind in ["", "menu"] and not is_chat_open() and not accent_is_open()
+
+func _tab_input(event: InputEvent) -> void:
+	if not tab_available():
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		var screen_event := event.duplicate() as InputEventScreenTouch
+		screen_event.position = optical_tab.get_global_transform() * event.position
+		gestures.begin(screen_event, "tab")
+		optical_tab.accept_event()
+	elif event is InputEventMouseButton:
+		if event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				tab_mouse_down = true
+			else:
+				var activate := tab_mouse_down and Rect2(Vector2.ZERO, optical_tab.size).has_point(event.position)
+				tab_mouse_down = false
+				if activate: review_action.emit("toggleMenu")
+		optical_tab.accept_event()
+	elif _tab_confirm(event):
+		review_action.emit("toggleMenu")
+		optical_tab.accept_event()
 
 func _chat_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and is_chat_open():
@@ -1047,3 +1117,12 @@ func _chat_key_input(event: InputEvent) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	_chat_key_input(event)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Control GUI dispatch does not forward every joypad event to custom Controls.
+	if optical_tab.has_focus() and tab_available() and _tab_confirm(event):
+		review_action.emit("toggleMenu")
+		get_viewport().set_input_as_handled()
+
+func _tab_confirm(event: InputEvent) -> bool:
+	return event.is_action_pressed("ui_accept") and not (event is InputEventKey and event.echo) or event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A

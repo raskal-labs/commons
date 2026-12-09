@@ -48,6 +48,8 @@ var reduced_motion := false
 var equipment_audio := true
 var tint := .08
 var touch_mode := 0
+var touch_targets = preload("res://interaction_targets.gd").new()
+var garden_tap_seats: Array = preload("res://interaction-seats.json").data.seats
 var local_speed := 0.0
 var hold_action := ""
 var hold_started := 0
@@ -141,6 +143,12 @@ func _ready() -> void:
 			_set_input_hint("touch")
 			touch_look_dirty = true
 	)
+	ui.gestures.allowed = func() -> bool:
+		return ui.touch_enabled and not _input_blocked() and not visitor_id.is_empty() and room_change_elapsed <= 0 and not placing and not photos.owns_view()
+	ui.tab_allowed = func() -> bool:
+		return window_focused and phase.is_empty() and room_change_elapsed <= 0 and item.has("itemId") and not item.get("pendingReceipt", false) and not photos.owns_view() and not photos.typing() and not photos.locked_view() and not ui.room_confirm.visible and not get_viewport().gui_get_focus_owner() is LineEdit
+	ui.gestures.pick = _touch_target
+	ui.touch_target.connect(_act_touch_target)
 	ui.touch_interact.connect(func() -> void:
 		if not _input_blocked() and not visitor_id.is_empty():
 			_interact()
@@ -380,6 +388,7 @@ func _apply_room(message: Dictionary) -> bool:
 		_:
 			_leave("This room scene is unavailable.")
 			return false
+	touch_targets.faces.clear()
 	room = next
 	hall_seated = false
 	garden_seated = false
@@ -793,7 +802,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and placing:
 		_toggle_place()
 		get_viewport().set_input_as_handled()
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+	elif event is InputEventMouseButton and event.device != InputEvent.DEVICE_ID_EMULATION and event.button_index == MOUSE_BUTTON_LEFT:
 		if placing and event.pressed:
 			var point = _floor_point(event.position)
 			if point != null:
@@ -812,7 +821,7 @@ func _unhandled_input(event: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 			else:
 				dragging = event.pressed and not ui.compact_mobile
-	elif event is InputEventMouseMotion:
+	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			dragging = false
 		if placing:
@@ -904,6 +913,69 @@ func _stone_clicked(screen: Vector2) -> bool:
 	var center: Vector3 = passage.position + Vector3.UP * .77
 	return not view.is_position_behind(center) and view.unproject_position(center).distance_to(screen) < 31
 
+func _touch_target(screen: Vector2) -> String:
+	if _input_blocked() or placing or photos.owns_view():
+		return ""
+	var view := get_viewport().get_camera_3d()
+	var origin := view.project_ray_origin(screen)
+	var direction := view.project_ray_normal(screen)
+	var scene: Node3D = test_room if is_instance_valid(test_room) else hall
+	var hit: Dictionary = touch_targets.hit(scene, origin, direction)
+	for actor_root in [avatars, local_avatar]:
+		var actor_hit: Dictionary = touch_targets.hit(actor_root, origin, direction, float(hit.distance))
+		if actor_hit.has("node"):
+			hit = actor_hit
+	if is_instance_valid(passage) and _near_passage():
+		var stone_hit: Dictionary = touch_targets.hit(passage, origin, direction, float(hit.distance))
+		if stone_hit.has("node"):
+			return "passage"
+	if _seated() or not hit.has("node"):
+		return ""
+	var target: Node = hit.node
+	if not _in_garden():
+		var chairs := [chair]
+		if room.has("tableSeats"):
+			chairs.append_array([hall.get_node("NorthChair"), hall.get_node("WestChair"), hall.get_node("EastChair")])
+		for candidate in chairs:
+			if (candidate == target or candidate.is_ancestor_of(target)) and Vector2(camera.position.x - candidate.global_position.x, camera.position.z - candidate.global_position.z).length() <= 1.6:
+				# Server's existing sit intent chooses nearest free seat. Never target a different one.
+				var nearest: Node3D = candidate
+				for other in chairs:
+					if camera.position.distance_squared_to(other.global_position) < camera.position.distance_squared_to(nearest.global_position):
+						nearest = other
+				if nearest == candidate and (room.has("tableSeats") or occupant.is_empty()):
+					return "seat:" + str(candidate.name)
+	else:
+		# Bounds identify the authored bench instance only after hitting its actual mesh.
+		# Floor/scenery between the legs must never become a Sit target.
+		var target_mesh: Mesh = target.mesh if target is MeshInstance3D else target.multimesh.mesh if target is MultiMeshInstance3D else null
+		if target_mesh == null or not str(target_mesh.resource_name) in preload("res://interaction-seats.json").data.benchMeshNames:
+			return ""
+		var nearest_id := ""
+		var nearest_distance := 1.25
+		var hit_id := ""
+		for seat in garden_tap_seats:
+			var center: Array = seat.center
+			var local_hit: Vector3 = (hit.point - Vector3(center[0], center[1], center[2])).rotated(Vector3.UP, -float(seat.yaw))
+			if absf(local_hit.x) <= .86 and absf(local_hit.z) <= .45 and absf(local_hit.y) <= .6:
+				hit_id = seat.id
+			for place in seat.places.values():
+				var distance := Vector2(camera.position.x - float(place[0]), camera.position.z - float(place[2])).length()
+				if distance < nearest_distance:
+					nearest_distance = distance
+					nearest_id = seat.id
+		if not hit_id.is_empty() and hit_id == nearest_id:
+			return "bench:" + hit_id
+	return ""
+
+func _act_touch_target(target: String) -> void:
+	if _input_blocked() or visitor_id.is_empty() or room_change_elapsed > 0:
+		return
+	if target == "passage" and _near_passage():
+		_review_action("passage")
+	elif target.begins_with("seat:") or target.begins_with("bench:"):
+		_toggle_seat()
+
 func _interact() -> void:
 	if _near_passage() and not placing:
 		_review_action("passage")
@@ -923,7 +995,10 @@ func _refresh_review() -> void:
 	if not name.is_empty():
 		ui.optical_tint.color = OPTICAL.color_for(name)
 		ui.optical_tint.color.a = 0
-		OPTICAL.wear(local_avatar, {"name": name, "lowered": lowered}, THIRD_AVATAR_LAYER)
+	var appearance := item.duplicate() if not name.is_empty() else {}
+	if not appearance.is_empty():
+		appearance.lowered = lowered
+	OPTICAL.wear(local_avatar, appearance, THIRD_AVATAR_LAYER)
 
 func _reset_passage() -> void:
 	remote_passages.clear()
@@ -1054,9 +1129,6 @@ func _set_lens(value: bool) -> void:
 		return
 	lowered = value
 	_send({"type": "opticalLens", "lowered": lowered})
-	if not lowered:
-		ui._close_accent()
-		ui.close_chat()
 	_clear_input()
 	_refresh_review()
 
@@ -1104,6 +1176,17 @@ func _review_action(action: String) -> void:
 			ui.review_choice("Continue", "receiptDone", true)
 		"receiptDone":
 			_send({"type": "ackOptical", "itemId": item.itemId})
+		"toggleMenu":
+			if not item.has("itemId") or item.get("pendingReceipt", false) or not ui.tab_available():
+				return
+			if ui.menu_kind == "menu":
+				ui.close_review_panel()
+			else:
+				_review_action("menu")
+		"lower", "raise":
+			if not item.has("itemId") or item.get("pendingReceipt", false) or _input_blocked():
+				return
+			_set_lens(action == "lower")
 		"lens":
 			ui.close_review_panel()
 			_set_lens(not lowered)
@@ -1111,7 +1194,6 @@ func _review_action(action: String) -> void:
 			if not item.has("itemId"):
 				return
 			ui.close_review_panel()
-			_set_lens(true)
 			_refresh_review()
 			ui.toggle_chat()
 			_clear_input()
@@ -1124,6 +1206,9 @@ func _review_action(action: String) -> void:
 			_refresh_review()
 			photos.basic_camera()
 			return
+		"view":
+			ui.close_review_panel()
+			_toggle_view()
 		"stand":
 			if _seated():
 				_toggle_seat()
@@ -1149,7 +1234,7 @@ func _review_action(action: String) -> void:
 				return
 			ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
 			ui.review_choice("Close", "close", true)
-		"options", "motion", "tint", "touch", "audio", "touchLayout":
+		"options", "motion", "tint", "touch", "audio", "touchLayout", "touchLook":
 			if action == "motion":
 				reduced_motion = not reduced_motion
 			elif action == "audio":
@@ -1158,6 +1243,9 @@ func _review_action(action: String) -> void:
 				tint = 0.0 if tint > .15 else tint + .08
 			elif action == "touch":
 				touch_mode = (touch_mode + 1) % 3
+			elif action == "touchLook":
+				ui.reset_touch()
+				ui.touch_dual = not ui.touch_dual
 			elif action == "touchLayout":
 				ui.reset_touch()
 				ui.touch_arrows = not ui.touch_arrows
@@ -1165,11 +1253,13 @@ func _review_action(action: String) -> void:
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
 			ui.review_panel("options", "Settings")
+			ui.review_choice("View: " + ("Third person" if third_person else "First person"), "view")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
 			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
 			if item.has("itemId"):
 				ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
 			ui.review_choice("Movement: " + ("Arrows" if ui.touch_arrows else "Circle"), "touchLayout")
+			ui.review_choice("Look: " + ("Right circle" if ui.touch_dual else "World drag"), "touchLook")
 			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
 			if photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
@@ -1211,7 +1301,7 @@ func _hold_input(action: String, pressed: bool) -> void:
 		hold_action = action
 		hold_started = Time.get_ticks_msec()
 		held_radial = false
-		if not lowered:
+		if not lowered and action in ["lens", "photo"]:
 			_set_lens(true)
 			if action == "lens":
 				hold_action = "lower"
@@ -1304,7 +1394,7 @@ func _is_tv() -> bool:
 	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.pathname.startsWith('/tv/') && window.parent !== window"))
 
 func _save_interface_settings() -> void:
-	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows}
+	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows, "dual": ui.touch_dual}
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("try { localStorage.setItem('commons.interface.v1', %s); } catch (_) {}" % JSON.stringify(JSON.stringify(prefs)))
 	else:
@@ -1330,5 +1420,7 @@ func _load_interface_settings() -> void:
 		tint = clampf(float(prefs.tint), 0.0, .24)
 	if prefs.get("touch") is float or prefs.get("touch") is int:
 		touch_mode = clampi(int(prefs.touch), 0, 2)
+	if prefs.get("dual") is bool:
+		ui.touch_dual = prefs.dual
 	if prefs.get("arrows") is bool:
 		ui.touch_arrows = prefs.arrows

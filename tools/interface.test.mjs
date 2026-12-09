@@ -49,3 +49,10 @@ test('accepted Pocket bytes and frozen positional symbol mapping are pinned', ()
   assert.equal(actions.inventory.gamepad,'west');
   assert.equal(actions.chat.keyboard,'T');
 });
+
+test('runtime bench interaction targets preserve source seat identities and transforms', () => {
+  const runtime = JSON.parse(read('client/interaction-seats.json'));
+  const source = JSON.parse(read('client/garden-inspection/manifest.json'));
+  assert.deepEqual(runtime.seats, source.seats);
+  assert.deepEqual(runtime.seats.map(seat => seat.id), ['southeast', 'northeast', 'northwest', 'southwest']);
+});
