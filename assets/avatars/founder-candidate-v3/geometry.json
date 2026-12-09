@@ -1,0 +1,80 @@
+{
+  "flight-pilot": {
+    "meshObjects": 137,
+    "vertices": 9671,
+    "triangles": 18218,
+    "materials": [
+      "beard_pilot",
+      "boot",
+      "ear_inner",
+      "hair_grey",
+      "hair_pilot",
+      "harness",
+      "iris_blue",
+      "jacket",
+      "jacket_edge",
+      "lip",
+      "metal",
+      "pupil",
+      "sclera",
+      "skin_pilot",
+      "sole",
+      "trousers_pilot"
+    ],
+    "bones": 30,
+    "unweightedVertices": 0
+  },
+  "bridge-officer": {
+    "meshObjects": 100,
+    "vertices": 6995,
+    "triangles": 12970,
+    "materials": [
+      "beard_officer",
+      "boot",
+      "ear_inner",
+      "hair_grey",
+      "hair_officer",
+      "harness",
+      "iris_blue_hazel",
+      "iris_hazel_centre",
+      "lip",
+      "metal",
+      "pupil",
+      "sclera",
+      "skin_officer",
+      "sole",
+      "teal_piping",
+      "trousers_officer",
+      "uniform"
+    ],
+    "bones": 30,
+    "unweightedVertices": 0
+  },
+  "scouter": {
+    "vertices": 719,
+    "triangles": 1328,
+    "lensXBounds": [
+      0.017000000923871994,
+      0.12200000137090683
+    ],
+    "lensMeshCount": 1
+  },
+  "visor": {
+    "vertices": 1253,
+    "triangles": 2316,
+    "lensXBounds": [
+      -0.12600000202655792,
+      0.12600000202655792
+    ],
+    "lensMeshCount": 1
+  },
+  "generic": {
+    "vertices": 1253,
+    "triangles": 2316,
+    "lensXBounds": [
+      -0.12600000202655792,
+      0.12600000202655792
+    ],
+    "lensMeshCount": 1
+  }
+}
