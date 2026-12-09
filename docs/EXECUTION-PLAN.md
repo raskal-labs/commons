@@ -23,6 +23,13 @@ Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown.
 - COM-menu-bounds (**Verified** for native source checks, **In Progress** for device acceptance): bounded scroll region, persistent Back/Close and repeated action-resolver navigation; no `reset_size()` drift. Optical theme follows ownership in either hinge position. Browser rendering and software keyboard **Blocked** in this sandbox / **Unknown** on hardware.
 - Debug's next checkpoint: independently inspect uncommitted source and exact artifact manifest, run full isolated multiplayer/profile/progression and browser checks outside the socket-denied runner, then commit/integrate only accepted work. Physical iPhone/controller and resident Garden acceptance remain separate. No live changes, deployments or physical input forwarding in this work order.
 
+## December 6 mobile playtest follow-up (original reports, superseded by the review above)
+
+- COM-mobile-framing (original report): James reports overly tight mobile framing. Compare actual iPhone landscape and portrait camera framing with desktop; test modestly wider mobile FOV, separately from UI scale. Preserve player camera height and minimal gameplay HUD.
+- COM-menu-bounds (original report): first pre-Scouter menu appears correctly; successive panels drift offscreen upper-left. Recompute centre after container layout on every navigation and viewport resize; bound dimensions to safe visible area, scroll overflowing content, keep back/close accessible. Test repeated nested navigation before and after Scouter/Visor, with touch and gamepad. Scouter not yet tested by James.
+- COM-avatar-locomotion (original report): James reports hands constantly raised and too central in first person, and missing walking animations. Lower and widen resting hands towards lower outer edges, only raise deliberately during interactions; avoid crowding narrow screens. Current third-person local avatar pose receives constant zero speed in world.gd; feed actual planar movement, smooth gait transitions, improve remote locomotion if needed, preserve seated pose. Check both founders, stationary/moving/seated and two-client observation. Physical iPhone visual acceptance outstanding.
+- Identity check (Verified for live configuration and source, not a fresh sign-in test): release d9c1c92, resident gate and authenticated-proxy-only enabled; raskal and silvratik bound to founder accounts, not display names. TV launcher maps selected founder to account. Preserve existing stable character IDs and profile ownership.
+
 ## Critical path and parallel work
 
 | Milestone | Needs | Can proceed alongside |
