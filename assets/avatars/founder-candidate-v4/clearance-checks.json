@@ -1,0 +1,225 @@
+{
+  "scope": "Rest head + hair/ears/lids/brows vs actual lens triangles, 9 hinge samples; not housing contact, continuous sweep, animated/body/seat or solid-volume proof",
+  "cases": {
+    "flight-pilot/scouter": {
+      "status": "Blocked",
+      "sampledLensSurfaceIntersectionsAtDegrees": [
+        104
+      ],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.03649359196424484,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 13,
+          "minimumSampledSurfaceDistanceMetres": 0.038991544395685196,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.036568447947502136,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 39,
+          "minimumSampledSurfaceDistanceMetres": 0.03396913781762123,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.030820734798908234,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 65,
+          "minimumSampledSurfaceDistanceMetres": 0.025503413751721382,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.017077576369047165,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 91,
+          "minimumSampledSurfaceDistanceMetres": 0.006960264872759581,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 104,
+          "minimumSampledSurfaceDistanceMetres": 0.00044517553760670125,
+          "intersections": {
+            "Hair_sculpted_masses": 12
+          }
+        }
+      ]
+    },
+    "flight-pilot/generic": {
+      "status": "Blocked",
+      "sampledLensSurfaceIntersectionsAtDegrees": [
+        104
+      ],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.03213148191571236,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 13,
+          "minimumSampledSurfaceDistanceMetres": 0.040893811732530594,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.03916880115866661,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 39,
+          "minimumSampledSurfaceDistanceMetres": 0.03688380494713783,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.03449849411845207,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 65,
+          "minimumSampledSurfaceDistanceMetres": 0.029270030558109283,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.020372333005070686,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 91,
+          "minimumSampledSurfaceDistanceMetres": 0.009863042272627354,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 104,
+          "minimumSampledSurfaceDistanceMetres": 0.0011202414752915502,
+          "intersections": {
+            "Hair_sculpted_masses": 7
+          }
+        }
+      ]
+    },
+    "bridge-officer/visor": {
+      "status": "Blocked",
+      "sampledLensSurfaceIntersectionsAtDegrees": [
+        104
+      ],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.03214007616043091,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 13,
+          "minimumSampledSurfaceDistanceMetres": 0.0481245182454586,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.05070292577147484,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 39,
+          "minimumSampledSurfaceDistanceMetres": 0.04293468967080116,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.035230088979005814,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 65,
+          "minimumSampledSurfaceDistanceMetres": 0.027732737362384796,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.018739860504865646,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 91,
+          "minimumSampledSurfaceDistanceMetres": 0.00810366403311491,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 104,
+          "minimumSampledSurfaceDistanceMetres": 2.5978386474889703e-05,
+          "intersections": {
+            "Hair_sculpted_masses.001": 13
+          }
+        }
+      ]
+    },
+    "bridge-officer/generic": {
+      "status": "Blocked",
+      "sampledLensSurfaceIntersectionsAtDegrees": [
+        104
+      ],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.03214007616043091,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 13,
+          "minimumSampledSurfaceDistanceMetres": 0.0481245182454586,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.05070292577147484,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 39,
+          "minimumSampledSurfaceDistanceMetres": 0.04293468967080116,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.035230088979005814,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 65,
+          "minimumSampledSurfaceDistanceMetres": 0.027732737362384796,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.018739860504865646,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 91,
+          "minimumSampledSurfaceDistanceMetres": 0.00810366403311491,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 104,
+          "minimumSampledSurfaceDistanceMetres": 2.5978386474889703e-05,
+          "intersections": {
+            "Hair_sculpted_masses.001": 13
+          }
+        }
+      ]
+    }
+  }
+}

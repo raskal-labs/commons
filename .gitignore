@@ -15,3 +15,9 @@
 /assets/avatars/founder-candidate-v3/**/*.blend1
 
 /assets/avatars/founder-candidate-v3/**/*.import
+
+# v0.4 isolated review evidence and import cache
+/.private-founder-v4/
+/assets/avatars/founder-candidate-v4/.godot/
+/assets/avatars/founder-candidate-v4/**/*.blend1
+/assets/avatars/founder-candidate-v4/**/*.import
