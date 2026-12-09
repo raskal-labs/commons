@@ -113,3 +113,7 @@ Fresh archived C006-B2A offline reproduction Verified. Garden convergence remain
 ## December 8 · isolated Genesis traversal candidate
 
 **Verified** for exact packed-scene extraction, a shared server/client navigation candidate with **2,254.75 m²** of connected ground, **17** direct offline Node tests, actual-handler synthetic two-player/persistence checks, **18,240** native checks against both source and final PCK, integrated Web release export and headless startup. **In Progress** for independent Debug acceptance. Base/unchanged HEAD `d9c1c929ff77cd421ed6e8838a155636c1329ef2`; worker changes are uncommitted. Original pack, fixture, Hall and authored assets are preserved; no live operation, commit or deployment. Full Node transport checks and Chromium are **Blocked** by sandbox socket restrictions; graphical/physical-device coverage is **Unknown**. [Receipt/rollback](work/receipts/20261208-COM-genesis-walkable-expansion.md) · [Map](work/20261208-GENESIS-WALKABLE-MAP.svg) · [Interface-v2 guidance](work/20261208-GENESIS-WALKABLE-INTEGRATION.md).
+
+## December 9 source consolidation
+
+See [consolidation receipt](work/receipts/20261209-COM-consolidation.md). Source integration and disposable tests Verified; live remains d9c1c92. Alternative art and transport branches remain isolated. Physical acceptance and live promotion remain separate.
