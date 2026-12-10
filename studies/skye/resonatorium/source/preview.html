@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Commons · Skye’s Room & Resonatorium</title>
+<style>
+:root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;color:#f1ecdf;background:#101721}
+*{box-sizing:border-box}
+body{margin:0}
+canvas{display:block;position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none}
+header{position:fixed;top:0;left:0;right:0;padding:24px clamp(16px,4vw,54px) 30px;background:linear-gradient(#131821ed,transparent);pointer-events:none}
+header small{color:#dbc69d;letter-spacing:.17em;text-transform:uppercase}
+header p{margin:7px 0 0;max-width:38ch;color:#e3d2bb;font-size:.93rem} h1{font:400 clamp(29px,5vw,58px)/1.06 Georgia,serif;margin:4px 0;color:#fff5e3}
+nav{position:fixed;right:clamp(12px,3vw,42px);bottom:max(17px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:flex-end;gap:7px;max-width:min(510px,calc(100% - 26px))}
+.row{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+button,.file{min-height:40px;padding:7px 12px;border:1px solid #dfc89765;border-radius:5px;background:#20232ded;color:#fff2dc;cursor:pointer;font:inherit;touch-action:manipulation}
+button:hover,.file:hover,button:focus-visible,.file:focus-within{border-color:#ffdda3;background:#3b3437}
+button[aria-current=true]{background:#e1c59d;color:#241e22;border-color:#e1c59d}
+.file{display:inline-grid;align-items:center;text-align:center}
+.file input{position:absolute;width:1px;height:1px;opacity:0}
+.audio{background:#171a23ee;border:1px solid #dfc89765;border-radius:5px;padding:8px;max-width:100%}
+.audio audio{vertical-align:middle;width:min(285px,100%);height:40px}
+.audio output{display:block;overflow-wrap:anywhere;padding:3px 5px;color:#e4cba9;font-size:.85rem}
+.hint{position:fixed;left:clamp(14px,3vw,38px);bottom:16px;margin:0;color:#f2e1cb;background:#171a23df;padding:4px 8px;border-radius:4px;font-size:.8rem;pointer-events:none}
+.pad{display:none;position:fixed;bottom:152px;left:13px;grid-template-columns:repeat(3,40px);gap:4px}
+.pad button{min-width:40px;padding:0;touch-action:none}
+.pad button:first-child{grid-column:2}.pad button:nth-child(2){grid-column:1}
+#failure{display:none;position:fixed;inset:35% 12% auto;background:#252933;padding:1em}
+@media (pointer:coarse){.pad{display:grid}.hint{display:none}}
+@media (max-width:570px){header{padding-top:14px}.hint{bottom:145px}button,.file{padding-inline:9px;font-size:.85rem}.pad{bottom:150px}}
+@media (max-width:570px) and (pointer:coarse){body:has(#player:not([hidden])) .pad{bottom:216px}}
+</style>
+<canvas aria-label="Interactive 3D room" tabindex="0"></canvas>
+<header><small>The Commons</small><h1 id="title"></h1><p id="note" aria-live="polite"></p></header>
+<p class="hint">WASD or arrows to walk · Drag to look</p>
+<div class="pad" aria-label="Walk">
+  <button data-walk="w" aria-label="Forward">↑</button>
+  <button data-walk="a" aria-label="Left">←</button>
+  <button data-walk="s" aria-label="Back">↓</button>
+  <button data-walk="d" aria-label="Right">→</button>
+</div>
+<nav aria-label="Room navigation">
+  <div id="player" class="audio" hidden></div>
+  <div id="spots" class="row" aria-label="Viewpoints"></div>
+  <div class="row">
+    <button id="reset">Entrance</button>
+    <button data-room="skye">Skye’s Room</button>
+    <button data-room="resonatorium">Resonatorium</button>
+  </div>
+</nav>
+<p id="failure" role="alert"></p>
+<script>const ROOMS = __ROOMS__;</script>
+<script>
+"use strict";
+const canvas=document.querySelector("canvas");
+const gl=canvas.getContext("webgl",{antialias:true,preserveDrawingBuffer:true});
+const state=window.roomWalkthrough={room:null,pose:null,frame:0};
+function fail(message){
+  const error=document.querySelector("#failure");
+  error.textContent=message;
+  error.style.display="block";
+}
+function initialize(){
+if(!gl){fail("This walkthrough needs a browser with WebGL enabled.");return;}
+const vertex=`
+attribute vec3 position,normal,albedo;
+attribute float luminous;
+uniform vec3 eye;
+uniform float yaw,pitch,aspect;
+varying vec3 world,n,c;
+varying float e;
+void main(){
+  world=position;n=normal;c=albedo;e=luminous;
+  vec3 delta=position-eye;
+  float sy=sin(yaw),cy=cos(yaw),sp=sin(pitch),cp=cos(pitch);
+  float r=dot(delta,vec3(cy,0.0,sy));
+  float f=dot(delta,vec3(sy,0.0,-cy));
+  float u=delta.y*cp-f*sp;
+  float forward=f*cp+delta.y*sp;
+  float verticalScale=1.63;
+  gl_Position=vec4(r*verticalScale/aspect,u*verticalScale,forward*1.002-0.13,forward);
+}`;
+const fragment=`
+precision highp float;
+uniform vec3 lp[12],lc[12];
+uniform float intensity[12];
+varying vec3 world,n,c;
+varying float e;
+void main(){
+  vec3 norm=normalize(n);
+  vec3 light=vec3(.47,.49,.54)*(.75+.25*max(norm.y,0.0));
+  for(int i=0;i<12;i++){
+    vec3 dir=lp[i]-world;
+    float distance2=dot(dir,dir);
+    float incidence=.22+.78*max(dot(norm,dir*inversesqrt(max(distance2,.001))),0.0);
+    light+=lc[i]*intensity[i]*incidence/(1.6+.46*distance2);
+  }
+  float variation = fract(sin(dot(floor(world*140.0),vec3(16.7,81.3,43.9)))*41329.41);
+  vec3 shaded = c*(light*(1.0-e)+vec3(e*1.2))*(1.0-.045*variation);
+  gl_FragColor=vec4(pow(max(shaded,vec3(0.0)),vec3(.88)),1.0);
+}`;
+function shader(kind,source){
+  const s=gl.createShader(kind);
+  gl.shaderSource(s,source);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const p=gl.createProgram();
+gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));
+gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fragment));
+gl.linkProgram(p);
+if(!gl.getProgramParameter(p,gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+gl.useProgram(p);gl.enable(gl.DEPTH_TEST);
+const gpu=Object.fromEntries(["eye","yaw","pitch","aspect","lp[0]","lc[0]","intensity[0]"].map(k=>[k,gl.getUniformLocation(p,k)]));
+const color=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)/255);
+function mesh(objects){
+  const data=[];
+  for(const o of objects){
+    const [x,y,z]=o.at,[sx,sy,sz]=o.size,c=color(o.color),co=Math.cos(o.yaw),si=Math.sin(o.yaw);
+    const cp=Math.cos(o.pitch),sp=Math.sin(o.pitch);
+    function triangle(a,b,d){
+      const points=[a,b,d].map(v=>{
+        const dz=v[1]*sy*sp+v[2]*sz*cp;
+        return [x+v[0]*sx*co+dz*si,y+v[1]*sy*cp-v[2]*sz*sp,z-v[0]*sx*si+dz*co];
+      });
+      const u=points[1].map((v,i)=>v-points[0][i]),v=points[2].map((v,i)=>v-points[0][i]);
+      const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+      const len=Math.hypot(...n)||1;
+      for(const point of points) data.push(...point,...n.map(v=>v/len),...c,o.glow);
+    }
+    function quad(a,b,c,d){triangle(a,b,c);triangle(a,c,d);}
+    if(o.type==="box"){
+      const a=[-.5,-.5,-.5],b=[.5,-.5,-.5],c=[.5,.5,-.5],d=[-.5,.5,-.5];
+      const e=[-.5,-.5,.5],f=[.5,-.5,.5],g=[.5,.5,.5],h=[-.5,.5,.5];
+      quad(b,a,d,c);quad(e,f,g,h);quad(a,e,h,d);
+      quad(f,b,c,g);quad(d,h,g,c);quad(a,b,f,e);
+      continue;
+    }
+    const count=o.type==="stone"?17:o.type==="ridge"?5:20;
+    const ring=(i,h,r)=>[Math.cos(i*2*Math.PI/count)*r,h,Math.sin(i*2*Math.PI/count)*r];
+    const rows=o.type==="stone"?[[-.50,.16],[-.26,.42],[.10,.50],[.34,.37],[.50,.14]]:
+      o.type==="ridge"?[[-.5,.5],[.5,.012]]:[[-.5,.5],[.5,.5]];
+    for(let i=0;i<count;i++){
+      for(let j=1;j<rows.length;j++) quad(ring(i,...rows[j-1]),ring(i,...rows[j]),ring(i+1,...rows[j]),ring(i+1,...rows[j-1]));
+      triangle([0,.5,0],ring(i+1,...rows.at(-1)),ring(i,...rows.at(-1)));
+      triangle([0,-.5,0],ring(i,...rows[0]),ring(i+1,...rows[0]));
+    }
+  }
+  const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+  return {buffer,count:data.length/10};
+}
+const meshes=Object.fromEntries(Object.entries(ROOMS).map(([id,room])=>[id,mesh(room.objects)]));
+const keys=new Set();
+const walkPointers=new Map();
+let pose,id,drag,previous=performance.now();
+const player=document.querySelector("#player");
+let localAudioUrl=null;
+const notes={
+  "Worktable":"I keep a place for unfinished questions. The little collection of stones is Steve’s influence.",
+  "Window seats":"One chair for me, one for company. The sky gives us something to look at while we find the words.",
+  "Guidestone":"Safe travels and good company."
+};
+function clearNavigation(){
+  keys.clear();
+  walkPointers.clear();
+  drag=null;
+}
+function changeLocation(spot,note=""){
+  clearNavigation();
+  pose=[...spot];
+  document.querySelector("#note").textContent=note;
+}
+function openRoom(next){
+  id=next;
+  state.room=id;
+  const room=ROOMS[id];
+  changeLocation(room.spawn);
+  document.querySelector("#title").textContent=room.name;
+  for(const b of document.querySelectorAll("[data-room]"))b.setAttribute("aria-current",String(b.dataset.room===id));
+  const spots=document.querySelector("#spots");
+  spots.replaceChildren(...Object.entries(room.spots).map(([label,place])=>{
+    const b=document.createElement("button");b.textContent=label;
+    b.onclick=()=>changeLocation(place,id==="skye"?(notes[label]??""):"");return b;
+  }));
+  if(id==="resonatorium"){
+    const label=document.createElement("label");
+    label.className="file";label.textContent="Play local audio";
+    const input=document.createElement("input");
+    input.type="file";input.accept="audio/*";label.append(input);
+    const audio=document.createElement("audio");audio.controls=true;audio.hidden=true;audio.preload="metadata";
+    audio.setAttribute("aria-label","Local listening track");
+    const status=document.createElement("output");status.hidden=true;
+    input.onchange=()=>{
+      const file=input.files[0];if(!file)return;
+      if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);
+      localAudioUrl=URL.createObjectURL(file);audio.src=localAudioUrl;audio.hidden=false;
+      status.hidden=false;status.textContent=file.name;
+      audio.play().catch(()=>{});
+    };
+    audio.onerror=()=>{status.textContent="This audio format couldn’t be played here.";};
+    player.hidden=false;player.replaceChildren(label,audio,status);
+  }else{
+    player.querySelector("audio")?.pause();
+    player.hidden=true;player.replaceChildren();
+    if(localAudioUrl)URL.revokeObjectURL(localAudioUrl);
+    localAudioUrl=null;
+  }
+}
+const mappings={ArrowUp:"w",ArrowDown:"s",ArrowLeft:"a",ArrowRight:"d"};
+window.addEventListener("keydown",event=>{
+  if(/^(INPUT|AUDIO)$/.test(event.target.tagName))return;
+  const k=mappings[event.key]??event.key.toLowerCase();
+  if("wasd".includes(k)&&k.length===1){
+    if(!event.repeat)keys.add(k);
+    event.preventDefault();
+  }
+});
+window.addEventListener("keyup",event=>keys.delete(mappings[event.key]??event.key.toLowerCase()));
+window.addEventListener("blur",clearNavigation);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)clearNavigation();});
+for(const b of document.querySelectorAll("[data-walk]")){
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);walkPointers.set(e.pointerId,b.dataset.walk);};
+  b.onpointerup=b.onpointercancel=b.onlostpointercapture=e=>walkPointers.delete(e.pointerId);
+}
+canvas.onpointerdown=e=>{
+  if(drag)return;
+  canvas.setPointerCapture(e.pointerId);
+  canvas.focus();
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  if(drag?.id===e.pointerId)drag=null;
+};
+canvas.onpointermove=e=>{
+  if(drag?.id!==e.pointerId)return;
+  pose[3]-=(e.clientX-drag.x)*.005;
+  pose[4]=Math.max(-1.08,Math.min(1.08,pose[4]+(e.clientY-drag.y)*.004));
+  drag.x=e.clientX;
+  drag.y=e.clientY;
+};
+document.querySelector("#reset").onclick=()=>changeLocation(ROOMS[id].spawn);
+for(const b of document.querySelectorAll("[data-room]"))b.onclick=()=>{if(b.dataset.room!==id)openRoom(b.dataset.room);};
+function held(direction){
+  if(keys.has(direction))return true;
+  for(const active of walkPointers.values())if(active===direction)return true;
+  return false;
+}
+function walk(dt,room){
+  const forward=Number(held("w"))-Number(held("s"));
+  const right=Number(held("d"))-Number(held("a"));
+  if(!forward&&!right)return;
+  const length=Math.hypot(forward,right)||1,speed=dt*2.75/length;
+  const heading=pose[3],co=Math.cos(heading),si=Math.sin(heading);
+  const [left,east,north,south]=room.bounds;
+  const x=Math.max(left,Math.min(east,pose[0]+(forward*si+right*co)*speed));
+  const z=Math.max(north,Math.min(south,pose[2]+(-forward*co+right*si)*speed));
+  const clear=(x,z)=>!room.walls.some(([a,b,c,d])=>x>a-.14&&x<b+.14&&z>c-.14&&z<d+.14);
+  if(clear(x,pose[2]))pose[0]=x;
+  if(clear(pose[0],z))pose[2]=z;
+  let floor=0;
+  for(const {bounds:[minX,maxX,minZ,maxZ],top} of room.walkSurfaces){
+    if(pose[0]>=minX&&pose[0]<=maxX&&pose[2]>=minZ&&pose[2]<=maxZ)floor=Math.max(floor,top);
+  }
+  pose[1]+=(1.66+floor-pose[1])*Math.min(1,dt*9);
+}
+function frame(now){
+  const room=ROOMS[id];
+  walk(Math.min(.06,(now-previous)/1000),room);
+  previous=now;
+  const scale=Math.min(window.devicePixelRatio||1,1.65);
+  const w=Math.round(canvas.clientWidth*scale),h=Math.round(canvas.clientHeight*scale);
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,w,h);
+  gl.clearColor(.049,.078,.116,1);
+  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform3fv(gpu.eye,pose.slice(0,3));
+  gl.uniform1f(gpu.yaw,pose[3]);gl.uniform1f(gpu.pitch,pose[4]);gl.uniform1f(gpu.aspect,w/h);
+  const lights=Array.from({length:12},(_,i)=>room.lights[i]??{at:[0,0,0],color:"#000000",power:0});
+  gl.uniform3fv(gpu["lp[0]"],lights.flatMap(l=>l.at));
+  gl.uniform3fv(gpu["lc[0]"],lights.flatMap(l=>color(l.color)));
+  gl.uniform1fv(gpu["intensity[0]"],lights.map(l=>l.power));
+  const m=meshes[id];gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);
+  for(const [attribute,size,offset] of [["position",3,0],["normal",3,3],["albedo",3,6],["luminous",1,9]]){
+    const index=gl.getAttribLocation(p,attribute);
+    gl.enableVertexAttribArray(index);gl.vertexAttribPointer(index,size,gl.FLOAT,false,40,offset*4);
+  }
+  gl.drawArrays(gl.TRIANGLES,0,m.count);
+  state.pose=[...pose];state.frame++;
+  requestAnimationFrame(frame);
+}
+openRoom(location.hash==="#resonatorium"?"resonatorium":"skye");
+requestAnimationFrame(frame);
+}
+try{initialize();}catch(error){console.error(error);fail("The 3D preview could not start.");}
+</script>
