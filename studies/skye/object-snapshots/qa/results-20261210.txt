@@ -1,0 +1,27 @@
+Commons object-snapshot concurrent-startup verification
+Date: 2026-12-10
+Environment: Linux x86-64; Node v24.22.3; local disposable SQLite files
+
+Command:
+  node --test studies/skye/object-snapshots/qa/verify-concurrent-startup.mjs
+
+Result:
+  tests 4
+  pass 4
+  fail 0
+  skipped 0
+
+Stress repetition:
+  20 complete suite runs passed consecutively.
+  Each run launched 30 child processes across the three concurrency cases:
+  12 simultaneous first starters, 8 simultaneous restart readers, and
+  10 mixed valid/conflicting starters.
+
+Source SHA-256:
+  aa165cd08016c3ef5495bd2ba419989c5788fd43aefdd5349fce892737ec5fe0  object-snapshot-store.mjs
+  c21d17b4ef2d4a3b5239498fce68b8b67a97fffd22d4863da746faeec8d0ec6d  qa/startup-worker.mjs
+  2c56a7168ac49489a6e3595d4586e2f89a50ec955762936c06aa50f8e7522b30  qa/verify-concurrent-startup.mjs
+
+Limits:
+  This is isolated process/SQLite verification. It is not a live Commons host,
+  network endpoint, production migration, browser test or physical-device test.

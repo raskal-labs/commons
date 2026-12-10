@@ -1,0 +1,24 @@
+name: Object snapshot startup review
+
+on:
+  push:
+    branches: ["review/object-snapshot-startup-20261210"]
+  pull_request:
+    paths:
+      - "studies/skye/object-snapshots/**"
+      - ".github/workflows/object-snapshot-review.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+      - name: Verify concurrent startup recovery
+        run: node --test studies/skye/object-snapshots/qa/verify-concurrent-startup.mjs
