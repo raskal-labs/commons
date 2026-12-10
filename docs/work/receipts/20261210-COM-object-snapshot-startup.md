@@ -1,7 +1,7 @@
 # COM object-snapshot concurrent-startup receipt
 
 Date: 2026-12-10  
-Status: Locally Verified; branch and pull-request CI pending  
+Status: Branch Verified; pull-request CI pending  
 Scope: isolated source study only
 
 ## Provenance and overlap preflight
@@ -33,8 +33,10 @@ mixed valid/conflicting starters, and incomplete-state rejection without repair.
 full-suite repetitions passed, exercising 600 child-process starts. Exact source hashes and limits are
 recorded in `studies/skye/object-snapshots/qa/results-20261210.txt`.
 
-Branch and pull-request CI remain pending. The repository-wide suite will be checked on the branch
-before a pull request is opened.
+The branch workflow at commit `477ee16998fc14b36de5630f3c5eb266ff621834` installed the locked
+dependencies and passed both the repository-wide suite and focused concurrent-startup suite on
+GitHub's Linux runner with pinned Node 22.16.0. Run `48534336454` completed successfully. A pull
+request and its independent event run remain pending.
 
 ## Continuation
 
