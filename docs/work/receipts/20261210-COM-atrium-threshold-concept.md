@@ -1,7 +1,7 @@
 # COM Atrium threshold concept receipt
 
 Date: 2026-12-10  
-Status: Proposed; locally Verified, branch and pull-request CI pending  
+Status: Proposed; branch Verified, pull-request CI pending  
 Scope: isolated architectural approval study
 
 ## Preflight
@@ -30,7 +30,12 @@ in `studies/skye/atrium-threshold/results-20261210.txt`.
 
 The local Godot runner was headless with a dummy framebuffer, so it did not produce a graphical
 Godot screenshot. The Blender proof is presentation evidence, not a claim of Godot pixel parity or
-photoreal final art. Branch and pull-request CI remain pending.
+photoreal final art.
+
+Branch run `48577701568` passed on commit `cf06d5fa646a72eae0a55edeabc2305a227dbf05`.
+The workflow installed locked dependencies, passed the Commons repository suite, downloaded the
+official Godot 4.7.2 Linux binary with its release SHA-256 pin, and passed the modular threshold
+verifier. Pull-request CI remains pending.
 
 ## Decision gate
 
