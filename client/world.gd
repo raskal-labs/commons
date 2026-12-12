@@ -294,6 +294,9 @@ func _step_player(delta: float) -> void:
 	_update_view(delta)
 	if room.get("scene") == GENESIS_ROOM:
 		GENESIS_PRESENTATION.reflect(test_room, get_viewport().get_camera_3d(), ui.compact_mobile)
+	var heading_camera := get_viewport().get_camera_3d()
+	if heading_camera != null:
+		ui.update_local_heading(-heading_camera.global_transform.basis.z, lowered and not photos.owns_view() and not photos.busy and phase.is_empty())
 	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y), not ui.menu_kind.is_empty() and item.has("itemId"))
 	for entry in visitors.values():
 		var avatar = entry.node
@@ -1092,10 +1095,6 @@ func _step_review(delta: float) -> void:
 	if _near_passage() != near_stone:
 		near_stone = not near_stone
 		_refresh_review()
-	if hold_action in ["lens", "lower"] and Time.get_ticks_msec() - hold_started >= 400:
-		hold_action = ""
-		_review_action("menu")
-		return
 	if hold_action in ["chat", "photo"] and not held_radial and Time.get_ticks_msec() - hold_started >= 400:
 		held_radial = true
 		ui.review_radial("radial", "Communications" if hold_action == "chat" else "Camera",
@@ -1197,14 +1196,16 @@ func _review_action(action: String) -> void:
 				return
 			if ui.menu_kind == "menu":
 				ui.close_review_panel()
-			else:
-				_review_action("menu")
+			_set_lens(not lowered)
 		"lower", "raise":
 			if not item.has("itemId") or item.get("pendingReceipt", false) or _input_blocked():
 				return
 			_set_lens(action == "lower")
 		"lens":
+			if not item.has("itemId") or item.get("pendingReceipt", false) or photos.owns_view() or photos.busy:
+				return
 			ui.close_review_panel()
+			ui.close_chat()
 			_set_lens(not lowered)
 		"chat":
 			if not item.has("itemId"):
@@ -1281,7 +1282,8 @@ func _review_action(action: String) -> void:
 				ui.review_choice("Photo", "photo")
 			if companion_enabled:
 				ui.review_choice("Disconnect phone", "revokePhone")
-			ui.review_choice("Menu", "menu", true)
+			if not item.has("itemId") or not lowered:
+				ui.review_choice("Menu", "menu", true)
 		"pairPhone":
 			_set_lens(true)
 			ui.review_panel("pairPhone", "Pair phone")
@@ -1296,7 +1298,10 @@ func _review_action(action: String) -> void:
 			_leave("Disconnected.")
 			return
 		"back":
-			_review_action("menu")
+			if item.has("itemId") and lowered:
+				_review_action("close")
+			else:
+				_review_action("menu")
 			return
 		"cancelPanel":
 			_cancel_review_menu()
@@ -1386,7 +1391,7 @@ func _input(event: InputEvent) -> void:
 		_abort_passage()
 	elif cancel and not ui.menu_kind.is_empty():
 		_cancel_review_menu()
-	elif button == "menu" and pressed and phase.is_empty() and ui.menu_kind.is_empty() and not ui.is_chat_open():
+	elif button == "menu" and pressed and phase.is_empty() and ui.menu_kind.is_empty() and not ui.is_chat_open() and (not cancel or not item.has("itemId")):
 		_review_action("menu")
 	elif select_up and ui.menu_kind == "radial":
 		ui.radial_button.grab_focus()

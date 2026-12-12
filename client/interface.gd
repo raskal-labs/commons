@@ -566,6 +566,8 @@ func show_login(reason: String) -> void:
 	hud.hide()
 	_set_touch_visible(false)
 	review_bar.hide()
+	optical_tab.hide()
+	local_heading.hide()
 	close_review_panel()
 	if web_chat != null:
 		web_chat.show(false)
@@ -686,8 +688,9 @@ var review_bar: VBoxContainer
 var lens_button: Button
 var passage_button: Button
 var offer_button: Button
-var review_digital: VBoxContainer
+var review_digital: GridContainer
 var review_photo: Button
+var local_heading: Label
 var review_menu: PanelContainer
 var menu_content: VBoxContainer
 var menu_kind := ""
@@ -711,6 +714,7 @@ func build_review() -> void:
 		layer.color = Color.TRANSPARENT
 	review_veil.color = Color(0, 0, 0, 0)
 	review_bar = VBoxContainer.new()
+	review_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	overlay.add_child(review_bar)
 	review_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 	review_bar.offset_top = 12
@@ -728,8 +732,8 @@ func build_review() -> void:
 	optical_tab.size = Vector2(56, 48)
 	optical_tab.mouse_filter = Control.MOUSE_FILTER_STOP
 	optical_tab.focus_mode = Control.FOCUS_ALL
-	optical_tab.accessibility_name = "Optical menu. Swipe down to lower lens, up to raise lens."
-	optical_tab.tooltip_text = "Optical menu · swipe down to lower, up to raise"
+	optical_tab.accessibility_name = "Lower or raise optical lens"
+	optical_tab.tooltip_text = "Tap to lower or raise lens"
 	tab_glyph = _label("◈", 24, Color("#ffe275"))
 	optical_tab.add_child(tab_glyph)
 	tab_glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -745,10 +749,18 @@ func build_review() -> void:
 	optical_tab.gui_input.connect(_tab_input)
 	optical_tab.focus_entered.connect(optical_tab.queue_redraw)
 	optical_tab.focus_exited.connect(optical_tab.queue_redraw)
-	review_digital = VBoxContainer.new()
+	review_digital = GridContainer.new()
+	review_digital.columns = 2
+	review_digital.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	review_bar.add_child(review_digital)
 	review_photo = _hold_button(review_digital, "Photo", "photo")
-	_hold_button(review_digital, "Chat", "chat")
+	_review_button(review_digital, "Chat", "chat")
+	_review_button(review_digital, "Inventory", "inventory")
+	_review_button(review_digital, "Settings", "options")
+	_review_button(review_digital, "More", "menu")
+	local_heading = _label("", 16, Color("#ffe275"))
+	overlay.add_child(local_heading)
+	local_heading.hide()
 	review_menu = PanelContainer.new()
 	overlay.add_child(review_menu)
 	review_menu.set_anchors_and_offsets_preset(Control.PRESET_CENTER, Control.PRESET_MODE_KEEP_SIZE)
@@ -772,6 +784,7 @@ func build_review() -> void:
 		if is_instance_valid(panel):
 			_add_glass(panel)
 	review_bar.hide()
+	optical_tab.hide()
 	review_menu.hide()
 
 func _review_button(parent: Control, caption: String, action: String) -> Button:
@@ -806,7 +819,7 @@ func review_panel(kind: String, title: String, description := "") -> void:
 	_review_text(title, 21)
 	if not description.is_empty():
 		_review_text(description, 15)
-	menu_back.visible = kind not in ["menu", "boot", "receipt", "offer"]
+	menu_back.visible = kind not in ["menu", "boot", "receipt", "offer", "inventory", "options"]
 	menu_footer.show()
 	menu_close.set_meta("caption", "Continue" if kind in ["boot", "receipt"] else "Close")
 	GLYPHS.decorate(menu_close, "cancelPanel", input_hint)
@@ -890,7 +903,10 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 	GLYPHS.decorate(interact_button, "interact", "touch")
 	passage_button.visible = near_stone
 	offer_button.visible = offer
-	review_digital.hide()
+	review_digital.visible = enabled and not name.is_empty() and lowered and not locked
+	local_heading.visible = review_digital.visible
+	optical_tab.accessibility_name = "Raise lens" if lowered else "Lower lens"
+	optical_tab.tooltip_text = optical_tab.accessibility_name
 	review_photo.visible = camera_available
 	if not enabled:
 		return
@@ -907,6 +923,16 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		web_chat.setVisible(not name.is_empty() and not locked)
 	elif locked:
 		close_chat()
+
+func update_local_heading(forward: Vector3, active: bool) -> void:
+	local_heading.visible = active and review_digital.is_visible_in_tree()
+	if not local_heading.visible or Vector2(forward.x, forward.z).length_squared() < .0001:
+		return
+	# Local axes: -Z is 0°, +X is 90°. Not geographic north.
+	var degrees := posmod(roundi(rad_to_deg(atan2(forward.x, -forward.z))), 360)
+	var caption := "LOCAL %03d°" % degrees
+	if local_heading.text != caption:
+		local_heading.text = caption
 
 func _set_touch_visible(value: bool, hide_art := false) -> void:
 	var show_controls := value and (compact_mobile or input_hint == "touch")
@@ -1063,6 +1089,7 @@ func _layout_review() -> void:
 	review_bar.size = review_bar.get_combined_minimum_size()
 	review_bar.position = Vector2(safe.end.x - review_bar.size.x, safe.position.y + (52 if optical_tab.visible else 0))
 	optical_tab.position = Vector2(safe.end.x - optical_tab.size.x, safe.position.y)
+	local_heading.position = Vector2(safe.position.x + (safe.size.x - local_heading.size.x) * .5, safe.position.y)
 	circle_pad.position = Vector2(safe.position.x, safe.end.y - 152)
 	drag_pad.position = Vector2(safe.end.x - 100, safe.end.y - 152)
 	touch_actions.position = Vector2(safe.end.x - touch_actions.size.x, safe.end.y - 44)
