@@ -27,11 +27,11 @@ Observed live release `585ae4c`, gameplay package from `0d6cb28` (Dec 9 consolid
 - [COM-target-lock — Optical targeting future slice](contracts/drafts/COM-target-lock.md) — Proposed
 - [COM-infrastructure-reconcile — Infrastructure continuation review (reuse existing contracts)](contracts/drafts/COM-infrastructure-reconcile.md) — Proposed
 
-- [COM-shield-stone-survey — Shield stone field survey](contracts/drafts/COM-shield-stone-survey.md) — Proposed; optional candidate introduction to targeting, scanning and camera after AR baseline.
+- [COM-shield-stone-survey — Shield stone field survey](contracts/drafts/COM-shield-stone-survey.md) — Proposed; first specimen is the prioritized practical AR acceptance scenario; remaining survey deferred.
 
 ## Suggested sequence (not approved priority beyond current optical correction)
 
-1. AR corrective slice and actual launcher/device acceptance; keep changes separately reviewable.
+1. First-specimen vertical slice: AR corrective shell, narrow targeting/navigation, scanner/compendium/camera and minimal assignment/dialogue; separately reviewable checkpoints within one coordinated implementation. Actual launcher/device acceptance remains independent. Owner priority update December 11 Pacific; later survey and drone chapter deferred.
 2. Joint Garden acceptance and founder asset recovery/visual review in parallel; persistence closure independent.
 3. Existing infrastructure work orders only after refreshed scope and explicit permission.
 4. Drone/equipment and entry/capsule foundation, then guestbook, release review, later targeting. Split child drafts at readiness review instead of launching a large omnibus run.

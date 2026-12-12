@@ -9,7 +9,7 @@
 
 ## Proposed work
 
-- Need / expected benefit: Deferred until initial features and AR baseline accepted; not necessary for AR correction.
+- Need / expected benefit: Narrow focus/release/strafe now belongs to the first-specimen vertical slice after optical baseline; generalized targeting remains deferred. Not necessary for the initial optical-shell correction.
 - Scope: Use stable eligible IDs, range/LOS, yellow optical silhouette, acquire/track/release, contextual actions and collision-aware strafe; design detect/scan separately.
 - Exclusions and authority: No combat or visibility leakage, no ordinary scenery targeting.
 - Expected deliverables and acceptance: Test raised/lowered, touch/gamepad/keyboard, occlusion, room transitions, disconnect and capture exclusion.
@@ -27,3 +27,5 @@ Reviewed by Debug against current source/live observations and documented receip
 ## Candidate practical introduction
 
 See [shield stone field survey](COM-shield-stone-survey.md): use one shared focus/scan contract rather than a quest-specific targeting implementation. An earlier narrow rehearsal after AR acceptance is Proposed; original queue is unchanged until reviewed.
+
+Owner priority update: the first-specimen slice is the immediate practical target; see survey draft. This revises sequencing for that narrow rehearsal only, not later generic targeting work.
