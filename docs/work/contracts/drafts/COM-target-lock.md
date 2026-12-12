@@ -23,3 +23,7 @@
 ## Readiness review — 2026-12-11 Pacific
 
 Reviewed by Debug against current source/live observations and documented receipts. Still needed as bounded candidate work, subject to the dependencies and unresolved acceptance above. Review scope, authority, branch/base and budget again before preparing an ATLAS-CODEX-01 v1 work order. No run submitted.
+
+## Candidate practical introduction
+
+See [shield stone field survey](COM-shield-stone-survey.md): use one shared focus/scan contract rather than a quest-specific targeting implementation. An earlier narrow rehearsal after AR acceptance is Proposed; original queue is unchanged until reviewed.
