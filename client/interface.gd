@@ -732,8 +732,8 @@ func build_review() -> void:
 	optical_tab.size = Vector2(56, 48)
 	optical_tab.mouse_filter = Control.MOUSE_FILTER_STOP
 	optical_tab.focus_mode = Control.FOCUS_ALL
-	optical_tab.accessibility_name = "Lower or raise optical lens"
-	optical_tab.tooltip_text = "Tap to lower or raise lens"
+	optical_tab.accessibility_name = "Swipe down to lower lens, up to raise lens"
+	optical_tab.tooltip_text = "Swipe down to lower lens, up to raise lens"
 	tab_glyph = _label("◈", 24, Color("#ffe275"))
 	optical_tab.add_child(tab_glyph)
 	tab_glyph.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -906,7 +906,8 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 	review_digital.visible = enabled and not name.is_empty() and lowered and not locked
 	local_heading.visible = review_digital.visible
 	optical_tab.accessibility_name = "Raise lens" if lowered else "Lower lens"
-	optical_tab.tooltip_text = optical_tab.accessibility_name
+	optical_tab.tooltip_text = "Swipe up to raise · G / RB / click" if lowered else "Swipe down to lower · G / RB / click"
+	tab_glyph.text = "↑" if lowered else "↓"
 	review_photo.visible = camera_available
 	if not enabled:
 		return

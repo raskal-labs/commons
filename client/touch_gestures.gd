@@ -99,8 +99,6 @@ func continue_touch(event: InputEvent) -> void:
 	elif owner.role == "tab" and ui.tab_available():
 		var offset: Vector2 = at - owner.start
 		if absf(offset.y) >= SWIPE_THRESHOLD and absf(offset.y) > absf(offset.x) * 1.25:
-			# Root menu tab can close it, but swipes never mutate a lens through a modal.
+			# Lens gestures never mutate state through a modal.
 			if ui.menu_kind.is_empty():
 				tab_action.emit("lower" if offset.y > 0 else "raise")
-		elif quick and owner.distance < DRAG_THRESHOLD:
-			tab_action.emit("toggleMenu")
