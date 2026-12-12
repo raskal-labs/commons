@@ -162,8 +162,19 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) releaseAll();
 });
 
-const tvForm=document.querySelector('#tv-pair'), tvStatus=document.querySelector('#tv-status'), tvCode=document.querySelector('#tv-code'), tvReturn=document.querySelector('#tv-return');
-let tvActive=null,tvPending=false;
-async function tvPost(action,code){const r=await fetch('/controller/tv',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code})});if(!r.ok)throw Error();return r.json();}
-tvForm.addEventListener('submit',async e=>{e.preventDefault();if(tvPending||socket)return;const value=tvCode.value.trim().toUpperCase();if(!/^\d{6}$/.test(value))return;tvPending=true;tvForm.querySelector('button').disabled=true;tvStatus.textContent='Starting your character on TV…';try{let result=await tvPost('start',value);tvActive=value;for(let i=0;i<90;i++){if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();tvReturn.hidden=false;tvStatus.textContent='TV linked. Use the controls below.';return;}await new Promise(r=>setTimeout(r,1500));result=await tvPost('status',value);}throw Error();}catch{tvStatus.textContent='TV unavailable or code expired. Check the TV code and try again.';}finally{tvPending=false;tvForm.querySelector('button').disabled=false;}});
-tvReturn.onclick=async()=>{if(!tvActive)return;try{await tvPost('return',tvActive);socket?.close();tvReturn.hidden=true;tvActive=null;tvStatus.textContent='Returned to launcher. Enter the new TV code.';}catch{tvStatus.textContent='Return failed. Reopen Commons on TV.';}};
+const tvForm=document.querySelector('#tv-pair'), tvStatus=document.querySelector('#tv-status'), tvCode=document.querySelector('#tv-code'), tvReturn=document.querySelector('#tv-return'), remotePanel=document.querySelector('#launcher-remote');
+let tvActive=null,tvToken=null,tvPending=false, remotePolling=false;
+async function tvPost(action,code,extra={}){const r=await fetch('/controller/tv',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,code,...(tvToken?{token:tvToken}:{}),...extra})});if(!r.ok)throw Error();return r.json();}
+async function remotePoll(){
+  if(remotePolling||!tvActive)return;remotePolling=true;
+  try{if(socket)return;const result=await tvPost('status',tvActive);if(result.pairCode&&!socket){code.value=result.pairCode;pair.requestSubmit();tvStatus.textContent='World connected. Use the controls below.';}}
+  catch{tvStatus.textContent='Display connection expired. Reconnect using its code.';tvActive=null;tvToken=null;remotePanel.hidden=true;tvForm.hidden=false;socket?.close();}
+  finally{remotePolling=false;if(tvActive)setTimeout(remotePoll,1200);}
+}
+tvForm.addEventListener('submit',async e=>{e.preventDefault();if(tvPending||socket||tvActive)return;const value=tvCode.value.trim();if(!/^\d{6}$/.test(value))return;tvPending=true;tvForm.querySelector('button').disabled=true;try{const result=await tvPost('pair',value);tvActive=value;tvToken=result.token;tvForm.hidden=true;remotePanel.hidden=false;tvStatus.textContent='Display connected. Enter the world when ready.';void remotePoll();}catch{tvStatus.textContent='Display unavailable or code expired. Check its code and try again.';}finally{tvPending=false;tvForm.querySelector('button').disabled=false;}});
+async function remoteAction(action,extra={}){if(!tvActive)return;try{await tvPost(action,tvActive,extra);if(action==='return'){socket?.close();tvStatus.textContent='Returning to launcher. Phone stays connected.';}if(action==='disconnect'){socket?.close();tvActive=null;tvToken=null;remotePanel.hidden=true;tvForm.hidden=false;tvStatus.textContent='Display disconnected.';}if(action==='enter')tvStatus.textContent='Starting Commons…';}catch{tvStatus.textContent='Display action failed. Try reconnecting.';}}
+document.querySelector('#remote-enter').onclick=()=>remoteAction('enter');
+tvReturn.onclick=()=>remoteAction('return');
+document.querySelector('#remote-reconnect').onclick=async()=>{if(!tvActive||socket)return;try{const result=await tvPost('start',tvActive);if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();}else tvStatus.textContent='Game not ready for controls. Check the optical lens and try again.';}catch{tvStatus.textContent='Reconnect failed.';}};
+document.querySelector('#remote-disconnect').onclick=()=>remoteAction('disconnect');
+for(const direction of ['up','down','confirm','back'])document.querySelector('#remote-'+direction).onclick=()=>remoteAction('navigate',{direction});

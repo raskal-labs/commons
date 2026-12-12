@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  let player = 'james', busy = false, frame, remote = null, remoteEnter = false;
+  let player = 'james', busy = false, frame, remote = null, remoteEnter = false, paired = false;
   const $ = id => document.getElementById(id);
   function settings() {
     try { return JSON.parse(localStorage.getItem('commons.tv.settings.' + player)) || {}; } catch { return {}; }
@@ -25,9 +25,9 @@
   $('enter').onclick = async () => {
     if (busy) return; busy = true; $('enter').disabled = true; $('status').textContent = 'Connecting…';
     try {
-      const response = await fetch('/tv/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player, ...(remoteEnter && remote ? {remoteCode:remote.code,remoteSecret:remote.secret} : {}) }) });
+      const response = await fetch('/tv/player', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ player, ...(paired && remote ? {remoteCode:remote.code,remoteSecret:remote.secret} : {}) }) });
       if (!response.ok) throw Error();
-      frame = document.createElement('iframe'); frame.title = 'Commons world'; frame.src = '/tv/'; frame.allow = 'gamepad; fullscreen; autoplay';
+      frame = document.createElement('iframe'); frame.title = 'Commons world'; frame.src = '/tv/?launch='+Date.now(); frame.allow = 'gamepad; fullscreen; autoplay';
       $('game').append(frame); $('game').hidden = false; $('launcher').hidden = true; frame.focus();
     } catch { $('status').textContent = 'Connection failed. Retry.'; }
     finally { remoteEnter = false; busy = false; $('enter').disabled = false; }
@@ -70,11 +70,18 @@
   async function remotePoll(){
     try { if(!remote){remote=await remotePost('remote-start',{});$('tv-code').textContent=remote.code;}
       const result=await remotePost('remote-poll',remote);
-      if(result.back) {leave();remote=null;}
+      if(result.displayPlayer){if(player!==result.displayPlayer){select(result.displayPlayer);if(!frame) $('enter').focus();}document.querySelectorAll('[data-player]').forEach(b=>b.disabled=b.dataset.player!==result.displayPlayer);}
+      if(result.paired && result.selected && !frame){if(player!==result.selected)select(result.selected);document.querySelectorAll('[data-player]').forEach(b=>b.disabled=b.dataset.player!==result.selected);if(document.activeElement?.disabled)$('enter').focus();}
+      paired=result.paired;
+      $('phone-status').textContent=paired?'Phone connected. Ready to enter.':'Waiting for phone…';
+      if(result.back) leave();
+      if(result.disconnected){remote=null;paired=false;document.querySelectorAll('[data-player]').forEach(b=>b.disabled=Boolean(result.displayPlayer)&&b.dataset.player!==result.displayPlayer);setTimeout(remotePoll,1200);return;}
+      if(!frame)for(const action of result.commands||[]){if(action==='up'||action==='down')navigate(action==='up'?-1:1);else if(action==='confirm')document.activeElement?.click();else if(action==='back')for(const kind of ['controller','settings']){$(kind+'-panel').hidden=true;$(kind).setAttribute('aria-expanded','false');}}
       if(result.player && !frame && !busy){select(result.player);remoteEnter=true;$('enter').click();}
-    } catch { remote=null;$('tv-code').textContent='Reconnecting…'; }
+    } catch { remote=null;paired=false;$('phone-status').textContent='Not connected';$('tv-code').textContent='Reconnecting…'; }
     setTimeout(remotePoll,1200);
   }
+  fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(r=>{const revision=r.headers.get('X-Commons-Release');$('release').textContent=revision?'Build '+revision.slice(0,7):'Build unknown';}).catch(()=>{$('release').textContent='Build unknown';});
   void remotePoll();
   select(player); $('james').focus(); setTimeout(() => poll(performance.now()), 50);
 })();

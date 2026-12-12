@@ -7,7 +7,7 @@
 <main>
   <h1>Commons controller</h1>
   <p id="status" role="status">Open Commons with the same account and choose Pair phone in Options.</p>
-  <form id="tv-pair"><label>TV launcher code <input id="tv-code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required></label><button type="submit">Start on TV</button></form><p id="tv-status" role="status"></p><button id="tv-return" type="button" hidden>Return TV to launcher</button><form id="pair">
+  <form id="tv-pair"><label>Display launcher code <input id="tv-code" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" required></label><button type="submit">Connect phone</button></form><p id="tv-status" role="status"></p><section id="launcher-remote" hidden aria-label="Display remote"><button id="remote-enter" type="button">Enter World</button><button id="remote-up" type="button">↑</button><button id="remote-down" type="button">↓</button><button id="remote-confirm" type="button">Select</button><button id="remote-back" type="button">Back</button><button id="tv-return" type="button">Return to launcher</button><button id="remote-reconnect" type="button">Reconnect game controls</button><button id="remote-disconnect" type="button">Disconnect display</button></section><form id="pair">
     <label>Pairing code <input id="code" required maxlength="6" inputmode="numeric" pattern="[0-9]{6}" autocomplete="off" spellcheck="false"></label>
     <button disabled>Pair</button>
   </form>

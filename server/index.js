@@ -51,7 +51,7 @@ function authenticatedProxy(request) {
     request.headers['remote-user'] && (!residentGate || residentList.includes(request.headers['remote-user'])));
 }
 
-const tv = tvLauncher({ enabled: process.env.COMMONS_TV_LAUNCHER === '1' && Boolean(live) && proxyOnly, peer: proxyAddress, key: proxyKey, origin: internalOrigin });
+const tv = tvLauncher({ enabled: process.env.COMMONS_TV_LAUNCHER === '1' && Boolean(live) && proxyOnly, peer: proxyAddress, key: proxyKey, origin: internalOrigin, authenticated: authenticatedProxy, expectedOrigin });
 
 const companionEnabled = process.env.COMMONS_COMPANION === '1';
 if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
@@ -211,6 +211,9 @@ const http = createServer((req, res) => {
     res.writeHead(400).end();
     return;
   }
+  if (path === '/launcher' && !req.tvAsset && !req.tvSession && live && authenticatedProxy(req)) {
+    res.writeHead(302, {Location:'/tv/launcher','Cache-Control':'no-store'}).end();return;
+  }
   if (path === '/controller/tv') { if (req.tvSession || !authenticatedProxy(req)) return res.writeHead(403).end(); return tv.phone(req,res,req.headers['remote-user'],expectedOrigin(req)); }
   if (url.pathname === '/api/captures' || url.pathname.startsWith('/api/captures/')) {
     let author;
@@ -281,7 +284,7 @@ const http = createServer((req, res) => {
     res.writeHead(200, {
       'Content-Type': contentType, 'Content-Length': file.size,
       'X-Content-Type-Options': 'nosniff', 'Cache-Control': proxyOnly || path.startsWith('/controller') ? 'private, no-store' : 'no-cache',
-      'Vary': 'Accept-Encoding', ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
+      'Vary': 'Accept-Encoding', ...(live && { 'X-Commons-Release': process.env.COMMONS_WORLD_BUILD ?? 'unknown' }), ...(compressed ? { 'Content-Encoding': 'gzip' } : {}),
     });
     if (req.method === 'HEAD') res.end();
     else createReadStream(source).on('error', () => res.destroy()).pipe(res);
