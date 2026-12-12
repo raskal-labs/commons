@@ -2,6 +2,8 @@
 
 Canonical dependency-ordered queue. The broader Commons proposal (timeline/scrapbook experience, historical walking, rich shared authoring, offline drafts/reconciliation, Forge, Matrix and richer AI integrations; basic notes, reports, capsules and guestbook are explicitly in scope) is deferred, not cancelled. Preserve its architectural seeds now. Four intended participants only; no beta programme. Existing specifications remain authoritative for feature details; this file controls sequencing. Use isolated review data for the work described here. See [current state](CURRENT-STATE.md) for verified baselines and [decisions](DECISIONS.md) for open choices.
 
+**December 11 Pacific reconciliation:** See [current live baseline and draft queue](work/20261211-COM-pending-reconciliation.md) for later deployment evidence, superseded implementation tasks and outstanding acceptance. Historical sections below retain their original evidence boundaries.
+
 Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown. Mark only bounded work Verified with receipts. Do not mistake a committed handoff for a submitted Codex job.
 
 [Event logging](EVENT-LOGGING.md) owns the preservation and audit contract. P0 starts now and P2 adds the durable runtime.
