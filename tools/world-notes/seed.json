@@ -1,0 +1,125 @@
+[
+  {
+    "id": "artifact.passage-red",
+    "location": "Founding Hall",
+    "name": "Mysterious Red Stone",
+    "bio": "A mysterious red stone that radiates a gentle energy. Its origins remain unknown, but it has provided safe passage between distant places.",
+    "review": "unreviewed",
+    "future": [
+      {
+        "trigger": "When its identity becomes known",
+        "name": "Shield 17",
+        "bio": "Example only: write a later description once its identity and history are established."
+      }
+    ],
+    "notes": ""
+  },
+  {
+    "id": "hall.founding-plaque",
+    "location": "Founding Hall",
+    "name": "Founding Plaque",
+    "bio": "A plaque within the Founding Hall.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "hall.founding-table",
+    "location": "Founding Hall",
+    "name": "Founding Table",
+    "bio": "A table at the centre of the Founding Hall.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": "Optional: keep if the table warrants its own description."
+  },
+  {
+    "id": "artifact.passage-teal",
+    "location": "Genesis Garden",
+    "name": "Mysterious Teal Stone",
+    "bio": "A teal-coloured stone associated with Safe Passage.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": "Is this a separate object, or another form of the red stone?"
+  },
+  {
+    "id": "genesis.cutting",
+    "location": "Genesis Garden",
+    "name": "Circuit-Tree — First Cutting",
+    "bio": "A small silver cutting with delicate filaments and turquoise enamel leaves, standing at the heart of the Garden.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "genesis.stone-circle",
+    "location": "Genesis Garden",
+    "name": "Stone Circle",
+    "bio": "A ring of standing stones and raised stone structures surrounds the Garden.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "genesis.trilithons",
+    "location": "Genesis Garden",
+    "name": "Trilithons",
+    "bio": "Pairs of upright stones support horizontal lintels within the stone circle.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "genesis.reflecting-pool",
+    "location": "Genesis Garden",
+    "name": "Reflecting Pool",
+    "bio": "A pool at the centre of the Garden reflects its surroundings.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "flora.lavender",
+    "location": "Genesis Garden",
+    "name": "Lavender",
+    "bio": "Lavender grows among the stones and paths of Genesis Garden.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": "Please confirm this plant is present in the current Garden."
+  },
+  {
+    "id": "flora.rose",
+    "location": "Genesis Garden",
+    "name": "Rose",
+    "bio": "Roses grow among the flowering stones of the Garden.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "flora.honeysuckle",
+    "location": "Genesis Garden",
+    "name": "Honeysuckle",
+    "bio": "Honeysuckle is part of the Garden’s flowering planting.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": "Please confirm this plant is present in the current Garden."
+  },
+  {
+    "id": "flora.ivy",
+    "location": "Genesis Garden",
+    "name": "Ivy",
+    "bio": "Ivy grows around the Garden’s arcade.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  },
+  {
+    "id": "flora.moss",
+    "location": "Genesis Garden",
+    "name": "Moss",
+    "bio": "Moss covers low banks and surfaces in the Garden.",
+    "review": "unreviewed",
+    "future": [],
+    "notes": ""
+  }
+]
