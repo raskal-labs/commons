@@ -50,9 +50,11 @@
     receipt = find('.photo-receipt');
 
     function close() {
+      if (panel.hidden) return;
       if (pending || save.disabled || note.value.trim()) { protectDraft(); return; }
       panel.hidden = true;
       command('closed');
+      command('sound', 'camera.closed');
       galleryOpen = false;
       root.querySelector('.photo-gallery').hidden = true;
       openButton.hidden = false;
@@ -61,7 +63,7 @@
         command('mode', 'player');
       }
     }
-    openButton.onclick = () => { panel.hidden = false; openButton.hidden = true; };
+    openButton.onclick = () => { panel.hidden = false; openButton.hidden = true; command('sound', 'camera.opened'); };
     find('.photo-close').onclick = close;
     panel.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
@@ -91,6 +93,7 @@
     find('.photo-retake').onclick = () => {
       if (uploading) return;
       clearDraft();
+      command('sound', 'camera.retake');
       message.textContent = 'Frame the next photo, then take it.';
     };
     find('.photo-associate').onclick = () => {
@@ -100,6 +103,7 @@
     find('.photo-shared-gallery').onclick = () => { void gallery(false); };
     find('.photo-gallery-close').onclick = () => {
       galleryOpen = false;
+      command('sound', 'camera.gallery_closed');
       find('.photo-gallery').hidden = true;
       for (const url of galleryURLs) URL.revokeObjectURL(url);
       galleryURLs = [];
@@ -108,6 +112,7 @@
       if (uploading) return;
       clearDraft();
       note.value = '';
+      command('sound', 'camera.discard');
       message.textContent = 'Unsaved photo and note discarded.';
       if (ended) root.hidden = true;
     };
@@ -136,6 +141,7 @@
   async function gallery(own) {
     if (pending || uploading || save.disabled || note.value.trim()) { protectDraft(); return; }
     galleryOpen = true;
+    command('sound', 'camera.gallery_opened');
     const session = generation;
     const list = root.querySelector('.photo-gallery-items');
     list.replaceChildren();
@@ -165,12 +171,13 @@
             const preview = document.createElement('img'); preview.src = url;
             preview.alt = 'Saved photo by ' + record.author; preview.className = 'photo-preview';
             row.replaceChildren(view, preview);
+            command('sound', 'camera.photo_opened');
           } catch (error) { message.textContent = error.message; }
         };
         row.append(view); list.append(row);
       }
       if (!records.length) list.textContent = 'No photos in this authorized page.';
-    } catch (error) { message.textContent = error.message; }
+    } catch (error) { if (session === generation && galleryOpen) { message.textContent = error.message; command('sound', 'camera.gallery_failed'); } }
   }
 
   function clearDraft() {
@@ -199,6 +206,7 @@
     retry.hidden = true;
     save.disabled = true;
     message.textContent = 'Saving…';
+    command('sound', 'camera.save_started');
     try {
       const headers = { 'Content-Type': shot.mime, 'X-Commons-Capture': encodeURIComponent(JSON.stringify(shot.meta)) };
       if (token) headers.Authorization = 'Bearer ' + token;
@@ -215,11 +223,13 @@
       message.textContent = fixtureVisit ? 'Saved in this fixture room.' : 'Saved to Capture inbox.';
       clearDraft();
       lastSaved = record;
+      command('sound', 'camera.saved');
       root.querySelector('.photo-associate').hidden = !surveyState.scanned || surveyState.complete;
     } catch (error) {
       if (session !== generation) return;
       message.textContent = error.message;
       retry.hidden = false;
+      command('sound', 'camera.save_failed');
     } finally {
       uploading = false;
       if (session === generation) save.disabled = Boolean(pending);

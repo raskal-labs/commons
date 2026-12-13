@@ -2,6 +2,7 @@ extends Node
 
 signal associate_requested(capture_id: String)
 signal camera_closed
+signal sound_event(event: String)
 
 var bridge: JavaScriptObject
 var callback: JavaScriptObject
@@ -150,9 +151,15 @@ func _set_mode(value: String) -> void:
 		player_camera.make_current()
 
 func _command(args: Array) -> void:
-	if args.is_empty() or busy:
+	if args.is_empty():
 		return
 	var action: String = str(args[0])
+	if action == "sound":
+		if args.size() == 2 and str(args[1]) in ["camera.opened", "camera.closed", "camera.save_started", "camera.saved", "camera.save_failed", "camera.retake", "camera.discard", "camera.gallery_opened", "camera.gallery_closed", "camera.gallery_failed", "camera.photo_opened"]:
+			sound_event.emit(str(args[1]))
+		return
+	if busy:
+		return
 	match action:
 		"closed":
 			camera_closed.emit()
@@ -188,6 +195,7 @@ func _command(args: Array) -> void:
 
 func _capture(high: bool) -> void:
 	busy = true
+	sound_event.emit("camera.shutter")
 	var capture_mode := mode
 	var active_view := get_viewport().get_camera_3d()
 	var transform := active_view.global_transform if capture_mode == "player" and active_view != null else player_camera.global_transform
@@ -228,12 +236,15 @@ func _capture(high: bool) -> void:
 	capture_view.queue_free()
 	busy = false
 	if image == null or image.is_empty():
+		sound_event.emit("camera.capture_failed")
 		bridge.failed("The camera did not return an image. Try again.")
 		return
 	var bytes := image.save_png_to_buffer() if high else image.save_jpg_to_buffer(0.84)
 	if bytes.is_empty():
+		sound_event.emit("camera.capture_failed")
 		bridge.failed("The image could not be encoded.")
 		return
+	sound_event.emit("camera.preview_ready")
 	var euler := transform.basis.get_euler()
 	bridge.upload(Marshalls.raw_to_base64(bytes), "image/png" if high else "image/jpeg",
 		JSON.stringify({"position": [transform.origin.x, transform.origin.y, transform.origin.z],
