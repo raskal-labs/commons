@@ -1,6 +1,6 @@
 {
-  "guide_revision": "770f22d659f0b7327dfff2da78a8d9ca5ce270a4",
-  "guide_sha256": "8766ecb969365e91ca9ddb0ed43cfa092234c97e4fe69990fdf0431d1b577119",
+  "guide_revision": "v2.1 owner visual corrections; previous source revision 770f22d",
+  "guide_sha256": "87431a06328ad734c813e6a19597050a1675f7991f49126e93d05833450b0011",
   "assets": [
     {
       "file": "acquire.png",
@@ -10,6 +10,105 @@
       "height": 720,
       "frames": 1,
       "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "board-camera.png",
+      "sha256": "fb9ffb195428aacb0ba929962f74ce58ee8b68e2db96f098138e33a4a72768d8",
+      "bytes": 2132307,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-comms.png",
+      "sha256": "b9e25892243997a288171726ce3d5b65d2cd1b87360c6a7aa3edf6646266dbbf",
+      "bytes": 365914,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Authored board using HTML reference renders"
+    },
+    {
+      "file": "board-compendium.png",
+      "sha256": "0848109a0e985c51b1a5282ccf595dd8485601b0f75552f028db91ec5cf09513",
+      "bytes": 2673168,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-effects.png",
+      "sha256": "423dd4490c5c859448c5a38eb5d7de3d8dc2ac1fa34ec1e3db7e39fee5f5e5a0",
+      "bytes": 2070037,
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-inventory.png",
+      "sha256": "f9f53682563bbb9b7347cc44cf295dba286d4bdc77586d07a5e6f34fb0bf94aa",
+      "bytes": 422961,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Authored board using HTML reference renders"
+    },
+    {
+      "file": "board-navigation.png",
+      "sha256": "07ee45b78d922b7460b8e5625f546c418a72e15b9fa21f8ffa23b306da7a3f19",
+      "bytes": 2284073,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-overview.png",
+      "sha256": "3c2c787f0c2e610ff37fb40449c334db5387e3035af7ce4752e3a05edb003067",
+      "bytes": 2584735,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-scan.png",
+      "sha256": "bd9a53e730d137a3a533252aa9af9bb8cf401537b1dbb4dd858db6a054556e94",
+      "bytes": 2118505,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-settings.png",
+      "sha256": "108a243cb3c9e0a41f250d20997d74104cb7c8de53bce5c3ae1e4d2ac9fadbaf",
+      "bytes": 2004531,
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-system.png",
+      "sha256": "994a89da9ac6c412cca4760a6ae58bee30646051283fabe1c7083add4e17b5bc",
+      "bytes": 2410398,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-targeting.png",
+      "sha256": "d5ec94c109cfef7314027856b9906fda2b11832f3d7a3c0958c9d31d367ae33d",
+      "bytes": 1951096,
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
     },
     {
       "file": "boot-animation.gif",
@@ -130,12 +229,12 @@
     },
     {
       "file": "launcher.png",
-      "sha256": "f5c0a308cce25ad13ce148223907554ff27c0f64964648fd215d9a5a87d307c0",
-      "bytes": 86052,
+      "sha256": "46bae14f09e2297fdc595f99dd01720e76df800d7338405ba32af12a57ed3b80",
+      "bytes": 63977,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "rendered v2 HTML design reference"
+      "source": "Revised v2.1 HTML render"
     },
     {
       "file": "locked.png",
@@ -166,21 +265,21 @@
     },
     {
       "file": "occluded.png",
-      "sha256": "a525d9e368a462a143b1fb29e508786d3a4a7e8727c6ca6924f5d96d94117dae",
-      "bytes": 91939,
+      "sha256": "6c00646dfc5db21394cd5d76ef75f50c94aea93440eab641997b17be3fe04105",
+      "bytes": 92982,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "rendered v2 HTML design reference"
+      "source": "Revised v2.1 HTML render"
     },
     {
       "file": "offscreen.png",
-      "sha256": "b39a52e903313b8a6bcd69355a98eec100aa343e07210424cd0b70867fd41cd3",
-      "bytes": 89370,
+      "sha256": "52d44140003e35d9ba52d8a0820f6d1809ca99efa5cc77df6bb80446e34b23bb",
+      "bytes": 93603,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "rendered v2 HTML design reference"
+      "source": "Revised v2.1 HTML render"
     },
     {
       "file": "raised.png",
