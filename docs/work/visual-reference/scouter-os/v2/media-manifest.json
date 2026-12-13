@@ -1,6 +1,6 @@
 {
-  "guide_revision": "v2.2 owner corrections; previous efd941f",
-  "guide_sha256": "399af2af808443bd1a0f98706a8f238e2526e0f34f600bfcbf533d78c93805e1",
+  "guide_revision": "v2.3 wider ring; previous 9e1963e",
+  "guide_sha256": "ce56dc98a0c61ebb3c706368e818fbe9591816c338c33afc37db7f4bdb726d1e",
   "assets": [
     {
       "file": "acquire.png",
@@ -121,12 +121,12 @@
     },
     {
       "file": "board-tracking-rules.png",
-      "sha256": "81969aa164d6fa95d421e247ee409739367e9c0978f2feb245f69d7402775956",
-      "bytes": 203658,
+      "sha256": "71fd07f0ec6215eea4c90a0e9cb95e2214dc99db87ee6e2f347503c49b19bb74",
+      "bytes": 210912,
       "width": 1536,
       "height": 1024,
       "frames": 1,
-      "source": "Owner correction v2.2 reference"
+      "source": "Owner correction v2.3: wider centred ring"
     },
     {
       "file": "boot-animation.gif",
@@ -274,30 +274,30 @@
     },
     {
       "file": "nav.png",
-      "sha256": "792f2c062e7402f19244afab5d2eb8ac61afb288c5c85251cffc7bc2fe72e08d",
-      "bytes": 103809,
+      "sha256": "fb91add749e02032d962612eca7396fafa02f333d32623caaff9867c391a892a",
+      "bytes": 108204,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "Owner correction v2.2 reference"
+      "source": "Owner correction v2.3: wider centred ring"
     },
     {
       "file": "occluded.png",
-      "sha256": "1b6b026336ef50a29cf5a11e3a6836e1625b20d4da991deed8b365b891d46a05",
-      "bytes": 93051,
+      "sha256": "29e071e2151d628ba405682cd4f4c8411eefa2b4fddc67c5def6229be06c1128",
+      "bytes": 95357,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "Owner correction v2.2 reference"
+      "source": "Owner correction v2.3: wider centred ring"
     },
     {
       "file": "offscreen.png",
-      "sha256": "b0bbe670ddef864b2dd3f1a373581d1af4825f8a122de30131a8b43bc9687784",
-      "bytes": 93710,
+      "sha256": "f63175fc636f185619575a6637196f58530d5dafc556603d819af760d0bd5b94",
+      "bytes": 97870,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "Owner correction v2.2 reference"
+      "source": "Owner correction v2.3: wider centred ring"
     },
     {
       "file": "raised.png",

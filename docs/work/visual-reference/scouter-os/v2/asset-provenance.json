@@ -5,5 +5,5 @@
   "arcade_preview_source": "/lab/pocket-2.0-review-20261210/type/baselines/Arcade-1.804/arcade-build/PocketArcade-Black.ttf",
   "arcade_preview_sha256": "f6d0737e39b656244158107f99aecbb269e0128a90617294e6bceb1dd740d9fd",
   "font_note": "Rendered raster headings only; Pocket Arcade 1.804 candidate, not confirmed exact Raskal Arcade release. Dynamic text uses system monospace.",
-  "html_sha256": "399af2af808443bd1a0f98706a8f238e2526e0f34f600bfcbf533d78c93805e1"
+  "html_sha256": "ce56dc98a0c61ebb3c706368e818fbe9591816c338c33afc37db7f4bdb726d1e"
 }
