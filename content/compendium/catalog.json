@@ -20,7 +20,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "artifact.passage-teal",
@@ -40,7 +48,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "genesis.cutting",
@@ -60,7 +76,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "genesis.stone-circle",
@@ -80,7 +104,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "genesis.trilithons",
@@ -100,7 +132,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "genesis.reflecting-pool",
@@ -120,7 +160,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "genesis.koi",
@@ -133,7 +181,15 @@
       "notes": "Koi mentioned in scene-integration specification; verify exact mounted source and visible model before writing or enabling.",
       "scan_enabled": false,
       "revisions": [],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "flora.lavender",
@@ -153,7 +209,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "flora.rose",
@@ -173,7 +237,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "flora.honeysuckle",
@@ -193,7 +265,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "flora.ivy",
@@ -213,7 +293,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "flora.moss",
@@ -233,7 +321,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "hall.founding-plaque",
@@ -253,7 +349,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "hall.founding-table",
@@ -273,7 +377,15 @@
           "status": "draft"
         }
       ],
-      "discovery_policy": "scan"
+      "discovery_policy": "scan",
+      "inventory_compatible": false,
+      "world_binding": {
+        "status": "proposed",
+        "model_ref": null,
+        "instance_refs": []
+      },
+      "display_name_policy": "resident_known_revision_or_safe_unknown_label",
+      "reveal_policy": "approved_observation"
     },
     {
       "id": "technology.scouter",
