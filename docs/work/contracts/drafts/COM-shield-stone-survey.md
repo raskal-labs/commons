@@ -6,6 +6,9 @@
 **Origin:** James, December 11 Pacific / December 12 UTC — a small quest involving Stephen's shield stone models, camera, scanning and lock-on.
 **Dependencies:** COM-optical-ar-correction; COM-target-lock; CAMERA-KIT.md; existing capture and room/placement authority.
 
+**Governing design:** [Scouter OS v0.1 accepted baseline](../../20261212-SCOUTER-OS-v0.1.md). Where earlier descriptions differ, use the accepted baseline; scope and release gates remain in force.
+
+
 ## Owner priority — first specimen vertical slice (2026-12-11 Pacific)
 
 The first stone is the current deliverable; the survey is the practical acceptance scenario for the optical OS, not a reason to implement the whole quest before that OS works. Keep the broader survey concept below as follow-on. Group feature-level drafts into one coordinated implementation sequence with independent review checkpoints and one shared runtime/UI, not duplicate parallel systems.
@@ -22,8 +25,8 @@ The first stone is the current deliverable; the survey is the practical acceptan
 ### Grouped feature contracts
 
 A. Optical OS shell: implement COM-optical-ar-correction including previously documented arms/lens regression, nonmodal HUD, application routing/back/close/minimize, module preferences, chat notifications/reply and basic authored dialogue/notification events.
-B. World interaction + navigation: shared stable object capability IDs, outlines/reach prompts, narrow COM-target-lock focus/strafe, compass/waypoint/arrow/trail with authoritative navigable routes, cancellation and arrival.
-C. Scanner + compendium + camera integration: one authored specimen, explicit scan and persistent idempotent discovery record, model preview, existing camera capture/review/attach, integrated Album view, no invented properties or separate photo store.
+B. World interaction + navigation: shared stable object capability IDs, outlines/reach prompts, shared COM-target-lock selection/innate lock/strafe, compass/waypoint/arrow/trail with authoritative navigable routes, cancellation and arrival.
+C. Scanner + compendium + camera integration: one authored specimen, explicit scan and persistent idempotent discovery record, model preview, existing camera capture/review/attach, integrated Gallery view, no invented properties or separate photo store.
 D. Assignment + dialogue + first specimen integration: small authored briefing/accept/defer/track/complete, persistent progress/resume, approved placement, safe replay, coherent physical playtest. These are one vertical slice, not a general quest editor or NPC framework.
 
 ### Photograph and album — owner correction
@@ -32,7 +35,7 @@ The first assignment requires both an authenticated scan and a durably saved pho
 
 Existing live capture storage verified: GameCube /bank/commons/live/captures mapped to container /var/lib/commons-live/captures; JPEG/PNG, room/date/UUID path, 8 MiB upload limit, SQLite captures metadata, audit hash and byte count. At inspection zero files and zero capture rows; no fresh end-to-end upload performed. /captures is the current authenticated Capture Inbox; source allows authenticated resident cross-room shared browsing and author-specific note editing, not private personal albums.
 
-Proposed album UI inside Camera (not a separate photo store): My photos (owner filter), full image view, Back/Close, review/retake, link to compendium and assignment, explicit download/export, and clearly distinguished existing shared inbox. Do not present owner filtering as privacy enforcement; review visibility policy before introducing private or shared albums. Keep original images server-side, no automatic device camera-roll export, no deletion workflow until attachment and retention rules are designed. Test actual save, persistent album retrieval after reconnect, and backup/restore of linked files and metadata. No production test photo created during this documentation change.
+Gallery UI inside Camera (not a separate photo store): My photos (owner filter), full image view, Back/Close, review/retake, link to compendium and assignment, explicit download/export, and clearly distinguished existing shared inbox. Do not present owner filtering as privacy enforcement; review visibility policy before introducing private or shared albums. Keep original images server-side, no automatic device camera-roll export, no deletion workflow until attachment and retention rules are designed. Test actual save, persistent album retrieval after reconnect, and backup/restore of linked files and metadata. No production test photo created during this documentation change.
 
 ## Release gate
 

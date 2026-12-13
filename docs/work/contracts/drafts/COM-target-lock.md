@@ -7,6 +7,9 @@
 **Status:** Proposed
 **Origin and related work:** EXECUTION-PLAN.md P6; future owner review.
 
+**Governing design:** [Scouter OS v0.1 accepted baseline](../../20261212-SCOUTER-OS-v0.1.md). Where earlier descriptions differ, use the accepted baseline; scope and release gates remain in force.
+
+
 ## Proposed work
 
 - Need / expected benefit: Narrow focus/release/strafe now belongs to the first-specimen vertical slice after optical baseline; generalized targeting remains deferred. Not necessary for the initial optical-shell correction.
