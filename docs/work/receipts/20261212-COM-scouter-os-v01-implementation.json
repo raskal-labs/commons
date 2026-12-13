@@ -1,0 +1,733 @@
+{
+  "schema_version": 1,
+  "kind": "isolated_implementation_checkpoint_receipt",
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-scouter-os-v01-20261212",
+  "status": "In Progress",
+  "source_checkpoint": "Verified",
+  "acceptance_owner": "Debug; independent acceptance and integration remain separate",
+  "workspace": "/lab/commons-scouter-os-impl-20261212",
+  "branch": "work/scouter-os-v01-implementation-20261212",
+  "base": "e13d3b7d07b7a386dd24ee7279db58bc1ac8f026",
+  "head": "e13d3b7d07b7a386dd24ee7279db58bc1ac8f026",
+  "commit": null,
+  "started_at_utc": "2026-12-13T00:18:13Z",
+  "checkpoint_at_utc": "2026-12-13T01:03:49Z",
+  "wall_clock_budget_seconds": 5400,
+  "elapsed_to_checkpoint_seconds": 2736,
+  "environment": {
+    "os": "Linux 6.17.2-2-pve x86_64",
+    "node": "24.22.1",
+    "ws": "8.23.1",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "native_renderer": "headless dummy",
+    "web_target": "Compatibility, non-threaded",
+    "godot_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "web_template_sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0",
+    "physical_devices": []
+  },
+  "phases": {
+    "A": {
+      "status": "In Progress",
+      "verified_slice": "input ownership, collapsed six-app launcher, directional swipes/lowered tap, focus/Back/rearm/preferences/editor protection, remove panel-driven arm raise",
+      "source_checks": {
+        "touch": 267,
+        "shell": 31,
+        "embodiment": 2898
+      }
+    },
+    "B": {
+      "status": "In Progress",
+      "verified_slice": "shared room-scoped mesh targeting, depth-tested silhouettes, explicit optical/innate lock, collision, real bearing/last-observed occlusion, real navigation",
+      "source_checks": {
+        "targeting": 34,
+        "garden_bench_queries": 4
+      },
+      "provisional": {
+        "discovery_metres": 12,
+        "lock_metres": 3,
+        "release_metres": 3.6,
+        "los_grace_seconds": 0.25,
+        "keyboard_innate_lock": "Q",
+        "physical_gamepad_target_binding": "Unknown"
+      }
+    },
+    "C": {
+      "status": "In Progress",
+      "verified_slice": "existing capture preview/retry/Gallery authority, explicit Scanner/Compendium, strictly gated synthetic block/assignment, audited own-photo association",
+      "source_checks": {
+        "capture_bridge_survey_gallery_node_tests": 5,
+        "native_survey": 115,
+        "synthetic_protocol_moves": 831
+      },
+      "synthetic_image": "Known 1px PNG; no rendered gameplay-photo claim",
+      "global_camera_released": false,
+      "fixture_flag": "COMMONS_SCOUTER_SYNTHETIC=1",
+      "fixture_environment": "scouter-synthetic-fixture",
+      "server_scan_visibility": "authoritative horizontal facing and measured navigability; not production 3D eye-ray acceptance"
+    },
+    "D": {
+      "status": "In Progress",
+      "verified_slice": "same paired session/sequencing, semantic allowlist/rate/replay/ack, source arbitration, neutral timeout, phone typing; legacy controls/pairing preserved",
+      "source_checks": {
+        "protocol_handler_tests": 5
+      },
+      "second_screen_read_apps": "Proposed; explicit main-display commands only"
+    }
+  },
+  "tests": {
+    "npm_test": {
+      "status": "Blocked",
+      "exit_code": 1,
+      "passing_test_files": 7,
+      "failing_test_files": [
+        "server/world.test.js"
+      ],
+      "skipped_files": 0
+    },
+    "world_direct": {
+      "status": "Blocked",
+      "tests": 38,
+      "passed": 1,
+      "failed": 37,
+      "skipped": 0,
+      "causes": [
+        "loopback listen EPERM",
+        "two sandbox spawnSync /usr/bin/node EPERM fixture-verification failures"
+      ]
+    },
+    "offline_direct": {
+      "status": "Verified",
+      "tests": 30,
+      "passed": 30,
+      "failed": 0
+    },
+    "native_source": {
+      "status": "Verified",
+      "touch": 267,
+      "shell": 31,
+      "targeting": 34,
+      "survey": 115,
+      "embodiment": 2898,
+      "failures": 0
+    },
+    "pack": {
+      "status": "Verified",
+      "touch": 267,
+      "shell": 31,
+      "targeting": 34,
+      "survey": 115,
+      "garden_probe_failures": 0,
+      "startup_exit_code": 0
+    },
+    "browser": {
+      "status": "Blocked",
+      "exit_code": 1,
+      "cause": "Chromium sandbox shutdown EPERM",
+      "screenshots": []
+    },
+    "final_exit_codes": {
+      "touch-final": 0,
+      "shell-final": 0,
+      "targeting-final": 0,
+      "survey-native-final": 0,
+      "protocol-normal-final": 0,
+      "protocol-scouter-final": 0,
+      "offline-node-final": 0,
+      "embodiment-final": 0,
+      "npm-final": 1,
+      "offline-direct-final": 0,
+      "build-final": 0,
+      "world-direct-final": 1,
+      "capture-direct-final": 0,
+      "browser-final": 1,
+      "garden-touch-final": 0,
+      "pack-shell-final": 0,
+      "pack-targeting-final": 0,
+      "pack-survey-final": 0,
+      "pack-probe-final": 0,
+      "pack-startup-final": 0,
+      "pack-touch-final": 0
+    },
+    "attempt_history": [
+      {
+        "check": "touch-final",
+        "exit_code": 0
+      },
+      {
+        "check": "shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "survey-native-final",
+        "exit_code": 0
+      },
+      {
+        "check": "protocol-normal-final",
+        "exit_code": 0
+      },
+      {
+        "check": "protocol-scouter-final",
+        "exit_code": 0
+      },
+      {
+        "check": "offline-node-final",
+        "exit_code": 0
+      },
+      {
+        "check": "embodiment-final",
+        "exit_code": 0
+      },
+      {
+        "check": "npm-final",
+        "exit_code": 1
+      },
+      {
+        "check": "shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "touch-final",
+        "exit_code": 0
+      },
+      {
+        "check": "offline-direct-final",
+        "exit_code": 0
+      },
+      {
+        "check": "build-final",
+        "exit_code": 0
+      },
+      {
+        "check": "embodiment-final",
+        "exit_code": 0
+      },
+      {
+        "check": "shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "world-direct-final",
+        "exit_code": 1
+      },
+      {
+        "check": "targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "protocol-scouter-final",
+        "exit_code": 1
+      },
+      {
+        "check": "shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "protocol-scouter-final",
+        "exit_code": 0
+      },
+      {
+        "check": "capture-direct-final",
+        "exit_code": 0
+      },
+      {
+        "check": "offline-direct-final",
+        "exit_code": 0
+      },
+      {
+        "check": "protocol-normal-final",
+        "exit_code": 0
+      },
+      {
+        "check": "touch-final",
+        "exit_code": 0
+      },
+      {
+        "check": "build-final",
+        "exit_code": 0
+      },
+      {
+        "check": "survey-native-final",
+        "exit_code": 0
+      },
+      {
+        "check": "targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "embodiment-final",
+        "exit_code": 0
+      },
+      {
+        "check": "build-final",
+        "exit_code": 0
+      },
+      {
+        "check": "shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "browser-final",
+        "exit_code": 1
+      },
+      {
+        "check": "garden-touch-final",
+        "exit_code": 0
+      },
+      {
+        "check": "build-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-survey-final",
+        "exit_code": 1
+      },
+      {
+        "check": "pack-probe-final",
+        "exit_code": 1
+      },
+      {
+        "check": "pack-startup-final",
+        "exit_code": 0
+      },
+      {
+        "check": "npm-final",
+        "exit_code": 1
+      },
+      {
+        "check": "build-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-probe-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-survey-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-shell-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-touch-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-targeting-final",
+        "exit_code": 0
+      },
+      {
+        "check": "pack-startup-final",
+        "exit_code": 0
+      }
+    ]
+  },
+  "test_commands": [
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" COMMONS_TEST_GODOT=\"$PWD/.review/scouter-os/bin/godot\" HOME=\"$PWD/.review/scouter-os/network-native/home\" XDG_DATA_HOME=\"$PWD/.review/scouter-os/network-native/xdg\" timeout 230 npm test",
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" node tools/scouter-capture.test.mjs",
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" node tools/scouter-companion.test.mjs",
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" timeout 45 node tools/test-genesis-protocol.mjs",
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" timeout 45 node tools/test-genesis-protocol.mjs --scouter",
+    "HOME=\"$PWD/.review/scouter-os/native-final/home\" XDG_DATA_HOME=\"$PWD/.review/scouter-os/native-final/xdg\" timeout 45 .review/scouter-os/bin/godot --headless --path client --script \"$PWD/tools/test-scouter-os.gd\"",
+    "HOME=\"$PWD/.review/scouter-os/home\" XDG_DATA_HOME=\"$PWD/.review/scouter-os/xdg\" PATH=\"$PWD/.review/scouter-os/bin:$PATH\" timeout 100 npm run build:web -- \"$PWD/.review/scouter-os/web\"",
+    "TMPDIR=\"$PWD/.review/scouter-os/artifacts\" timeout 15 node tools/probe-embodiment-browser.mjs"
+  ],
+  "unchanged_garden_pack_sha256": "cc6fb754a5fcd520c69ca3a06757b3a01ced55fab0908d38be2d3dcd1ec1712b",
+  "changed_files": [
+    "client/assets/pocket/actions.json",
+    "client/capture.gd",
+    "client/export_presets.cfg",
+    "client/interaction_targets.gd",
+    "client/interface.gd",
+    "client/navigation_route.gd",
+    "client/navigation_route.gd.uid",
+    "client/synthetic_specimen.gd",
+    "client/synthetic_specimen.gd.uid",
+    "client/target_indicator.gd",
+    "client/target_indicator.gd.uid",
+    "client/target_outline.gdshader",
+    "client/target_outline.gdshader.uid",
+    "client/target_projection.gd",
+    "client/target_projection.gd.uid",
+    "client/target_state.gd",
+    "client/target_state.gd.uid",
+    "client/touch_gestures.gd",
+    "client/web/capture.css",
+    "client/web/capture.js",
+    "client/web/controller.html",
+    "client/web/controller.js",
+    "client/world.gd",
+    "docs/CAMERA-KIT.md",
+    "docs/CONTROL-PRESETS.md",
+    "docs/CURRENT-STATE.md",
+    "docs/DECISIONS.md",
+    "docs/EVENT-LOGGING.md",
+    "docs/EXECUTION-PLAN.md",
+    "docs/FIRST-TRANSMISSION.md",
+    "docs/work/20261212-SCOUTER-OS-v0.1.md",
+    "docs/work/contracts/20261212-COM-scouter-os-v01-implementation.md",
+    "docs/work/receipts/20261212-COM-scouter-os-v01-implementation.json",
+    "docs/work/receipts/20261212-COM-scouter-os-v01-implementation.md",
+    "package.json",
+    "server/captures.js",
+    "server/companion.js",
+    "server/index.js",
+    "server/rehearsal-rooms.js",
+    "server/scouter-survey.js",
+    "tools/fixtures/scouter-world.gd",
+    "tools/scouter-capture.test.mjs",
+    "tools/scouter-companion.test.mjs",
+    "tools/test-genesis-protocol.mjs",
+    "tools/test-scouter-os.gd",
+    "tools/test-scouter-survey.gd",
+    "tools/test-targeting.gd",
+    "tools/test-touch-v2.gd"
+  ],
+  "source_sha256_excluding_receipts": {
+    "client/assets/pocket/actions.json": "d0c83c1b24f546abadd80b91310f90f95f5da582596e3e5ce3820925342f27e8",
+    "client/capture.gd": "0fb4c176c6f053070861c218cc31b26af337af74dde99ff6b44baf2706a9a9f4",
+    "client/export_presets.cfg": "d5c74637c3e3a8217bc9b2c45cc9f6a1840d8d08eecaddc630e13a392acb1e0f",
+    "client/interaction_targets.gd": "4a1f97011068ee31cadf9ee0bd91c4306a88a77587c1dcb805e0979f534b7346",
+    "client/interface.gd": "167fa6bbe84f18fcbf8986653368bbc443251f4159a39dc270941ccf7f728acb",
+    "client/navigation_route.gd": "480bb06ffa8f6add8fc2177215863fa86cd99aa29629c620d7bf869a2a2bb403",
+    "client/navigation_route.gd.uid": "a1ea8e8f2328ccedd3203c66db545cfc3896f10019b2e53def0e909a89f73bb6",
+    "client/synthetic_specimen.gd": "5f33d87813a8d9977f1c2aaa9c92cabdae343466aa99bd4a718ad4545e2a60da",
+    "client/synthetic_specimen.gd.uid": "c9e9f9e86a4970e76809997b548e50613272ab45da9adc3a8b41b4c1b28e2cd1",
+    "client/target_indicator.gd": "30aaf88c8c369c94ae2e6a14dca43408cec50cb1f42e24880c7f55d4f194460a",
+    "client/target_indicator.gd.uid": "caa17ead2ca92dd490efeff812812202fe9c739854d83614d180a8e32c53b35a",
+    "client/target_outline.gdshader": "18363340c0b89ac83a3aa87243acb9aad5868c4ae3bdc7c18312f55fc40ba900",
+    "client/target_outline.gdshader.uid": "74f08503aff82a9d79c640065336bf43e80c75328d0b8214662d6a5eb61ca61e",
+    "client/target_projection.gd": "c16615a873074588582b513f0ef6dac9236145df70df814675ea9415cef21a64",
+    "client/target_projection.gd.uid": "a6d0f3e3f079d3ed428120d04cb015383d306583de8b7a9befb5378e50378213",
+    "client/target_state.gd": "ea3c4484d95a74731e25ea8faa3305154fbd0345adedc0a7f587e25aa873bbee",
+    "client/target_state.gd.uid": "278a1f8e4c8ce3aa4dd4d368e63e37ea12091faa15a445e7402cb98d03fd7d25",
+    "client/touch_gestures.gd": "d608a1e4b49549f519e3c89e0e3f4af7dd0821e76b8ce16f02d62e4e299e2f90",
+    "client/web/capture.css": "f1d8d3a7261a574de7d18c24cf4f21d86a239b2ee53b1935b20f887d05d90c3d",
+    "client/web/capture.js": "b3792940609eccfa74f2f07fe049249b05e5c187f1ca05f411f520d1a1740ba0",
+    "client/web/controller.html": "bbc848af849d7d3aaad1878647c8fff983fe4f6b03027e058394a8354c4e25e4",
+    "client/web/controller.js": "59c4e936de87d298d3a551dba948e688ddb30e8e4aad6d5ae1c9cebaa09915f4",
+    "client/world.gd": "b52c1c8d495931fe37979afe0f3e5c14732935bb1d0c19074ef2ede34f4a6304",
+    "docs/CAMERA-KIT.md": "d95935329f3c6937955e6f016e4b5bcd79a922e872494a8826badee6a092357a",
+    "docs/CONTROL-PRESETS.md": "1c8b15e28f0bfc911fdd4d40af48852e867c1e32e1ceef742a060feaae31252a",
+    "docs/CURRENT-STATE.md": "bbd7d7118c0a54a74d49eb664a86e4311228597e44a622f778f0a5b05bf1e5cf",
+    "docs/DECISIONS.md": "70c6edc28c210c42701ed29a4bb128f1e359edf7a01b25f09c2f9d5abb5d05e8",
+    "docs/EVENT-LOGGING.md": "436f32a1e26db1bb2bbb28b842a24366293d5a3fcf540c9418e739f5498d6ab3",
+    "docs/EXECUTION-PLAN.md": "692c148acf70d752b96a1312258182a6958444834cb2ff43d782825a93aa09f1",
+    "docs/FIRST-TRANSMISSION.md": "a142aad6849d47b61817af1ef9f6c120046df79ca77d0aa15ef5449a13388677",
+    "docs/work/20261212-SCOUTER-OS-v0.1.md": "309d5f6969f1d4b19d8eba99059155c62125144e4bd230294c7400d2d1d8e2fc",
+    "docs/work/contracts/20261212-COM-scouter-os-v01-implementation.md": "9f1de1c592c376403f56494c6a0a9e880abe4b7297768a0e7f723685253ae4bc",
+    "package.json": "246ea075bd4fc61aa09d1b801fea6eb27a20147e7aca45b4dad2c9cfb4113d83",
+    "server/captures.js": "c67997e082daac73a9605f913617284163c175d34e236d08659f82eddf06bf6d",
+    "server/companion.js": "e1626ff7f6e9f6d58d8d0e9885950f4d29787d0e285cd82a7e9bdaa4a25f7c66",
+    "server/index.js": "038ae1c6098aa640cb81501f78f62251471a1f66afd8f815544f9d48da784efb",
+    "server/rehearsal-rooms.js": "be77bdba32c5795ef481e73b778f0c79fd59bbee499ea0e67a75a823ee381ba3",
+    "server/scouter-survey.js": "d1b219d3535864ae77134c582f9646cbffcf93d6729457974ae877834273bafa",
+    "tools/fixtures/scouter-world.gd": "ca4d1eac747c846dca0c2a0e91888334f548da97ec985e739e63a2dedda478d0",
+    "tools/scouter-capture.test.mjs": "c18bb70a653802585776322a7aa87fc6dc306c7e337e428f27f8374602b7ccf2",
+    "tools/scouter-companion.test.mjs": "381af5b8e7727828a1bebfad3fe57b2d681d1418e6836151e0f13f4de9664ada",
+    "tools/test-genesis-protocol.mjs": "5a0215ea3f08d9bbaf3cddcfb9bbba05d300071ae73e05dc949f72adae1bcef1",
+    "tools/test-scouter-os.gd": "88437a0e14edb47307cfb73ec4382c225d5961859d559674b00f983a728acdea",
+    "tools/test-scouter-survey.gd": "0aacb4411efd77737012dcffd26173954051b44c299f63904ca2a16bbdedd3b9",
+    "tools/test-targeting.gd": "5b2e73580fb614c89f024c97d5e5229dbb4a88674d3f488f2f4b19d4d23de86c",
+    "tools/test-touch-v2.gd": "df6a1ee4b5efaa2251eccb801223818fbd8af2ff5cf7a119dd973604699c35b5"
+  },
+  "artifacts": {
+    ".review/scouter-os/web/LICENSE-Pocket.txt": {
+      "sha256": "5d363554d677f7978dfbcb197936fc3d8d58e396052b7f93d795b2e7a326636e",
+      "bytes": 1011
+    },
+    ".review/scouter-os/web/PocketTextReview-Regular.woff": {
+      "sha256": "c936b9578b124000a11e5145f6e94d63b4afc70725b085e7aa2600df22da710d",
+      "bytes": 11540
+    },
+    ".review/scouter-os/web/art/garden-cover.png": {
+      "sha256": "fa6d372d1d33b404a42d65739641effb98fce55c7b1cc493212bd18b257214a1",
+      "bytes": 761359
+    },
+    ".review/scouter-os/web/art/garden-icon.png": {
+      "sha256": "597267a48ae78992d1100d9362545d24a79409171d0ae074d9e366dbae185e06",
+      "bytes": 125707
+    },
+    ".review/scouter-os/web/art/garden-landscape.png": {
+      "sha256": "4d28d86388106227a021305cce2c89e6938444b5ae48b6fef6382741c6a92776",
+      "bytes": 2558963
+    },
+    ".review/scouter-os/web/art/garden-portrait.png": {
+      "sha256": "6d8a12c4bac87d4b65e74276b56f2383d39a010491734e592225a010fc52c35c",
+      "bytes": 2558641
+    },
+    ".review/scouter-os/web/capture.css": {
+      "sha256": "f1d8d3a7261a574de7d18c24cf4f21d86a239b2ee53b1935b20f887d05d90c3d",
+      "bytes": 2506
+    },
+    ".review/scouter-os/web/capture.js": {
+      "sha256": "b3792940609eccfa74f2f07fe049249b05e5c187f1ca05f411f520d1a1740ba0",
+      "bytes": 14364
+    },
+    ".review/scouter-os/web/captures.html": {
+      "sha256": "feece176e6984d565ac4d2ac132edaedda16b314257052c38eefb928bc594d5c",
+      "bytes": 1513
+    },
+    ".review/scouter-os/web/chat.css": {
+      "sha256": "55ca4348b396bf57e644c16eed184ab00acdb379c6670a76e7fa03aa06f73f0e",
+      "bytes": 3340
+    },
+    ".review/scouter-os/web/chat.js": {
+      "sha256": "58b3d341840fddfa7e6aa04f3367d567f2433de2ab783a89f98f008dfdd87726",
+      "bytes": 4129
+    },
+    ".review/scouter-os/web/controller.css": {
+      "sha256": "b4b577d22e350a0bc6bb5d2cc92ebd3b310132c32ad2ad4fadf00a9db5067013",
+      "bytes": 1617
+    },
+    ".review/scouter-os/web/controller.html": {
+      "sha256": "bbc848af849d7d3aaad1878647c8fff983fe4f6b03027e058394a8354c4e25e4",
+      "bytes": 3821
+    },
+    ".review/scouter-os/web/controller.js": {
+      "sha256": "59c4e936de87d298d3a551dba948e688ddb30e8e4aad6d5ae1c9cebaa09915f4",
+      "bytes": 10657
+    },
+    ".review/scouter-os/web/display.js": {
+      "sha256": "208a6afc6121f7a474b0ce27d35685537acef12f77c967ac93c9b4e43ec56d15",
+      "bytes": 1766
+    },
+    ".review/scouter-os/web/inbox.js": {
+      "sha256": "7375e0106fe5aad245c33f413d74a279fe3f99966057d41127497e798a1805e6",
+      "bytes": 5272
+    },
+    ".review/scouter-os/web/index.audio.position.worklet.js": {
+      "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+      "bytes": 2973
+    },
+    ".review/scouter-os/web/index.audio.worklet.js": {
+      "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+      "bytes": 7298
+    },
+    ".review/scouter-os/web/index.html": {
+      "sha256": "6eef9233d1e2e4513ec3b3e56cbf31a4681044af9585480ee5b441b05144e5fb",
+      "bytes": 1373
+    },
+    ".review/scouter-os/web/index.js": {
+      "sha256": "758e5316e01b0dca8f7ed55c658734452cab7bbcfd50d0e89f4444f2294c0efc",
+      "bytes": 279896
+    },
+    ".review/scouter-os/web/index.js.gz": {
+      "sha256": "e475861de3c48c196abff0bac661dc282648368da97d462f9aff0e7eb1de0bda",
+      "bytes": 68704
+    },
+    ".review/scouter-os/web/index.pck": {
+      "sha256": "c50393d935c2f073f1fcc5663afa97399427d0ac48a4c5aa932ad590659b53dc",
+      "bytes": 22110536
+    },
+    ".review/scouter-os/web/index.pck.gz": {
+      "sha256": "6537dc1087d15d2e98aac8d1b804d012cfcbfad65c646f4bb9289a8d497597b5",
+      "bytes": 20928046
+    },
+    ".review/scouter-os/web/index.png": {
+      "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+      "bytes": 21443
+    },
+    ".review/scouter-os/web/index.wasm": {
+      "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
+      "bytes": 39514754
+    },
+    ".review/scouter-os/web/index.wasm.gz": {
+      "sha256": "7133be1c85d9dd205241ec7c4604277fa24702f962a88db3e68068faba6fc7a8",
+      "bytes": 10142412
+    },
+    ".review/scouter-os/web/launcher.css": {
+      "sha256": "8c9c3e88a1e5d2ad7373a85cb4a39dc10a1edce699c6ffc9a5b72fbd7af9691d",
+      "bytes": 2010
+    },
+    ".review/scouter-os/web/launcher.html": {
+      "sha256": "34a6ccef983fb654f098bd53470c06c91847ff6165f50340c773ccb71336d7c2",
+      "bytes": 1775
+    },
+    ".review/scouter-os/web/launcher.js": {
+      "sha256": "ca12daadcdef32ad4f691e52120cdf0ec689b595720636f212547cadac8e57c8",
+      "bytes": 6784
+    },
+    ".review/scouter-os/web/startup.css": {
+      "sha256": "14678c3dcf6a2597a1ab2be8bc2660576ef93d1cf5ef40a5098a5ec32f5ac3c6",
+      "bytes": 571
+    },
+    ".review/scouter-os/web/startup.js": {
+      "sha256": "33bbf7eb71390f760e1cd8a4b21877a049dcc5bc5e12c40b0ddb104a1388f3ff",
+      "bytes": 2889
+    }
+  },
+  "evidence_logs": {
+    "touch-baseline": {
+      "path": ".review/scouter-os/touch-baseline.log",
+      "sha256": "49288228363815c267eafafe0fa4c0e1e19211ec81cd400dab6901fa2bc73abf"
+    },
+    "npm-baseline": {
+      "path": ".review/scouter-os/npm-baseline.log",
+      "sha256": "94912609229b05f27e4b117b8e6056f2c8903d69af63650e306981d7d6a1c31d"
+    },
+    "npm-baseline-tmp": {
+      "path": ".review/scouter-os/npm-baseline-tmp.log",
+      "sha256": "8cbd8ba02b9ea2925cc1c242a6dd2c46cf918e0fadd177c8dfb963f703712859"
+    },
+    "npm-final": {
+      "path": ".review/scouter-os/npm-final.log",
+      "sha256": "78c09e7ae1522fd099d583c86f18462ed1eae6f8bf9880686e562c75b1f69547"
+    },
+    "world-direct-final": {
+      "path": ".review/scouter-os/world-direct-final.log",
+      "sha256": "49e2207090b4a775da180183603434df77f2a570e44c32ddc139bcf9b7778dd8"
+    },
+    "offline-direct-final": {
+      "path": ".review/scouter-os/offline-direct-final.log",
+      "sha256": "0528a0ed6babb40b98f5874c381fb02019236505a36151d9b969d407927dcefc"
+    },
+    "capture-direct-final": {
+      "path": ".review/scouter-os/capture-direct-final.log",
+      "sha256": "3879ec962d147fbfaa823f6980438effba5b847f493ac168e3e92e26d281952d"
+    },
+    "companion-d": {
+      "path": ".review/scouter-os/companion-d.log",
+      "sha256": "644904f38c8f6eea16dfca06810e591227c958760f8c4c29061f816aa6ed9957"
+    },
+    "touch-final": {
+      "path": ".review/scouter-os/touch-final.log",
+      "sha256": "fc797a33ca81d061eac01aa7167c875b866d86c235824f7b0b0b301129936fc7"
+    },
+    "shell-final": {
+      "path": ".review/scouter-os/shell-final.log",
+      "sha256": "cdee7af7580dd550fc18396fb1b352f0ab5a0bb61edc755c5dee665fe2a5e563"
+    },
+    "targeting-final": {
+      "path": ".review/scouter-os/targeting-final.log",
+      "sha256": "6d386685244c75d7568ff4d3bb9f59ff00dbb7cd6b978d464f2cd83b75b4448e"
+    },
+    "survey-native-final": {
+      "path": ".review/scouter-os/survey-native-final.log",
+      "sha256": "375b5fce13cb960b690b4ba171f16bb1e9c64724577288366d4c3cff9ab731b9"
+    },
+    "embodiment-final": {
+      "path": ".review/scouter-os/embodiment-final.log",
+      "sha256": "84c94608b65e5c9f16f83924898e1c93455742457a7cf8a76c8e452d3647b4f8"
+    },
+    "garden-touch-final": {
+      "path": ".review/scouter-os/garden-touch-final.log",
+      "sha256": "770a9a991259d4eb1f1e8b879e0c740304ca8bae51cc1b9cf5e69612e503fe6b"
+    },
+    "protocol-normal-final": {
+      "path": ".review/scouter-os/protocol-normal-final.log",
+      "sha256": "e3667d598d897fbd12b16d19f2a39f16150a53f9b616a1d1342e33ee58f6172d"
+    },
+    "protocol-scouter-final": {
+      "path": ".review/scouter-os/protocol-scouter-final.log",
+      "sha256": "de337b34cce175adc1f2faac6806b73576c5ba6de7d3aacb8207b2c0740b88b8"
+    },
+    "protocol-scouter-grant-fixture-failure": {
+      "path": ".review/scouter-os/protocol-scouter-grant-fixture-failure.log",
+      "sha256": "8e20b3d55f3d0cbbbca64223efb302a5000c9ccb0bea0cc8868d0adcaef54c33"
+    },
+    "build-final": {
+      "path": ".review/scouter-os/build-final.log",
+      "sha256": "1b0519d20c0ac0955e8135eccd492f3d22a5e8b633a8b29fcb2fe80f45c450e6"
+    },
+    "pack-probe-missing-garden": {
+      "path": ".review/scouter-os/pack-probe-missing-garden.log",
+      "sha256": "a0cbdb0f83e1c95969fcdd0eb1920d4a8c40930d072f53613892ba28782a166a"
+    },
+    "pack-survey-missing-garden": {
+      "path": ".review/scouter-os/pack-survey-missing-garden.log",
+      "sha256": "8f40c54c8f2c9a630f89925100cf0e5f56e7c406ffc265d9727749fc8b060cae"
+    },
+    "pack-probe-final": {
+      "path": ".review/scouter-os/pack-probe-final.log",
+      "sha256": "065dd1856cb354071ae8132eec15c378b77fc67f42346f16cc93e7e7c5c12ffe"
+    },
+    "pack-shell-final": {
+      "path": ".review/scouter-os/pack-shell-final.log",
+      "sha256": "cdee7af7580dd550fc18396fb1b352f0ab5a0bb61edc755c5dee665fe2a5e563"
+    },
+    "pack-touch-final": {
+      "path": ".review/scouter-os/pack-touch-final.log",
+      "sha256": "fc797a33ca81d061eac01aa7167c875b866d86c235824f7b0b0b301129936fc7"
+    },
+    "pack-targeting-final": {
+      "path": ".review/scouter-os/pack-targeting-final.log",
+      "sha256": "6d386685244c75d7568ff4d3bb9f59ff00dbb7cd6b978d464f2cd83b75b4448e"
+    },
+    "pack-survey-final": {
+      "path": ".review/scouter-os/pack-survey-final.log",
+      "sha256": "375b5fce13cb960b690b4ba171f16bb1e9c64724577288366d4c3cff9ab731b9"
+    },
+    "pack-startup-final": {
+      "path": ".review/scouter-os/pack-startup-final.log",
+      "sha256": "e8b714e51f816f7e99aa169bca40a94f9ba3eb058a88ea79662a8a9630e1ae13"
+    },
+    "browser-final": {
+      "path": ".review/scouter-os/browser-final.log",
+      "sha256": "d51d64813e55bd04139298ccd69670704062f6b0312222d1b3e13db58403ed40"
+    }
+  },
+  "unresolved": [
+    {
+      "status": "Blocked",
+      "item": "Full transport regression and Chromium/browser rendering in this sandbox; no escalation authorized."
+    },
+    {
+      "status": "Unknown",
+      "item": "Physical iPhone, desktop, TV/gamepad and paired-phone concurrent/reconnect/latency acceptance; no devices exercised."
+    },
+    {
+      "status": "Unknown",
+      "item": "Original signed-in arms/lens report, actual rendered first/third-person hands/lens/capture, software keyboard and safe-area appearance."
+    },
+    {
+      "status": "Unknown",
+      "item": "GPU silhouette width/partial occlusion/mobile performance and physical target/scan/camera/shutter bindings; ranges and Q remain provisional."
+    },
+    {
+      "status": "Proposed",
+      "item": "Passive Comms, notifications/Reply, comprehensive chat-draft disposition, Navigation maps/destination browsing and independent phone read views."
+    },
+    {
+      "status": "Blocked",
+      "item": "Real specimen metadata/placement, production full 3D scan authority, global gameplay camera release, joint asset/world acceptance and supervisor integration/release."
+    }
+  ],
+  "preservation": {
+    "committed": false,
+    "pushed": false,
+    "deployed": false,
+    "live_systems_operated": false,
+    "additional_agents": 0,
+    "dependencies_acquired": false,
+    "new_schema_migration": false,
+    "founder_assets_replaced": false,
+    "unique_safe_passage_relocated": false,
+    "generated_imports_proposed": false
+  },
+  "research": {
+    "approach": "Build with existing native Godot/Node/SQLite seams",
+    "new_upstream_imports": [],
+    "candidate_register": "docs/UPSTREAM-REUSE.md; reference-only candidate licensing/pins remain Unknown because nothing adopted"
+  },
+  "receipt_markdown": "docs/work/receipts/20261212-COM-scouter-os-v01-implementation.md",
+  "ignored_manifest": ".review/scouter-os/artifacts/manifest.json"
+}

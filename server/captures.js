@@ -85,6 +85,9 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited,
       AND (? = '' OR author LIKE '%' || ? || '%') AND (? = '' OR build = ?)
     ORDER BY created DESC, id DESC LIMIT 60 OFFSET ?`);
   const recent = new Map();
+  // Optional manual-shot retry key lives in the existing lens metadata; no schema change.
+  const retryLookup = db.prepare(`SELECT * FROM captures WHERE author_id = ? AND room = ?
+    AND json_extract(lens, '$.requestId') = ? ORDER BY created, id LIMIT 1`);
   const canEditNotes = (row, author) => row.author_id ? row.author_id === author.id : row.author === author.legacy;
   const expose = (row, author) => {
     const { asset, lens, author_id, ...record } = row;
@@ -118,29 +121,43 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited,
         }
         if (req.method !== 'POST') return json(res, 405, { error: 'Use GET or POST.' });
         if (recent.size > 200) for (const [name, time] of recent) if (Date.now() - time > 30000) recent.delete(name);
-        if (Date.now() - (recent.get(author.id) ?? 0) < 900) return json(res, 429, { error: 'Wait a moment before saving another shot.' });
-        recent.set(author.id, Date.now());
-
         let metadata;
         try {
           const input = req.headers['x-commons-capture'] ?? '';
           if (input.length > 7000) throw Error();
           metadata = JSON.parse(decodeURIComponent(input));
           if (!CAPTURE_MODES.includes(metadata.mode) || !CAPTURE_KINDS.includes(metadata.kind)) throw Error();
+          if (metadata.requestId !== undefined && (typeof metadata.requestId !== 'string' ||
+              !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(metadata.requestId))) throw Error();
         } catch {
           return json(res, 400, { error: 'Invalid capture mode or category.' });
         }
         const cleanPose = value => Array.isArray(value) && value.length === 3 &&
           value.every(n => Number.isFinite(n) && Math.abs(n) <= 1000) ? value : null;
-        const lens = JSON.stringify({
+        const lensData = {
           position: cleanPose(metadata.position), rotationRadians: cleanPose(metadata.rotationRadians),
           mount: !author.room && metadata.mount === 'founding-hall.chair' ? metadata.mount : null,
-        });
+        };
         const notes = typeof metadata.notes === 'string' ? metadata.notes.trim().slice(0, 1000) : '';
         const revision = author.room ? 0 : getRevision();
         const bytes = await body(req, CAPTURE_LIMIT);
         const type = imageType(bytes);
         if (!type || req.headers['content-type'] !== MIME[type]) return json(res, 415, { error: 'Use a JPEG or PNG image.' });
+        const lens = JSON.stringify({ ...lensData, ...(metadata.requestId && {
+          requestId: metadata.requestId, sha256: sha256Of(bytes),
+          requestFingerprint: sha256Of(Buffer.from(JSON.stringify({mode:metadata.mode,kind:metadata.kind,notes,lensData,sha256:sha256Of(bytes)}))),
+        }) });
+        const replay = () => metadata.requestId && retryLookup.get(author.id, captureRoom, metadata.requestId);
+        const respondReplay = row => {
+          if (row.mode !== metadata.mode || row.kind !== metadata.kind || row.lens !== lens) {
+            return json(res, 409, { error: 'This photo retry key belongs to a different shot.' });
+          }
+          return json(res, 200, expose(row, author));
+        };
+        const existing = replay();
+        if (existing) return respondReplay(existing);
+        if (Date.now() - (recent.get(author.id) ?? 0) < 900) return json(res, 429, { error: 'Wait a moment before saving another shot.' });
+        recent.set(author.id, Date.now());
         const id = randomUUID();
         const created = new Date().toISOString();
         const asset = [captureRoom, created.slice(0, 10), id + '.' + type].join('/');
@@ -150,6 +167,11 @@ export function captureRoutes(db, directory, getRevision, audit, startupAudited,
         if (!audit) await writeFile(target, bytes, { flag: 'wx', mode: 0o640, flush: true });
         try {
           requireVisit();
+          const raced = replay();
+          if (raced) {
+            await discardCaptureFile(target);
+            return respondReplay(raced);
+          }
           const save = () => insert.run(id, created, captureRoom, BUILD, revision, author.name, metadata.mode, metadata.kind,
             'Mentioned', notes, lens, asset, author.id).changes;
           if (audit) {

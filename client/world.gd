@@ -25,6 +25,9 @@ var third_camera := Camera3D.new()
 var local_avatar: Node3D
 var focus_blocked := false
 var stick_rearm := false
+var arrow_rearm := false
+var held_discrete: Dictionary = {}
+var discrete_rearm: Dictionary = {}
 var window_focused := true
 
 const PASSAGE = preload("res://passage.gd")
@@ -50,6 +53,22 @@ var reduced_motion := false
 var equipment_audio := true
 var tint := .08
 var touch_mode := 0
+var targeting = preload("res://target_state.gd").new()
+var target_projection = preload("res://target_projection.gd").new()
+var target_candidates: Dictionary = {}
+const ROUTE = preload("res://navigation_route.gd")
+var survey_route := PackedVector3Array()
+var accent_draft_text := ""
+var accent_draft_next := ""
+var active_tool := ""
+var survey: Dictionary = {}
+var synthetic_specimen: Node3D
+var target_elapsed := 0.0
+var bench_nodes: Array[Node] = []
+var mouse_pending := false
+var mouse_origin := Vector2.ZERO
+var mouse_distance := 0.0
+var mouse_target := ""
 var touch_targets = preload("res://interaction_targets.gd").new()
 var garden_tap_seats: Array = preload("res://interaction-seats.json").data.seats
 var local_speed := 0.0
@@ -104,15 +123,21 @@ func _ready() -> void:
 	camera.rotation.x = pitch
 	camera.fov = 76.0 if ui.compact_mobile else 70.0
 	add_child(photos)
+	add_child(target_projection)
 	third_camera.fov = camera.fov
 	camera.cull_mask &= ~THIRD_AVATAR_LAYER
 	photos.bind(camera, chair)
+	photos.camera_closed.connect(func() -> void: active_tool = "")
+	photos.associate_requested.connect(func(id: String) -> void:
+		if room.get("scouterFixture", false) and survey.get("scanned", false): _send({"type":"surveyAttach", "captureId":id})
+	)
 	add_child(third_camera)
 	local_avatar = AVATAR.new()
 	add_child(local_avatar)
 	local_avatar.hide()
 	Input.joy_connection_changed.connect(func(_device: int, _connected: bool) -> void:
 		_clear_input()
+		_clear_targets()
 		ui.refresh_prompts()
 	)
 	ui.view_requested.connect(_toggle_view)
@@ -127,6 +152,7 @@ func _ready() -> void:
 	)
 	ui.room_requested.connect(_request_room)
 	ui.review_action.connect(_review_action)
+	ui.launcher_focused.connect(func(_index: int) -> void: _save_interface_settings())
 	ui.review_hold.connect(func(action: String, pressed: bool) -> void:
 		_set_input_hint("touch")
 		_hold_input(action, pressed)
@@ -149,7 +175,7 @@ func _ready() -> void:
 		return ui.touch_enabled and not _input_blocked() and not visitor_id.is_empty() and room_change_elapsed <= 0 and not placing and not photos.owns_view()
 	ui.tab_allowed = func() -> bool:
 		return window_focused and phase.is_empty() and room_change_elapsed <= 0 and item.has("itemId") and not item.get("pendingReceipt", false) and not photos.owns_view() and not photos.typing() and not photos.locked_view() and not ui.room_confirm.visible and not get_viewport().gui_get_focus_owner() is LineEdit
-	ui.gestures.pick = _touch_target
+	ui.gestures.pick = _pick_target
 	ui.touch_target.connect(_act_touch_target)
 	ui.touch_interact.connect(func() -> void:
 		if not _input_blocked() and not visitor_id.is_empty():
@@ -274,8 +300,6 @@ func _process(delta: float) -> void:
 		if joining_elapsed > 12.0:
 			_leave("The hall did not respond. Try again.")
 		return
-	if phone_until != 0 and Time.get_ticks_msec() >= phone_until:
-		_reset_phone()
 	_step_review(delta)
 	if room_change_elapsed > 0.0:
 		room_change_elapsed += delta
@@ -285,7 +309,10 @@ func _process(delta: float) -> void:
 	_step_player(delta)
 
 func _step_player(delta: float) -> void:
+	if phone_until != 0 and Time.get_ticks_msec() >= phone_until:
+		_reset_phone()
 	var start := camera.position
+	_step_targets(delta)
 	_move(delta)
 	# Horizontal displacement measures realised movement, including bounds and seat blocking.
 	local_speed = Vector2(camera.position.x - start.x, camera.position.z - start.z).length() / maxf(delta, .001)
@@ -297,7 +324,7 @@ func _step_player(delta: float) -> void:
 	var heading_camera := get_viewport().get_camera_3d()
 	if heading_camera != null:
 		ui.update_local_heading(-heading_camera.global_transform.basis.z, lowered and not photos.owns_view() and not photos.busy and phase.is_empty())
-	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y), not ui.menu_kind.is_empty() and item.has("itemId"))
+	view_hands.step(delta, start.distance_to(camera.position) / maxf(delta, .001), _seated(), size.x / maxf(1, size.y), false)
 	for entry in visitors.values():
 		var avatar = entry.node
 		var before: Vector3 = avatar.position
@@ -306,6 +333,8 @@ func _step_player(delta: float) -> void:
 		avatar.pose(entry.seated, before.distance_to(avatar.position) / maxf(delta, .001), delta)
 
 func _leave(reason: String) -> void:
+	_clear_survey()
+	_clear_targets()
 	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 		peer.close()
 	waiting_for_join = false
@@ -396,6 +425,8 @@ func _apply_room(message: Dictionary) -> bool:
 		_:
 			_leave("This room scene is unavailable.")
 			return false
+	_clear_survey()
+	_clear_targets()
 	touch_targets.faces.clear()
 	room = next
 	hall_seated = false
@@ -429,6 +460,7 @@ func _apply_room(message: Dictionary) -> bool:
 		if room.stone.get("table", false):
 			passage.stone.visible = bool(room.stone.get("revealed", false))
 		near_stone = _near_passage()
+	_apply_survey(message.get("survey", {}))
 	_refresh_ui()
 	return true
 
@@ -459,7 +491,7 @@ func _receive(message: Dictionary) -> void:
 				part.layers = THIRD_AVATAR_LAYER
 			view_hands.show()
 			if room.is_empty() or _in_garden() or passage != null:
-				photos.enter_world(str(message.get("captureToken", "")), palette, model, _in_garden())
+				photos.enter_world(str(message.get("captureToken", "")), palette, model, _in_garden(), room.get("scouterFixture", false))
 			if passage != null:
 				lowered = bool(message.self.get("optical", {}).get("lowered", false))
 				if _in_garden():
@@ -471,7 +503,7 @@ func _receive(message: Dictionary) -> void:
 				photos.leave_world()
 				if _apply_room(message):
 					if _in_garden() or passage != null:
-						photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)), str(message.self.get("model", "court-visitor")), _in_garden())
+						photos.enter_world(str(message.get("captureToken", "")), int(message.self.get("palette", 0)), str(message.self.get("model", "court-visitor")), _in_garden(), room.get("scouterFixture", false))
 					if passage != null:
 						_start_arrival()
 						_apply_optical(message.get("optical", {}))
@@ -495,6 +527,10 @@ func _receive(message: Dictionary) -> void:
 				remote_passages[message.id] = 0.0
 		"passageEnded":
 			_clear_remote_effect(message.id)
+		"surveyState":
+			_apply_survey(message.get("state", {}))
+		"companionAction":
+			_companion_action(message)
 		"opticalState":
 			_apply_optical(message.state)
 		"roomChangeRejected":
@@ -608,6 +644,7 @@ func _show_player(player: Dictionary) -> void:
 	entry.target = target
 	entry.yaw = float(player.yaw)
 	entry.seated = bool(player.get("seated", false))
+	entry.seat_id = str(player.get("seatId", ""))
 	OPTICAL.wear(entry.node, player.get("optical", {}))
 
 func _refresh_ui() -> void:
@@ -665,17 +702,20 @@ func _update_view(delta: float) -> void:
 	var target := local_avatar.position + Vector3.UP * 1.15
 	var offset := Vector3(0, 1.2, 2.7).rotated(Vector3.UP, yaw)
 	third_camera.position = target + offset
+	var collision := touch_targets.hit(_active_room_node(), target, offset.normalized(), offset.length())
+	if collision.has("point"):
+		third_camera.position = target + offset.normalized() * maxf(.15, float(collision.distance) - .18)
 	var bound := 4.0 if test_room != null and not _in_garden() else 7.0
 	if room.get("roomId", "") == "genesis-garden":
 		bound = maxf(absf(float(GENESIS_NAV.DATA.data.minX)), absf(float(GENESIS_NAV.DATA.data.minZ)))
 	third_camera.position.x = clampf(third_camera.position.x, -bound, bound)
 	third_camera.position.z = clampf(third_camera.position.z, -bound, bound)
-	third_camera.look_at(target)
+	third_camera.look_at(targeting.last_known if not targeting.lock_source.is_empty() and targeting.known else target)
 	third_camera.make_current()
 
 func _input_blocked() -> bool:
 	return not window_focused or not phase.is_empty() or not ui.menu_kind.is_empty() or ui.accent_is_open() or ui.room_confirm.visible or ui.is_chat_open() \
-		or photos.typing() or photos.locked_view() or get_viewport().gui_get_focus_owner() is LineEdit
+		or photos.typing() or photos.reviewing() or photos.locked_view() or get_viewport().gui_get_focus_owner() is LineEdit
 
 func _reset_phone() -> void:
 	phone_walk = Vector2.ZERO
@@ -719,12 +759,12 @@ func _companion_controls(state: Variant) -> void:
 	_set_input_hint("gamepad")
 	# The triggers are carried independently and reserved by the optical spec.
 	if changed & mask & 2:
-		if not ui.menu_kind.is_empty():
-			_cancel_review_menu()
-		elif placing:
-			_toggle_place()
+		_back()
 		return
 	if changed & mask & 1:
+		if ui.launcher_open:
+			ui.review_digital.get_child(ui.launcher_index).pressed.emit()
+			return
 		var focused := get_viewport().gui_get_focus_owner() as Button
 		if ui.menu_kind == "radial" and phone_hold != 0:
 			ui.radial_button.grab_focus()
@@ -750,12 +790,16 @@ func _companion_controls(state: Variant) -> void:
 				phone_hold = bumper
 
 func _clear_input() -> void:
+	hold_action = ""
+	discrete_rearm = held_discrete.duplicate()
 	_reset_phone()
 	touch_keys.clear()
 	touch_walk = Vector2.ZERO
 	ui.reset_touch()
 	touch_look_dirty = false
 	dragging = false
+	mouse_target = ""
+	mouse_pending = false
 	wait_for_keys_up = true
 	stick_rearm = true
 
@@ -776,6 +820,8 @@ func _set_input_hint(device: String) -> void:
 		_refresh_ui()
 
 func _look(relative: Vector2) -> void:
+	if not targeting.lock_source.is_empty():
+		return
 	if photos.flying():
 		photos.turn(relative)
 	else:
@@ -826,11 +872,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			else:
 				ui.show_notice("Choose open floor inside the hall.")
 		elif not placing:
-			if event.pressed and _stone_clicked(event.position):
-				_review_action("passage")
-				get_viewport().set_input_as_handled()
-			else:
-				dragging = event.pressed and not ui.compact_mobile
+			if event.pressed:
+				mouse_pending = true
+				mouse_origin = event.position
+				mouse_distance = 0
+				mouse_target = _pick_target(event.position)
+				dragging = not ui.compact_mobile
+			elif mouse_pending:
+				mouse_pending = false
+				dragging = false
+				if mouse_distance < ui.gestures.DRAG_THRESHOLD and mouse_origin.distance_to(event.position) < ui.gestures.DRAG_THRESHOLD:
+					var released := _pick_target(event.position)
+					if released == mouse_target: _select_target(released)
+				mouse_target = ""
+
 	elif event is InputEventMouseMotion and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			dragging = false
@@ -840,7 +895,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			if point != null:
 				footprint.position = point + Vector3(0, 0.025, 0)
 		elif dragging:
-			_look(event.relative)
+			mouse_distance = maxf(mouse_distance, mouse_origin.distance_to(event.position))
+			if mouse_distance >= ui.gestures.DRAG_THRESHOLD:
+				_look(event.relative)
 
 func _move(delta: float) -> void:
 	if _input_blocked():
@@ -854,10 +911,14 @@ func _move(delta: float) -> void:
 			if Input.is_physical_key_pressed(key):
 				return
 		wait_for_keys_up = false
-	var forward := int(Input.is_physical_key_pressed(KEY_W) or Input.is_physical_key_pressed(KEY_UP) or touch_keys.get("forward", false))
-	forward -= int(Input.is_physical_key_pressed(KEY_S) or Input.is_physical_key_pressed(KEY_DOWN) or touch_keys.get("back", false))
-	var right := int(Input.is_physical_key_pressed(KEY_D) or Input.is_physical_key_pressed(KEY_RIGHT) or touch_keys.get("right", false))
-	right -= int(Input.is_physical_key_pressed(KEY_A) or Input.is_physical_key_pressed(KEY_LEFT) or touch_keys.get("left", false))
+	if ui.launcher_open:
+		arrow_rearm = true
+	elif not (Input.is_physical_key_pressed(KEY_UP) or Input.is_physical_key_pressed(KEY_DOWN) or Input.is_physical_key_pressed(KEY_LEFT) or Input.is_physical_key_pressed(KEY_RIGHT)):
+		arrow_rearm = false
+	var forward := int(Input.is_physical_key_pressed(KEY_W) or (not ui.launcher_open and not arrow_rearm and Input.is_physical_key_pressed(KEY_UP)) or touch_keys.get("forward", false))
+	forward -= int(Input.is_physical_key_pressed(KEY_S) or (not ui.launcher_open and not arrow_rearm and Input.is_physical_key_pressed(KEY_DOWN)) or touch_keys.get("back", false))
+	var right := int(Input.is_physical_key_pressed(KEY_D) or (not ui.launcher_open and not arrow_rearm and Input.is_physical_key_pressed(KEY_RIGHT)) or touch_keys.get("right", false))
+	right -= int(Input.is_physical_key_pressed(KEY_A) or (not ui.launcher_open and not arrow_rearm and Input.is_physical_key_pressed(KEY_LEFT)) or touch_keys.get("left", false))
 	var walk := Vector2(right, -forward).limit_length()
 	if not touch_walk.is_zero_approx():
 		walk = touch_walk
@@ -891,6 +952,14 @@ func _move(delta: float) -> void:
 		return
 	if _seated():
 		return
+	if not targeting.lock_source.is_empty() and targeting.known:
+		var offset: Vector3 = targeting.last_known - camera.global_position
+		if Vector2(offset.x, offset.z).length_squared() > .001:
+			var previous_yaw := yaw
+			yaw = atan2(-offset.x, -offset.z)
+			if absf(wrapf(yaw - previous_yaw, -PI, PI)) > .001: touch_look_dirty = true
+			pitch = clampf(atan2(offset.y, Vector2(offset.x, offset.z).length()), -1.25, 1.07)
+			camera.rotation = Vector3(pitch, yaw, 0)
 	if not walk.is_zero_approx():
 		var direction := Vector3(walk.x, 0, walk.y).rotated(Vector3.UP, yaw)
 		var next := camera.position + direction * SPEED * minf(delta, 0.05)
@@ -909,7 +978,7 @@ func _move(delta: float) -> void:
 			if _in_garden():
 				next.x = clampf(next.x, -6.98, 6.98)
 				next.z = clampf(next.z, -6.98, 6.98)
-			if test_room != null or Vector2(next.x, next.z).length() > 1.55:
+			if (test_room != null or Vector2(next.x, next.z).length() > 1.55) and (targeting.lock_source.is_empty() or _strafe_clear(camera.position, next)):
 				camera.position = next
 	send_elapsed += delta
 	if send_elapsed >= 0.09 and (not walk.is_zero_approx() or not look.is_zero_approx() or dragging or touch_look_dirty):
@@ -990,12 +1059,20 @@ func _touch_target(screen: Vector2) -> String:
 func _act_touch_target(target: String) -> void:
 	if _input_blocked() or visitor_id.is_empty() or room_change_elapsed > 0:
 		return
-	if target == "passage" and _near_passage():
+	_select_target(target)
+
+func _act_target(target: String) -> void:
+	if target.begins_with("specimen:"):
+		_review_action("scan")
+	elif target == "passage" and _near_passage():
 		_review_action("passage")
 	elif target.begins_with("seat:") or target.begins_with("bench:"):
 		_toggle_seat()
 
 func _interact() -> void:
+	if not targeting.selected.is_empty():
+		if not _target_action(targeting.selected).is_empty(): _act_target(targeting.selected)
+		return
 	if _near_passage() and not placing:
 		_review_action("passage")
 	else:
@@ -1095,11 +1172,6 @@ func _step_review(delta: float) -> void:
 	if _near_passage() != near_stone:
 		near_stone = not near_stone
 		_refresh_review()
-	if hold_action in ["chat", "photo"] and not held_radial and Time.get_ticks_msec() - hold_started >= 400:
-		held_radial = true
-		ui.review_radial("radial", "Communications" if hold_action == "chat" else "Camera",
-			"Chat" if hold_action == "chat" else "Photo")
-		_refresh_review()
 
 func _clear_remote_effect(id: String) -> void:
 	remote_passages.erase(id)
@@ -1114,9 +1186,14 @@ func _clear_remote_effect(id: String) -> void:
 		actor.remove_meta("passage_overlay")
 
 func _apply_optical(state: Dictionary) -> void:
+	var was_lowered := lowered
 	item = state
 	if not item.get("pendingReceipt", false):
 		lowered = bool(item.get("lowered", false))
+	if item.is_empty():
+		targeting.raise_lens()
+	elif was_lowered and not lowered:
+		targeting.raise_lens()
 	_refresh_review()
 	if not phase.is_empty():
 		return
@@ -1136,22 +1213,123 @@ func _apply_optical(state: Dictionary) -> void:
 		ui.close_review_panel()
 	elif item.get("offer", false) and not offer_shown:
 		_review_action("offer")
-	_clear_input()
 	_refresh_review()
 
 func _set_lens(value: bool) -> void:
 	if not item.has("itemId"):
 		return
+	if not value and photos.has_draft():
+		photos.protect_draft()
+		return
 	lowered = value
+	if not lowered:
+		active_tool = ""
+		photos.close_camera()
+		targeting.raise_lens()
+	ui.set_launcher(false)
 	_send({"type": "opticalLens", "lowered": lowered})
-	_clear_input()
 	_refresh_review()
 
 func _review_action(action: String) -> void:
+	var was_restricted := _input_blocked()
 	if passage == null or not phase.is_empty():
 		return
+	if ui.menu_kind == "accentDraft" and action in ["close", "back", "cancelPanel"]:
+		_review_action("accentKeep")
+		return
+	if ui.accent_is_open() and ui.accent_field.text != ui.saved_accent and action not in ["accentKeep", "accentDiscard"]:
+		accent_draft_text = ui.accent_field.text
+		accent_draft_next = action
+		ui.review_panel("accentDraft", "Unsaved accent", "Save in the editor, or explicitly discard changes before leaving.")
+		ui.review_choice("Continue editing", "accentKeep", true)
+		ui.review_choice("Discard changes", "accentDiscard")
+		_clear_input()
+		_refresh_review()
+		return
 	match action:
+		"accentKeep":
+			ui._open_accent()
+			ui.accent_field.text = accent_draft_text
+			return
+		"accentDiscard":
+			ui.accent_field.text = ui.saved_accent
+			ui.close_review_panel()
+			_review_action(accent_draft_next)
+			accent_draft_text = ""
+			return
+		"innateLock":
+			_step_targets(.1)
+			if targeting.lock_source.is_empty():
+				targeting.acquire_innate(targeting.selected, target_candidates, camera.global_position)
+			else:
+				targeting.release()
+			return
+		"targetInteract":
+			if not targeting.selected.is_empty() and _target_action(targeting.selected) != "":
+				_act_target(targeting.selected)
+			return
+		"launcher":
+			_refresh_review()
+			if not lowered or not item.has("itemId") or _input_blocked():
+				return
+			ui.set_launcher(not ui.launcher_open, ui.input_hint in ["keyboard", "gamepad"])
+			return
+		"navigation":
+			ui.review_panel("navigation", "Navigation", str(survey.get("specimen", {}).get("assignment", "Local heading uses room axes: −Z 000°, +X 090°. Safe Passage remains available nearby. No destination is tracked.")))
+			if not survey.is_empty():
+				ui.review_choice("Accept / resume calibration", "surveyAccept")
+				ui.review_choice("Defer calibration", "surveyDefer")
+				if survey.get("accepted", false) and not survey.get("deferred", false):
+					ui.review_choice("Track synthetic calibration site", "trackSurvey")
+				if not survey_route.is_empty(): ui.review_choice("Stop tracking", "stopTracking")
+				ui._review_text("Synthetic rehearsal only. " + ("Complete: own saved photo verified and attached." if survey.get("complete", false) else "Scan recorded; saved photo still required." if survey.get("scanned", false) else "Explicit scan and saved photo required."), 15)
+		"scanner":
+			if not item.has("itemId") or item.get("pendingReceipt", false):
+				ui.review_panel("scanner", "Scanner", "Acknowledged optical equipment is required.")
+				_clear_input()
+				_refresh_review()
+				return
+			if photos.has_draft():
+				photos.protect_draft()
+				return
+			ui.set_launcher(false)
+			ui.close_review_panel()
+			photos.close_camera()
+			_set_lens(true)
+			active_tool = "scanner"
+		"scan":
+			if active_tool == "scanner" and _target_action(targeting.selected) == "Scan":
+				_send({"type":"surveyScan"})
+			return
+		"compendium":
+			ui.review_panel("compendium", "Compendium", str(survey.get("specimen", {}).get("provenance", "No authorized specimen record is available.")) if survey.get("scanned", false) else "No identification recorded. Select an eligible specimen and explicitly scan it.")
+			if survey.get("scanned", false):
+				ui._review_text(str(survey.specimen.name) + " · revision " + str(survey.specimen.revision) + "\nDiscovered: " + str(survey.get("discovered", "")) + ("\nSaved photograph attached." if survey.get("complete", false) else "\nA saved photograph is required for completion."), 15)
+		"trackSurvey":
+			if room.get("scouterFixture", false) and survey.get("accepted", false) and not survey.get("deferred", false):
+				survey_route = ROUTE.route(Vector2(camera.position.x, camera.position.z), Vector2(survey.specimen.position.x, survey.specimen.position.z))
+				ui.close_review_panel()
+		"stopTracking":
+			survey_route.clear()
+			return
+		"surveyAccept", "surveyDefer":
+			if room.get("scouterFixture", false): _send({"type":action})
+			return
+		"closeTool":
+			if photos.has_draft():
+				photos.protect_draft()
+				return
+			active_tool = ""
+			photos.close_camera()
+		"cameraApp":
+			if photos.capture_allowed:
+				_review_action("photo")
+			else:
+				ui.review_panel("camera", "Camera", "Camera release pending independent acceptance.")
 		"passage":
+			if photos.has_draft():
+				photos.protect_draft()
+				return
 			if not _near_passage() or photos.busy:
 				return
 			ui.review_panel("passage", "Safe Passage", "Travel to %s?" % room.exit.title)
@@ -1192,12 +1370,12 @@ func _review_action(action: String) -> void:
 		"receiptDone":
 			_send({"type": "ackOptical", "itemId": item.itemId})
 		"toggleMenu":
-			if not item.has("itemId") or item.get("pendingReceipt", false) or not ui.tab_available():
-				return
-			if ui.menu_kind == "menu":
-				ui.close_review_panel()
-			_set_lens(not lowered)
+			_review_action("launcher")
+			return
 		"lower", "raise":
+			if action == "raise" and photos.has_draft():
+				photos.protect_draft()
+				return
 			if not item.has("itemId") or item.get("pendingReceipt", false) or _input_blocked():
 				return
 			_set_lens(action == "lower")
@@ -1210,6 +1388,7 @@ func _review_action(action: String) -> void:
 		"chat":
 			if not item.has("itemId"):
 				return
+			ui.set_launcher(false)
 			ui.close_review_panel()
 			_refresh_review()
 			ui.toggle_chat()
@@ -1221,6 +1400,7 @@ func _review_action(action: String) -> void:
 			ui.close_review_panel()
 			_set_lens(true)
 			_refresh_review()
+			active_tool = "camera"
 			photos.basic_camera()
 			return
 		"view":
@@ -1231,13 +1411,10 @@ func _review_action(action: String) -> void:
 				_toggle_seat()
 			return
 		"menu":
-			ui.review_panel("menu", str(item.get("name", "Menu")) if item.has("itemId") else "Menu")
 			if item.has("itemId"):
-				ui.review_choice("Chat", "chat")
-				ui.review_choice("Inventory", "inventory")
-				if ui.accent_enabled:
-					ui.review_choice("Accent", "accent")
-				ui.review_choice("Raise lens" if lowered else "Lower lens", "lens")
+				_review_action("launcher")
+				return
+			ui.review_panel("menu", str(item.get("name", "Menu")) if item.has("itemId") else "Menu")
 			ui.review_choice("Settings", "options")
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
@@ -1281,7 +1458,11 @@ func _review_action(action: String) -> void:
 			if photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
 			if companion_enabled:
+				ui.review_choice("Pair phone", "pairPhone")
 				ui.review_choice("Disconnect phone", "revokePhone")
+			if ui.accent_enabled:
+				ui.review_choice("Accent", "accent")
+			ui.review_choice("Exit", "exit")
 			if not item.has("itemId") or not lowered:
 				ui.review_choice("Menu", "menu", true)
 		"pairPhone":
@@ -1298,17 +1479,15 @@ func _review_action(action: String) -> void:
 			_leave("Disconnected.")
 			return
 		"back":
-			if item.has("itemId") and lowered:
-				_review_action("close")
-			else:
-				_review_action("menu")
+			_back()
 			return
 		"cancelPanel":
 			_cancel_review_menu()
 			return
 		"close":
 			ui.close_review_panel()
-	_clear_input()
+	if was_restricted or _input_blocked():
+		_clear_input()
 	_refresh_review()
 
 func _hold_input(action: String, pressed: bool) -> void:
@@ -1338,6 +1517,26 @@ func _hold_input(action: String, pressed: bool) -> void:
 		elif started != "lower":
 			_review_action(started)
 
+func _back() -> void:
+	if photos.has_draft():
+		photos.protect_draft()
+	elif ui.is_chat_open():
+		ui.close_chat()
+		_clear_input()
+	elif ui.menu_kind in ["pairPhone", "accent"]:
+		_review_action("options")
+	elif not ui.menu_kind.is_empty():
+		_cancel_review_menu()
+	elif not active_tool.is_empty():
+		_review_action("closeTool")
+	elif ui.launcher_open:
+		ui.set_launcher(false)
+	elif placing:
+		_toggle_place()
+	else:
+		targeting.back()
+	_refresh_review()
+
 func _cancel_review_menu() -> void:
 	hold_action = ""
 	if ui.menu_kind == "receipt":
@@ -1348,6 +1547,21 @@ func _cancel_review_menu() -> void:
 		_review_action("close")
 
 func _input(event: InputEvent) -> void:
+	# Buttons held across restricted surfaces must release before acting again.
+	var identity := ""
+	if event is InputEventKey:
+		identity = "key:%d" % event.physical_keycode
+	elif event is InputEventJoypadButton:
+		identity = "pad:%d:%d" % [event.device, event.button_index]
+	if not identity.is_empty():
+		if not event.is_pressed():
+			held_discrete.erase(identity)
+			discrete_rearm.erase(identity)
+		elif discrete_rearm.has(identity):
+			get_viewport().set_input_as_handled()
+			return
+		else:
+			held_discrete[identity] = true
 	if (event is InputEventKey and event.pressed and not event.echo) \
 			or (event is InputEventJoypadButton and event.pressed) \
 			or (event is InputEventJoypadMotion and event.axis <= JOY_AXIS_RIGHT_Y and absf(event.axis_value) > .3) \
@@ -1366,6 +1580,21 @@ func _input(event: InputEvent) -> void:
 			ui.refresh_prompts()
 	elif event is InputEventMouseButton and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
 		_set_input_hint("mouse")
+	if dragging and event.device != InputEvent.DEVICE_ID_EMULATION:
+		if event is InputEventMouseMotion and not _input_blocked():
+			mouse_distance = maxf(mouse_distance, mouse_origin.distance_to(event.position))
+			if mouse_distance >= ui.gestures.DRAG_THRESHOLD: _look(event.relative)
+			get_viewport().set_input_as_handled()
+			return
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and not event.pressed:
+			dragging = false
+			mouse_pending = false
+			if not _input_blocked() and mouse_distance < ui.gestures.DRAG_THRESHOLD and mouse_origin.distance_to(event.position) < ui.gestures.DRAG_THRESHOLD:
+				var released := _pick_target(event.position)
+				if released == mouse_target: _select_target(released)
+			mouse_target = ""
+			get_viewport().set_input_as_handled()
+			return
 	if passage == null or visitor_id.is_empty() or not window_focused:
 		return
 	var button := ""
@@ -1377,8 +1606,9 @@ func _input(event: InputEvent) -> void:
 			KEY_P: button = "photo"
 			KEY_T: button = "chat"
 			KEY_G: button = "toggle"
+			KEY_Q: button = "target"
 			KEY_I: button = "inventory"
-			KEY_ESCAPE: button = "menu"
+			KEY_TAB: button = "menu"
 	elif event is InputEventJoypadButton:
 		match event.button_index:
 			JOY_BUTTON_RIGHT_SHOULDER: button = "lens"
@@ -1386,12 +1616,47 @@ func _input(event: InputEvent) -> void:
 			JOY_BUTTON_X: button = "inventory"
 			JOY_BUTTON_B: cancel = pressed
 			JOY_BUTTON_START: button = "menu"
+	if get_viewport().gui_get_focus_owner() is LineEdit and not cancel:
+		return
+	if event is InputEventKey and event.physical_keycode == KEY_TAB and ui.input_owner() == "panel":
+		return # Preserve native accessible focus traversal inside applications/editors.
+	if ui.launcher_open and pressed:
+		var up: bool = event.is_action_pressed("ui_up") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_UP)
+		var down: bool = event.is_action_pressed("ui_down") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_DPAD_DOWN)
+		if up or down:
+			ui.launcher_step(-1 if up else 1)
+			get_viewport().set_input_as_handled()
+			return
+		if event.is_action_pressed("ui_accept") or (event is InputEventJoypadButton and event.button_index == JOY_BUTTON_A):
+			var focused := get_viewport().gui_get_focus_owner() as Button
+			if focused == null or not ui.review_digital.is_ancestor_of(focused):
+				focused = ui.review_digital.get_child(ui.launcher_index)
+			focused.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
+	if not ui.menu_kind.is_empty() and event is InputEventJoypadButton and pressed:
+		if event.button_index == JOY_BUTTON_A:
+			var focused := get_viewport().gui_get_focus_owner() as Button
+			if focused != null and ui.review_menu.is_ancestor_of(focused) and not focused.disabled:
+				focused.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
+		if event.button_index in [JOY_BUTTON_DPAD_UP, JOY_BUTTON_DPAD_DOWN]:
+			ui.panel_step(-1 if event.button_index == JOY_BUTTON_DPAD_UP else 1)
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventJoypadButton and pressed and event.button_index == JOY_BUTTON_A:
+		var focused := get_viewport().gui_get_focus_owner() as Button
+		if focused != null and focused.is_visible_in_tree() and not focused.disabled and ui.overlay.is_ancestor_of(focused):
+			focused.pressed.emit()
+			get_viewport().set_input_as_handled()
+			return
 	if cancel and phase in ["request", "departure"]:
 		_send({"type": "cancelTransmission"})
 		_abort_passage()
-	elif cancel and not ui.menu_kind.is_empty():
-		_cancel_review_menu()
-	elif button == "menu" and pressed and phase.is_empty() and ui.menu_kind.is_empty() and not ui.is_chat_open() and (not cancel or not item.has("itemId")):
+	elif cancel:
+		_back()
+	elif button == "menu" and pressed and phase.is_empty() and ui.menu_kind.is_empty() and not ui.is_chat_open():
 		_review_action("menu")
 	elif select_up and ui.menu_kind == "radial":
 		ui.radial_button.grab_focus()
@@ -1403,7 +1668,16 @@ func _input(event: InputEvent) -> void:
 	elif not button.is_empty() and pressed and phase.is_empty() and not photos.typing() and not ui.accent_is_open() 			and not get_viewport().gui_get_focus_owner() is LineEdit and (not ui.is_chat_open() or button in ["chat", "lens", "toggle"]):
 		if not ui.menu_kind.is_empty() and ui.menu_kind not in ["inventory", "options"]:
 			return
-		if button in ["inventory", "toggle"]:
+		if button == "target":
+			if _input_blocked(): return
+			if not targeting.lock_source.is_empty():
+				targeting.release()
+			else:
+				var view := get_viewport().get_camera_3d()
+				var target := _pick_target(get_viewport().get_visible_rect().size * .5)
+				targeting.step(0, target_candidates, camera.global_position, view, _target_clear_ray)
+				targeting.acquire_innate(target, target_candidates, camera.global_position)
+		elif button in ["inventory", "toggle"]:
 			_review_action("lens" if button == "toggle" else button)
 		else:
 			_hold_input(button, true)
@@ -1415,7 +1689,7 @@ func _is_tv() -> bool:
 	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.pathname.startsWith('/tv/') && window.parent !== window"))
 
 func _save_interface_settings() -> void:
-	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows, "dual": ui.touch_dual}
+	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows, "dual": ui.touch_dual, "launcher": ui.launcher_index}
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("try { localStorage.setItem('commons.interface.v1', %s); } catch (_) {}" % JSON.stringify(JSON.stringify(prefs)))
 	else:
@@ -1433,6 +1707,8 @@ func _load_interface_settings() -> void:
 			prefs = config.get_value("interface", "preferences", {})
 	if not prefs is Dictionary:
 		return
+	if prefs.get("launcher") is float or prefs.get("launcher") is int:
+		ui.launcher_index = clampi(int(prefs.launcher), 0, 5)
 	if prefs.get("motion") is bool:
 		reduced_motion = prefs.motion
 	if prefs.get("audio") is bool:
@@ -1445,3 +1721,237 @@ func _load_interface_settings() -> void:
 		ui.touch_dual = prefs.dual
 	if prefs.get("arrows") is bool:
 		ui.touch_arrows = prefs.arrows
+
+func _clear_targets() -> void:
+	targeting.clear()
+	target_candidates.clear()
+	bench_nodes.clear()
+	if is_instance_valid(target_projection): target_projection.clear()
+	if is_instance_valid(ui) and is_instance_valid(ui.target_controls):
+		ui.show_target("", "", false, false, {}, false)
+
+func _mesh_parts(root: Node3D) -> Array:
+	var parts: Array = []
+	for node in root.find_children("*", "MeshInstance3D", true, false):
+		if node.is_visible_in_tree() and node.mesh != null and not node.get_meta("scouter_outline", false):
+			parts.append({"mesh": node.mesh, "transform": node.global_transform, "node": node})
+	return parts
+
+func _collect_targets() -> Dictionary:
+	var result: Dictionary = {}
+	if not _in_garden():
+		var chairs := [chair]
+		if room.has("tableSeats"):
+			for name in ["NorthChair", "WestChair", "EastChair"]:
+				var other := hall.get_node_or_null(name)
+				if other != null: chairs.append(other)
+		for candidate in chairs:
+			if not candidate.is_visible_in_tree(): continue
+			result["seat:" + str(candidate.name)] = {"point": candidate.global_position + Vector3.UP * .6,
+				"root": candidate, "parts": _mesh_parts(candidate), "label": "Seat"}
+	elif is_instance_valid(test_room):
+		if bench_nodes.is_empty():
+			for node in test_room.find_children("*", "GeometryInstance3D", true, false):
+				var mesh: Mesh = node.mesh if node is MeshInstance3D else node.multimesh.mesh if node is MultiMeshInstance3D and node.multimesh != null else null
+				if mesh != null and str(mesh.resource_name) in preload("res://interaction-seats.json").data.benchMeshNames:
+					bench_nodes.append(node)
+		for seat in garden_tap_seats:
+			var point := Vector3(seat.center[0], seat.center[1], seat.center[2])
+			var parts: Array = []
+			for node in bench_nodes:
+				if not is_instance_valid(node) or not node.is_visible_in_tree(): continue
+				var transforms: Array[Transform3D] = []
+				var mesh: Mesh
+				if node is MeshInstance3D:
+					mesh = node.mesh
+					transforms.append(node.global_transform)
+				else:
+					mesh = node.multimesh.mesh
+					var placements: Array = node.get_meta("placements", [])
+					var count: int = node.multimesh.instance_count if node.multimesh.visible_instance_count < 0 else node.multimesh.visible_instance_count
+					for index in range(count):
+						transforms.append(node.global_transform * (placements[index] if index < placements.size() else node.multimesh.get_instance_transform(index)))
+				for transform in transforms:
+					var center: Vector3 = transform * mesh.get_aabb().get_center()
+					if Vector2(center.x - point.x, center.z - point.z).length() < 1.0:
+						parts.append({"mesh": mesh, "transform": transform, "node": node})
+			if not parts.is_empty():
+				result["bench:" + str(seat.id)] = {"point": point, "parts": parts, "label": "Bench", "seat": seat}
+	if is_instance_valid(passage) and is_instance_valid(passage.stone) and passage.stone.is_visible_in_tree() and not passage.revealing:
+		result["passage"] = {"point": passage.stone.to_global(Vector3(0, .6, 0)), "root": passage.stone,
+			"parts": _mesh_parts(passage.stone), "label": "Safe Passage"}
+	if is_instance_valid(synthetic_specimen) and room.get("scouterFixture", false):
+		result["specimen:" + str(survey.specimen.id)] = {"point":synthetic_specimen.global_position + Vector3.UP * .3,
+			"root":synthetic_specimen, "parts":_mesh_parts(synthetic_specimen), "label":"Synthetic block"}
+	return result
+
+func _id_for_hit(hit: Dictionary) -> String:
+	if not hit.has("node"): return ""
+	for id in target_candidates:
+		var entry: Dictionary = target_candidates[id]
+		if entry.has("root"):
+			if entry.root == hit.node or entry.root.is_ancestor_of(hit.node): return id
+		elif entry.has("seat"):
+			var belongs := false
+			for part in entry.parts:
+				if part.node == hit.node: belongs = true
+			var local: Vector3 = (hit.point - entry.point).rotated(Vector3.UP, -float(entry.seat.yaw))
+			if belongs and absf(local.x) <= .86 and absf(local.z) <= .45 and absf(local.y) <= .6: return id
+	return ""
+
+func _target_ray(origin: Vector3, direction: Vector3, maximum: float) -> Dictionary:
+	var hit: Dictionary = touch_targets.hit(_active_room_node(), origin, direction, maximum)
+	for source in [avatars, passage, synthetic_specimen]:
+		if not is_instance_valid(source): continue
+		var other: Dictionary = touch_targets.hit(source, origin, direction, float(hit.distance))
+		if other.has("node"): hit = other
+	return hit
+
+func _target_clear_ray(id: String, origin: Vector3, point: Vector3) -> bool:
+	var offset := point - origin
+	if offset.length_squared() < .0001: return false
+	return _id_for_hit(_target_ray(origin, offset.normalized(), offset.length() + .08)) == id
+
+func _pick_target(screen: Vector2) -> String:
+	if _input_blocked() or placing or photos.owns_view(): return ""
+	target_candidates = _collect_targets()
+	var view := get_viewport().get_camera_3d()
+	var hit := _target_ray(view.project_ray_origin(screen), view.project_ray_normal(screen), targeting.DISCOVERY_RANGE)
+	return _id_for_hit(hit)
+
+func _select_target(id: String) -> void:
+	if id.is_empty():
+		if targeting.lock_source.is_empty(): targeting.clear()
+		return
+	var view := get_viewport().get_camera_3d()
+	targeting.step(0, target_candidates, camera.global_position, view, _target_clear_ray)
+	targeting.select(id, target_candidates, camera.global_position)
+
+func _target_action(id: String) -> String:
+	if not target_candidates.has(id) or not targeting.visible.get(id, false): return ""
+	# Reuse the existing reach / nearest-seat / occupancy contract, never label a farther seat Sit.
+	var point: Vector3 = target_candidates[id].point
+	var view := get_viewport().get_camera_3d()
+	if id.begins_with("specimen:"):
+		return "Scan" if active_tool == "scanner" and survey.get("accepted", false) and not survey.get("deferred", false) and camera.global_position.distance_to(point) <= 2.0 and _target_clear_ray(id, view.global_position, point) else ""
+	if _touch_target(view.unproject_position(point)) != id: return ""
+	if room.has("tableSeats"):
+		var seats := {"seat:Chair": "hall/south", "seat:NorthChair": "hall/north", "seat:WestChair": "hall/west", "seat:EastChair": "hall/east"}
+		for entry in visitors.values():
+			if entry.get("seated", false) and entry.get("seat_id", "") == seats.get(id, "invalid"):
+				return ""
+	elif id.begins_with("bench:"):
+		var free := false
+		for side in ["left", "right"]:
+			var occupied := false
+			for entry in visitors.values():
+				if entry.get("seated", false) and entry.get("seat_id", "") == id.trim_prefix("bench:") + "/" + side: occupied = true
+			if not occupied: free = true
+		if not free: return ""
+	return "Travel" if id == "passage" else "Sit"
+
+func _step_targets(delta: float) -> void:
+	if visitor_id.is_empty() or room_change_elapsed > 0 or not phase.is_empty():
+		_clear_targets()
+		return
+	target_elapsed += delta
+	# Discovery has a bounded refresh cadence; deliberate pick/action always rechecks immediately.
+	if target_elapsed < .1: return
+	var elapsed := target_elapsed
+	target_elapsed = 0
+	target_candidates = _collect_targets()
+	var view := get_viewport().get_camera_3d()
+	targeting.step(elapsed, target_candidates, camera.global_position, view, _target_clear_ray)
+	var active := lowered and item.has("itemId") and not _input_blocked() and not photos.owns_view() and not photos.busy
+	target_projection.show_targets(target_candidates, targeting.visible, active)
+	var id: String = targeting.selected
+	var caption := ""
+	var action := ""
+	var can_lock := false
+	if target_candidates.has(id):
+		caption = ("Locked · " if not targeting.lock_source.is_empty() else "") + str(target_candidates[id].label)
+		action = _target_action(id)
+		can_lock = targeting.visible.get(id, false) and camera.global_position.distance_to(target_candidates[id].point) <= targeting.LOCK_RANGE
+	ui.scanner_bar.visible = active_tool == "scanner" and not _input_blocked()
+	ui.scan_button.disabled = action != "Scan"
+	while not survey_route.is_empty() and Vector2(camera.position.x - survey_route[0].x, camera.position.z - survey_route[0].z).length() < .45:
+		survey_route.remove_at(0)
+	var indicator: Dictionary = targeting.indicator(view)
+	if targeting.selected.is_empty() and not survey_route.is_empty() and active:
+		indicator = ROUTE.bearing(view, survey_route[0] + Vector3.UP * .3)
+	ui.show_target(caption, action, not targeting.lock_source.is_empty(), can_lock, indicator, not _input_blocked() and not photos.owns_view() and not photos.busy)
+
+func _strafe_clear(start: Vector3, end: Vector3) -> bool:
+	var offset := end - start
+	if offset.length_squared() < .000001: return true
+	var direction := offset.normalized()
+	var side := Vector3(-direction.z, 0, direction.x) * .18
+	for margin in [Vector3.ZERO, side, -side]:
+		var origin: Vector3 = start + margin - Vector3.UP * (eye_height - .55)
+		if touch_targets.hit(_active_room_node(), origin, direction, offset.length() + .18).has("node"):
+			return false
+	return true
+
+func _companion_action(message: Dictionary) -> void:
+	var status := "unavailable"
+	var action := str(message.get("action", ""))
+	if Time.get_ticks_msec() < local_priority_until:
+		status = "local-priority"
+	elif window_focused and room_change_elapsed <= 0 and phase.is_empty() and not photos.typing() and not get_viewport().gui_get_focus_owner() is LineEdit:
+		if action == "back":
+			_back()
+			status = "applied"
+		elif action in ["up", "down"]:
+			if ui.launcher_open:
+				ui.launcher_step(-1 if action == "up" else 1)
+				status = "applied"
+			elif not ui.menu_kind.is_empty():
+				ui.panel_step(-1 if action == "up" else 1)
+				status = "applied"
+		elif action == "confirm":
+			if ui.launcher_open:
+				ui.review_digital.get_child(ui.launcher_index).pressed.emit()
+				status = "applied"
+			elif not ui.menu_kind.is_empty():
+				var focused := get_viewport().gui_get_focus_owner() as Button
+				if focused != null and ui.review_menu.is_ancestor_of(focused) and not focused.disabled:
+					focused.pressed.emit()
+					status = "applied"
+		elif not _input_blocked():
+			var actions := {"lens":"lens", "launcher":"launcher", "inventory":"inventory", "navigation":"navigation", "camera":"cameraApp", "scanner":"scanner", "settings":"options", "lock":"innateLock", "chat":"chat", "view":"view"}
+			if action == "interact":
+				_interact()
+				status = "applied"
+			elif actions.has(action):
+				if action == "launcher" and not lowered or action == "lens" and (not item.has("itemId") or photos.has_draft()) or action == "lock" and targeting.selected.is_empty():
+					_send({"type":"companionActionAck", "sequence":int(message.get("sequence", 0)), "status":"unavailable"})
+					return
+				_review_action(actions[action])
+				status = "applied"
+	_send({"type":"companionActionAck", "sequence":int(message.get("sequence", 0)), "status":status})
+
+func _clear_survey() -> void:
+	survey_route.clear()
+	if is_instance_valid(synthetic_specimen):
+		synthetic_specimen.queue_free()
+	synthetic_specimen = null
+	survey = {}
+	photos.survey_state({})
+	active_tool = ""
+	if is_instance_valid(ui) and is_instance_valid(ui.scanner_bar): ui.scanner_bar.hide()
+
+func _apply_survey(value: Variant) -> void:
+	if not room.get("scouterFixture", false) or not value is Dictionary or value.is_empty(): return
+	var specimen: Dictionary = value.get("specimen", {})
+	if specimen.get("id", "") != "synthetic-calibration-block-v1": return
+	survey = value
+	if survey.get("deferred", false) or survey.get("complete", false): survey_route.clear()
+	if not is_instance_valid(synthetic_specimen):
+		var point := Vector2(float(specimen.position.x), float(specimen.position.z))
+		var ground: Variant = GENESIS_NAV.ground(point)
+		if ground == null: return
+		synthetic_specimen = preload("res://synthetic_specimen.gd").new()
+		add_child(synthetic_specimen)
+		synthetic_specimen.position = Vector3(point.x, float(ground), point.y)
+	photos.survey_state(survey)
+	ui.show_notice("Synthetic calibration complete." if survey.get("complete", false) else "Synthetic specimen identified. Save and attach a photo in Camera." if survey.get("scanned", false) else "Synthetic calibration available in Navigation.")

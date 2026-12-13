@@ -7,7 +7,7 @@ var faces: Dictionary = {}
 func hit(root: Node3D, origin: Vector3, direction: Vector3, maximum := 3.0) -> Dictionary:
 	var nearest := {"distance": maximum}
 	for node in root.find_children("*", "GeometryInstance3D", true, false):
-		if not node.is_visible_in_tree():
+		if not node.is_visible_in_tree() or node.get_meta("scouter_outline", false):
 			continue
 		if node is MeshInstance3D and node.mesh != null:
 			_test(node.mesh, node.global_transform, node, origin, direction, nearest)

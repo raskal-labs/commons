@@ -14,6 +14,8 @@ import { DatabaseSync } from 'node:sqlite';
 const childMode=process.argv[2]==='--resume-child';
 const scratch=childMode?process.argv[3]:mkdtempSync('/tmp/commons-navigation-protocol-'),nav=genesisNavigation();
 if(!scratch?.startsWith('/tmp/commons-navigation-protocol-') || scratch.includes('..'))throw Error('Synthetic scratch only');
+const scouterMode=process.argv.includes('--scouter') || childMode && existsSync(scratch+'/scouter-fixture');
+if(scouterMode&&!childMode)writeFileSync(scratch+'/scouter-fixture','synthetic rehearsal only');
 if(childMode){if(!existsSync(scratch+'/synthetic-fixture'))throw Error('Missing synthetic fixture marker');}
 else writeFileSync(scratch+'/synthetic-fixture','COM-genesis-navigation synthetic fixture\n');
 for(const key of Object.keys(process.env))if(key.startsWith('COMMONS_'))delete process.env[key];
@@ -26,6 +28,7 @@ Object.assign(process.env,{
   COMMONS_REVIEW_PROFILES:'1',COMMONS_REVIEW_ROOM_REHEARSAL:'1',COMMONS_REVIEW_GARDEN_FIXTURE:'1',COMMONS_REVIEW_TRANSMISSION:'1',COMMONS_REVIEW_GENESIS:'1',
   COMMONS_JAMES_ACCOUNT:'review-james',COMMONS_STEVE_ACCOUNT:'review-stephen',
 });
+if(scouterMode)Object.assign(process.env,{COMMONS_SCOUTER_SYNTHETIC:'1',COMMONS_PREVIEW_ENVIRONMENT_ID:'scouter-synthetic-fixture'});
 let server,connection,worldSockets;
 Server.prototype.listen=function(...args){server=this;this.address=()=>({port:1});queueMicrotask(()=>args.at(-1)());return this;};
 const originalOn=WebSocketServer.prototype.on;
@@ -69,12 +72,14 @@ try {
   if(childMode){
     const expected=JSON.parse(readFileSync(scratch+'/expected.json','utf8')),s=join('review-stephen');
     assert.equal(s.state.room.roomId,'genesis-garden');assert.equal(s.state.self.characterId,expected.characterId);assert.equal(s.state.self.x,expected.x);assert.equal(s.state.self.z,expected.z);assert.ok(Number.isFinite(s.state.self.groundY));
+    if(scouterMode){assert.equal(s.state.survey.complete,true);assert.equal(s.state.survey.photo.id,expected.surveyPhoto);}
     const db=new DatabaseSync(scratch+'/world.sqlite',{readOnly:true});const stored=db.prepare('SELECT asset FROM captures WHERE id = ?').get(expected.captureId);assert.ok(stored);assert.equal(createHash('sha256').update(readFileSync(scratch+'/captures/'+stored.asset)).digest('hex'),expected.captureSha256);db.close();s.close();
     writeFileSync(scratch+'/restart-result.json',JSON.stringify({verified:true,characterId:s.state.self.characterId,x:s.state.self.x,z:s.state.self.z}));
   } else {
   const a=join('review-james'),b=join('review-stephen'),hallId=a.state.self.characterId,bId=b.state.self.characterId;
   assert.equal(a.state.room.roomId,'founding-hall');travel(a);travel(b);
   assert.equal(a.state.room.roomId,'genesis-garden');assert.equal(a.state.room.navigation.revision,data.revision);
+  if(!scouterMode){assert.equal(a.state.room.scouterFixture,undefined);assert.equal(a.state.survey,undefined);}
   assert.equal(a.state.self.characterId,hallId);assert.equal(b.state.players[0].id,a.state.self.id);
   a.messages=[];b.messages=[];
   const east={x:20.875,z:.125,yaw:0};
@@ -112,7 +117,34 @@ try {
   for(const p of route(resumed.state.self,{x:.93,z:5.42,yaw:0})){move(resumed,p);moves++;}
   travel(resumed);assert.equal(resumed.state.room.roomId,'founding-hall');assert.equal(resumed.state.self.characterId,hallId);
   const db=new DatabaseSync(scratch+'/world.sqlite',{readOnly:true});assert.ok(db.prepare('SELECT COUNT(*) AS n FROM audit_events').get().n>0);db.close();
-  const expected={characterId:bId,x:b.state.self.x,z:b.state.self.z,captureId:shot.body.id,captureSha256:createHash('sha256').update(png).digest('hex')};
+  let surveyPhoto;
+  if(scouterMode){
+    let previousPhoto;
+    for(const [resident,subject] of [[resumed,'review-james'],[b,'review-stephen']]){
+      if(resident.state.room.roomId==='founding-hall')travel(resident);
+      assert.equal(resident.state.room.scouterFixture,true);assert.equal(resident.state.survey.specimen.id,'synthetic-calibration-block-v1');
+      tick(1000);inRoom(resident,{type:'transmissionPresented'});resident.take('opticalState');
+      inRoom(resident,{type:'receiveOptical'});const equipment=resident.take('opticalState').state;
+      inRoom(resident,{type:'ackOpticalOffer',itemId:equipment.itemId});resident.take('opticalState');
+      inRoom(resident,{type:'ackOptical',itemId:equipment.itemId});resident.take('opticalState');
+      inRoom(resident,{type:'opticalLens',lowered:true});resident.take('opticalState');resident.messages=[];
+      inRoom(resident,{type:'surveyAccept'});assert.equal(resident.take('surveyState').state.accepted,true);
+      inRoom(resident,{type:'surveyScan'});resident.take('notice');
+      for(const point of route(resident.state.self,{x:19.875,z:.125,yaw:-Math.PI/2})){move(resident,{...point,yaw:-Math.PI/2});moves++;}
+      inRoom(resident,{type:'surveyScan'});assert.equal(resident.take('surveyState').state.scanned,true);
+      inRoom(resident,{type:'surveyStatus'});assert.equal(resident.take('surveyState').state.complete,false);
+      if(previousPhoto){inRoom(resident,{type:'surveyAttach',captureId:previousPhoto});resident.take('notice');}
+      tick(1000);
+      const captured=await request(subject,resident.state.captureToken,'/api/captures','POST',png,{'content-type':'image/png','x-commons-capture':encodeURIComponent(JSON.stringify({mode:'player',kind:'photo',requestId:subject==='review-james'?'36847b08-c555-4cc6-b25c-af38a36408d3':'46847b08-c555-4cc6-b25c-af38a36408d3'}))});
+      assert.equal(captured.status,201);
+      inRoom(resident,{type:'surveyAttach',captureId:captured.body.id});assert.equal(resident.take('surveyState').state.complete,true);
+      inRoom(resident,{type:'surveyAttach',captureId:captured.body.id});assert.equal(resident.take('surveyState').state.photo.id,captured.body.id);
+      previousPhoto=captured.body.id;
+      if(subject==='review-stephen')surveyPhoto=captured.body.id;
+    }
+    console.log(JSON.stringify({syntheticSurvey:true,realNavigation:true,twoResidentsIndependent:true,durableAssociation:true,actualRenderedImage:false}));
+  }
+  const expected={surveyPhoto,characterId:bId,x:b.state.self.x,z:b.state.self.z,captureId:shot.body.id,captureSha256:createHash('sha256').update(png).digest('hex')};
   for(const s of sockets)s.close();writeFileSync(scratch+'/expected.json',JSON.stringify(expected));
   const restart=spawnSync(process.execPath,[fileURLToPath(import.meta.url),'--resume-child',scratch],{encoding:'utf8',timeout:5000});
   assert.equal(restart.status,0,restart.stderr);assert.equal(JSON.parse(readFileSync(scratch+'/restart-result.json','utf8')).verified,true);

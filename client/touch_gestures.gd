@@ -94,7 +94,7 @@ func continue_touch(event: InputEvent) -> void:
 		return
 	var quick: bool = Time.get_ticks_msec() - owner.time <= TAP_MSEC
 	if owner.role == "world" and valid and quick and not owner.dragging and owner.distance < DRAG_THRESHOLD:
-		if not owner.target.is_empty() and pick.is_valid() and owner.target == str(pick.call(at)):
+		if pick.is_valid() and owner.target == str(pick.call(at)):
 			tapped.emit(owner.target)
 	elif owner.role == "tab" and ui.tab_available():
 		var offset: Vector2 = at - owner.start
@@ -102,3 +102,5 @@ func continue_touch(event: InputEvent) -> void:
 			# Lens gestures never mutate state through a modal.
 			if ui.menu_kind.is_empty():
 				tab_action.emit("lower" if offset.y > 0 else "raise")
+		elif quick and owner.distance < DRAG_THRESHOLD and ui.optical_tab.get_global_rect().has_point(at):
+			tab_action.emit("launcher")

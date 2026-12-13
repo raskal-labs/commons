@@ -1,5 +1,8 @@
 extends Node
 
+signal associate_requested(capture_id: String)
+signal camera_closed
+
 var bridge: JavaScriptObject
 var callback: JavaScriptObject
 var player_camera: Camera3D
@@ -17,6 +20,21 @@ var fixture_visit := false
 const CAMERA_RELEASED := false # No gameplay camera item has been released yet.
 var capture_allowed := false
 var capture_visible := false
+
+func has_draft() -> bool:
+	return bridge != null and bool(bridge.hasDraft())
+
+func reviewing() -> bool:
+	return bridge != null and bool(bridge.reviewing())
+
+func survey_state(state: Dictionary) -> void:
+	if bridge != null: bridge.survey(JSON.stringify(state))
+
+func close_camera() -> void:
+	if bridge != null: bridge.closeBasic()
+
+func protect_draft() -> void:
+	if bridge != null: bridge.protectDraft()
 
 func show_camera(visible: bool) -> void:
 	visible = visible and capture_allowed
@@ -55,16 +73,17 @@ func bind(camera: Camera3D, mount: Node3D) -> void:
 	callback = JavaScriptBridge.create_callback(_command)
 	bridge.bind(callback)
 
-func enter_world(token: String, palette: int, model: String, fixture := false) -> void:
+func enter_world(token: String, palette: int, model: String, fixture := false, synthetic_camera := false) -> void:
 	if bridge != null:
 		local_avatar.style("", palette, model)
 		visit_token = token
 		fixture_visit = fixture
-		capture_allowed = CAMERA_RELEASED
+		capture_allowed = CAMERA_RELEASED or (fixture and synthetic_camera)
 		show_camera(true)
 
 func leave_world() -> void:
 	if bridge != null:
+		bridge.endVisit()
 		_set_mode("player")
 		tripod = null
 		show_camera(false)
@@ -135,6 +154,10 @@ func _command(args: Array) -> void:
 		return
 	var action: String = str(args[0])
 	match action:
+		"closed":
+			camera_closed.emit()
+		"associate":
+			associate_requested.emit(str(args[1]))
 		"mode":
 			_set_mode(str(args[1]))
 		"tripod":
@@ -166,7 +189,8 @@ func _command(args: Array) -> void:
 func _capture(high: bool) -> void:
 	busy = true
 	var capture_mode := mode
-	var transform := player_camera.global_transform
+	var active_view := get_viewport().get_camera_3d()
+	var transform := active_view.global_transform if capture_mode == "player" and active_view != null else player_camera.global_transform
 	var anchor := ""
 	if capture_mode == "debug" or capture_mode == "selfie":
 		transform = finder.global_transform
@@ -185,7 +209,9 @@ func _capture(high: bool) -> void:
 	lens.fov = player_camera.fov
 	lens.cull_mask = finder.cull_mask
 	if capture_mode == "player":
-		lens.cull_mask = player_camera.cull_mask
+		lens.cull_mask = active_view.cull_mask if active_view != null else player_camera.cull_mask
+	lens.cull_mask &= ~AVATARS.VIEW_LAYER
+	lens.cull_mask &= ~preload("res://target_projection.gd").LAYER
 	lens.near = player_camera.near
 	lens.far = player_camera.far
 	capture_view.add_child(lens)

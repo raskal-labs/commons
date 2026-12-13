@@ -6,6 +6,8 @@ Canonical dependency-ordered queue. The broader Commons proposal (timeline/scrap
 
 **December 12 Pacific priority:** [Scouter OS v0.1](work/20261212-SCOUTER-OS-v0.1.md) governs optical input, launcher, targeting and companion design. [Readiness audit](work/20261212-COM-contract-audit.md) combines optical correction, targeting and first specimen into COM-scouter-os-v01-20261212, with independent phase acceptance. This supersedes P6 deferral and earlier equipped-only lock-on/menu descriptions; no live promotion. Core and host-return preparation already executed and require review, not duplicate runs.
 
+- COM-scouter-os-v01-20261212 (**In Progress**, isolated source ready for independent review): A/B native shell/geometry/lock checks; C disposable synthetic assignment with existing durable capture/audit authority; D bounded semantic phone actions. [Implementation preflight](work/contracts/20261212-COM-scouter-os-v01-implementation.md) · [receipt](work/receipts/20261212-COM-scouter-os-v01-implementation.md). No physical acceptance, real specimen or gameplay camera release. Supervisor next: inspect source and exact exported pack, rerun transport/browser checks in an authorized environment, then device and resident acceptance. Passive Comms/notifications and broader second-screen browsing remain Proposed; bindings/range tuning remain Unknown until review.
+
 Status vocabulary: Mentioned, Proposed, In Progress, Verified, Blocked, Unknown. Mark only bounded work Verified with receipts. Do not mistake a committed handoff for a submitted Codex job.
 
 [Event logging](EVENT-LOGGING.md) owns the preservation and audit contract. P0 starts now and P2 adds the durable runtime.

@@ -1,3 +1,5 @@
+import { openSyntheticSurvey } from './scouter-survey.js';
+import { genesisNavigation } from './genesis-navigation.js';
 import { movementAuthority } from './genesis-navigation.js';
 import { tvLauncher } from './tv-launcher.js';
 import { checkIncumbent, checkLiveDatabasePath, hasTable, liveConfig, liveGarden, liveVariants } from './live.js';
@@ -80,6 +82,10 @@ const genesisMode = process.env.COMMONS_REVIEW_GENESIS === '1';
 if (genesisMode && !transmissionMode) throw new Error('Genesis integration requires disposable transmission rehearsal.');
 if (!transmissionMode && previewConfig?.worldId === TRANSMISSION_WORLD) {
   throw new Error('This synthetic review world requires transmission mode.');
+}
+const scouterMode = process.env.COMMONS_SCOUTER_SYNTHETIC === '1';
+if (scouterMode && (live || !genesisMode || previewConfig?.environmentId !== 'scouter-synthetic-fixture')) {
+  throw new Error('Scouter fixture requires isolated synthetic Genesis transmission scope.');
 }
 const database = resolve(process.env.COMMONS_DB ?? 'data/commons.sqlite');
 const webRoot = resolve(process.env.COMMONS_WEB_ROOT ?? 'public');
@@ -181,6 +187,25 @@ const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () =>
   log: previewChair.log,
   context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
 }, startupLog, live ? liveGarden : undefined);
+let survey;
+if (scouterMode) {
+  rooms.fixture.scouterFixture = true;
+  const navigation = genesisNavigation();
+  survey = openSyntheticSurvey({ db, log: previewChair.log, scope: previewConfig,
+    capturesDirectory: resolve(dirname(database), 'captures'), navigation, fixture: true,
+    observe: (_who, pose, specimen) => {
+      const dx=specimen.position.x-pose.x, dz=specimen.position.z-pose.z, distance=Math.hypot(dx,dz);
+      if (distance > .1 && (-Math.sin(pose.yaw)*dx-Math.cos(pose.yaw)*dz)/distance < .5) return false;
+      const count=Math.max(1,Math.ceil(distance/.2));let from=pose;
+      for(let i=1;i<=count;i++) {
+        const to={x:pose.x+dx*i/count,z:pose.z+dz*i/count,yaw:pose.yaw};
+        if(!navigation.step(from,to))return false;
+        from=to;
+      }
+      return true;
+    },
+  });
+}
 function captureAuthor(req, proxySignedIn) {
   if (proxySignedIn) {
     const subject = String(req.headers['remote-user']);
@@ -351,7 +376,7 @@ function position(x, z, limit) {
 }
 
 const roomActions = ['move', 'place', 'sit', 'stand', 'chat', 'profileAccent', 'changeRoom', 'beginTransmission', 'cancelTransmission',
-  'transmissionPresented', 'receiveOptical', 'ackOpticalOffer', 'ackOptical', 'opticalLens'];
+  'surveyStatus', 'surveyAccept', 'surveyDefer', 'surveyScan', 'surveyAttach', 'transmissionPresented', 'receiveOptical', 'ackOpticalOffer', 'ackOptical', 'opticalLens'];
 const rejectRoom = (socket, reason) => send(socket, { type: 'roomChangeRejected', reason });
 const reject = (socket, reason) => send(socket, { type: 'notice', reason });
 
@@ -363,6 +388,10 @@ sockets.on('connection', (socket, account) => {
   let visit = rooms ? randomUUID() : undefined;
   let lastPose, poseSaved = 0;
   let passage, presentAfter = 0;
+  function surveyWho() {
+    return { ...room.scope, actorId:previewActor, characterId:character.id, captureAuthorId:owner };
+  }
+  function surveyState() { return survey && room === rooms.fixture ? survey.state(surveyWho()) : null; }
   function optical() {
     return transmission.state(character.id, account);
   }
@@ -397,12 +426,14 @@ sockets.on('connection', (socket, account) => {
   function issuePhone(player) {
     const context = () => {
       if (active.get(character?.id)?.socket !== socket || !players.has(socket) || passage ||
-          (player.optical && !player.optical.lowered) || (rooms && room === rooms.fixture && !room.ground)) return null;
+          (rooms && room === rooms.fixture && !room.ground)) return null;
       return room?.ground ? room.chat.slice(-30) : readChat.all().slice(0,30).reverse();
     };
     if (!context()) return null;
     return phones.issue(account,socket,context,text=>postChat(player,text),state=>{
       if(socket.bufferedAmount<8192)send(socket,{type:'companionControls',state});
+    },action=>{
+      if(socket.bufferedAmount<8192)send(socket,{type:'companionAction',...action});
     });
   }
   function depart(player) {
@@ -525,7 +556,7 @@ sockets.on('connection', (socket, account) => {
         setCaptureVisit(joined);
       }
       send(socket, {
-        captureToken: gardenCaptureToken ?? captureToken, type: 'welcome', self: joined, ...snapshot(room, socket),
+        captureToken: gardenCaptureToken ?? captureToken, type: 'welcome', self: joined, ...snapshot(room, socket), ...(scouterMode && {survey:surveyState()}),
         ...(rooms && { room: roomOffer(room, visit) }),
         ...(profileMode && { profileAccent: 1 }),
         ...(phones && proxySignedIn && { companion: true }),
@@ -547,6 +578,12 @@ sockets.on('connection', (socket, account) => {
       if (!code) return reject(socket, 'Open communications before pairing.');
       return send(socket, { type: 'companionCode', code });
     }
+    if (message.type === 'companionActionAck' && phones && proxySignedIn &&
+        Object.keys(message).every(key => ['type','visit','sequence','status'].includes(key))) {
+      phones.acknowledge(account, socket, message.sequence, message.status);
+      return;
+    }
+
 
     if (rooms && roomActions.includes(message.type)) {
       if (message.visit !== visit) {
@@ -554,6 +591,24 @@ sockets.on('connection', (socket, account) => {
         return reply(socket, 'This room visit has ended.');
       }
       delete message.visit;
+      if (message.type.startsWith('survey')) {
+        if (!survey || room !== rooms.fixture || passage) return reject(socket, 'Synthetic survey unavailable.');
+        try {
+          const fields=message.type==='surveyAttach'?['type','captureId']:['type'];
+          if(Object.keys(message).some(key=>!fields.includes(key)))throw Error('Invalid synthetic survey action.');
+          const who=surveyWho();
+          if(message.type==='surveyAccept')survey.accept(who);
+          else if(message.type==='surveyDefer')survey.defer(who);
+          else if(message.type==='surveyScan'){
+            const equipment=optical();
+            if(!equipment.itemId||equipment.pendingReceipt||!equipment.lowered)throw Error('Acknowledged active optical equipment required.');
+            survey.scan(who,player);
+          }
+          else if(message.type==='surveyAttach')survey.attach(who,message.captureId);
+          send(socket,{type:'surveyState',state:surveyState()});
+        } catch { reject(socket,'Synthetic survey action unavailable; check acceptance, visibility, range and saved photo ownership.'); }
+        return;
+      }
       if (transmission) {
         if (message.type === 'beginTransmission') {
           if (Object.keys(message).length !== 1 || !canReachStone(player) ||
@@ -579,7 +634,6 @@ sockets.on('connection', (socket, account) => {
                 message, room === rooms.fixture && presentAfter > 0 && now >= presentAfter, audit));
             if (!allowed) return reject(socket, 'That transmission action is unavailable.');
             const item = optical();
-            if (phones && !item.lowered) phones.revoke(account, socket);
             if (item.itemId && (!player.optical || player.optical.lowered !== item.lowered)) {
               player.optical = { name: item.name, lowered: item.lowered };
               publish({ type: 'player', player: presence(player) }, room);
@@ -647,7 +701,7 @@ sockets.on('connection', (socket, account) => {
           type: 'roomChanged', room: roomOffer(room, visit),
           ...(transmission && { optical: optical() }),
           ...(gardenCaptureToken && { captureToken: gardenCaptureToken }),
-          self: { ...presence(player), characterId: character.id }, ...snapshot(room, socket),
+          self: { ...presence(player), characterId: character.id }, ...snapshot(room, socket), ...(scouterMode && {survey:surveyState()}),
         });
         players.set(socket, player);
         publish({ type: 'player', player: presence(player) }, room);

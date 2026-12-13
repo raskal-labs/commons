@@ -1,7 +1,8 @@
 (() => {
   const prefix = location.pathname.startsWith('/tv/') ? '/tv' : '';
   let command, root, openButton, panel, mode, note, category, quality, message, save, retry, receipt;
-  let token = '', fixtureVisit = false, settings, pending, generation = 0;
+  let galleryOpen = false, galleryURLs = [], surveyState = {}, lastSaved = null;
+  let token = '', fixtureVisit = false, settings, pending, generation = 0, previewURL = '', ended = false, uploading = false;
 
   function create() {
     root = document.createElement('section');
@@ -33,8 +34,11 @@
         </div>
         <textarea maxlength="650" aria-label="Capture note" placeholder="Add a note (optional)" rows="2"></textarea>
         <div class="photo-commit">
-          <button class="photo-save">Save shot</button><button class="photo-retry" hidden>Retry upload</button>
-          <a href="${prefix}/captures" target="_blank" rel="noopener">Capture inbox</a>
+          <button class="photo-save">Take photo</button><button class="photo-retry" hidden>Retry save</button>
+          <img class="photo-preview" alt="Unsaved clean photo preview" hidden>
+          <button class="photo-associate" hidden>Attach saved photo to synthetic record</button><button class="photo-accept" hidden>Save photo</button><button class="photo-retake" hidden>Retake</button><button class="photo-discard" hidden>Discard</button>
+          <button class="photo-my-gallery">My photos</button><button class="photo-shared-gallery">Shared inbox</button>
+          <section class="photo-gallery" hidden><strong class="photo-gallery-title"></strong><button class="photo-gallery-close">Back to camera</button><div class="photo-gallery-items"></div></section>
         </div>
         <div class="photo-message" role="status"></div><a class="photo-receipt" hidden>Open saved shot</a>
       </div>`;
@@ -46,7 +50,11 @@
     receipt = find('.photo-receipt');
 
     function close() {
+      if (pending || save.disabled || note.value.trim()) { protectDraft(); return; }
       panel.hidden = true;
+      command('closed');
+      galleryOpen = false;
+      root.querySelector('.photo-gallery').hidden = true;
       openButton.hidden = false;
       if (!save.disabled) {
         mode.value = 'player';
@@ -73,12 +81,36 @@
       pending = null;
       retry.hidden = true;
       receipt.hidden = true;
-      settings = { mode: mode.value, kind: category.value, notes: note.value };
+      settings = { mode: mode.value, kind: category.value, notes: note.value, requestId: crypto.randomUUID() };
       save.disabled = true;
-      message.textContent = 'Saving…';
+      message.textContent = 'Taking photo…';
       command('capture', quality.checked);
     };
-    retry.onclick = () => { if (pending) void saveImage(); };
+    retry.onclick = () => { if (pending && !ended && !uploading) void saveImage(); };
+    find('.photo-accept').onclick = () => { if (pending && !ended && !uploading) void saveImage(); };
+    find('.photo-retake').onclick = () => {
+      if (uploading) return;
+      clearDraft();
+      message.textContent = 'Frame the next photo, then take it.';
+    };
+    find('.photo-associate').onclick = () => {
+      if (lastSaved && surveyState.scanned && !surveyState.complete && !ended) command('associate', lastSaved.id);
+    };
+    find('.photo-my-gallery').onclick = () => { void gallery(true); };
+    find('.photo-shared-gallery').onclick = () => { void gallery(false); };
+    find('.photo-gallery-close').onclick = () => {
+      galleryOpen = false;
+      find('.photo-gallery').hidden = true;
+      for (const url of galleryURLs) URL.revokeObjectURL(url);
+      galleryURLs = [];
+    };
+    find('.photo-discard').onclick = () => {
+      if (uploading) return;
+      clearDraft();
+      note.value = '';
+      message.textContent = 'Unsaved photo and note discarded.';
+      if (ended) root.hidden = true;
+    };
 
     // When the note keyboard opens, keep the shutter reachable.
     const adjust = () => {
@@ -101,7 +133,67 @@
     }[mode.value]);
   }
 
+  async function gallery(own) {
+    if (pending || uploading || save.disabled || note.value.trim()) { protectDraft(); return; }
+    galleryOpen = true;
+    const session = generation;
+    const list = root.querySelector('.photo-gallery-items');
+    list.replaceChildren();
+    for (const url of galleryURLs) URL.revokeObjectURL(url);
+    galleryURLs = [];
+    root.querySelector('.photo-gallery').hidden = false;
+    root.querySelector('.photo-gallery-title').textContent = own ? 'My photos · ownership filter, not privacy' : 'Shared capture inbox';
+    const headers = token ? {Authorization: 'Bearer ' + token} : {};
+    try {
+      const response = await fetch(prefix + '/api/captures?kind=photo', {headers});
+      if (!response.ok) throw Error('Gallery unavailable for this visit.');
+      const result = await response.json();
+      if (session !== generation || !galleryOpen) return;
+      const records = result.items.filter(record => !own || record.canEditNotes).slice(0, 12);
+      for (const record of records) {
+        const row = document.createElement('p');
+        const view = document.createElement('button');
+        view.type = 'button';
+        view.textContent = record.author + ' · ' + record.created + ' · View photo';
+        view.onclick = async () => {
+          try {
+            const image = await fetch(prefix + record.image, {headers});
+            if (!image.ok) throw Error('Photo unavailable for this visit.');
+            const blob = await image.blob();
+            if (session !== generation || !galleryOpen) return;
+            const url = URL.createObjectURL(blob); galleryURLs.push(url);
+            const preview = document.createElement('img'); preview.src = url;
+            preview.alt = 'Saved photo by ' + record.author; preview.className = 'photo-preview';
+            row.replaceChildren(view, preview);
+          } catch (error) { message.textContent = error.message; }
+        };
+        row.append(view); list.append(row);
+      }
+      if (!records.length) list.textContent = 'No photos in this authorized page.';
+    } catch (error) { message.textContent = error.message; }
+  }
+
+  function clearDraft() {
+    pending = null;
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = '';
+    const preview = root.querySelector('.photo-preview');
+    preview.removeAttribute('src');
+    for (const name of ['preview', 'accept', 'retake', 'discard', 'retry']) root.querySelector('.photo-' + name).hidden = true;
+    save.disabled = false;
+  }
+
+  function protectDraft() {
+    root.hidden = false;
+    panel.hidden = false;
+    openButton.hidden = true;
+    root.querySelector('.photo-discard').hidden = false;
+    message.textContent = ended ? 'This visit ended. The unsaved photo remains here for review or explicit discard.' : 'Unsaved photo: save, retake or discard before closing or raising the lens.';
+  }
+
   async function saveImage() {
+    if (!pending || ended || uploading) return;
+    uploading = true;
     const shot = pending;
     const session = generation;
     retry.hidden = true;
@@ -121,13 +213,16 @@
       receipt.hidden = fixtureVisit;
       if (note.value === shot.meta.notes) note.value = '';
       message.textContent = fixtureVisit ? 'Saved in this fixture room.' : 'Saved to Capture inbox.';
-      pending = null;
+      clearDraft();
+      lastSaved = record;
+      root.querySelector('.photo-associate').hidden = !surveyState.scanned || surveyState.complete;
     } catch (error) {
       if (session !== generation) return;
       message.textContent = error.message;
       retry.hidden = false;
     } finally {
-      if (session === generation) save.disabled = false;
+      uploading = false;
+      if (session === generation) save.disabled = Boolean(pending);
     }
   }
 
@@ -137,7 +232,20 @@
       if (!root) create();
     },
     show(visible, key, fixture = false) {
+      if (pending || uploading || save.disabled || note.value.trim()) {
+        if (!visible || key !== token) {
+          ended = key !== token;
+          if (ended) token = '';
+          protectDraft();
+        }
+        return;
+      }
       generation++;
+      galleryOpen = false;
+      root.querySelector('.photo-gallery').hidden = true;
+      ended = false;
+      lastSaved = null;
+      root.querySelector('.photo-associate').hidden = true;
       token = key;
       fixtureVisit = fixture;
       root.querySelector('[data-camera="mount"]').hidden = fixture;
@@ -169,6 +277,21 @@
       root.querySelector('[data-camera="preview"]').textContent = active ? 'Return to player' : 'Check framing';
       message.textContent = active ? 'Tripod preview.' : 'Walk into the frame, then save.';
     },
+    closeBasic() { root.querySelector('.photo-close').click(); },
+    survey(encoded) {
+      surveyState = JSON.parse(encoded);
+      root.querySelector('.photo-associate').hidden = !lastSaved || !surveyState.scanned || surveyState.complete;
+      if (surveyState.complete) message.textContent = 'Synthetic record complete: saved photo verified and attached.';
+    },
+    hasDraft() { return Boolean(pending || save?.disabled || uploading || note?.value.trim()); },
+    reviewing() { return Boolean(pending || uploading || galleryOpen); },
+    protectDraft,
+    endVisit() {
+      ended = true;
+      token = '';
+      if (pending || uploading || save.disabled || note.value.trim()) protectDraft();
+      else root.hidden = true;
+    },
     typing() {
       return root?.contains(document.activeElement) && document.activeElement === note;
     },
@@ -181,7 +304,12 @@
       if (root.hidden || !settings) return;
       const content = Uint8Array.from(atob(encoded), char => char.charCodeAt(0));
       pending = { mime, image: new Blob([content], { type: mime }), meta: { ...settings, ...JSON.parse(lens) } };
-      void saveImage();
+      previewURL = URL.createObjectURL(pending.image);
+      const preview = root.querySelector('.photo-preview');
+      preview.src = previewURL;
+      for (const name of ['preview', 'accept', 'retake', 'discard']) root.querySelector('.photo-' + name).hidden = false;
+      message.textContent = 'Review this clean photo. Save, retake or discard.';
+      save.disabled = true;
     },
   };
 })();

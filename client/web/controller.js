@@ -11,6 +11,7 @@ const sendButton = chat.querySelector('button');
 let socket;
 let sequence = 0;
 let mode = "combined";
+let availableActions = [];
 
 function append(entry) {
   const row = document.createElement('li');
@@ -36,15 +37,20 @@ pair.addEventListener('submit', event => {
     const packet = JSON.parse(event.data);
     if (packet.type === 'paired') {
       sequence = 0;
+      availableActions = packet.semanticActions || [];
+      document.querySelector('#scouter-actions').hidden = !availableActions.length;
       pair.hidden = true;
       conversation.hidden = false;
       if (mode === "companion") releaseAll();
       status.textContent = 'Paired to your Commons session.';
       packet.chat.forEach(append);
     } else if (packet.type === 'chat') append(packet.entry);
+    else if (packet.type === 'actionAck' && packet.status !== 'relayed') status.textContent = packet.status === 'applied' ? 'Action applied on main display.' : packet.status === 'local-priority' ? 'Main display input has priority. Try again when it is neutral.' : 'Action unavailable in the current view.';
   });
   socket.addEventListener('close', () => {
     socket = undefined;
+    availableActions = [];
+    document.querySelector('#scouter-actions').hidden = true;
     releaseAll();
     message.value = '';
     history.replaceChildren();
@@ -100,7 +106,7 @@ function stickPosition(element, event) {
 
 for (const element of document.querySelectorAll('.stick, #buttons button')) {
   element.addEventListener('pointerdown', event => {
-    if (mode === "companion" || event.button !== 0 || held.has(element)) return;
+    if (mode === "companion" || document.activeElement === message || event.button !== 0 || held.has(element)) return;
     event.preventDefault();
     element.setPointerCapture(event.pointerId);
     held.set(element, event.pointerId);
@@ -128,7 +134,7 @@ for (const element of document.querySelectorAll('.stick, #buttons button')) {
 
 function sendControls() {
   if (mode === "companion" || conversation.hidden || socket?.readyState !== WebSocket.OPEN) return;
-  if (document.hidden) return;
+  if (document.hidden || document.activeElement === message) return;
   socket.send(JSON.stringify({ type: 'controls', sequence: ++sequence, axes, buttons }));
 }
 setInterval(sendControls, 50);
@@ -178,3 +184,11 @@ tvReturn.onclick=()=>remoteAction('return');
 document.querySelector('#remote-reconnect').onclick=async()=>{if(!tvActive||socket)return;try{const result=await tvPost('start',tvActive);if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();}else tvStatus.textContent='Game not ready for controls. Check the optical lens and try again.';}catch{tvStatus.textContent='Reconnect failed.';}};
 document.querySelector('#remote-disconnect').onclick=()=>remoteAction('disconnect');
 for(const direction of ['up','down','confirm','back'])document.querySelector('#remote-'+direction).onclick=()=>remoteAction('navigate',{direction});
+
+// Discrete commands share the paired socket/sequence with chat and legacy controls.
+message.addEventListener('focus', releaseAll);
+document.querySelectorAll('[data-action]').forEach(button => button.addEventListener('click', () => {
+  const action = button.dataset.action;
+  if (socket?.readyState !== WebSocket.OPEN || !availableActions.includes(action) || document.hidden) return;
+  socket.send(JSON.stringify({type:'action',sequence:++sequence,action}));
+}));

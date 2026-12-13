@@ -13,6 +13,7 @@ signal touch_move(value: Vector2)
 signal touch_look(delta: Vector2)
 signal touch_interact
 signal touch_target(target: String)
+signal launcher_focused(index: int)
 const TOUCH_PAD = preload("res://touch_pad.gd")
 var circle_pad: Control
 var drag_pad: Control
@@ -39,6 +40,18 @@ var tab_glyph: Label
 var touch_enabled := false
 var tab_allowed: Callable
 var tab_mouse_down := false
+var scanner_bar: HBoxContainer
+var scan_button: Button
+var target_controls: VBoxContainer
+var target_caption: Label
+var target_back: Button
+var target_lock: Button
+var target_interact: Button
+var target_arrow: Control
+var launcher_scroll: ScrollContainer
+var launcher_open := false
+var launcher_index := 0
+var panel_has_choice := false
 var menu_scroll: ScrollContainer
 var menu_footer: HBoxContainer
 var menu_back: Button
@@ -565,6 +578,30 @@ func show_login(reason: String) -> void:
 	_close_accent()
 	hud.hide()
 	_set_touch_visible(false)
+	target_arrow = preload("res://target_indicator.gd").new()
+	overlay.add_child(target_arrow)
+	target_arrow.size = Vector2(80, 80)
+	target_controls = VBoxContainer.new()
+	target_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(target_controls)
+	target_caption = _label("", 14, Color("#ffe275"))
+	target_controls.add_child(target_caption)
+	target_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var target_actions := HBoxContainer.new()
+	target_controls.add_child(target_actions)
+	target_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	target_lock = _review_button(target_actions, "Lock", "innateLock")
+	target_interact = _review_button(target_actions, "Interact", "targetInteract")
+	target_back = _review_button(target_actions, "Back", "back")
+	target_controls.hide()
+	scanner_bar = HBoxContainer.new()
+	scanner_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(scanner_bar)
+	scanner_bar.add_child(_label("Scanner", 14, Color("#ffe275")))
+	scan_button = _review_button(scanner_bar, "Scan", "scan")
+	_review_button(scanner_bar, "Records", "compendium")
+	_review_button(scanner_bar, "Close", "closeTool")
+	scanner_bar.hide()
 	review_bar.hide()
 	optical_tab.hide()
 	local_heading.hide()
@@ -689,6 +726,7 @@ var lens_button: Button
 var passage_button: Button
 var offer_button: Button
 var review_digital: GridContainer
+var camera_shortcut: Button
 var review_photo: Button
 var local_heading: Label
 var review_menu: PanelContainer
@@ -750,14 +788,24 @@ func build_review() -> void:
 	optical_tab.focus_entered.connect(optical_tab.queue_redraw)
 	optical_tab.focus_exited.connect(optical_tab.queue_redraw)
 	review_digital = GridContainer.new()
-	review_digital.columns = 2
+	review_digital.columns = 1
 	review_digital.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	review_bar.add_child(review_digital)
-	review_photo = _hold_button(review_digital, "Photo", "photo")
-	_review_button(review_digital, "Chat", "chat")
-	_review_button(review_digital, "Inventory", "inventory")
-	_review_button(review_digital, "Settings", "options")
-	_review_button(review_digital, "More", "menu")
+	launcher_scroll = ScrollContainer.new()
+	launcher_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	overlay.add_child(launcher_scroll)
+	launcher_scroll.add_child(review_digital)
+	review_digital.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for entry in [["Comms", "chat"], ["Inventory", "inventory"], ["Navigation", "navigation"], ["Camera", "cameraApp"], ["Scanner", "scanner"], ["Settings", "options"]]:
+		var button := _review_button(review_digital, entry[0], entry[1])
+		button.custom_minimum_size.y = 44
+		button.focus_entered.connect(func() -> void:
+			if launcher_index != button.get_index():
+				launcher_index = button.get_index()
+				launcher_focused.emit(launcher_index)
+		)
+	review_photo = review_digital.get_child(3)
+	camera_shortcut = _review_button(overlay, "Camera", "cameraApp")
+	camera_shortcut.hide()
 	local_heading = _label("", 16, Color("#ffe275"))
 	overlay.add_child(local_heading)
 	local_heading.hide()
@@ -783,6 +831,30 @@ func build_review() -> void:
 	for panel in [top_panel, loading_panel, chat_drawer]:
 		if is_instance_valid(panel):
 			_add_glass(panel)
+	target_arrow = preload("res://target_indicator.gd").new()
+	overlay.add_child(target_arrow)
+	target_arrow.size = Vector2(80, 80)
+	target_controls = VBoxContainer.new()
+	target_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(target_controls)
+	target_caption = _label("", 14, Color("#ffe275"))
+	target_controls.add_child(target_caption)
+	target_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var target_actions := HBoxContainer.new()
+	target_controls.add_child(target_actions)
+	target_actions.alignment = BoxContainer.ALIGNMENT_CENTER
+	target_lock = _review_button(target_actions, "Lock", "innateLock")
+	target_interact = _review_button(target_actions, "Interact", "targetInteract")
+	target_back = _review_button(target_actions, "Back", "back")
+	target_controls.hide()
+	scanner_bar = HBoxContainer.new()
+	scanner_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.add_child(scanner_bar)
+	scanner_bar.add_child(_label("Scanner", 14, Color("#ffe275")))
+	scan_button = _review_button(scanner_bar, "Scan", "scan")
+	_review_button(scanner_bar, "Records", "compendium")
+	_review_button(scanner_bar, "Close", "closeTool")
+	scanner_bar.hide()
 	review_bar.hide()
 	optical_tab.hide()
 	review_menu.hide()
@@ -812,10 +884,13 @@ func _review_text(value: String, size: int) -> void:
 	menu_content.add_child(label)
 
 func review_panel(kind: String, title: String, description := "") -> void:
+	set_launcher(false)
 	reset_touch()
 	close_chat()
 	close_review_panel()
 	menu_kind = kind
+	panel_has_choice = false
+	menu_close.grab_focus()
 	_review_text(title, 21)
 	if not description.is_empty():
 		_review_text(description, 15)
@@ -854,8 +929,9 @@ func review_choice(caption: String, action: String, focus := false) -> void:
 	var button := _review_button(menu_content, caption, action)
 	GLYPHS.decorate(button, action, input_hint)
 	_queue_layout()
-	if focus:
+	if focus or not panel_has_choice:
 		button.grab_focus()
+	panel_has_choice = true
 
 func review_radial(kind: String, title: String, action: String) -> void:
 	review_panel(kind, title)
@@ -903,12 +979,17 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 	GLYPHS.decorate(interact_button, "interact", "touch")
 	passage_button.visible = near_stone
 	offer_button.visible = offer
-	review_digital.visible = enabled and not name.is_empty() and lowered and not locked
-	local_heading.visible = review_digital.visible
-	optical_tab.accessibility_name = "Raise lens" if lowered else "Lower lens"
-	optical_tab.tooltip_text = "Swipe up to raise · G / RB / click" if lowered else "Swipe down to lower · G / RB / click"
+	if not enabled or name.is_empty() or not lowered or locked:
+		set_launcher(false)
+	launcher_scroll.visible = launcher_open
+	review_digital.visible = launcher_open
+	local_heading.visible = enabled and not name.is_empty() and lowered and not locked
+	optical_tab.accessibility_name = "Applications; swipe up to raise lens" if lowered else "Swipe down to lower lens"
+	optical_tab.tooltip_text = "Tap applications · Swipe up to raise · G / RB lens" if lowered else "Swipe down to lower · G / RB / click"
 	tab_glyph.text = "↑" if lowered else "↓"
-	review_photo.visible = camera_available
+	camera_shortcut.visible = enabled and camera_available and not locked
+	review_photo.disabled = false
+	review_photo.tooltip_text = "Camera release pending" if not camera_available else "Camera"
 	if not enabled:
 		return
 	hud.visible = not locked
@@ -926,12 +1007,13 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		close_chat()
 
 func update_local_heading(forward: Vector3, active: bool) -> void:
-	local_heading.visible = active and review_digital.is_visible_in_tree()
+	local_heading.visible = active and not review_item.is_empty() and menu_kind.is_empty()
 	if not local_heading.visible or Vector2(forward.x, forward.z).length_squared() < .0001:
 		return
 	# Local axes: -Z is 0°, +X is 90°. Not geographic north.
 	var degrees := posmod(roundi(rad_to_deg(atan2(forward.x, -forward.z))), 360)
-	var caption := "LOCAL %03d°" % degrees
+	var directions := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	var caption := "LOCAL %s %03d°" % [directions[posmod(roundi(float(degrees) / 45), 8)], degrees]
 	if local_heading.text != caption:
 		local_heading.text = caption
 
@@ -1071,6 +1153,11 @@ func _layout_review() -> void:
 	if not is_instance_valid(review_menu):
 		return
 	var safe := safe_rect()
+	target_arrow.position = get_viewport().get_visible_rect().size * .5 - target_arrow.size * .5
+	scanner_bar.size = scanner_bar.get_combined_minimum_size()
+	scanner_bar.position = Vector2(safe.position.x + (safe.size.x - scanner_bar.size.x) * .5, safe.position.y + 118)
+	target_controls.size = target_controls.get_combined_minimum_size()
+	target_controls.position = Vector2(safe.position.x + (safe.size.x - target_controls.size.x) * .5, safe.position.y + 56)
 	var menu_safe := safe
 	if optical_tab.visible and menu_kind == "menu":
 		menu_safe.position.y += 52
@@ -1089,6 +1176,10 @@ func _layout_review() -> void:
 	review_bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	review_bar.size = review_bar.get_combined_minimum_size()
 	review_bar.position = Vector2(safe.end.x - review_bar.size.x, safe.position.y + (52 if optical_tab.visible else 0))
+	launcher_scroll.position = Vector2(safe.end.x - minf(220, safe.size.x), safe.position.y + 52)
+	launcher_scroll.size = Vector2(minf(220, safe.size.x), minf(review_digital.get_combined_minimum_size().y, maxf(44, safe.size.y - 52)))
+	camera_shortcut.size = camera_shortcut.get_combined_minimum_size()
+	camera_shortcut.position = Vector2(safe.end.x - camera_shortcut.size.x, maxf(safe.position.y, safe.end.y - 210))
 	optical_tab.position = Vector2(safe.end.x - optical_tab.size.x, safe.position.y)
 	local_heading.position = Vector2(safe.position.x + (safe.size.x - local_heading.size.x) * .5, safe.position.y)
 	circle_pad.position = Vector2(safe.position.x, safe.end.y - 152)
@@ -1132,10 +1223,10 @@ func _tab_input(event: InputEvent) -> void:
 			else:
 				var activate := tab_mouse_down and Rect2(Vector2.ZERO, optical_tab.size).has_point(event.position)
 				tab_mouse_down = false
-				if activate: review_action.emit("toggleMenu")
+				if activate: review_action.emit("launcher")
 		optical_tab.accept_event()
 	elif _tab_confirm(event):
-		review_action.emit("toggleMenu")
+		review_action.emit("launcher")
 		optical_tab.accept_event()
 
 func _chat_key_input(event: InputEvent) -> void:
@@ -1149,8 +1240,54 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# Control GUI dispatch does not forward every joypad event to custom Controls.
 	if optical_tab.has_focus() and tab_available() and _tab_confirm(event):
-		review_action.emit("toggleMenu")
+		review_action.emit("launcher")
 		get_viewport().set_input_as_handled()
 
 func _tab_confirm(event: InputEvent) -> bool:
 	return event.is_action_pressed("ui_accept") and not (event is InputEventKey and event.echo) or event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_A
+
+# Interface focus is separate from the lens and from voluntary world movement.
+func input_owner() -> String:
+	if not menu_kind.is_empty() or is_chat_open() or accent_is_open():
+		return "panel"
+	return "launcher" if launcher_open else "world"
+
+func set_launcher(value: bool, focus := false) -> void:
+	launcher_open = value
+	launcher_scroll.visible = value
+	review_digital.visible = value
+	if value and focus:
+		review_digital.get_child(launcher_index).grab_focus()
+	elif not value:
+		var owner := get_viewport().gui_get_focus_owner()
+		if owner != null and review_digital.is_ancestor_of(owner):
+			owner.release_focus()
+	_queue_layout()
+
+func launcher_step(direction: int) -> void:
+	launcher_index = posmod(launcher_index + direction, review_digital.get_child_count())
+	review_digital.get_child(launcher_index).grab_focus()
+	launcher_scroll.ensure_control_visible(review_digital.get_child(launcher_index))
+
+func show_target(caption: String, action: String, locked: bool, can_lock: bool, indicator: Dictionary, active: bool) -> void:
+	target_controls.visible = active and not caption.is_empty()
+	target_caption.text = caption
+	target_lock.set_meta("caption", "Release" if locked else "Lock")
+	GLYPHS.decorate(target_lock, "innateLock", input_hint)
+	target_lock.visible = locked or can_lock
+	target_interact.visible = not action.is_empty()
+	target_interact.set_meta("caption", action)
+	GLYPHS.decorate(target_interact, "targetInteract", input_hint)
+	target_arrow.bearing = indicator if active else {}
+	target_arrow.queue_redraw()
+	_queue_layout()
+
+func panel_step(direction: int) -> void:
+	var choices: Array[Button] = []
+	for child in menu_content.get_children():
+		if child is Button and child.is_visible_in_tree() and not child.disabled: choices.append(child)
+	for child in menu_footer.get_children():
+		if child is Button and child.is_visible_in_tree() and not child.disabled: choices.append(child)
+	if choices.is_empty(): return
+	var index := choices.find(get_viewport().gui_get_focus_owner())
+	choices[posmod(index + direction, choices.size())].grab_focus()

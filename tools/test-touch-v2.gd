@@ -49,7 +49,9 @@ func run() -> void:
 	ui.input_hint = "touch"
 	ui.compact_mobile = true
 	ui.minimal_world = true
-	ui.gestures.tapped.connect(func(target: String) -> void: taps.append(target))
+	ui.gestures.tapped.connect(func(target: String) -> void:
+		if not target.is_empty(): taps.append(target)
+	)
 	ui.gestures.tab_action.connect(func(action: String) -> void: tab_actions.append(action))
 	world.passage = world.PASSAGE.new()
 	world.add_child(world.passage)
@@ -128,7 +130,10 @@ func run() -> void:
 	check(world._touch_target(stone) == "passage", "Exact visible stone geometry is reachable")
 	await touch(4, stone, true)
 	await touch(4, stone, false)
-	check(ui.menu_kind == "passage", "Stone tap opens the existing Safe Passage confirmation")
+	check(ui.menu_kind.is_empty() and world.targeting.selected == "passage", "Stone tap selects without automatically interacting")
+	world._step_targets(.1)
+	world._review_action("targetInteract")
+	check(ui.menu_kind == "passage", "Explicit context action opens existing Safe Passage confirmation")
 	world._review_action("close")
 	world.room.tableSeats = []
 	world.room.stone.table = true
@@ -165,19 +170,24 @@ func run() -> void:
 			await touch(5, tab + Vector2(0, 36), false)
 			check(ui.menu_kind.is_empty() and world.lowered, "Swipe down lowers without opening a modal")
 			await settle()
-			check(ui.review_digital.is_visible_in_tree() and not world._input_blocked(), "Active root preserves movement and quick access")
-			check(ui.safe_rect().grow(1).encloses(ui.review_digital.get_global_rect()), "Quick access fits safe area")
+			check(not ui.launcher_open and not world._input_blocked(), "Lowering defaults collapsed and preserves movement")
+			await touch(5, tab, true)
+			await touch(5, tab, false)
+			await settle()
+			check(ui.launcher_open and not world._input_blocked(), "Lowered tab tap opens nonmodal launcher")
+			check(ui.safe_rect().grow(1).encloses(ui.launcher_scroll.get_global_rect()), "Scrollable vertical launcher fits safe area")
+			check(ui.review_digital.columns == 1 and ui.review_digital.get_child_count() == 6, "Six vertical applications")
 			ui.update_local_heading(Vector3.FORWARD, true)
-			check(ui.local_heading.visible and ui.local_heading.text == "LOCAL 000°", "Local heading tracks actual forward axis")
+			check(ui.local_heading.visible and ui.local_heading.text == "LOCAL N 000°", "Local heading tracks actual forward axis")
 			ui.update_local_heading(Vector3.RIGHT, true)
-			check(ui.local_heading.text == "LOCAL 090°", "Local heading updates on rotation")
+			check(ui.local_heading.text == "LOCAL E 090°", "Local heading updates on rotation")
 			world._review_action("inventory")
 			check(world.lowered and ui.menu_kind == "inventory", "Inventory opens without changing lens")
 			world._review_action("close")
-			check(world.lowered and ui.menu_kind.is_empty() and ui.review_digital.visible, "Close returns to active AR")
+			check(world.lowered and ui.menu_kind.is_empty() and not ui.launcher_open, "Close returns to active AR")
 			await touch(5, tab, true)
 			await touch(5, tab, false)
-			check(ui.menu_kind.is_empty() and world.lowered, "Lowered tab tap has no effect")
+			check(ui.menu_kind.is_empty() and world.lowered and ui.launcher_open, "Lowered tab tap opens launcher without changing lens")
 			await touch(5, tab, true)
 			await drag(5, tab - Vector2(0, 36))
 			await touch(5, tab - Vector2(0, 36), false)
@@ -292,7 +302,7 @@ func run() -> void:
 	confirm.pressed = true
 	Input.parse_input_event(confirm)
 	await settle()
-	check(ui.menu_kind.is_empty() and world.lowered, "Focused optical tab lowers lens via gamepad confirmation")
+	check(ui.menu_kind.is_empty() and not world.lowered, "Focused raised optical tab is inert via gamepad confirmation")
 	world._review_action("close")
 	# Independently authored wearable uses only a socket and state callback.
 	var optical = world.OPTICAL

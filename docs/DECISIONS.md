@@ -113,3 +113,12 @@ Preserve Stephen's scenery and the existing room/art revision and saved-pose key
 ## 2026-12-12 Pacific · Scouter OS v0.1
 
 James accepted the [consolidated baseline](work/20261212-SCOUTER-OS-v0.1.md): swipe lens, vertical nonmodal launcher, contextual tool shortcuts, local input restrictions for detailed panels, innate and optical targeting, directional indicator, Camera/Gallery and Scanner/Compendium, four input profiles including adaptive companion. Earlier conflicting design is superseded. [Readiness audit](work/20261212-COM-contract-audit.md); no physical acceptance or deployment implied.
+
+
+## 2026-12-12 Pacific · isolated Scouter OS implementation choices
+
+**In Progress** for Debug's independent acceptance; [implementation receipt](work/receipts/20261212-COM-scouter-os-v01-implementation.md). Build the accepted OS on native Godot controls, the existing geometry query and pinned navigation, with no dependency adoption or asset replacement. Launcher is separate from modal input ownership; conventional editor/preview protection uses explicit disposition. Remove the demonstrable coupling that raised both first-person arms for every panel; the original signed-in visual report is not independently reproduced here.
+
+Use inherited room-scoped target identities and a separate depth-tested silhouette layer excluded from clean capture. Store only observed target positions for occlusion guidance; innate lock provenance survives raising while optical selection/lock clears. Candidate ranges are discovery 12m, lock 3m, release 3.6m and 250ms LOS tolerance, chosen to exercise select-vs-reach and brief interruption in fixtures. Q is provisional; no physical trigger/target binding is decided.
+
+The first rehearsal specimen is an explicitly synthetic authored block behind strict disposable Genesis scope. Existing audit events project its single per-resident assignment; existing capture records/files supply photo authority and retry identity. Camera release stays false globally. The fixture's server visibility check uses actual navigation and authoritative horizontal facing; it is not production full 3D visibility acceptance. Keep real Shield Stone metadata/placement, rendered clean-image/outline review, physical devices and integration/release gated. Extend paired semantic commands on the existing session/sequence; main-display actions are explicit, while independent second-screen app browsing remains Proposed.

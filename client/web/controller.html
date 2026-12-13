@@ -12,6 +12,14 @@
     <button disabled>Pair</button>
   </form>
   <section id="conversation" hidden>
+    <section id="scouter-actions" hidden aria-label="Main display actions">
+      <p>These actions control the main display. Companion chat stays on this phone.</p>
+      <button data-action="lens">Lens</button><button data-action="launcher">Applications</button>
+      <button data-action="back">Back</button><button data-action="up">↑</button><button data-action="down">↓</button><button data-action="confirm">Confirm</button>
+      <button data-action="inventory">Inventory</button><button data-action="navigation">Navigation</button><button data-action="camera">Camera</button>
+      <button data-action="scanner">Scanner</button><button data-action="settings">Settings</button>
+      <button data-action="lock">Lock / release</button><button data-action="interact">Interact</button>
+    </section>
     <nav id="phone-modes" aria-label="Phone companion mode">
       <button type="button" data-mode="companion" aria-pressed="false">Companion</button>
       <button type="button" data-mode="gamepad" aria-pressed="false">Gamepad</button>

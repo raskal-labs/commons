@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { WebSocket, WebSocketServer } from 'ws';
 
+export const semanticActions = Object.freeze(['lens','launcher','back','inventory','navigation','camera','scanner','settings','interact','lock','chat','view','up','down','confirm']);
+
 export function companion({ origin, authenticated, send, ttl = 60_000, now = Date.now }) {
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096 });
   const sessions = new Map();
@@ -14,10 +16,10 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
     session.phone?.close(1008, 'Pair again in Commons');
   }
 
-  function issue(account, game, context, chat, controls) {
+  function issue(account, game, context, chat, controls, actions) {
     revoke(account, game);
     const code = String(randomInt(1000000)).padStart(6, '0');
-    sessions.set(account, { game, code, expires: now() + ttl, context, chat, controls });
+    sessions.set(account, { game, code, expires: now() + ttl, context, chat, controls, actions, pendingActions: new Map() });
     return code;
   }
 
@@ -37,6 +39,8 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
       let nextChat = 0;
       let controlWindow = 0;
       let controlCount = 0;
+      let actionWindow = 0;
+      let actionCount = 0;
       const deadline = setTimeout(() => phone.close(1008, 'Pairing timed out'), 10_000);
       let alive = true;
       const heartbeat = setInterval(() => {
@@ -75,10 +79,23 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
           session = pending;
           delete session.code;
           session.phone = phone;
-          return send(phone, { type: 'paired', chat: context });
+          return send(phone, { type: 'paired', chat: context, ...(session.actions && { semanticActions }) });
         }
         if (sessions.get(account) !== session || !session.context()) {
           return phone.close(1008, 'Pair again in Commons');
+        }
+        if (message?.type === 'action' && session.actions) {
+          if (Object.keys(message).length !== 3 || !Number.isSafeInteger(message.sequence) || message.sequence !== sequence + 1 || !semanticActions.includes(message.action)) {
+            return phone.close(1008, 'Invalid semantic action');
+          }
+          const time = now();
+          if (time >= actionWindow) { actionWindow = time + 1000; actionCount = 0; }
+          if (++actionCount > 12) return phone.close(1008, 'Semantic action rate exceeded');
+          sequence++;
+          for (const [key,time] of session.pendingActions) if (now() - time > 2000) session.pendingActions.delete(key);
+          session.pendingActions.set(sequence, now());
+          session.actions({ action: message.action, sequence });
+          return send(phone, { type: 'actionAck', sequence, status: 'relayed' });
         }
         if (message?.type === 'controls' && session.controls) {
           const { axes, buttons } = message;
@@ -110,7 +127,16 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
     });
   }
 
-  return { issue, revoke, update, upgrade, close: () => {
+  function acknowledge(account, game, sequence, status) {
+    const session = sessions.get(account);
+    if (session?.game === game && session.phone && session.pendingActions.has(sequence) && now() - session.pendingActions.get(sequence) <= 2000 && Number.isSafeInteger(sequence) &&
+        ['applied','local-priority','unavailable'].includes(status)) {
+      session.pendingActions.delete(sequence);
+      send(session.phone, {type:'actionAck',sequence,status});
+    }
+  }
+
+  return { issue, revoke, update, upgrade, acknowledge, close: () => {
     for (const socket of sockets.clients) socket.terminate();
   } };
 }

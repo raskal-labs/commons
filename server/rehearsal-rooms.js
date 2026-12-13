@@ -32,6 +32,7 @@ export function roomOffer(room, visit) {
     ...(room.tableSeats && {tableSeats:room.tableSeats}),
     exit: { ...room.exit.scope, title: room.exit.title },
     ...(room.ground && { gardenFixture: true }),
+    ...(room.scouterFixture && {scouterFixture:true}),
     ...(room.navigation && { navigation: room.navigation }),
   };
 }

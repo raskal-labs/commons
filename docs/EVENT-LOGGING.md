@@ -191,3 +191,10 @@ Startup ledger version 2 records the new tables, any scoped legacy pose adoption
 ### C006-A room transition evidence
 
 In the authenticated rehearsal, `character.room_changed` records the character ID and source and destination room/layout scopes in the existing private audit stream. A single SQLite transaction commits the outstanding source pose, any first `character.room_entered` marker for the destination and the transition event. Socket membership changes only after commit. Visits are recreated on join, and the event records a server admission. SQLite and startup ledger versions remain at C005. The checkpoint manifest still has partial Hall asset coverage and the stream includes the fixture's scoped pose and visit evidence. See the [contract](work/contracts/C006-A-COM-room-lifecycle.md).
+
+
+### Scouter synthetic rehearsal — December 12
+
+The bounded synthetic survey reuses the existing private audit stream and participant transaction writer; no new table, schema version or durable photo/progress store. `survey.accepted`, `survey.deferred`, `specimen.scanned` and `survey.photo_associated` v1 carry room/layout, stable character, synthetic specimen ID and definition revision. Scan adds the explicitly synthetic provenance; photo association adds the existing capture UUID and SHA-256 verified from its saved bytes. Server-authenticated actor/character and current visit scope own every command. A per-resident projection deduplicates identification and completed association; reconnect/restart reduces the same ordered events. This is one authored rehearsal, not general quest infrastructure or shared historical discovery.
+
+Manual-photo request IDs and immutable request fingerprints live in the existing capture lens JSON. Same-owner/same-room retries return the durable original; changed intent under that key is a conflict. Capture creation and verified bytes retain the existing authority/audit behavior. Real content, production scan visibility, transport/physical acceptance and release remain separate. [Receipt](work/receipts/20261212-COM-scouter-os-v01-implementation.md).

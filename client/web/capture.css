@@ -60,3 +60,5 @@
 
 #commons-capture.optical { color: #ffe275; }
 #commons-capture.optical :is(button, input, select, textarea, .photo-panel) { border-color: #b89b42; }
+
+#commons-capture .photo-preview { width: 100%; max-height: 32dvh; object-fit: contain; }

@@ -233,3 +233,12 @@ The [embodiment contract](work/contracts/20261206-COM-embodiment-interface.json)
 ## December 7 Pacific · v2 runtime seam
 
 **In Progress** for independent review: [runtime asset interface v2](work/20261208-EMBODIMENT-ASSET-INTERFACE.md) defines the stable founder, body/hand, eye/socket and independent wearable state callback. A preserves current lower relaxed first-person framing and realised-speed gait; B owns final model files. Optional wearable scenes own geometry and hinge animation for `off`, `raised`, `lowered`; absent scenes use the exact checkpoint fallback. No new camera, drone, scanner or target-lock capability is enabled. [V2 receipt](work/receipts/20261208-COM-embodiment-interface-v2.md).
+
+
+## December 12 Scouter OS camera/record checkpoint
+
+[Accepted v0.1](work/20261212-SCOUTER-OS-v0.1.md) governs this isolated candidate over older radial descriptions. Direct Camera/P and the Camera application use the existing capture bridge/HTTP authority; gameplay release remains false. The explicit disposable synthetic room can opt into a viewfinder. The capture copies the actual active player/third-person camera pose, excludes first-person hands and target-outline layers, and renders a separate clean world viewport. This path is implemented; actual pixels remain Unknown on this socket/display-denied runner.
+
+Shutter now creates a local preview. Save explicitly uploads; Retake and Discard explicitly dispose of unsaved bytes. Close/raise/Back protect the preview and note; disconnect retains local review while disabling reuse under another visit. Failed save retries identical bytes and one request UUID. Existing capture lens metadata holds an immutable request fingerprint/hash so a lost response can return the same authorized record without a schema migration or independent photo store. Gallery offers My photos (ownership filter, not privacy) and the existing shared inbox; inline image reads carry the current authorized visit token, never a credential in a URL.
+
+The explicitly synthetic Scanner tool permits movement/look. Records opens a detailed Compendium panel; server-confirmed identification and an explicitly attached owned saved photo are separate steps. Only verified file-backed association completes the fixture assignment; client selection, shutter and scan intent do not. No real specimen metadata or placement, new drone capability or general quest engine. [Receipt](work/receipts/20261212-COM-scouter-os-v01-implementation.md).
