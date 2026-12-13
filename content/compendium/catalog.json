@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "entries": [
+    {
+      "id": "artifact.passage-red",
+      "name": "Mysterious Red Stone",
+      "category": "artifact",
+      "room": "founding-hall",
+      "identity_scope": "individual",
+      "status": "candidate",
+      "source": "server/index.js; client/equipment/Shield-17-Gemstone-4-upright.glb",
+      "notes": "Existing Hall passage placement; do not relocate, duplicate or gate travel.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/artifact.passage-red/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "artifact.passage-teal",
+      "name": "Mysterious Teal Stone",
+      "category": "artifact",
+      "room": "genesis-garden",
+      "identity_scope": "individual",
+      "status": "candidate",
+      "source": "server/index.js; client/passage.gd",
+      "notes": "Proposed identity; relationship to red stone unresolved. Confirm whether distinct objects or manifestations of the same artifact.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/artifact.passage-teal/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "genesis.cutting",
+      "name": "First Cutting",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "individual",
+      "status": "candidate",
+      "source": "client/garden/assets/layout.json; docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "Earlier authored layout specifies three-leaf stage and east/west growth sockets; confirm exact mounted scene binding. No later stages authored.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/genesis.cutting/001.md",
+          "world_stage": "three-leaf",
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "genesis.stone-circle",
+      "name": "Stone Circle",
+      "category": "landmark",
+      "room": "genesis-garden",
+      "identity_scope": "collection",
+      "status": "candidate",
+      "source": "client/garden/assets/henge-layout.json; docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "124 authored stone components in earlier manifest; group meaningfully, do not register each mesh.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/genesis.stone-circle/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "genesis.trilithons",
+      "name": "Trilithons",
+      "category": "landmark",
+      "room": "genesis-garden",
+      "identity_scope": "collection",
+      "status": "candidate",
+      "source": "client/garden/assets/henge-layout.json; docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "Specific structures and stable instance bindings need review.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/genesis.trilithons/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "genesis.reflecting-pool",
+      "name": "Reflecting Pool",
+      "category": "landmark",
+      "room": "genesis-garden",
+      "identity_scope": "individual",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md; client/garden/assets/layout.json",
+      "notes": "Landmark, not collectible.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/genesis.reflecting-pool/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "genesis.koi",
+      "name": "Koi",
+      "category": "fauna",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "unconfirmed",
+      "source": "docs/work/20261206-MINIMAL-UI-AND-GENESIS.md",
+      "notes": "Koi mentioned in scene-integration specification; verify exact mounted source and visible model before writing or enabling.",
+      "scan_enabled": false,
+      "revisions": []
+    },
+    {
+      "id": "flora.lavender",
+      "name": "Lavender",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "Earlier authored review identifies planting; confirm current mounted mesh bindings.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/flora.lavender/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "flora.rose",
+      "name": "Rose",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "Confirm current mounted mesh bindings; no cultivar invented.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/flora.rose/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "flora.honeysuckle",
+      "name": "Honeysuckle",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md",
+      "notes": "Confirm current mounted mesh bindings.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/flora.honeysuckle/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "flora.ivy",
+      "name": "Ivy",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md; client/garden/assets/ivy.glb",
+      "notes": "Confirm current mounted mesh bindings.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/flora.ivy/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "flora.moss",
+      "name": "Moss",
+      "category": "flora",
+      "room": "genesis-garden",
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/GENESIS-GARDEN-REVIEW.md; client/garden/assets/moss.glb",
+      "notes": "Confirm current mounted mesh bindings.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/flora.moss/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "hall.founding-plaque",
+      "name": "Founding Plaque",
+      "category": "history",
+      "room": "founding-hall",
+      "identity_scope": "individual",
+      "status": "candidate",
+      "source": "client/hall-room.tscn:Architecture/FoundingPlaque",
+      "notes": "Read original plaque artwork and agree lore before adding inscription or history.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/hall.founding-plaque/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "hall.founding-table",
+      "name": "Founding Table",
+      "category": "history",
+      "room": "founding-hall",
+      "identity_scope": "individual",
+      "status": "optional",
+      "source": "client/hall-room.tscn:Table",
+      "notes": "Only enable if meaningful history is authored.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/hall.founding-table/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "technology.scouter",
+      "name": "Scouter",
+      "category": "technology",
+      "room": null,
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/FIRST-TRANSMISSION.md",
+      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/technology.scouter/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    },
+    {
+      "id": "technology.visor",
+      "name": "Visor",
+      "category": "technology",
+      "room": null,
+      "identity_scope": "type",
+      "status": "candidate",
+      "source": "docs/FIRST-TRANSMISSION.md",
+      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate.",
+      "scan_enabled": false,
+      "revisions": [
+        {
+          "revision": 1,
+          "description": "entries/technology.visor/001.md",
+          "world_stage": null,
+          "status": "draft"
+        }
+      ]
+    }
+  ]
+}
