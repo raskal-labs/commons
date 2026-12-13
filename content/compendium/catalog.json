@@ -19,7 +19,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "artifact.passage-teal",
@@ -38,7 +39,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "genesis.cutting",
@@ -57,7 +59,8 @@
           "world_stage": "three-leaf",
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "genesis.stone-circle",
@@ -76,7 +79,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "genesis.trilithons",
@@ -95,7 +99,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "genesis.reflecting-pool",
@@ -114,7 +119,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "genesis.koi",
@@ -126,7 +132,8 @@
       "source": "docs/work/20261206-MINIMAL-UI-AND-GENESIS.md",
       "notes": "Koi mentioned in scene-integration specification; verify exact mounted source and visible model before writing or enabling.",
       "scan_enabled": false,
-      "revisions": []
+      "revisions": [],
+      "discovery_policy": "scan"
     },
     {
       "id": "flora.lavender",
@@ -145,7 +152,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "flora.rose",
@@ -164,7 +172,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "flora.honeysuckle",
@@ -183,7 +192,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "flora.ivy",
@@ -202,7 +212,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "flora.moss",
@@ -221,7 +232,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "hall.founding-plaque",
@@ -240,7 +252,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "hall.founding-table",
@@ -259,7 +272,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "scan"
     },
     {
       "id": "technology.scouter",
@@ -269,7 +283,7 @@
       "identity_scope": "type",
       "status": "candidate",
       "source": "docs/FIRST-TRANSMISSION.md",
-      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate.",
+      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate. Default Compendium knowledge for each resident when the Compendium is available; does not grant equipment or require scanning. Description approval remains separate.",
       "scan_enabled": false,
       "revisions": [
         {
@@ -278,7 +292,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "default"
     },
     {
       "id": "technology.visor",
@@ -288,7 +303,7 @@
       "identity_scope": "type",
       "status": "candidate",
       "source": "docs/FIRST-TRANSMISSION.md",
-      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate.",
+      "notes": "Existing proposed item copy; wearable discovery eligibility and equipment inspection are separate. Default Compendium knowledge for each resident when the Compendium is available; does not grant equipment or require scanning. Description approval remains separate.",
       "scan_enabled": false,
       "revisions": [
         {
@@ -297,7 +312,8 @@
           "world_stage": null,
           "status": "draft"
         }
-      ]
+      ],
+      "discovery_policy": "default"
     }
   ]
 }
