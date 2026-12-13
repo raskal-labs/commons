@@ -1,5 +1,7 @@
 # Commons current state
 
+December 12 Pacific source-only checkpoint: [Scouter OS v0.1](work/20261212-SCOUTER-OS-v0.1.md), [audit](work/20261212-COM-contract-audit.md). Swipe activation Verified in 242 synthetic checks; launcher and integrated specimen remain In Progress. Prior live baseline evidence in [Dec 11 reconciliation](work/20261211-COM-pending-reconciliation.md), not freshly authenticated. Core and native host-return candidate preparations have intact DevKit receipts and await independent review.
+
 Latest deployment checkpoint: [December 6 TV launcher receipt](work/receipts/20261206-COM-tv-launcher.md). Earlier sections retain their dated historical evidence.
 
 Evidence captured 1 December 2026. Status applies to the stated check, environment and revision. See the [execution plan](EXECUTION-PLAN.md) for upcoming work.
