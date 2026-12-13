@@ -1,6 +1,6 @@
 {
-  "guide_revision": "v2.1 owner visual corrections; previous source revision 770f22d",
-  "guide_sha256": "87431a06328ad734c813e6a19597050a1675f7991f49126e93d05833450b0011",
+  "guide_revision": "v2.2 owner corrections; previous efd941f",
+  "guide_sha256": "399af2af808443bd1a0f98706a8f238e2526e0f34f600bfcbf533d78c93805e1",
   "assets": [
     {
       "file": "acquire.png",
@@ -37,6 +37,15 @@
       "height": 1024,
       "frames": 1,
       "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-effects-rules.png",
+      "sha256": "0cff0e0e1fc4f6ae9b8197bf386be883746741805e3bd80c5633a9aafbc70aae",
+      "bytes": 86070,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "board-effects.png",
@@ -109,6 +118,15 @@
       "height": 1086,
       "frames": 1,
       "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-tracking-rules.png",
+      "sha256": "81969aa164d6fa95d421e247ee409739367e9c0978f2feb245f69d7402775956",
+      "bytes": 203658,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "boot-animation.gif",
@@ -256,30 +274,30 @@
     },
     {
       "file": "nav.png",
-      "sha256": "a177effa11294ecd6b5223ee62c4c48aec37fef398c6970af7ddaaf42a950380",
-      "bytes": 99780,
+      "sha256": "792f2c062e7402f19244afab5d2eb8ac61afb288c5c85251cffc7bc2fe72e08d",
+      "bytes": 103809,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "rendered v2 HTML design reference"
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "occluded.png",
-      "sha256": "6c00646dfc5db21394cd5d76ef75f50c94aea93440eab641997b17be3fe04105",
-      "bytes": 92982,
+      "sha256": "1b6b026336ef50a29cf5a11e3a6836e1625b20d4da991deed8b365b891d46a05",
+      "bytes": 93051,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "Revised v2.1 HTML render"
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "offscreen.png",
-      "sha256": "52d44140003e35d9ba52d8a0820f6d1809ca99efa5cc77df6bb80446e34b23bb",
-      "bytes": 93603,
+      "sha256": "b0bbe670ddef864b2dd3f1a373581d1af4825f8a122de30131a8b43bc9687784",
+      "bytes": 93710,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "Revised v2.1 HTML render"
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "raised.png",
@@ -355,12 +373,21 @@
     },
     {
       "file": "settings.png",
-      "sha256": "02ea1eba97624e9261be3786f68ceb081447b2f097f89b21e6b2d779ebdc9dd9",
-      "bytes": 120996,
+      "sha256": "55ead7493a7aabc7714e9fef497b3f02edb926b837cc833af4f8ee263f2d3651",
+      "bytes": 117925,
       "width": 393,
       "height": 720,
       "frames": 1,
-      "source": "rendered v2 HTML design reference"
+      "source": "Owner correction v2.2 reference"
+    },
+    {
+      "file": "tracking-visible.png",
+      "sha256": "d179181cbf9cd88fadcfc2afcc99e41b28f26cb1d7015da802a6d63949559a1c",
+      "bytes": 93543,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
     },
     {
       "file": "tutorial.png",
