@@ -1,0 +1,9 @@
+{
+  "logo_source": "/lab/pocket-ui/assets/sprites/raskal/v002/raskal-filled-cutout-smirk-32.png",
+  "logo_source_sha256": "e3f6e6100bad30de465486b832bc45f74e57abcb65c0f935e3fdbe680c95ad4d",
+  "logo_change": "row 22, fill x23-24, cut out x16-17; left smile corner; other pixels unchanged",
+  "arcade_preview_source": "/lab/pocket-2.0-review-20261210/type/baselines/Arcade-1.804/arcade-build/PocketArcade-Black.ttf",
+  "arcade_preview_sha256": "f6d0737e39b656244158107f99aecbb269e0128a90617294e6bceb1dd740d9fd",
+  "font_note": "Rendered raster headings only; Pocket Arcade 1.804 candidate, not confirmed exact Raskal Arcade release. Dynamic text uses system monospace.",
+  "html_sha256": "c9abedf15d9447803f3d2fce38ded6cc4861d251e5de6287900b6350cb71e608"
+}

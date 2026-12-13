@@ -1,6 +1,6 @@
 # Scouter OS corrective visual acceptance atlas
 
-**Proposed implementation / owner-directed design, December 13 UTC.** **Atlas v1 is not final visual acceptance:** read [owner-feedback review](REVIEW-20261213.md) before using the mockups as implementation targets. Start with [the 20-screen atlas](index.html) in a browser (self-contained, no dependencies). These are schematic layouts, not screenshots, finished art, real map geometry, or proof of gameplay. The earlier v0.1 specification remains in force except where the owner's latest playtest corrections below explicitly supersede it.
+**Proposed implementation / owner-directed design, December 13 UTC.** **Latest reference: [v2 interactive guide](v2/index.html) and [v2 provenance/limitations](v2/README.md).** **Atlas v1 is not final visual acceptance:** read [owner-feedback review](REVIEW-20261213.md) before using the mockups as implementation targets. Start with [the 20-screen atlas](index.html) in a browser (self-contained, no dependencies). These are schematic layouts, not screenshots, finished art, real map geometry, or proof of gameplay. The earlier v0.1 specification remains in force except where the owner's latest playtest corrections below explicitly supersede it.
 
 ## Visual and interaction requirements
 
