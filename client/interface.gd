@@ -578,30 +578,12 @@ func show_login(reason: String) -> void:
 	_close_accent()
 	hud.hide()
 	_set_touch_visible(false)
-	target_arrow = preload("res://target_indicator.gd").new()
-	overlay.add_child(target_arrow)
-	target_arrow.size = Vector2(80, 80)
-	target_controls = VBoxContainer.new()
-	target_controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(target_controls)
-	target_caption = _label("", 14, Color("#ffe275"))
-	target_controls.add_child(target_caption)
-	target_caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var target_actions := HBoxContainer.new()
-	target_controls.add_child(target_actions)
-	target_actions.alignment = BoxContainer.ALIGNMENT_CENTER
-	target_lock = _review_button(target_actions, "Lock", "innateLock")
-	target_interact = _review_button(target_actions, "Interact", "targetInteract")
-	target_back = _review_button(target_actions, "Back", "back")
+	set_launcher(false)
+	target_arrow.bearing.clear()
+	target_arrow.queue_redraw()
 	target_controls.hide()
-	scanner_bar = HBoxContainer.new()
-	scanner_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	overlay.add_child(scanner_bar)
-	scanner_bar.add_child(_label("Scanner", 14, Color("#ffe275")))
-	scan_button = _review_button(scanner_bar, "Scan", "scan")
-	_review_button(scanner_bar, "Records", "compendium")
-	_review_button(scanner_bar, "Close", "closeTool")
 	scanner_bar.hide()
+	camera_shortcut.hide()
 	review_bar.hide()
 	optical_tab.hide()
 	local_heading.hide()
@@ -794,6 +776,8 @@ func build_review() -> void:
 	launcher_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	overlay.add_child(launcher_scroll)
 	launcher_scroll.add_child(review_digital)
+	launcher_scroll.hide()
+	review_digital.hide()
 	review_digital.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for entry in [["Comms", "chat"], ["Inventory", "inventory"], ["Navigation", "navigation"], ["Camera", "cameraApp"], ["Scanner", "scanner"], ["Settings", "options"]]:
 		var button := _review_button(review_digital, entry[0], entry[1])
@@ -1253,6 +1237,7 @@ func input_owner() -> String:
 	return "launcher" if launcher_open else "world"
 
 func set_launcher(value: bool, focus := false) -> void:
+	value = value and not lobby.visible
 	launcher_open = value
 	launcher_scroll.visible = value
 	review_digital.visible = value

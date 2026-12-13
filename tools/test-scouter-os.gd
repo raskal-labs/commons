@@ -45,6 +45,12 @@ func run() -> void:
 	world.set_process(false)
 	await settle()
 	ui = world.ui
+	check(ui.lobby.visible and not ui.launcher_scroll.visible and not ui.review_digital.visible, "First-open character selection has no optical launcher")
+	var lobby_children: int = ui.overlay.get_child_count()
+	ui.set_launcher(true)
+	check(not ui.launcher_open and not ui.launcher_scroll.visible, "Character selection rejects launcher activation")
+	ui.show_login("Reconnect")
+	check(ui.overlay.get_child_count() == lobby_children, "Repeated login does not duplicate optical controls")
 	ui.lobby.hide()
 	world.visitor_id = "synthetic-scouter"
 	world.room = {"stone": {}, "visit": {}, "exit": {"title": "Fixture"}}
@@ -212,6 +218,9 @@ func run() -> void:
 	await key(KEY_TAB, false)
 	check(ui.menu_kind == "options" and world.hold_action.is_empty() and root.gui_get_focus_owner() != focused_before, "Tab remains accessible focus navigation inside an application")
 	world._review_action("close")
+	ui.set_launcher(true)
+	ui.show_login("")
+	check(not ui.launcher_open and not ui.launcher_scroll.visible and not ui.camera_shortcut.visible and not ui.target_controls.visible and not ui.scanner_bar.visible, "Return to lobby clears all optical controls")
 	print("Scouter OS shell checks: %d, failures: %d" % [checks, failures])
 	world.queue_free()
 	await process_frame
