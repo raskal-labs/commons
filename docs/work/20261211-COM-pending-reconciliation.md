@@ -14,9 +14,11 @@ Observed live release `585ae4c`, gameplay package from `0d6cb28` (Dec 9 consolid
 - Garden authorship, publish permissions, capsule preservation votes, future Forge/history/offline/journal/generators and additional room concepts remain explicit decisions or deferred proposals. No new implementation contract for speculative ideas until scope is concrete.
 - Initial release still includes entries, capsules and guestbook; drone subsequent to optical baseline; targeting later. Keep workshop/identity/storage review within infrastructure reconciliation.
 
-## Drafts (not execution authority)
+## Historical December 11 draft inventory (not execution authority)
 
-- [COM-optical-ar-correction — Optical equipment as primary AR interface](contracts/drafts/COM-optical-ar-correction.md) — Proposed
+See [current consolidated draft index](contracts/drafts/README.md) for the December 14 active queue. The three optical/target/survey drafts below are historical, not dispatch candidates.
+
+- [COM-optical-ar-correction — Optical equipment as primary AR interface](contracts/historical-drafts/COM-optical-ar-correction.md) — Proposed
 - [COM-display-launcher-acceptance — Display launcher and controller acceptance](contracts/drafts/COM-display-launcher-acceptance.md) — Proposed
 - [COM-founder-art-acceptance — Founder model recovery and integration](contracts/drafts/COM-founder-art-acceptance.md) — Proposed
 - [COM-world-acceptance — Genesis Garden and gameplay acceptance](contracts/drafts/COM-world-acceptance.md) — Proposed
@@ -24,10 +26,10 @@ Observed live release `585ae4c`, gameplay package from `0d6cb28` (Dec 9 consolid
 - [COM-equipment-drone-next — Drone and equipment continuation](contracts/drafts/COM-equipment-drone-next.md) — Proposed
 - [COM-entries-capsule-foundation — Entries, capsules and delivery foundation](contracts/drafts/COM-entries-capsule-foundation.md) — Proposed
 - [COM-guestbook-authoring — Guestbook and reversible world authoring](contracts/drafts/COM-guestbook-authoring.md) — Proposed
-- [COM-target-lock — Optical targeting future slice](contracts/drafts/COM-target-lock.md) — Proposed
+- [COM-target-lock — Optical targeting future slice](contracts/historical-drafts/COM-target-lock.md) — Proposed
 - [COM-infrastructure-reconcile — Infrastructure continuation review (reuse existing contracts)](contracts/drafts/COM-infrastructure-reconcile.md) — Proposed
 
-- [COM-shield-stone-survey — Shield stone field survey](contracts/drafts/COM-shield-stone-survey.md) — Proposed; first specimen is the prioritized practical AR acceptance scenario; remaining survey deferred.
+- [COM-shield-stone-survey — Shield stone field survey](contracts/historical-drafts/COM-shield-stone-survey.md) — Proposed; first specimen is the prioritized practical AR acceptance scenario; remaining survey deferred.
 
 ## Suggested sequence (not approved priority beyond current optical correction)
 
