@@ -1,0 +1,832 @@
+{
+  "schemaVersion": 1,
+  "contract": "ATLAS-CODEX-01",
+  "workId": "COM-founder-art-v04-finish-20261208",
+  "base": "a615cdf829bb25955a307dcc9c9824c6260962de",
+  "branch": "work/founder-art-v04-finish-20261208",
+  "commit": "Uncommitted; HEAD unchanged at base",
+  "status": "In Progress",
+  "technicalDelivery": "Verified within reported checks; supervisor integration and resident acceptance pending",
+  "units": "metres",
+  "axes": {
+    "Blender": "+Z up, +Y forward",
+    "glTFGodot": "+Y up, -Z forward",
+    "conversion": "(x,y,z) -> (x,z,-y)"
+  },
+  "source": {
+    "path": "source/commons-founders.blend",
+    "sha256": "f8d43d7a60ece32d6c92956ae418b5f82a574c2b6c476bfe790908f4b376940b"
+  },
+  "models": {
+    "flight-pilot": {
+      "stableModelId": "flight-pilot",
+      "label": "James — Flight Pilot",
+      "candidateAssetRevision": 4,
+      "revisionStatus": "Proposed; no catalog/registry mutation",
+      "body": "export/flight-pilot.glb",
+      "hands": "export/flight-pilot-arms.glb",
+      "source": "source/commons-founders.blend",
+      "candidateScale": 1,
+      "legacyCatalogScaleDoNotReapply": 1.03,
+      "eyeHeightMetres": 1.51,
+      "headRestOriginGodot": [
+        0,
+        1.3900000000000001,
+        0
+      ],
+      "eyeSocketLocalToHeadGodot": [
+        0,
+        0.12,
+        0
+      ],
+      "opticalAccessorySocketLocalToHeadGodot": [
+        0.128,
+        0.155,
+        0
+      ],
+      "firstPersonRootOffsetGodot": [
+        0,
+        -1.27,
+        0
+      ],
+      "firstPersonClip": "first_person_relaxed",
+      "firstPersonPresentation": "Same source sleeve/cuff/hand/glove/digits and weights; forward shoulders 57 degrees and forearms 32 degrees; 70-degree vertical-FOV studio preview. Aspect/device framing remains Unknown.",
+      "sockets": {
+        "eyeOrigin": "flight-pilot__head_socket",
+        "opticalAccessory": "flight-pilot__optical_socket",
+        "leftHandGltf": "flight-pilot__hand_socket.L",
+        "rightHandGltf": "flight-pilot__hand_socket.R",
+        "leftHandGodot": "flight-pilot__hand_socket_L",
+        "rightHandGodot": "flight-pilot__hand_socket_R"
+      },
+      "iris": {
+        "radiusMetres": 0.007263716814159292,
+        "pupilRadiusMetres": 0.003345132743362832,
+        "bothEyesSame": true,
+        "radialLayersSRGB": [
+          "#3D82B8"
+        ],
+        "radialRadiiMetres": [
+          0.007263716814159292
+        ],
+        "treatment": "Identical blue irises"
+      },
+      "defaultOutfit": "Rust-brown flight jacket, dark harness, buckles, fingerless gloves",
+      "hairSRGB": "#30241D",
+      "greyHair": false,
+      "geometry": {
+        "sha256": "2fcfe52d5b0abf97b6d9d21c46a6dcbae3295214b2763945502c342287edf091",
+        "bytes": 772788,
+        "triangles": 18688,
+        "exportedVertices": 9746,
+        "weightedVertices": 9746,
+        "usedJoints": 27,
+        "meshes": 7,
+        "materials": 7,
+        "bones": 30,
+        "animations": [
+          "idle",
+          "interact",
+          "sit",
+          "walk"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 21896
+      },
+      "armsGeometry": {
+        "sha256": "cc4f7ba7e5e29ddfb48119c516da90c688b2611d89b439b9141e2d3c4053cbe4",
+        "bytes": 146008,
+        "triangles": 3040,
+        "exportedVertices": 1632,
+        "weightedVertices": 1632,
+        "usedJoints": 16,
+        "meshes": 2,
+        "materials": 2,
+        "bones": 30,
+        "animations": [
+          "first_person_relaxed"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 2408
+      },
+      "sourceChecks": {
+        "status": "Verified",
+        "sourceVerticesChecked": 11378,
+        "maxSourceInfluences": 2,
+        "firstPersonMeshCopies": 32,
+        "sameSourceArmGeometryMaterialsWeights": true,
+        "restBoundsGodot": {
+          "min": [
+            -0.3330000042915344,
+            0.000499999150633812,
+            -0.186025008559227
+          ],
+          "max": [
+            0.3330000042915344,
+            1.6873159408569336,
+            0.14695654809474945
+          ]
+        },
+        "evaluatedStandingIrisCentreBlender": [
+          0.04492035508155823,
+          0.09184153378009796,
+          1.5099999904632568
+        ],
+        "evaluatedSeatedIrisCentreBlender": [
+          0.04492035508155823,
+          0.09184153378009796,
+          1.1899999380111694
+        ],
+        "actualSkinnedEyeDropMetres": 0.3200000524520874
+      },
+      "bones": [
+        "head",
+        "neck",
+        "finger1.L",
+        "finger2.L",
+        "finger3.L",
+        "finger4.L",
+        "thumb.L",
+        "hand.L",
+        "forearm.L",
+        "upper_arm.L",
+        "clavicle.L",
+        "finger1.R",
+        "finger2.R",
+        "finger3.R",
+        "finger4.R",
+        "thumb.R",
+        "hand.R",
+        "forearm.R",
+        "upper_arm.R",
+        "clavicle.R",
+        "chest",
+        "spine",
+        "foot.L",
+        "shin.L",
+        "thigh.L",
+        "foot.R",
+        "shin.R",
+        "thigh.R",
+        "pelvis",
+        "root"
+      ]
+    },
+    "bridge-officer": {
+      "stableModelId": "bridge-officer",
+      "label": "Stephen — Bridge Officer",
+      "candidateAssetRevision": 4,
+      "revisionStatus": "Proposed; no catalog/registry mutation",
+      "body": "export/bridge-officer.glb",
+      "hands": "export/bridge-officer-arms.glb",
+      "source": "source/commons-founders.blend",
+      "candidateScale": 1,
+      "legacyCatalogScaleDoNotReapply": 1.17,
+      "eyeHeightMetres": 1.71,
+      "headRestOriginGodot": [
+        0,
+        1.5899999999999999,
+        0
+      ],
+      "eyeSocketLocalToHeadGodot": [
+        0,
+        0.12,
+        0
+      ],
+      "opticalAccessorySocketLocalToHeadGodot": [
+        0.128,
+        0.155,
+        0
+      ],
+      "firstPersonRootOffsetGodot": [
+        0,
+        -1.47,
+        0
+      ],
+      "firstPersonClip": "first_person_relaxed",
+      "firstPersonPresentation": "Same source sleeve/cuff/hand/glove/digits and weights; forward shoulders 57 degrees and forearms 32 degrees; 70-degree vertical-FOV studio preview. Aspect/device framing remains Unknown.",
+      "sockets": {
+        "eyeOrigin": "bridge-officer__head_socket",
+        "opticalAccessory": "bridge-officer__optical_socket",
+        "leftHandGltf": "bridge-officer__hand_socket.L",
+        "rightHandGltf": "bridge-officer__hand_socket.R",
+        "leftHandGodot": "bridge-officer__hand_socket_L",
+        "rightHandGodot": "bridge-officer__hand_socket_R"
+      },
+      "iris": {
+        "radiusMetres": 0.008003539823008849,
+        "pupilRadiusMetres": 0.0036858407079646016,
+        "bothEyesSame": true,
+        "radialLayersSRGB": [
+          "#477F81",
+          "#63866B",
+          "#9E925A"
+        ],
+        "radialRadiiMetres": [
+          0.008003539823008849,
+          0.006423893805309735,
+          0.004423008849557521
+        ],
+        "treatment": "Identical concentric blue-green outer, green middle and hazel centre; no heterochromia"
+      },
+      "defaultOutfit": "Charcoal/navy high collar, teal trim, bare hands",
+      "hairSRGB": "#49372A",
+      "greyHair": false,
+      "geometry": {
+        "sha256": "4e4535a391a25871a44e802082c37a267319eeec7d069d1e73a5e59fdc9ec3fc",
+        "bytes": 701044,
+        "triangles": 16936,
+        "exportedVertices": 8894,
+        "weightedVertices": 8894,
+        "usedJoints": 27,
+        "meshes": 9,
+        "materials": 9,
+        "bones": 30,
+        "animations": [
+          "idle",
+          "interact",
+          "sit",
+          "walk"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 21896
+      },
+      "armsGeometry": {
+        "sha256": "8dc02989e3d57869dbd61e3bb3781907ada6c2d118d6d1507388ea92d3565026",
+        "bytes": 116844,
+        "triangles": 2464,
+        "exportedVertices": 1320,
+        "weightedVertices": 1320,
+        "usedJoints": 16,
+        "meshes": 2,
+        "materials": 2,
+        "bones": 30,
+        "animations": [
+          "first_person_relaxed"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 2408
+      },
+      "sourceChecks": {
+        "status": "Verified",
+        "sourceVerticesChecked": 10214,
+        "maxSourceInfluences": 2,
+        "firstPersonMeshCopies": 20,
+        "sameSourceArmGeometryMaterialsWeights": true,
+        "restBoundsGodot": {
+          "min": [
+            -0.3771059513092041,
+            0.0005662254989147186,
+            -0.2106640785932541
+          ],
+          "max": [
+            0.3771059513092041,
+            1.8832283020019531,
+            0.1439843475818634
+          ]
+        },
+        "evaluatedStandingIrisCentreBlender": [
+          0.049495574086904526,
+          0.09192400425672531,
+          1.7100000381469727
+        ],
+        "evaluatedSeatedIrisCentreBlender": [
+          0.049495574086904526,
+          0.09192400425672531,
+          1.3476159572601318
+        ],
+        "actualSkinnedEyeDropMetres": 0.3623840808868408
+      },
+      "bones": [
+        "head",
+        "neck",
+        "finger1.L",
+        "finger2.L",
+        "finger3.L",
+        "finger4.L",
+        "thumb.L",
+        "hand.L",
+        "forearm.L",
+        "upper_arm.L",
+        "clavicle.L",
+        "finger1.R",
+        "finger2.R",
+        "finger3.R",
+        "finger4.R",
+        "thumb.R",
+        "hand.R",
+        "forearm.R",
+        "upper_arm.R",
+        "clavicle.R",
+        "chest",
+        "spine",
+        "foot.L",
+        "shin.L",
+        "thigh.L",
+        "foot.R",
+        "shin.R",
+        "thigh.R",
+        "pelvis",
+        "root"
+      ]
+    }
+  },
+  "optical": {
+    "scouter": {
+      "runtimeItemName": "Scouter",
+      "candidateArtRevision": 2,
+      "file": "export/scouter.glb",
+      "scene": "scenes/scouter.tscn",
+      "origin": "Eye-centre; identity transform under exported head_socket or BoneAttachment3D head + (0,.12,0). Accessory socket is not the wearable origin.",
+      "accessoryMount": {
+        "name": "accessory_mount",
+        "translation": [
+          0.14800000190734863,
+          0.03200000151991844,
+          0.0020000000949949026
+        ]
+      },
+      "pivotNameGltf": "lens_pivot",
+      "pivotNameGodot": "lens_pivot",
+      "pivotPositionGodot": [
+        0,
+        0.045,
+        -0.095
+      ],
+      "pivotAxisGodot": [
+        1,
+        0,
+        0
+      ],
+      "loweredDegrees": 0,
+      "raisedDegrees": 88,
+      "raisedRadians": 1.53588974175501,
+      "importedStaticState": "raised; explicitly select a state on instantiation; wrapper defaults lowered",
+      "callback": "set_lens_state(\"off\"|\"raised\"|\"lowered\"); idempotent snap callback; fixture review keys blend AnimationPlayer clips separately",
+      "statePolicy": {
+        "off": "Hide complete root, including fixed mount",
+        "lowered": "Same visible GLB; lens pivot 0 degrees",
+        "raised": "Same visible GLB; lens pivot 88 degrees; fixed earpiece/rail/housing remains fixed",
+        "presentation": "Instantiate exact same GLB for inventory/world/hologram; renderer may override materials for hologram, no second geometry"
+      },
+      "glass": {
+        "material": "pink_glass",
+        "sRGB": "#FF78BC",
+        "alpha": 0.33,
+        "alphaMode": "BLEND",
+        "doubleSided": true,
+        "emission": false,
+        "refraction": false
+      },
+      "geometry": {
+        "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+        "bytes": 36060,
+        "triangles": 1328,
+        "exportedVertices": 785,
+        "weightedVertices": 0,
+        "usedJoints": 0,
+        "meshes": 4,
+        "materials": 3,
+        "bones": 0,
+        "animations": [
+          "lowered",
+          "raised"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 72
+      },
+      "clearanceEvidence": "clearance-checks.json",
+      "geometryParityEvidence": {
+        "status": "Verified",
+        "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+        "sourceAndExportTriangles": 1328,
+        "fixedAndMovingGeometryMatch": true,
+        "oneAssetForAllPresentations": true
+      }
+    },
+    "visor": {
+      "runtimeItemName": "Visor",
+      "candidateArtRevision": 2,
+      "file": "export/visor.glb",
+      "scene": "scenes/visor.tscn",
+      "origin": "Eye-centre; identity transform under exported head_socket or BoneAttachment3D head + (0,.12,0). Accessory socket is not the wearable origin.",
+      "accessoryMount": {
+        "name": "accessory_mount.001",
+        "translation": [
+          0.14800000190734863,
+          0.03200000151991844,
+          0.0020000000949949026
+        ]
+      },
+      "pivotNameGltf": "lens_pivot.001",
+      "pivotNameGodot": "lens_pivot_001",
+      "pivotPositionGodot": [
+        0,
+        0.045,
+        -0.095
+      ],
+      "pivotAxisGodot": [
+        1,
+        0,
+        0
+      ],
+      "loweredDegrees": 0,
+      "raisedDegrees": 88,
+      "raisedRadians": 1.53588974175501,
+      "importedStaticState": "raised; explicitly select a state on instantiation; wrapper defaults lowered",
+      "callback": "set_lens_state(\"off\"|\"raised\"|\"lowered\"); idempotent snap callback; fixture review keys blend AnimationPlayer clips separately",
+      "statePolicy": {
+        "off": "Hide complete root, including fixed mount",
+        "lowered": "Same visible GLB; lens pivot 0 degrees",
+        "raised": "Same visible GLB; lens pivot 88 degrees; fixed earpiece/rail/housing remains fixed",
+        "presentation": "Instantiate exact same GLB for inventory/world/hologram; renderer may override materials for hologram, no second geometry"
+      },
+      "glass": {
+        "material": "teal_glass",
+        "sRGB": "#5CE5DD",
+        "alpha": 0.3,
+        "alphaMode": "BLEND",
+        "doubleSided": true,
+        "emission": false,
+        "refraction": false
+      },
+      "geometry": {
+        "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+        "bytes": 59200,
+        "triangles": 2252,
+        "exportedVertices": 1351,
+        "weightedVertices": 0,
+        "usedJoints": 0,
+        "meshes": 4,
+        "materials": 3,
+        "bones": 0,
+        "animations": [
+          "lowered",
+          "raised"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 72
+      },
+      "clearanceEvidence": "clearance-checks.json",
+      "geometryParityEvidence": {
+        "status": "Verified",
+        "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+        "sourceAndExportTriangles": 2252,
+        "fixedAndMovingGeometryMatch": true,
+        "oneAssetForAllPresentations": true
+      }
+    },
+    "generic": {
+      "runtimeItemName": "Optical equipment",
+      "candidateArtRevision": 2,
+      "file": "export/generic.glb",
+      "scene": "scenes/generic.tscn",
+      "origin": "Eye-centre; identity transform under exported head_socket or BoneAttachment3D head + (0,.12,0). Accessory socket is not the wearable origin.",
+      "accessoryMount": {
+        "name": "accessory_mount.002",
+        "translation": [
+          0.14800000190734863,
+          0.03200000151991844,
+          0.0020000000949949026
+        ]
+      },
+      "pivotNameGltf": "lens_pivot.002",
+      "pivotNameGodot": "lens_pivot_002",
+      "pivotPositionGodot": [
+        0,
+        0.045,
+        -0.095
+      ],
+      "pivotAxisGodot": [
+        1,
+        0,
+        0
+      ],
+      "loweredDegrees": 0,
+      "raisedDegrees": 88,
+      "raisedRadians": 1.53588974175501,
+      "importedStaticState": "raised; explicitly select a state on instantiation; wrapper defaults lowered",
+      "callback": "set_lens_state(\"off\"|\"raised\"|\"lowered\"); idempotent snap callback; fixture review keys blend AnimationPlayer clips separately",
+      "statePolicy": {
+        "off": "Hide complete root, including fixed mount",
+        "lowered": "Same visible GLB; lens pivot 0 degrees",
+        "raised": "Same visible GLB; lens pivot 88 degrees; fixed earpiece/rail/housing remains fixed",
+        "presentation": "Instantiate exact same GLB for inventory/world/hologram; renderer may override materials for hologram, no second geometry"
+      },
+      "glass": {
+        "material": "neutral_glass",
+        "sRGB": "#C6C1AE",
+        "alpha": 0.29,
+        "alphaMode": "BLEND",
+        "doubleSided": true,
+        "emission": false,
+        "refraction": false
+      },
+      "geometry": {
+        "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+        "bytes": 59200,
+        "triangles": 2252,
+        "exportedVertices": 1351,
+        "weightedVertices": 0,
+        "usedJoints": 0,
+        "meshes": 4,
+        "materials": 3,
+        "bones": 0,
+        "animations": [
+          "lowered",
+          "raised"
+        ],
+        "status": "Verified",
+        "animationBufferViewBytes": 72
+      },
+      "clearanceEvidence": "clearance-checks.json",
+      "geometryParityEvidence": {
+        "status": "Verified",
+        "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+        "sourceAndExportTriangles": 2252,
+        "fixedAndMovingGeometryMatch": true,
+        "oneAssetForAllPresentations": true
+      }
+    }
+  },
+  "rig": {
+    "bones": 30,
+    "hierarchy": "Shared bone names and proportional rest rigs; exact lists in models. Linear skinning, max 2 source influences, normalized four-slot glTF weights.",
+    "animationNames": {
+      "bodies": [
+        "idle",
+        "walk",
+        "sit",
+        "interact"
+      ],
+      "arms": [
+        "first_person_relaxed"
+      ],
+      "optical": [
+        "lowered",
+        "raised"
+      ]
+    },
+    "fps": 24,
+    "frames": {
+      "idle": [
+        1,
+        48
+      ],
+      "walk": [
+        1,
+        32
+      ],
+      "sit": [
+        1,
+        24
+      ],
+      "interact": [
+        1,
+        32
+      ],
+      "first_person_relaxed": [
+        1,
+        24
+      ],
+      "lowered": [
+        1,
+        12
+      ],
+      "raised": [
+        1,
+        12
+      ]
+    },
+    "policy": "In-place clips; loop idle/walk at runtime, hold final sit, play interact once. No root planar motion, foot IK, facial rig or demonstrated cross-avatar retarget operation. Shared authoring animation function, baked clips duplicated per self-contained GLB; no new gameplay animation system.",
+    "seatEyeDropMetres": {
+      "flight-pilot": 0.3200000524520874,
+      "bridge-officer": 0.3623840808868408
+    }
+  },
+  "palette": "palette-schema.json",
+  "paletteAdapter": "PALETTE-ADAPTER.md",
+  "integrationRequirements": [
+    "Candidate is its own Godot project. Rebase res://export and res://fixture paths only during supervised integration. No production catalog entry points here.",
+    "Replace legacy rigid Upper/LeftArm/RightArm/LeftLeg/RightLeg pose adapter with Skeleton3D/AnimationPlayer mapping; preserve stable IDs, camera eye heights, existing ownership/authority and offline runner. Candidate scale is 1, never apply legacy catalog scale again.",
+    "First-person adapter must stop assuming direct LeftHand/RightHand transforms and drive paired rig/presentation root. Reconcile contextual raise, portrait/landscape, camera-only layers and shadow suppression.",
+    "Interface-v2 optical scene callback is implemented and tested; attach at eye origin, not temple accessory anchor. Keep RightEye legacy marker until adapter reconciliation; glTF exports named head/hand sockets instead.",
+    "Palette adapter must select uniform_palette by material name; legacy tint function changes skin and must not run on candidate. Share one per-character instance across body/arms and allocate a separate instance for each player.",
+    "Reconcile actual Hall/Garden chair, camera and optical transparency/room lighting graphically before adoption. No collision/nav geometry supplied; preserve gameplay envelope."
+  ],
+  "budgets": {
+    "planningUpperTriangles": {
+      "body": 25000,
+      "arms": 6000,
+      "optical": 2500
+    },
+    "textures": 0,
+    "textureMemoryBytes": 0,
+    "atlas": "None; vertex colours plus exact UV mask tags. No 1024/2048 allocation or baked directional light.",
+    "drawCalls": "Material/mesh counts are measured; actual draw calls, GPU/CPU frame time and device memory not benchmarked.",
+    "sharedVsDuplicated": "Shared naming/hierarchy, proportional rig construction, one authoring animation routine, palette shader/mask family and exact body-derived arms; self-contained GLBs duplicate rig/actions/materials and sleeve geometry. Optical GLBs are reused across contexts; generic and visor topology is intentionally duplicated with neutral/teal glass. Faces/hair differ; no claimed runtime instancing/deduplication.",
+    "tradeoffsAgainstPreservedCandidate": {
+      "bridge-officer-arms.glb": {
+        "triangles": {
+          "prior": 2688,
+          "final": 2464,
+          "delta": -224
+        },
+        "exportedVertices": {
+          "prior": 1440,
+          "final": 1320,
+          "delta": -120
+        },
+        "meshes": {
+          "prior": 3,
+          "final": 2,
+          "delta": -1
+        },
+        "materials": {
+          "prior": 3,
+          "final": 2,
+          "delta": -1
+        },
+        "bytes": {
+          "prior": 113216,
+          "final": 116844,
+          "delta": 3628
+        }
+      },
+      "bridge-officer.glb": {
+        "triangles": {
+          "prior": 12970,
+          "final": 16936,
+          "delta": 3966
+        },
+        "exportedVertices": {
+          "prior": 7105,
+          "final": 8894,
+          "delta": 1789
+        },
+        "meshes": {
+          "prior": 17,
+          "final": 9,
+          "delta": -8
+        },
+        "materials": {
+          "prior": 17,
+          "final": 9,
+          "delta": -8
+        },
+        "bytes": {
+          "prior": 523492,
+          "final": 701044,
+          "delta": 177552
+        }
+      },
+      "flight-pilot-arms.glb": {
+        "triangles": {
+          "prior": 3264,
+          "final": 3040,
+          "delta": -224
+        },
+        "exportedVertices": {
+          "prior": 1796,
+          "final": 1632,
+          "delta": -164
+        },
+        "meshes": {
+          "prior": 5,
+          "final": 2,
+          "delta": -3
+        },
+        "materials": {
+          "prior": 5,
+          "final": 2,
+          "delta": -3
+        },
+        "bytes": {
+          "prior": 136132,
+          "final": 146008,
+          "delta": 9876
+        }
+      },
+      "flight-pilot.glb": {
+        "triangles": {
+          "prior": 18218,
+          "final": 18688,
+          "delta": 470
+        },
+        "exportedVertices": {
+          "prior": 10045,
+          "final": 9746,
+          "delta": -299
+        },
+        "meshes": {
+          "prior": 16,
+          "final": 7,
+          "delta": -9
+        },
+        "materials": {
+          "prior": 16,
+          "final": 7,
+          "delta": -9
+        },
+        "bytes": {
+          "prior": 698016,
+          "final": 772788,
+          "delta": 74772
+        }
+      },
+      "generic.glb": {
+        "triangles": {
+          "prior": 2316,
+          "final": 2252,
+          "delta": -64
+        },
+        "exportedVertices": {
+          "prior": 1385,
+          "final": 1351,
+          "delta": -34
+        },
+        "meshes": {
+          "prior": 15,
+          "final": 4,
+          "delta": -11
+        },
+        "materials": {
+          "prior": 3,
+          "final": 3,
+          "delta": 0
+        },
+        "bytes": {
+          "prior": 58012,
+          "final": 59200,
+          "delta": 1188
+        }
+      },
+      "scouter.glb": {
+        "triangles": {
+          "prior": 1328,
+          "final": 1328,
+          "delta": 0
+        },
+        "exportedVertices": {
+          "prior": 785,
+          "final": 785,
+          "delta": 0
+        },
+        "meshes": {
+          "prior": 9,
+          "final": 4,
+          "delta": -5
+        },
+        "materials": {
+          "prior": 3,
+          "final": 3,
+          "delta": 0
+        },
+        "bytes": {
+          "prior": 36548,
+          "final": 36060,
+          "delta": -488
+        }
+      },
+      "visor.glb": {
+        "triangles": {
+          "prior": 2316,
+          "final": 2252,
+          "delta": -64
+        },
+        "exportedVertices": {
+          "prior": 1385,
+          "final": 1351,
+          "delta": -34
+        },
+        "meshes": {
+          "prior": 15,
+          "final": 4,
+          "delta": -11
+        },
+        "materials": {
+          "prior": 3,
+          "final": 3,
+          "delta": 0
+        },
+        "bytes": {
+          "prior": 58004,
+          "final": 59200,
+          "delta": 1196
+        }
+      }
+    },
+    "rationale": "Face sampling and continuous beard/skin colour improve cohesive treatment at higher body detail; cloth batching reduces prior 16/17 body materials to 7/9, and arms to 2 each. Single LOD; reducing materials further would require an atlas or expanded colour shader for biological surfaces. No lossy optimization or unapproved dependency."
+  },
+  "checks": {
+    "binary": "binary-checks.json",
+    "source": "source-checks.json",
+    "sourceExportParity": "export-parity-checks.json",
+    "rig": "godot-checks.json",
+    "palette": "palette-checks.json",
+    "callbacks": "callback-checks.json",
+    "clearance": "clearance-checks.json"
+  },
+  "artAcceptance": "Unknown. Exact chat board unavailable; actual preliminary sheet compared in private review. Tests do not approve style/likeness.",
+  "noRuntimeIntegration": true
+}

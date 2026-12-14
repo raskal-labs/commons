@@ -1,0 +1,929 @@
+{
+  "scope": "Rest head + hair/ears/lids/brows vs lens, rim and hinge-link triangles, 45 hinge samples; fixed mount contact, continuous sweep, animated/body/seat and solid-volume proof excluded",
+  "cases": {
+    "flight-pilot/scouter": {
+      "status": "Verified",
+      "sampledMovingSurfaceIntersectionsAtDegrees": [],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.03504214808344841,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 2,
+          "minimumSampledSurfaceDistanceMetres": 0.03632141649723053,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 4,
+          "minimumSampledSurfaceDistanceMetres": 0.036349277943372726,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 6,
+          "minimumSampledSurfaceDistanceMetres": 0.03637927770614624,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 8,
+          "minimumSampledSurfaceDistanceMetres": 0.03641131892800331,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 10,
+          "minimumSampledSurfaceDistanceMetres": 0.03644536808133125,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 12,
+          "minimumSampledSurfaceDistanceMetres": 0.03648139536380768,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 14,
+          "minimumSampledSurfaceDistanceMetres": 0.03651934862136841,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 16,
+          "minimumSampledSurfaceDistanceMetres": 0.03655916452407837,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 18,
+          "minimumSampledSurfaceDistanceMetres": 0.03660079091787338,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 20,
+          "minimumSampledSurfaceDistanceMetres": 0.03621896356344223,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 22,
+          "minimumSampledSurfaceDistanceMetres": 0.03582632541656494,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 24,
+          "minimumSampledSurfaceDistanceMetres": 0.0354449488222599,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.03507664054632187,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 28,
+          "minimumSampledSurfaceDistanceMetres": 0.034722261130809784,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 30,
+          "minimumSampledSurfaceDistanceMetres": 0.034382693469524384,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 32,
+          "minimumSampledSurfaceDistanceMetres": 0.03405383974313736,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 34,
+          "minimumSampledSurfaceDistanceMetres": 0.03365352749824524,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 36,
+          "minimumSampledSurfaceDistanceMetres": 0.03318357840180397,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 38,
+          "minimumSampledSurfaceDistanceMetres": 0.032708585262298584,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 40,
+          "minimumSampledSurfaceDistanceMetres": 0.03222840279340744,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 42,
+          "minimumSampledSurfaceDistanceMetres": 0.03174285963177681,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 44,
+          "minimumSampledSurfaceDistanceMetres": 0.03125246986746788,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 46,
+          "minimumSampledSurfaceDistanceMetres": 0.030769051983952522,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 48,
+          "minimumSampledSurfaceDistanceMetres": 0.030298197641968727,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 50,
+          "minimumSampledSurfaceDistanceMetres": 0.029828080907464027,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.02932162396609783,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 54,
+          "minimumSampledSurfaceDistanceMetres": 0.028777552768588066,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 56,
+          "minimumSampledSurfaceDistanceMetres": 0.02819708175957203,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 58,
+          "minimumSampledSurfaceDistanceMetres": 0.027577968314290047,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 60,
+          "minimumSampledSurfaceDistanceMetres": 0.026809655129909515,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 62,
+          "minimumSampledSurfaceDistanceMetres": 0.02582715079188347,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 64,
+          "minimumSampledSurfaceDistanceMetres": 0.024719201028347015,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 66,
+          "minimumSampledSurfaceDistanceMetres": 0.023572059348225594,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 68,
+          "minimumSampledSurfaceDistanceMetres": 0.02238716371357441,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 70,
+          "minimumSampledSurfaceDistanceMetres": 0.021160412579774857,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 72,
+          "minimumSampledSurfaceDistanceMetres": 0.019860688596963882,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 74,
+          "minimumSampledSurfaceDistanceMetres": 0.01853516325354576,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 76,
+          "minimumSampledSurfaceDistanceMetres": 0.0171565730124712,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.015694469213485718,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 80,
+          "minimumSampledSurfaceDistanceMetres": 0.014200590550899506,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 82,
+          "minimumSampledSurfaceDistanceMetres": 0.012676692567765713,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 84,
+          "minimumSampledSurfaceDistanceMetres": 0.011122120544314384,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 86,
+          "minimumSampledSurfaceDistanceMetres": 0.00954093225300312,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 88,
+          "minimumSampledSurfaceDistanceMetres": 0.00793563574552536,
+          "intersections": {}
+        }
+      ]
+    },
+    "flight-pilot/generic": {
+      "status": "Verified",
+      "sampledMovingSurfaceIntersectionsAtDegrees": [],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.030635667964816093,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 2,
+          "minimumSampledSurfaceDistanceMetres": 0.03402829170227051,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 4,
+          "minimumSampledSurfaceDistanceMetres": 0.036349277943372726,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 6,
+          "minimumSampledSurfaceDistanceMetres": 0.03637927770614624,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 8,
+          "minimumSampledSurfaceDistanceMetres": 0.03641131892800331,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 10,
+          "minimumSampledSurfaceDistanceMetres": 0.03644536808133125,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 12,
+          "minimumSampledSurfaceDistanceMetres": 0.03648139536380768,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 14,
+          "minimumSampledSurfaceDistanceMetres": 0.03651934862136841,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 16,
+          "minimumSampledSurfaceDistanceMetres": 0.03655916452407837,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 18,
+          "minimumSampledSurfaceDistanceMetres": 0.03660079091787338,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 20,
+          "minimumSampledSurfaceDistanceMetres": 0.03664420172572136,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 22,
+          "minimumSampledSurfaceDistanceMetres": 0.03668927773833275,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 24,
+          "minimumSampledSurfaceDistanceMetres": 0.03670659288764,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.03666749596595764,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 28,
+          "minimumSampledSurfaceDistanceMetres": 0.036629896610975266,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 30,
+          "minimumSampledSurfaceDistanceMetres": 0.036593880504369736,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 32,
+          "minimumSampledSurfaceDistanceMetres": 0.036559514701366425,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 34,
+          "minimumSampledSurfaceDistanceMetres": 0.03627850487828255,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 36,
+          "minimumSampledSurfaceDistanceMetres": 0.03592148795723915,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 38,
+          "minimumSampledSurfaceDistanceMetres": 0.03556358069181442,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 40,
+          "minimumSampledSurfaceDistanceMetres": 0.03520442917943001,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 42,
+          "minimumSampledSurfaceDistanceMetres": 0.034843701869249344,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 44,
+          "minimumSampledSurfaceDistanceMetres": 0.03448113799095154,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 46,
+          "minimumSampledSurfaceDistanceMetres": 0.034116484224796295,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 48,
+          "minimumSampledSurfaceDistanceMetres": 0.033749546855688095,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 50,
+          "minimumSampledSurfaceDistanceMetres": 0.03338009491562843,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.0330033004283905,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 54,
+          "minimumSampledSurfaceDistanceMetres": 0.03258389234542847,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 56,
+          "minimumSampledSurfaceDistanceMetres": 0.032115157693624496,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 58,
+          "minimumSampledSurfaceDistanceMetres": 0.031492725014686584,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 60,
+          "minimumSampledSurfaceDistanceMetres": 0.030684487894177437,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 62,
+          "minimumSampledSurfaceDistanceMetres": 0.029683370143175125,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 64,
+          "minimumSampledSurfaceDistanceMetres": 0.02848944067955017,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 66,
+          "minimumSampledSurfaceDistanceMetres": 0.027288788929581642,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 68,
+          "minimumSampledSurfaceDistanceMetres": 0.026056217029690742,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 70,
+          "minimumSampledSurfaceDistanceMetres": 0.024775194004178047,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 72,
+          "minimumSampledSurfaceDistanceMetres": 0.023447278887033463,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 74,
+          "minimumSampledSurfaceDistanceMetres": 0.02203459106385708,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 76,
+          "minimumSampledSurfaceDistanceMetres": 0.020533671602606773,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.018992256373167038,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 80,
+          "minimumSampledSurfaceDistanceMetres": 0.017412276938557625,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 82,
+          "minimumSampledSurfaceDistanceMetres": 0.015802040696144104,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 84,
+          "minimumSampledSurfaceDistanceMetres": 0.01420620083808899,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 86,
+          "minimumSampledSurfaceDistanceMetres": 0.012593158520758152,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 88,
+          "minimumSampledSurfaceDistanceMetres": 0.01094500720500946,
+          "intersections": {}
+        }
+      ]
+    },
+    "bridge-officer/visor": {
+      "status": "Verified",
+      "sampledMovingSurfaceIntersectionsAtDegrees": [],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.030644280835986137,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 2,
+          "minimumSampledSurfaceDistanceMetres": 0.034036826342344284,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 4,
+          "minimumSampledSurfaceDistanceMetres": 0.037419047206640244,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 6,
+          "minimumSampledSurfaceDistanceMetres": 0.04078983888030052,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 8,
+          "minimumSampledSurfaceDistanceMetres": 0.04175351932644844,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 10,
+          "minimumSampledSurfaceDistanceMetres": 0.0418098047375679,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 12,
+          "minimumSampledSurfaceDistanceMetres": 0.04182591661810875,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 14,
+          "minimumSampledSurfaceDistanceMetres": 0.041781309992074966,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 16,
+          "minimumSampledSurfaceDistanceMetres": 0.04173867404460907,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 18,
+          "minimumSampledSurfaceDistanceMetres": 0.0416979044675827,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 20,
+          "minimumSampledSurfaceDistanceMetres": 0.04165928438305855,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 22,
+          "minimumSampledSurfaceDistanceMetres": 0.04162251576781273,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 24,
+          "minimumSampledSurfaceDistanceMetres": 0.041587989777326584,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.041555650532245636,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 28,
+          "minimumSampledSurfaceDistanceMetres": 0.04152538254857063,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 30,
+          "minimumSampledSurfaceDistanceMetres": 0.04149732366204262,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 32,
+          "minimumSampledSurfaceDistanceMetres": 0.04147158935666084,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 34,
+          "minimumSampledSurfaceDistanceMetres": 0.04144812002778053,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 36,
+          "minimumSampledSurfaceDistanceMetres": 0.04142695292830467,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 38,
+          "minimumSampledSurfaceDistanceMetres": 0.0414082296192646,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 40,
+          "minimumSampledSurfaceDistanceMetres": 0.040958672761917114,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 42,
+          "minimumSampledSurfaceDistanceMetres": 0.03975820168852806,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 44,
+          "minimumSampledSurfaceDistanceMetres": 0.03856060653924942,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 46,
+          "minimumSampledSurfaceDistanceMetres": 0.03736765310168266,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 48,
+          "minimumSampledSurfaceDistanceMetres": 0.036181364208459854,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 50,
+          "minimumSampledSurfaceDistanceMetres": 0.03500385954976082,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.03383753076195717,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 54,
+          "minimumSampledSurfaceDistanceMetres": 0.03268502280116081,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 56,
+          "minimumSampledSurfaceDistanceMetres": 0.03154929727315903,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 58,
+          "minimumSampledSurfaceDistanceMetres": 0.030433673411607742,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 60,
+          "minimumSampledSurfaceDistanceMetres": 0.029332038015127182,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 62,
+          "minimumSampledSurfaceDistanceMetres": 0.028188185766339302,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 64,
+          "minimumSampledSurfaceDistanceMetres": 0.026993749663233757,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 66,
+          "minimumSampledSurfaceDistanceMetres": 0.025749346241354942,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 68,
+          "minimumSampledSurfaceDistanceMetres": 0.02445659227669239,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 70,
+          "minimumSampledSurfaceDistanceMetres": 0.023112202063202858,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 72,
+          "minimumSampledSurfaceDistanceMetres": 0.021698592230677605,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 74,
+          "minimumSampledSurfaceDistanceMetres": 0.020303785800933838,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 76,
+          "minimumSampledSurfaceDistanceMetres": 0.018869632855057716,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.017390936613082886,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 80,
+          "minimumSampledSurfaceDistanceMetres": 0.015870610252022743,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 82,
+          "minimumSampledSurfaceDistanceMetres": 0.014310517348349094,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 84,
+          "minimumSampledSurfaceDistanceMetres": 0.012703580781817436,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 86,
+          "minimumSampledSurfaceDistanceMetres": 0.01097166258841753,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 88,
+          "minimumSampledSurfaceDistanceMetres": 0.009264958091080189,
+          "intersections": {}
+        }
+      ]
+    },
+    "bridge-officer/generic": {
+      "status": "Verified",
+      "sampledMovingSurfaceIntersectionsAtDegrees": [],
+      "samples": [
+        {
+          "hingeDegrees": 0,
+          "minimumSampledSurfaceDistanceMetres": 0.030644280835986137,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 2,
+          "minimumSampledSurfaceDistanceMetres": 0.034036826342344284,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 4,
+          "minimumSampledSurfaceDistanceMetres": 0.037419047206640244,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 6,
+          "minimumSampledSurfaceDistanceMetres": 0.04078983888030052,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 8,
+          "minimumSampledSurfaceDistanceMetres": 0.04175351932644844,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 10,
+          "minimumSampledSurfaceDistanceMetres": 0.0418098047375679,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 12,
+          "minimumSampledSurfaceDistanceMetres": 0.04182591661810875,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 14,
+          "minimumSampledSurfaceDistanceMetres": 0.041781309992074966,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 16,
+          "minimumSampledSurfaceDistanceMetres": 0.04173867404460907,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 18,
+          "minimumSampledSurfaceDistanceMetres": 0.0416979044675827,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 20,
+          "minimumSampledSurfaceDistanceMetres": 0.04165928438305855,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 22,
+          "minimumSampledSurfaceDistanceMetres": 0.04162251576781273,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 24,
+          "minimumSampledSurfaceDistanceMetres": 0.041587989777326584,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 26,
+          "minimumSampledSurfaceDistanceMetres": 0.041555650532245636,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 28,
+          "minimumSampledSurfaceDistanceMetres": 0.04152538254857063,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 30,
+          "minimumSampledSurfaceDistanceMetres": 0.04149732366204262,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 32,
+          "minimumSampledSurfaceDistanceMetres": 0.04147158935666084,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 34,
+          "minimumSampledSurfaceDistanceMetres": 0.04144812002778053,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 36,
+          "minimumSampledSurfaceDistanceMetres": 0.04142695292830467,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 38,
+          "minimumSampledSurfaceDistanceMetres": 0.0414082296192646,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 40,
+          "minimumSampledSurfaceDistanceMetres": 0.040958672761917114,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 42,
+          "minimumSampledSurfaceDistanceMetres": 0.03975820168852806,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 44,
+          "minimumSampledSurfaceDistanceMetres": 0.03856060653924942,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 46,
+          "minimumSampledSurfaceDistanceMetres": 0.03736765310168266,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 48,
+          "minimumSampledSurfaceDistanceMetres": 0.036181364208459854,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 50,
+          "minimumSampledSurfaceDistanceMetres": 0.03500385954976082,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 52,
+          "minimumSampledSurfaceDistanceMetres": 0.03383753076195717,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 54,
+          "minimumSampledSurfaceDistanceMetres": 0.03268502280116081,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 56,
+          "minimumSampledSurfaceDistanceMetres": 0.03154929727315903,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 58,
+          "minimumSampledSurfaceDistanceMetres": 0.030433673411607742,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 60,
+          "minimumSampledSurfaceDistanceMetres": 0.029332038015127182,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 62,
+          "minimumSampledSurfaceDistanceMetres": 0.028188185766339302,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 64,
+          "minimumSampledSurfaceDistanceMetres": 0.026993749663233757,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 66,
+          "minimumSampledSurfaceDistanceMetres": 0.025749346241354942,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 68,
+          "minimumSampledSurfaceDistanceMetres": 0.02445659227669239,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 70,
+          "minimumSampledSurfaceDistanceMetres": 0.023112202063202858,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 72,
+          "minimumSampledSurfaceDistanceMetres": 0.021698592230677605,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 74,
+          "minimumSampledSurfaceDistanceMetres": 0.020303785800933838,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 76,
+          "minimumSampledSurfaceDistanceMetres": 0.018869632855057716,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 78,
+          "minimumSampledSurfaceDistanceMetres": 0.017390936613082886,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 80,
+          "minimumSampledSurfaceDistanceMetres": 0.015870610252022743,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 82,
+          "minimumSampledSurfaceDistanceMetres": 0.014310517348349094,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 84,
+          "minimumSampledSurfaceDistanceMetres": 0.012703580781817436,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 86,
+          "minimumSampledSurfaceDistanceMetres": 0.01097166258841753,
+          "intersections": {}
+        },
+        {
+          "hingeDegrees": 88,
+          "minimumSampledSurfaceDistanceMetres": 0.009264958091080189,
+          "intersections": {}
+        }
+      ]
+    }
+  }
+}

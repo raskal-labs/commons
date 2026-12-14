@@ -1,0 +1,62 @@
+{
+  "flight-pilot": {
+    "status": "Verified",
+    "sourceVerticesChecked": 11378,
+    "maxSourceInfluences": 2,
+    "firstPersonMeshCopies": 32,
+    "sameSourceArmGeometryMaterialsWeights": true,
+    "restBoundsGodot": {
+      "min": [
+        -0.3330000042915344,
+        0.000499999150633812,
+        -0.186025008559227
+      ],
+      "max": [
+        0.3330000042915344,
+        1.6873159408569336,
+        0.14695654809474945
+      ]
+    },
+    "evaluatedStandingIrisCentreBlender": [
+      0.04492035508155823,
+      0.09184153378009796,
+      1.5099999904632568
+    ],
+    "evaluatedSeatedIrisCentreBlender": [
+      0.04492035508155823,
+      0.09184153378009796,
+      1.1899999380111694
+    ],
+    "actualSkinnedEyeDropMetres": 0.3200000524520874
+  },
+  "bridge-officer": {
+    "status": "Verified",
+    "sourceVerticesChecked": 10214,
+    "maxSourceInfluences": 2,
+    "firstPersonMeshCopies": 20,
+    "sameSourceArmGeometryMaterialsWeights": true,
+    "restBoundsGodot": {
+      "min": [
+        -0.3771059513092041,
+        0.0005662254989147186,
+        -0.2106640785932541
+      ],
+      "max": [
+        0.3771059513092041,
+        1.8832283020019531,
+        0.1439843475818634
+      ]
+    },
+    "evaluatedStandingIrisCentreBlender": [
+      0.049495574086904526,
+      0.09192400425672531,
+      1.7100000381469727
+    ],
+    "evaluatedSeatedIrisCentreBlender": [
+      0.049495574086904526,
+      0.09192400425672531,
+      1.3476159572601318
+    ],
+    "actualSkinnedEyeDropMetres": 0.3623840808868408
+  }
+}

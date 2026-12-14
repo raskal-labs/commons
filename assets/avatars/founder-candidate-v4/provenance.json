@@ -1,0 +1,134 @@
+{
+  "schemaVersion": 1,
+  "base": "a615cdf829bb25955a307dcc9c9824c6260962de",
+  "film": {
+    "localSource": "/lab/silvratik/assets/downloads/video/2026-11-11/SATELLITES - A music film by SILVR∆TIK [1AUnTvb5sNk].mkv",
+    "durationSeconds": 296.568,
+    "sha256": "d12997acbd0633916a0d9a542fb8e48da494b35ef0127954985814410407a953",
+    "access": "Read-only local visual reference; no identification task; no original film or extracted still in candidate/release assets"
+  },
+  "privateExtracts": [
+    {
+      "timestampSeconds": 50,
+      "timestamp": "00:50",
+      "privateRelativePath": ".private-founder-review/references/t050.png",
+      "sha256": "ed1d806954593cc9c91051b5b2785f35005d06788760552ad5a31f8b049de3a5",
+      "observedUse": "Cockpit pilot: longer dark wavy hair, full beard, rust jacket/harness, fingerless gloves; coloured lighting is not an eye colour reference",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    },
+    {
+      "timestampSeconds": 60,
+      "timestamp": "01:00",
+      "privateRelativePath": ".private-founder-review/references/t060.png",
+      "sha256": "870743835b6312616de63224210e62bb145d57eb5e20c4016c3e36bc6348f2f0",
+      "observedUse": "Pilot fingerless glove and exposed digits close-up",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    },
+    {
+      "timestampSeconds": 156,
+      "timestamp": "02:36",
+      "privateRelativePath": ".private-founder-review/references/t156.png",
+      "sha256": "519f3ff056b17f3ccbf3ccbad61c522527cd2b2115f5bfe58c5da6db86d0b97c",
+      "observedUse": "Pilot seated cockpit outfit and harness supporting silhouette",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    },
+    {
+      "timestampSeconds": 204,
+      "timestamp": "03:24",
+      "privateRelativePath": ".private-founder-review/references/t204.png",
+      "sha256": "a6f85134a4ff4aef7a2477c723c63e54187c27825d287cc4471ff992a4949ee3",
+      "observedUse": "Corridor two-shot: officer taller, swept-back hair and grey temples; pilot shorter, wavier longer hair and fuller beard, rust jacket/harness; primary profile proportions",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    },
+    {
+      "timestampSeconds": 216,
+      "timestamp": "03:36",
+      "privateRelativePath": ".private-founder-review/references/t216.png",
+      "sha256": "5bb5020c5f34f93b824fe260ceae3ac20d1e87071b38ab7f7801b9546175063f",
+      "observedUse": "Corridor closer opposing profiles, facial hair/temple grey and high collar supporting detail",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    },
+    {
+      "timestampSeconds": 276,
+      "timestamp": "04:36",
+      "privateRelativePath": ".private-founder-review/references/t276.png",
+      "sha256": "17c778add869887d5956adf3458c146e62d94e3060b4102ded1286302355e33c",
+      "observedUse": "Bridge officer: swept hair, neat beard, fitted dark high collar, restrained teal piping and bare hands",
+      "extraction": "ffmpeg -threads 2 -ss <seconds> -i <local film> -frames:v 1 -vf scale=960:-1; nearest decoded frame at requested timestamp; original audio/video not copied"
+    }
+  ],
+  "concepts": [
+    {
+      "path": "docs/mockups/visor-model-uses.webp",
+      "sha256": "7e3dc37f3c7a6ff822aab2f4bb5afdc06c7ed0db8fc0181c20989f3bc1e1ef99",
+      "use": "Original Commons supporting reference; current FIRST-TRANSMISSION/CAMERA-KIT requirements take precedence over old captions"
+    },
+    {
+      "path": "docs/mockups/key-item-pickups.webp",
+      "sha256": "3eef8f1048e5fbd231eab4ba49bfd5ae3586dec5a6e4f548b633e719ca3c210e",
+      "use": "Original Commons supporting reference; current FIRST-TRANSMISSION/CAMERA-KIT requirements take precedence over old captions"
+    },
+    {
+      "path": "docs/mockups/camera-drones.webp",
+      "sha256": "2e0ad786567dd2b19b180c8f3b23bdd419c40cdd4488dcfe579140802e978e59",
+      "use": "Listed input and digest only; no drone asset authored"
+    },
+    {
+      "path": "docs/mockups/visor-photo-hud.webp",
+      "sha256": "71fb1da572f9216ab3a0f0fe901bd8697c000829c7f7d887b80905fd4844cc73",
+      "use": "Original Commons supporting reference; current FIRST-TRANSMISSION/CAMERA-KIT requirements take precedence over old captions"
+    }
+  ],
+  "interimSupportingReference": {
+    "path": "assets/avatars/preview.jpg",
+    "sha256": "4a9358992a0bc4cf8610d834553805cf2a2cc2901cc0c869e95413ab9b62748e",
+    "use": "Historical silhouette/outfit baseline; interim assets unchanged"
+  },
+  "explicitNotInferred": {
+    "JamesEyes": "Blue, both eyes",
+    "StephenEyes": "Identical radial green-blue-hazel irises in both eyes",
+    "Hair": "James dark brown, Stephen slightly lighter brown; neither grey"
+  },
+  "interpretations": [
+    "Trousers, belt and boots; lower-body/boot film views were insufficient for exact reproduction",
+    "Back-of-garment construction, hidden sleeve folds and source colours under neutral lighting",
+    "Simplified original facial proportions, no photoreal reconstruction or exact likeness claim"
+  ],
+  "authoredSource": {
+    "path": "source/commons-founders.blend",
+    "sha256": "f8d43d7a60ece32d6c92956ae418b5f82a574c2b6c476bfe790908f4b376940b"
+  },
+  "tools": {
+    "Blender": "4.3.2",
+    "Godot": "4.7.2 stable ed1daf0bf",
+    "Node": "24.22.1"
+  },
+  "referenceMediaEmbedded": false,
+  "referenceWorkspace": "/lab/commons-founder-embodiment-art-20261208 (read-only; privateExtracts paths relative to this input workspace)",
+  "workId": "COM-founder-art-v04-finish-20261208",
+  "baselineSupervisorCheckpoint": "36567195cfd4c954b7a08701345d6995a82a4690",
+  "preservedPriorRun": "20261208T073909-490210025a (supervisor-verified input; not independently reverified here)",
+  "referenceReuse": "Prior film digest/extraction provenance retained; no new download, extraction, copied commercial mesh or reference pixels packaged. Existing private t204 corridor still inspected during continuation.",
+  "approvedChatBoard": {
+    "sha256": "85fd87164eeb529875be6c53c40ac7cf9a2bd5b7eba7bc78c459cdd084b3de2c",
+    "status": "Blocked",
+    "reason": "Exact file unavailable locally; supervisor comparison pending"
+  },
+  "approvedPreliminary": {
+    "privateRelativePath": ".private-founder-v4/approved-preliminary-review.jpg",
+    "sha256": "7d76a248944974ded4a24f87c2030e2a00c68a490e7066dbaa54c4630688b1d9",
+    "status": "Verified",
+    "meaning": "Actually inspected retained Blender review sheet; continuation preserves faces, hair, silhouettes and uniform direction. No claim of exact chat-board fidelity."
+  },
+  "continuationCorrections": [
+    "Completed interrupted expression build: narrow integrated mouth/lip colour crease replaces rectangular preliminary mouth artifact; same facial surface and overall direction.",
+    "Raised endpoint reduced from 104 to 88 degrees to clear hair, same fixed housing/hinge/lens geometry and side.",
+    "Restored exported uniform COLOR_0 and exact TEXCOORD_0 mask tags; no outfit recolour redesign."
+  ],
+  "artisticLimitations": [
+    "Broad stylised sculpted hair cap has limited individual wave detail; preserved reviewed silhouette, not a new hair redesign.",
+    "Facial bevels, beard/moustache colour boundary and protrusion remain visibly simplified; no facial rig or resident likeness acceptance.",
+    "Costume legs, boots, hidden garment/back seams are extrapolations, not exact film reconstruction.",
+    "Fixed ear/mount contact, continuous hinge motion, all animated collision volumes and real room/device framing not proven by discrete lens/rim/link surface samples."
+  ]
+}

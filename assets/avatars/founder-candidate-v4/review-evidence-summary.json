@@ -1,0 +1,353 @@
+{
+  "status": "Verified",
+  "kind": "Actual headless Blender 4.3.2 Cycles CPU renders, 2 threads, 24 samples, denoising disabled; studio warm Hall-style key and cool Garden-style fill, not a render of actual rooms",
+  "renderInput": {
+    "source": "assets/avatars/founder-candidate-v4/source/commons-founders.blend",
+    "sha256": "f8d43d7a60ece32d6c92956ae418b5f82a574c2b6c476bfe790908f4b376940b",
+    "toolSha256": "8cae3f31ed4a90013c812b6d3a4a46b990eee90aa1a8e53f3c5b7b4d8dd0c806"
+  },
+  "paletteMeaning": "Blender previews of same linear colour-ratio operation; not Godot graphical shader acceptance",
+  "artApproval": "Unknown; resident review pending",
+  "files": [
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-back.png",
+      "sha256": "9eb6c91cc2a1a357ce10d75e6ab7f44e5c4f69b2071931d7561c9446b39b390d",
+      "bytes": 333137
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-eyes.png",
+      "sha256": "bc35c319fb3f1c6227c247c1f34eb7655d5c1d46bbd0cc09982faf993b81e6c8",
+      "bytes": 328041
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-face.png",
+      "sha256": "c4a80e702faefe97dfe95458661de14d64d3d59063f751e11d51a7497a3502c5",
+      "bytes": 576653
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-first-person-overview.png",
+      "sha256": "fac8aa669d17bb42a1488a4c743d3804cffcf6620279fa6364a35c20c4e3b0f6",
+      "bytes": 283993
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-first-person.png",
+      "sha256": "5a5245362c7f78e3aa7c9853c6ff0360060cb10bab1fceb2d8dad9e93be770e0",
+      "bytes": 286885
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-front.png",
+      "sha256": "0d605c0070d42070bf35422eb8a4bfc4a4af1b921e1011ca3fd097ce75242ad2",
+      "bytes": 348420
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-generic-optical-down.png",
+      "sha256": "2c819f911f27b2e79519677f81860eca9189feba81fd04fea58ae9a5f04fbf44",
+      "bytes": 568468
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-generic-optical-up.png",
+      "sha256": "a05e720253936f6d6d54c296866f223961c7f220e747a86c792bbd15912ebde3",
+      "bytes": 572147
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-hands.png",
+      "sha256": "82e128491f0b2ac1f978a3476c073b176fc0e20750794549153929f9533ea134",
+      "bytes": 490950
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-interact.png",
+      "sha256": "57016655211c947ef2ba8cbb62686faaf18f06b7c647da00366b5205fa1189b9",
+      "bytes": 351553
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-down.png",
+      "sha256": "d3932c579d6b4672ccfe91cead90c423568129f63db737458f593eeca72feb6e",
+      "bytes": 576307
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-seated-down.png",
+      "sha256": "284bd11d4b1883c89dfc1ff90e37cd6ad5b85309f5c39468058ec1ac2242afa2",
+      "bytes": 349429
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-seated-up.png",
+      "sha256": "08c4e21abdcac1a77409a9638082613c9786d6797b1ce03f20775c2cefda56fe",
+      "bytes": 349025
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-side-down.png",
+      "sha256": "aa88eef504a21901ba11efb348962c14ffa1879d78509c5712ad8ebe088a4cf9",
+      "bytes": 550031
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-side-up.png",
+      "sha256": "3712381f674e14b44dbe2fb890e00488db4c3c1396ac24e42ff3734b82014aa3",
+      "bytes": 547786
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-optical-up.png",
+      "sha256": "1fd864b93f75015c9a4f375243eb2a58878eb3df2c9ec42b2f1dc92b5d1b2476",
+      "bytes": 574240
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-0-first-person.png",
+      "sha256": "47618be40312c559d2d55111a4ed2148c7b5eab8690c23c2d08d0b8868558368",
+      "bytes": 163908
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-0-front.png",
+      "sha256": "7c65dfad230bc53aba287dc232251113407bdfcc51f2af7febd16eef36c39f8d",
+      "bytes": 348420
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-1-first-person.png",
+      "sha256": "1882ee7ad05d457b02cbc11e3edb086a4c0303b37e49326f8412934158c0fec5",
+      "bytes": 164934
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-1-front.png",
+      "sha256": "918ce6a40c44c7f744de29c08436ed5456058dae008d00b6e2c0491e560a2183",
+      "bytes": 354625
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-2-first-person.png",
+      "sha256": "829c65a3c9e79291929ddd10b69a4f190479bb1f77c36039d08810f16a00b8d8",
+      "bytes": 165233
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-palette-2-front.png",
+      "sha256": "268148d4f233e08a35aaa79c24e1adcef611be32ee9817964164266754801734",
+      "bytes": 361332
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-seated.png",
+      "sha256": "dc137ca6e4faf2c671cd2db54beb5305da5571d1afc8c5f4fc75a0f27f42935e",
+      "bytes": 346732
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-side.png",
+      "sha256": "4d4c43aed28fd7aaa8a17aed3ce6932d9ddc4d8120edc4b434411a1d694b7fc6",
+      "bytes": 309767
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-three-quarter.png",
+      "sha256": "6c9dc9f0879e4bf774db94be2b999144df79f5742b17984aab302e3945d63d03",
+      "bytes": 343977
+    },
+    {
+      "path": ".private-founder-v4/renders/bridge-officer-walk.png",
+      "sha256": "f36245e78373ca7233de2b13fb5ba02b95987044179b34014e0db076cec103a5",
+      "bytes": 345839
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-back.png",
+      "sha256": "a60cd52edcb048d975c4b683360ef8cf9f70c4360efc69f72aef78ee1ae77b50",
+      "bytes": 329006
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-eyes.png",
+      "sha256": "8c45e99a07a5326ff51901623f076e92a0c475ed8dd73175e531f9b83db9beee",
+      "bytes": 350885
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-face.png",
+      "sha256": "17768730d12b42c30b19239258be236ba746e309e898709e74a4c5628b4b2fa1",
+      "bytes": 559750
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-first-person-overview.png",
+      "sha256": "ddc66ae8cb99ece2086bb2822538f0b5b9c19ebd3feeb90c93573f0a296bb711",
+      "bytes": 297736
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-first-person.png",
+      "sha256": "a0ab35819c4d156861054e5bb0f804a2d10b974ce32174099397fb50a4cecc63",
+      "bytes": 291396
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-front.png",
+      "sha256": "30ce4369cb1800206a08461c6872390cc78f3ec9e8cbf619f5024c84e3649aa9",
+      "bytes": 348394
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-generic-optical-down.png",
+      "sha256": "f92734b4ddb61d86574ecf7b4318f7644f444ceb4ed1af17002e49a68bf067c7",
+      "bytes": 555543
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-generic-optical-up.png",
+      "sha256": "29fa19ea5ab03044d64ba58b2a3a81dc398fd0e5f504d2c0f3f35b92b5854ad1",
+      "bytes": 560318
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-hands.png",
+      "sha256": "4c34b46c9e302605f98d0cf170cd044dd5b31af283126968773f994bb1e65b86",
+      "bytes": 497275
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-interact.png",
+      "sha256": "15e3020524bf062cc4c2ede51d4a96182e89583e76ec482cddf005895646f3fa",
+      "bytes": 351942
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-down.png",
+      "sha256": "d60fd7721e98a766ca5bde02b30f2def96dd9b34a052504b7f204c593189f0cf",
+      "bytes": 555783
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-seated-down.png",
+      "sha256": "13462c7393321a375d12f0c87fd36eacad68eb76802624facee599ee365d352c",
+      "bytes": 346873
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-seated-up.png",
+      "sha256": "0a4f614acccd5d067d7a2e87a22db4933a84edf444e6c8c7e2629c671f7f24a8",
+      "bytes": 347135
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-side-down.png",
+      "sha256": "bcbb6cc376692da418ad2b2f2e5dffc005f972e8dbc4fdd9b7878e86552d9ed1",
+      "bytes": 555835
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-side-up.png",
+      "sha256": "f88d9f7b4de917359ebaf67ad469f060182203f93d5bcc82a641d33bc15562a0",
+      "bytes": 553617
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-optical-up.png",
+      "sha256": "b599764be35607e69a6ea167d63c8c7dbb7ed7a1ed34d337c4b2f15ab59830e9",
+      "bytes": 553255
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-0-first-person.png",
+      "sha256": "8a7be321bfb4acbaf90c59d3242cbae6de6ffef36015e237131fd3ddd3021240",
+      "bytes": 166746
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-0-front.png",
+      "sha256": "22e49e9f1e6507b71b4ee408addabd35200fc6b5fd5c250a68f7d9d57e6b7833",
+      "bytes": 348394
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-1-first-person.png",
+      "sha256": "d290dcb08f204dcee4fea2b3a7c8d78a0d783a1a651d7467112721514ca20130",
+      "bytes": 165123
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-1-front.png",
+      "sha256": "9102cbe2fe2481b621428dd2b0a7dfff1cdb68dd11c7e88618882c6715525c73",
+      "bytes": 343372
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-2-first-person.png",
+      "sha256": "e29c7d5ae2dd90bf05d006937613187ac5b8a26fbec58fecb00fa1458bf065e3",
+      "bytes": 166615
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-palette-2-front.png",
+      "sha256": "6210386a842cc192119d813d0a94799028cfe7ac55df3b4618e66703dbc43184",
+      "bytes": 351488
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-seated.png",
+      "sha256": "e080bab455e572f63e6d8408ec9af5888248bace43c3615f7b2f5023fcfd9a1e",
+      "bytes": 345225
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-side.png",
+      "sha256": "02c6555722a12d060b13082d46298a82e771db0ea3e193c0fe08e7758f6f65a3",
+      "bytes": 312430
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-three-quarter.png",
+      "sha256": "4ae11faee65fabfd2f4717616f481ac20c3d7f0de7cf911006e12de689765191",
+      "bytes": 346193
+    },
+    {
+      "path": ".private-founder-v4/renders/flight-pilot-walk.png",
+      "sha256": "3fd5a8e6b7223dcc5d41507b9c4666f49281243f867d4389beabda0a88a46e51",
+      "bytes": 347673
+    },
+    {
+      "path": ".private-founder-v4/renders/generic-presentation.png",
+      "sha256": "839b1bce9df3238c3a06d594833297b453b78634157d4f3a03e8eec0db24586e",
+      "bytes": 292932
+    },
+    {
+      "path": ".private-founder-v4/renders/scouter-presentation.png",
+      "sha256": "c03e7d84e7d8f8f28b2e9151b2e336a318a896d8231eaac9852114eb5befb6bb",
+      "bytes": 278012
+    },
+    {
+      "path": ".private-founder-v4/renders/visor-presentation.png",
+      "sha256": "b66912349a088ac0ac30232779de0032e22b9f4402cf70954a912d47adfe1dd6",
+      "bytes": 297096
+    },
+    {
+      "path": ".private-founder-v4/sheets/approved-preliminary-comparison.jpg",
+      "sha256": "36cab11614818c85993702747423fde7954ae2a2119e2f580986204977cd409c",
+      "bytes": 125582
+    },
+    {
+      "path": ".private-founder-v4/sheets/bridge-officer-body.jpg",
+      "sha256": "187aad4296a5949e982c95352a407c361cf8c22ad9c82a18b93a77fe940da7b7",
+      "bytes": 81306
+    },
+    {
+      "path": ".private-founder-v4/sheets/bridge-officer-face-hands.jpg",
+      "sha256": "f5781e799f51d3eea3289801a0361d05c9743f018dadb2dcf163b7ee024e4ef4",
+      "bytes": 74134
+    },
+    {
+      "path": ".private-founder-v4/sheets/bridge-officer-optical-clearance.jpg",
+      "sha256": "86699de499e5b77183241adab6b68e3b11c69a22a58a86ff65876357fd3c783d",
+      "bytes": 74892
+    },
+    {
+      "path": ".private-founder-v4/sheets/bridge-officer-optical.jpg",
+      "sha256": "128eeb13b30e88dc55d6c09e539989bdcd6e3f2f0062173b547d221b680228a9",
+      "bytes": 109387
+    },
+    {
+      "path": ".private-founder-v4/sheets/bridge-officer-palettes.jpg",
+      "sha256": "3b23e074a6a370870a02c319f61a7fe547c3bf5acf0b97cf421e186a5fe336c5",
+      "bytes": 79626
+    },
+    {
+      "path": ".private-founder-v4/sheets/comparison.jpg",
+      "sha256": "6f892351c708f276a5862956fc836eb00a47370fb90b7643659af4350a846a80",
+      "bytes": 99384
+    },
+    {
+      "path": ".private-founder-v4/sheets/equipment.jpg",
+      "sha256": "ee9b7ccae74f4570d0e655c6f8e95081b601b670a28a92f62c0f9127aae4cd43",
+      "bytes": 42050
+    },
+    {
+      "path": ".private-founder-v4/sheets/flight-pilot-body.jpg",
+      "sha256": "1bd6caab25656669cf901db0517c5e4d86d17d7d9a008fbdeed4e2b6ec15fc8d",
+      "bytes": 82710
+    },
+    {
+      "path": ".private-founder-v4/sheets/flight-pilot-face-hands.jpg",
+      "sha256": "269e8f8bfdea5d19dc14799ed247997cdc3ba050d4af5e9babb856362d10e781",
+      "bytes": 74994
+    },
+    {
+      "path": ".private-founder-v4/sheets/flight-pilot-optical-clearance.jpg",
+      "sha256": "2b61abb6f5094bbd13367fff7d5fe3e3a3c79cd6da912a57a731a7f804ba49e1",
+      "bytes": 73588
+    },
+    {
+      "path": ".private-founder-v4/sheets/flight-pilot-optical.jpg",
+      "sha256": "0e2bb41408821a9d1d30e0bf4e9e29dae6ca62311f32984bb278ee97c62a5ad1",
+      "bytes": 102921
+    },
+    {
+      "path": ".private-founder-v4/sheets/flight-pilot-palettes.jpg",
+      "sha256": "ed11adb089ffa9e2b9679730cd98c81e96cd819db27f964967de8c1cefadf375",
+      "bytes": 80843
+    }
+  ]
+}

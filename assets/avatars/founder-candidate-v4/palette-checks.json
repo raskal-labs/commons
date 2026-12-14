@@ -1,0 +1,55 @@
+{
+  "bridge-officer": {
+    "bodyArmsShareOneInstance": true,
+    "peerIndependent": true,
+    "protectedSurfaces": 9,
+    "schemes": [
+      {
+        "leather": "333333",
+        "metal": "a8afb0",
+        "primary": "222c31",
+        "secondary": "397a7b"
+      },
+      {
+        "leather": "282c30",
+        "metal": "acb6bb",
+        "primary": "343744",
+        "secondary": "aa7855"
+      },
+      {
+        "leather": "40352d",
+        "metal": "b4aaa0",
+        "primary": "4a5551",
+        "secondary": "92b1ad"
+      }
+    ]
+  },
+  "checks": 133,
+  "failures": [],
+  "flight-pilot": {
+    "bodyArmsShareOneInstance": true,
+    "peerIndependent": true,
+    "protectedSurfaces": 7,
+    "schemes": [
+      {
+        "leather": "333333",
+        "metal": "a8afb0",
+        "primary": "885039",
+        "secondary": "623b2c"
+      },
+      {
+        "leather": "282c30",
+        "metal": "acb6bb",
+        "primary": "28383f",
+        "secondary": "397a7b"
+      },
+      {
+        "leather": "40352d",
+        "metal": "b4aaa0",
+        "primary": "455b50",
+        "secondary": "b0a17a"
+      }
+    ]
+  },
+  "status": "Verified"
+}
