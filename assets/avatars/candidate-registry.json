@@ -1,0 +1,227 @@
+{
+  "schema_version": 1,
+  "status": "Proposed",
+  "selection": "Founder v4 finished is the pinned optical contract input, not final founder artistic approval. Preserve all alternatives.",
+  "candidates": [
+    {
+      "id": "founder-v3",
+      "source_commit": "9a58a1f1aa7096ed70232e9a60b5d0249ca68e2a",
+      "tracked_path": "assets/avatars/founder-candidate-v3",
+      "private_archive": "/bank/commons/history/worktree-reconciliation-20261214/commons-founder-embodiment-art-20261208.tar",
+      "archive_sha256": "b04b8a68ec7c74465fc8f0bbd6357bb44ce48cce77a03e2a79bdbc5ff30bc65b",
+      "archive_member": ".private-founder-review",
+      "disposition": "historical",
+      "glbs": [
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/bridge-officer-arms.glb",
+          "bytes": 113216,
+          "sha256": "728a5932d4867310351cd4e6042150517527f36d5683da58eb86886940af0ca6"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/bridge-officer.glb",
+          "bytes": 523492,
+          "sha256": "9918ca0e94ce8648ca2f1893083a95fadd41d320f3eb3d2ddbfea71d244d413b"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/flight-pilot-arms.glb",
+          "bytes": 136132,
+          "sha256": "37577c769009d1c533bac065f58dbed4b5d6e310f12dd0cecc4057ee41546e91"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/flight-pilot.glb",
+          "bytes": 698016,
+          "sha256": "bd0a855564375d6fd75b23b760fd724c366e75eed0a27851b63a1d3fbf022d3e"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/generic.glb",
+          "bytes": 58012,
+          "sha256": "a2267b67313207ea666716fe6aaaf25de9334dfa458c30fb800b6a1842724c39"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/scouter.glb",
+          "bytes": 36548,
+          "sha256": "b91ddd8ebcfae37ba72456fbac8ef139be8e0c3468e945d6729d02a59497db39"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v3/export/visor.glb",
+          "bytes": 58004,
+          "sha256": "346e8e04a93af175bb006be90056b71f8a1590ab2337c2a243ae510136c9c621"
+        }
+      ]
+    },
+    {
+      "id": "founder-v4-preliminary",
+      "source_commit": "12f61a2250d13fbea3ae941adcdb47a8e59499e6",
+      "tracked_path": "assets/avatars/founder-candidate-v4",
+      "private_archive": "/bank/commons/history/worktree-reconciliation-20261214/commons-founder-art-v04-20261208.tar",
+      "archive_sha256": "9f12f032746bab5053d400678b913e9c180c2f804288c4f56ea5ae51e84a0e19",
+      "archive_member": ".private-founder-v4",
+      "disposition": "historical",
+      "glbs": [
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/bridge-officer-arms.glb",
+          "bytes": 117024,
+          "sha256": "f5ad818994bce1a2277d455e2b4e1ab4d3d45bacce6c763654206b4f458f1d26"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/bridge-officer.glb",
+          "bytes": 721876,
+          "sha256": "4b75f077c7b0ef70120e964b353e5a04e9005a57df0857502622b4407bc5e0fe"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/flight-pilot-arms.glb",
+          "bytes": 158724,
+          "sha256": "c18fe977ee9a604e0eea1482ac8a4c3880992acdd27c25a6295f105cce8b96a7"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/flight-pilot.glb",
+          "bytes": 825972,
+          "sha256": "81c31fec55030b0abd944ed8207a300375e014061618a6f3712ec13a8d593c63"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/generic.glb",
+          "bytes": 59204,
+          "sha256": "c5a4f14e5bbccded33689b6abd482305980b07e63366cc139d3959a1ef12992c"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/scouter.glb",
+          "bytes": 36064,
+          "sha256": "4373d2156f0f8dda147155d147f4663014ab16252f8a77c8a705a1a5263e5988"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/visor.glb",
+          "bytes": 59204,
+          "sha256": "c23a0ed333208a1ce397f928707c2b3dd41c1106b433815b6b2178af8b8f7bdd"
+        }
+      ]
+    },
+    {
+      "id": "founder-v4-finished",
+      "source_commit": "cb3eb2e404f0fa6681d50de0a464eed903070f79",
+      "tracked_path": "assets/avatars/founder-candidate-v4",
+      "private_archive": "/bank/commons/history/worktree-reconciliation-20261214/commons-founder-art-v04-finish-20261208.tar",
+      "archive_sha256": "027a40c70fce1a41b3360873d897fd8ce3d896a9b4c590fc0796ce40063a497e",
+      "archive_member": ".private-founder-v4",
+      "disposition": "selected optical integration input; resident acceptance pending",
+      "glbs": [
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/bridge-officer-arms.glb",
+          "bytes": 116844,
+          "sha256": "8dc02989e3d57869dbd61e3bb3781907ada6c2d118d6d1507388ea92d3565026"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/bridge-officer.glb",
+          "bytes": 701044,
+          "sha256": "4e4535a391a25871a44e802082c37a267319eeec7d069d1e73a5e59fdc9ec3fc"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/flight-pilot-arms.glb",
+          "bytes": 146008,
+          "sha256": "cc4f7ba7e5e29ddfb48119c516da90c688b2611d89b439b9141e2d3c4053cbe4"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/flight-pilot.glb",
+          "bytes": 772788,
+          "sha256": "2fcfe52d5b0abf97b6d9d21c46a6dcbae3295214b2763945502c342287edf091"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/generic.glb",
+          "bytes": 59200,
+          "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/scouter.glb",
+          "bytes": 36060,
+          "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792"
+        },
+        {
+          "path": "assets/avatars/founder-candidate-v4/export/visor.glb",
+          "bytes": 59200,
+          "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0"
+        }
+      ]
+    },
+    {
+      "id": "founder-mpfb-01",
+      "source_commit": "4610c7ce58ea63c7c0514e4b8f5d9ef27a1f9d98",
+      "tracked_path": "tools/founder-mpfb",
+      "private_archive": "/bank/commons/history/worktree-reconciliation-20261214/commons-founder-mpfb-20261208.tar",
+      "archive_sha256": "75875a05998ff5afa0551098e8b756dc64cf7301a48b7e2f06fcabfc62f0a884",
+      "archive_member": ".private-mpfb/output",
+      "disposition": "alternative; incomplete facial acceptance",
+      "glbs": [
+        {
+          "path": ".private-mpfb/output/bridge-officer.glb",
+          "bytes": 38870108,
+          "sha256": "2777a8df3f005e971af1d5c44d785a1e8df35fc4a68c98f7f0d1b00b13fc6e87"
+        },
+        {
+          "path": ".private-mpfb/output/flight-pilot.glb",
+          "bytes": 33217816,
+          "sha256": "461be41b7bfb029ec229f7d3bf97b2767532cdebb771755201cda8301f68d415"
+        },
+        {
+          "path": ".private-mpfb/output/initial-pass/bridge-officer.glb",
+          "bytes": 37878916,
+          "sha256": "770e4a8b656312236dab97f92cdbf2ccee28849417facf4f7323eb00d56a5338"
+        },
+        {
+          "path": ".private-mpfb/output/initial-pass/flight-pilot.glb",
+          "bytes": 32754572,
+          "sha256": "97c706e826eb142dc714eae2c1289aeb924e0fd9ce30c453c44320e45afe1833"
+        }
+      ]
+    },
+    {
+      "id": "founder-concept-20261209",
+      "source_commit": "8e74252c72ee59f90a9b9fc74cda7d635efde736",
+      "tracked_path": "docs/work/receipts/20261209-COM-founder-concept-reconstruction.md",
+      "private_archive": "/bank/commons/history/worktree-reconciliation-20261214/commons-founder-concept-20261209.tar",
+      "archive_sha256": "092977366a6092dcf615272404623193ed0f75e12edd028546a422aed58e7864",
+      "archive_member": ".review/founder-reconstruction",
+      "disposition": "alternative; art acceptance blocked",
+      "glbs": [
+        {
+          "path": ".review/founder-reconstruction/export/badge-james.glb",
+          "bytes": 9288,
+          "sha256": "0281766eddfb05fd885abe29dbab0e4f8a874b02ef5f29f18a9905e9966862ce"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/badge-stephen.glb",
+          "bytes": 3056,
+          "sha256": "fc82894aa870e29387be122447780ef6881ee633ad2a1f97849ac18c67ad4adb"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/bridge-officer-arms.glb",
+          "bytes": 168860,
+          "sha256": "f76f4f31f6887c8d1b48f724ac08c954a37b55e6dad7277dedcadb7b5da64d85"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/bridge-officer.glb",
+          "bytes": 1031760,
+          "sha256": "7bab85e565fd20432380b420e68943b939f58d8de6028afc1b549368d5d4954d"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/flight-pilot-arms.glb",
+          "bytes": 176496,
+          "sha256": "008337b77c5a8c2f4edbb1af478c05c93f5bd132b45c28bb82d0c33afe5aa690"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/flight-pilot.glb",
+          "bytes": 1256996,
+          "sha256": "14fa0232771b8d8e5ba4c77164f23565791b0536bb235596633629e87d047de9"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/scouter.glb",
+          "bytes": 51872,
+          "sha256": "7812dc5a96d88fd0696e77da78419081058ae4a2abfce0b3c80f9ab3a3319b18"
+        },
+        {
+          "path": ".review/founder-reconstruction/export/visor.glb",
+          "bytes": 74136,
+          "sha256": "79deb4885f317e87902c757cd4ad7df19398f4a99cde06f08d8f144ab5c62c61"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+# Founder artwork candidates
+
+[Versioned registry](candidate-registry.json) records exact source commits, original GLB hashes and private archive provenance for the five candidate packages. The existing runtime avatar IDs are unchanged. Use the finished v4 Scouter and Visor for the staged optical integration; the later reconstruction and MPFB alternatives are retained for independent comparison, not silently promoted. Full founder body/arm selection and physical fit remain separate approval gates.
+
+The root-only archives under /bank/commons/history/worktree-reconciliation-20261214 preserve original review images, editable candidate source, authoring evidence and other ignored material; no private reference images are added to Git. The original branches remain the version history for committed source. See SHA256SUMS and inventory.json there. Archived source and evidence can be restored into an isolated review workspace; do not extract over current runtime. Keep candidate IDs and presentation revisions separate from stable gameplay item and character IDs.
