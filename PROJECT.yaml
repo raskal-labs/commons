@@ -10,22 +10,18 @@ projects:
     status: In Progress
     lifecycle: active
     current: >-
-      Canonical Commons Live runs in unprivileged Debian 13 GameCube CT108.
-      Release bd35b1a677f4d6c5703cb4589c8b9d744f93ee46 deploys the single-page
-      James/Stephen TV launcher, scoped trusted sessions and actual environment-only
-      Genesis Garden cover/banner artwork. All 48 tests, packaged native rehearsal,
-      real TLS/auth boundaries and the actual Chromium Sway display passed.
-      Existing database/profile IDs and Sunshine pairing state are preserved.
-      Physical streamed input is Blocked: virtual event nodes are not available
-      in CT108; the next namespace forwarding prototype needs explicit approval.
+      Commons Live runs natively on GameCube, release 66b36f4, with the
+      isolated LAN namespace and existing authenticated proxy. CT108 is
+      stopped; native display starts only on demand. Main development
+      is consolidated at /lab/commons. Founder v4 optical assets, Scouter
+      visual references, world entity catalogue and Core preparation are
+      preserved. Physical device acceptance and Core deployment remain open.
     next_checkpoint: >-
-      Debug independently reviews the uncommitted COM-embodiment-interface-20261206
-      source, exact integrated Web artifact and requirements matrix, then runs full
-      isolated multiplayer/profile/progression and rendered browser acceptance.
-      Integration and deployment remain supervisor-owned; physical iPhone/controller
-      and Stephen's Garden acceptance are separate. Any later exact virtual-device
-      forwarding experiment still needs its prior explicit authorization.
-      See docs/work/receipts/20261206-COM-embodiment-interface.md.
+      Execute the bounded Scouter runtime integration order in a temporary
+      worktree based on canonical main. Reuse existing Scouter and Visor
+      assets, then independently validate rendering, controls and discovery.
+      Retire temporary checkouts after acceptance; production promotion is
+      separate. See docs/work/20261214-COM-canonical-checkout.md.
     issues:
       - id: commons-room-baseline
         kind: question

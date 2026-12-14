@@ -6,3 +6,5 @@
 - Finish the smallest playable slice. Record commit, tested environment, actual devices and any remaining blockers. Use Mentioned, Proposed, In Progress, Verified, Blocked and Unknown for task status. Update the owning spec and [decisions](docs/DECISIONS.md) when requirements change.
 
 - Before implementing conventional mechanics, review [upstream reuse policy and candidate register](docs/UPSTREAM-REUSE.md). Include a proportional research preflight and rationale in new contracts; verify licenses and pinned versions, prototype in isolation, and preserve existing authority and offline runner boundaries. Never install unapproved dependencies or claim compatibility from upstream docs alone.
+
+- Canonical development checkout: /lab/commons on main. Shared offline toolchain: /lab/commons-toolchain. Create isolated worktrees only for bounded active contracts, then reconcile, preserve unique work and retire after independent acceptance. Keep historical refs without checkouts; do not use old worktree paths as dependencies. See docs/work/20261214-COM-canonical-checkout.md.
