@@ -1,0 +1,64 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource path="res://preview.gd" type="Script" id="1"]
+[ext_resource path="res://atrium_threshold.tscn" type="PackedScene" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat"]
+sky_top_color = Color(0.012, 0.026, 0.075, 1)
+sky_horizon_color = Color(0.18, 0.12, 0.22, 1)
+ground_bottom_color = Color(0.012, 0.018, 0.026, 1)
+ground_horizon_color = Color(0.08, 0.065, 0.09, 1)
+
+[sub_resource type="Sky" id="Sky"]
+sky_material = SubResource("SkyMat")
+
+[sub_resource type="Environment" id="Environment"]
+background_mode = 2
+sky = SubResource("Sky")
+ambient_light_source = 3
+ambient_light_color = Color(0.42, 0.48, 0.62, 1)
+ambient_light_energy = 0.72
+tonemap_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="GroundMaterial"]
+albedo_color = Color(0.08, 0.12, 0.095, 1)
+roughness = 1.0
+
+[sub_resource type="PlaneMesh" id="Ground"]
+material = SubResource("GroundMaterial")
+size = Vector2(28, 24)
+
+[node name="AtriumThresholdPreview" type="Node3D"]
+script = ExtResource("1")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment")
+
+[node name="Threshold" parent="." instance=ExtResource("2")]
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+mesh = SubResource("Ground")
+
+[node name="Key" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-42, -28, 0)
+light_color = Color(0.72, 0.82, 1, 1)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="WarmFill" type="OmniLight3D" parent="."]
+position = Vector3(0, 3.2, 2.8)
+light_color = Color(1, 0.62, 0.36, 1)
+light_energy = 5.0
+omni_range = 10.0
+
+[node name="WaterFill" type="OmniLight3D" parent="."]
+position = Vector3(0, 0.65, -1.4)
+light_color = Color(0.2, 0.72, 0.82, 1)
+light_energy = 3.0
+omni_range = 8.0
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(10.5, 6.6, 13.8)
+rotation_degrees = Vector3(-17.5, 36.5, 0)
+current = true
+fov = 50.0

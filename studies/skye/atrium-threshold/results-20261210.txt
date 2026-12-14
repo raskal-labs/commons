@@ -1,0 +1,33 @@
+Commons Grand Atrium threshold concept verification
+Date: 2026-12-10
+
+Local environment:
+  Linux x86-64
+  Godot 4.7.2 stable
+  Blender 4.3.2 headless CPU render
+
+Godot import:
+  godot --headless --editor --path . --quit
+  PASS (exit 0)
+
+Godot modular verification:
+  godot --headless --path . --script res://verify_threshold.gd
+  PASS atrium threshold: modular groups, 5.4 m clear opening, anchors and second instance
+  Ten consecutive runs passed.
+
+Presentation render:
+  blender -b --python render_concept.py
+  PASS; 1280 x 720 JPEG and editable compressed Blender source generated.
+
+SHA-256:
+  6ba0072532a06c45fc18cf5bfbc37a1faeee0669be55f9b8b78e9e5cff643cac  atrium_threshold.gd
+  6b53a4d4754f295bc2df2be1aec8dda8050d3f2d55a7351fb1abb817c4e18dea  atrium_threshold.tscn
+  d16c187c907c2f7b99b33162434e139bd358d5e39f08793bf067ce3889a61729  verify_threshold.gd
+  ed2ca0085bd5125c679cb1957fc6766c4d2bfcb87f72ec83b4621feb38aef8d1  render_concept.py
+  cde71823d3b908d0f8369ccfe4a14c6b552e64487bc6cc9a04079655514cecd6  Atrium-Threshold-Living-A.jpg
+  cda9f60634cad205e0abc6fa4042d3ae6cab0e4f7a072aa2a1d1dd13a094f799  Atrium-Threshold-Living-A.blend
+
+Limits:
+  The Godot checks are headless geometry and scene checks. The local headless Godot dummy renderer
+  cannot produce a framebuffer; the visual proof was therefore rendered from the matching stated
+  dimensions in Blender. No browser, phone, production host or Commons runtime was used.
