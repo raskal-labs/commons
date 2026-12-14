@@ -1,0 +1,40 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-scouter-runtime-20261214",
+  "authority": "James requested existing Scouter and Visor models, worktree reconciliation and preparation for the next bounded implementation run. Debug supervises; independent acceptance and release separately authorized. This order remains staged until dispatch.",
+  "repository": "/lab/commons-scouter-runtime-20261214",
+  "branch": "work/scouter-runtime-integration-20261214",
+  "base": "bae4173d22828c6b5f208f9c6217c659dce4cece",
+  "provider": "openai",
+  "model": "gpt-6.2-astra",
+  "runtime": "codex",
+  "scope": [
+    "Checkpoint A: integrate exact existing founder v4 Scouter and Visor GLBs, pinned source and wrappers. Adapt to current body eye/socket and model scales; no new art or unrelated body replacement. Fixed mount, moving lens/rim/link, 88-degree raised endpoint. Reuse one model resource for peer wear, local third person, acquisition, inventory and default Compendium preview. Distinct presentation transforms; preserve physical glass color and transparent material. Replace primitive acquisition preview and verify no supported device falls back silently.",
+    "Checkpoint B: implement latest visual guide v2.3 corrections using existing runtime rather than duplicate shell: real geometry contour with small travelling gap and trailing node, yellow-only projected holographic effects, no effect on glass/world/neutral backing, compact six-icon vertical collapsed launcher, exact viewport-centred thick empty ring nominal diameter 160 logical px and circumference bearing arrow only during valid tracking and no visible yellow-highlighted target. Last-known occlusion dim/dashed, no x-ray, no map/minimap. Preserve input ownership and movement, 48px touch hits, optional reduced motion and audio. Acquisition and boot use correct model and pinned logo; use only verified available fonts; no fake diagnostics.",
+    "Checkpoint C: if A and B tested, implement narrow server-owned world-entity discovery infrastructure with versioned stable identity, model/placement binding, resident-known name and immutable observation history. Default Scouter/Visor knowledge independent of equipment grant. Use draft catalogue as data, no new inventory-compatible world specimens, no invented facts or unauthorized placements. Rehearse real existing red stone without changing travel or treating it as the separate Shield survey prop. Unknown labels until discovery; stage changes only from approved authoritative state. Reuse existing capture and audit machinery. Preserve synthetic tests and camera release gate. Stephen worksheet stays separate, spoiler-free.",
+    "Checkpoint D only if prior work coherent: refine camera/gallery, comms, navigation compass and settings using existing interfaces; reuse sound events at actual state transitions. Preserve companion and control regression. Stop at a tested checkpoint rather than incomplete broad rewrite."
+  ],
+  "inputs": [
+    "AGENTS.md; docs/UPSTREAM-REUSE.md; docs/EXECUTION-PLAN.md; docs/CURRENT-STATE.md; docs/work/contracts/drafts/COM-scouter-acceptance.md; docs/work/receipts/20261214-COM-worktree-reconciliation.md; docs/work/receipts/20261212-COM-scouter-os-v01-implementation.md.",
+    "docs/work/visual-reference/scouter-os/v2/README.md, index.html, media-manifest.json, board-effects-rules.png and board-tracking-rules.png in media. Latest 2.2 and 2.3 written rules supersede older exploratory boards. All 45 media assets verified; reference screens not gameplay.",
+    "assets/avatars/founder-candidate-v4/README.md, adapter-manifest.json, package-manifest.json, export/scouter.glb and visor.glb, scenes wrappers, fixture/optical.gd. Original manifest SHA256 27a440463af3a32755f73d22bc3e3aea50c25b519b8e923c810a652a5f599f4a. Do not modify pinned originals. Read docs/work/receipts/20261208-COM-founder-art-v04-finish.md.",
+    "content/compendium/catalog.json and README.md; docs/work/20261213-COM-sound-events.md; current client/optical.gd, interface.gd, world.gd, target_indicator.gd, target_projection.gd, target_state.gd, capture.gd and server/scouter-survey.js. Existing local tests.",
+    "Existing Godot 4.7.2 and Node ws dependency staged locally; no external acquisition. Reuse native AnimationPlayer, Node3D, SubViewport, Camera3D, Control, existing input and server authority. Upstream outline/camera/joystick candidates reference only per existing policy; no new dependencies."
+  ],
+  "excluded": [
+    "No production access, deploy, push, commits, network acquisition, grants, reset, unrelated worktrees, new services, private worksheet drafts or private resident data. Disposable fixtures only. No new collectible items, drones, capsules, map, general quest framework, unauthorized lore or art redesign. Camera release remains gated. No secondary agents or automatic fallback."
+  ],
+  "constraints": [
+    "Workspace-write, no escalation, no approvals. Preserve stable IDs, asset hashes, existing server authorization and per-resident disclosure; no future content leakage. Test both founder variants and all existing input paths; record unsupported physical tests honestly. Use disposable SQLite and captures, no live endpoints. Retain existing sound hook semantics; no fabricated events.",
+    "Actual requested model/provider/runtime declared; observe actual identity only when available. No substitution. Stop on missing prerequisite or incompatible base."
+  ],
+  "budget": "One bounded 5400-second Codex run; no automatic retries. Prioritize A and B; C/D only at coherent tested boundaries.",
+  "checkpoint": "Return isolated uncommitted changes, exact base, file list, checks and rendered evidence where possible, failed/blocked work, receipt evidence. Independent supervisor reviews before integration. No production release.",
+  "acceptance_criteria": [
+    "A: actual GLB resources with correct wearable socket and scale, raised/lowered/off, fixed mount and moving lens, peer/local/acquisition/preview consistent model identity; no primitive substitute for either supported device. Render both variants, seated and standing, no clipping claims without evidence.",
+    "B: actual yellow-alpha-only effect, glass untouched, outline respects depth, ring centre and visibility priority, reduced motion, compact launcher, nonblocking movement/look, touch/keyboard/gamepad regressions, clean capture exclusion. Compare rendered portrait/landscape with latest guide.",
+    "C: if implemented, validate stable entity/stage resolution, default knowledge, per-resident disclosure, replay and rescan history, persistence, no unauthorized inventory grant or travel regression. No physical acceptance or canonical lore claims.",
+    "Run existing Node and Godot suites, import/export and isolated browser checks if available. Record counts, exact commands, failures, actual model and packaged evidence. No claimed complete acceptance based on headless only."
+  ]
+}
