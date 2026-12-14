@@ -1,0 +1,14 @@
+{
+  "status": "Proposed; sanitized preflight only, no acquisition or installation",
+  "node": {"version": "24.22.1", "present": true, "provenance": "existing NodeSource package per deploy/lxc/README.md; host hash/origin needs supervisor verification"},
+  "packages": [
+    {"name": "sunshine", "version": "2026.914.233613-1+debiantrixie", "source": "official Sunshine Debian trixie package, exact existing reviewed artifact; not a Debian archive candidate", "sha256": null, "license": "Unknown at pinned artifact; supervisor must inspect copyright and bundled notices"},
+    {"name": "sway", "version": "1.10.1-2", "source": "Debian trixie/main"},
+    {"name": "chromium", "version": "156.0.8078.129-1~deb13u1", "source": "Debian trixie-security/main"},
+    {"name": "pipewire", "version": "1.4.2-1", "source": "Debian trixie/main"},
+    {"name": "pipewire-pulse", "version": "1.4.2-1", "source": "CT108 installed version; host candidate not supplied"},
+    {"name": "wireplumber", "version": "0.5.8-2", "source": "Debian trixie/main"}
+  ],
+  "other_existing_requirements": ["dbus-run-session", "AMD kernel DRM and Mesa VAAPI driver", "libinput", "uinput", "iproute2", "nftables", "sqlite3", "matching actual DRM groups"],
+  "gates": ["check signed apt metadata and exact candidate origins", "record package SHA256 including Sunshine artifact", "review copyright and all bundled/transitive licenses", "simulate full pinned transaction and dependencies", "reject unrelated upgrades/removals", "check resource availability again before install and cutover", "never grant Sunshine file capabilities or run streaming as root"]
+}

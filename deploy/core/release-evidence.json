@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "work_id": "COM-core-20261210",
+  "observed_date": "2026-12-10",
+  "status": "Blocked",
+  "note": "Documentation discovery only. These candidate refs are not acquired, authenticated package pins or compatibility evidence. Supervisor must review dates, security advisories and exact artifacts before adoption.",
+  "components": [
+    {"name": "synapse", "candidate_ref": "v1.167.0", "source": "https://github.com/element-hq/synapse/releases/tag/v1.167.0", "distribution": "matrix-synapse-py3 from signed Matrix.org trixie apt", "artifact_version": null, "sha256": null, "license_verified": false},
+    {"name": "postgresql", "candidate_ref": "17 (Debian 13)", "source": "https://packages.debian.org/trixie/postgresql-17", "distribution": "signed Debian apt", "artifact_version": null, "sha256": null, "license_verified": false},
+    {"name": "element-web", "candidate_ref": "v1.12.36", "source": "https://github.com/element-hq/element-web/releases/tag/v1.12.36", "distribution": "reviewed static release archive with verified signature/checksum provenance", "artifact_version": null, "sha256": null, "license_verified": false},
+    {"name": "copyparty", "candidate_ref": "v1.20.29", "source": "https://github.com/9001/copyparty/releases/tag/v1.20.29", "distribution": "reviewed release artifact; separate instance, no CT137 reuse of state", "artifact_version": null, "sha256": null, "license_verified": false},
+    {"name": "matrix-sdk", "candidate_ref": "matrix-sdk-0.20.0", "source": "https://github.com/matrix-org/matrix-rust-sdk/releases/tag/matrix-sdk-0.20.0", "distribution": "reviewed vendored Cargo closure and Cargo.lock required", "artifact_version": null, "sha256": null, "license_verified": false}
+  ],
+  "matrix_apt_key_fingerprint_documented": "AAF9AE843A7584B5A3E4CD2BCF45A512DE2DA058",
+  "matrix_apt_key_independently_verified": false,
+  "gates": {
+    "host_return_cutover_accepted": false,
+    "permanent_identity_domain_approved": false,
+    "private_remote_reachability_verified": false,
+    "tls_trusted_on_all_clients": false,
+    "artifact_provenance_verified": false,
+    "hard_quota_and_mount_isolation_verified": false,
+    "auth_denial_matrix_verified": false,
+    "sdk_encryption_recovery_verified": false,
+    "isolated_restore_verified": false,
+    "resource_budget_verified": false
+  }
+}

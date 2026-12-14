@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "status": "Proposed",
+  "target": "/lab/infra/data/services/caddy.yaml (supervisor only)",
+  "note": "Review data, not import-ready registry schema. Existing CT137/registry addresses differ in preflight: reconcile without probing live systems.",
+  "candidates": [
+    {"name": "commons_matrix_private", "domain": "matrix.rsk.al", "backend": "10.64.0.214:8008", "auth": "native Matrix bearer/password; private network gate", "paths": ["/_matrix/client/*"], "deny": ["/_matrix/media/*", "/_matrix/federation/*", "/_matrix/key/*", "/_synapse/*"]},
+    {"name": "commons_element_private", "domain": "element.rsk.al", "backend": "10.64.0.214:8088 static pinned release", "auth": "private network; Matrix login in Element"},
+    {"name": "commons_shared_private", "domain": "shared.commons.rsk.al", "backend": "10.64.0.214:3924", "auth": "Copyparty local named identities; no interactive proxy challenge"},
+    {"name": "commons_client_discovery", "domain": "rsk.al (proposed identity domain)", "path": "/.well-known/matrix/client", "auth": "public metadata only; CORS *", "merge_existing_site": true}
+  ]
+}

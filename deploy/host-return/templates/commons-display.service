@@ -1,0 +1,39 @@
+[Unit]
+Description=Commons isolated native streaming session
+Wants=network-online.target
+Requires=commons-stream-netns.service
+After=network-online.target commons-stream-netns.service
+
+[Service]
+User=commons-stream
+Group=commons-stream
+SupplementaryGroups=render video commons-stream-input
+UMask=0077
+RuntimeDirectory=commons-stream
+RuntimeDirectoryMode=0700
+Environment=HOME=/home/commons-stream
+Environment=XDG_RUNTIME_DIR=/run/commons-stream
+Environment=WLR_BACKENDS=headless
+Environment=WLR_HEADLESS_OUTPUTS=1
+Environment=WLR_RENDERER=gles2
+Environment=WLR_RENDER_DRM_DEVICE=/dev/dri/renderD128
+Environment=WLR_LIBINPUT_NO_DEVICES=1
+NetworkNamespacePath=/run/netns/commons-stream
+BindReadOnlyPaths=/etc/commons-stream/hosts:/etc/hosts
+BindReadOnlyPaths=/etc/commons-stream/resolv.conf:/etc/resolv.conf
+ExecStart=/usr/bin/dbus-run-session -- /usr/bin/sway -c /etc/commons-stream/sway.conf
+KillMode=control-group
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/commons-stream /run/commons-stream
+PrivateTmp=true
+# Dynamic virtual input is restricted by udev DAC; never join the input group.
+# No PrivateDevices: it hides the actual DRM and uinput nodes.
+
+[Install]
+WantedBy=multi-user.target

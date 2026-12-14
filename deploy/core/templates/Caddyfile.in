@@ -1,0 +1,51 @@
+# CT102 candidate ONLY. Merge discovery handler into existing identity-domain site.
+# __PRIVATE_CLIENT_CIDRS__ must be reviewed VPN/LAN ranges, never 0.0.0.0/0.
+# Real TLS issuer/trust must use the existing reviewed infra profile.
+__MATRIX_HOST__ {
+    import __APPROVED_TLS_SNIPPET__
+    @private remote_ip __PRIVATE_CLIENT_CIDRS__
+    handle @private {
+        @client path /_matrix/client/*
+        handle @client {
+            reverse_proxy 10.64.0.214:8008 {
+                header_up -Authorization-User
+                header_up -Remote-User
+                header_up -X-Forwarded-User
+            }
+        }
+        respond 404
+    }
+    respond 403
+}
+
+__ELEMENT_HOST__ {
+    import __APPROVED_TLS_SNIPPET__
+    @private remote_ip __PRIVATE_CLIENT_CIDRS__
+    handle @private {
+        header Cache-Control "no-store"
+        header X-Content-Type-Options "nosniff"
+        reverse_proxy 10.64.0.214:8088
+    }
+    respond 403
+}
+
+__SHARED_HOST__ {
+    import __APPROVED_TLS_SNIPPET__
+    @private remote_ip __PRIVATE_CLIENT_CIDRS__
+    handle @private {
+        reverse_proxy 10.64.0.214:3924 {
+            header_up -Remote-User
+            header_up -X-Forwarded-User
+            header_up -X-Auth-User
+        }
+    }
+    respond 403
+}
+
+# Insert only this handler into the EXISTING __IDENTITY_DOMAIN__ block.
+# Never replace the existing site. No /.well-known/matrix/server delegation.
+# handle /.well-known/matrix/client {
+#     header Content-Type application/json
+#     header Access-Control-Allow-Origin "*"
+#     respond `{"m.homeserver":{"base_url":"https://__MATRIX_HOST__"}}` 200
+# }

@@ -1,0 +1,25 @@
+#!/bin/sh
+# Supervisor installation only. Confirm vmbr0 topology and reserved address first.
+# Failure stops; never remove an existing namespace or automatically retry.
+set -eu
+address=@STREAM_IP@
+marker=/run/commons-stream-netns.owner
+if test -e /run/netns/commons-stream; then
+    test "$(cat "$marker")" = "$address"
+    ip -n commons-stream -4 address show dev cs-stream | grep -F "inet $address/24 " >/dev/null
+    ip -n commons-stream route show default | grep -Fx 'default via 10.64.0.1 dev cs-stream' >/dev/null
+    ip -n commons-stream -d link show dev cs-stream | grep -F 'macvlan mode bridge' >/dev/null
+    ip netns exec commons-stream nft list table inet commons_stream >/dev/null
+    exit 0
+fi
+test ! -e "$marker"
+ip netns add commons-stream
+ip link add cs-stream link vmbr0 type macvlan mode bridge
+ip link set cs-stream netns commons-stream
+ip -n commons-stream link set lo up
+ip -n commons-stream address add "$address/24" dev cs-stream
+ip -n commons-stream link set cs-stream up
+ip -n commons-stream route add default via 10.64.0.1
+ip netns exec commons-stream nft -f /etc/commons-stream/stream-firewall.nft
+umask 077
+printf '%s\n' "$address" > "$marker"

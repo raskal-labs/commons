@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "work_id": "COM-core-20261210",
+  "date_utc": "2026-12-10",
+  "scope": "source preparation and disposable structural fixtures only; no live endpoints",
+  "base_commit": "0d6cb28e05059074cc448e6f93e7192ce3cef1fe",
+  "branch": "work/commons-core-20261210",
+  "implementation_commit": null,
+  "environment": {
+    "workspace": "/lab/commons-core-20261210",
+    "kernel": "Linux 6.17.2-2-pve x86_64 GNU/Linux",
+    "node": "24.22.1",
+    "python": "3.13.5",
+    "systemd_analyze": "257 (257.13-1~deb13u1)",
+    "godot": null,
+    "cargo": null,
+    "rustfmt": null,
+    "usable_caddy": false,
+    "actual_devices": []
+  },
+  "preflight_input_sha256": "5d5e6d74dcd290b3fa3918fab840fba82b6808dd49e5d131efe1aa6a24133581",
+  "checks": [
+    {"command": "python3 -B -m unittest discover -s deploy/core -p 'test_*.py' -v", "status": "Verified", "exit_code": 0, "tests": 6, "detail": "Final run after schema binding hardening: all 6 tests passed. Earlier 5-test run retained in conversation; final suite adds schema/work identity binding. No network or service fixture."},
+    {"command": "python3 -B deploy/core/check-preflight.py deploy/core/release-evidence.json", "status": "Verified", "exit_code": 1, "detail": "Expected Blocked output: 10 false gates, unverified apt key, and missing exact version/hash/license for all 5 components. Record completeness only."},
+    {"command": "npm test", "status": "Blocked", "exit_code": 1, "detail": "5 test files passed: contracts, event-log, genesis-navigation, tv-launcher, interface. world.test.js failed before execution: ERR_MODULE_NOT_FOUND for ws. No dependencies installed or suite retried."},
+    {"command": "npm run build:web", "status": "Blocked", "exit_code": 127, "detail": "deploy/build-web.sh line 7: godot: not found. No Godot export or playable artifact. Only an empty ignored local public output directory may have been created."},
+    {"command": "systemd-analyze verify --man=no deploy/core/templates/commons-copyparty.service deploy/core/templates/commons-element.service", "status": "Blocked", "exit_code": 1, "detail": "SO_PASSCRED failed: Operation not permitted. No escalation/retry; this is not successful unit validation."},
+    {"command": "caddy version", "status": "Blocked", "detail": "/usr/bin/caddy: 1: Contact: not found. Unusable local shim; no adapt/validate performed and no replacement downloaded."},
+    {"command": "Python stdlib JSON/TOML/AST parsing; installed PyYAML safe_load", "status": "Verified", "exit_code": 0, "detail": "Candidate JSON, element config, Cargo.toml, local Python sources and homeserver/log YAML syntax parsed. No Synapse/Copyparty semantics, SDK compile, Caddy adaptation or service startup claimed."},
+    {"command": "git diff --check", "status": "Verified", "exit_code": 0, "detail": "Tracked documentation diff has no whitespace errors; final source sweep also checks new files."}
+  ],
+  "not_executed": ["upstream acquisition/install", "Rust SDK compilation", "Synapse/PostgreSQL/Copyparty startup", "TLS/discovery HTTP checks", "four identities and outsider authorization", "hard quota/isolation", "encryption/device persistence/recovery", "private backup restore and service restart", "browser/phone/controller/device checks"],
+  "prohibited_actions_performed": [],
+  "independent_acceptance": "Unknown"
+}

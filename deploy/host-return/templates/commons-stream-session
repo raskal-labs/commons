@@ -1,0 +1,7 @@
+#!/bin/sh
+set -eu
+pipewire &
+pipewire-pulse &
+wireplumber &
+# All children belong to the display cgroup; systemd stops them together.
+exec /usr/bin/sunshine "$HOME/.config/sunshine/sunshine.conf"

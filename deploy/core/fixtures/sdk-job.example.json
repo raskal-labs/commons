@@ -1,0 +1,7 @@
+{
+  "actor": "debug",
+  "homeserver": "https://matrix.core.invalid",
+  "user_id": "@debug:core.invalid",
+  "room_id": "!fixture:core.invalid",
+  "private_dir": "/DISPOSABLE-ONLY/debug"
+}

@@ -1,0 +1,9 @@
+# Dedicated PG17 cluster only; data on matrix persistent mount.
+listen_addresses = '127.0.0.1'
+port = 5432
+password_encryption = 'scram-sha-256'
+shared_buffers = '128MB'
+max_connections = 20
+# pg_hba.conf: preserve local administrative peer, only this TCP application rule:
+# host commons_synapse commons_synapse 127.0.0.1/32 scram-sha-256
+# No broad host/trust rules; no other network listeners.

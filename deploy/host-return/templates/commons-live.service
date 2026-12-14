@@ -1,0 +1,24 @@
+[Unit]
+Description=Commons exact Live world (native host return)
+Wants=network-online.target
+After=network-online.target
+Conflicts=commons.service
+
+[Service]
+User=commons-live
+Group=commons-live
+UMask=0077
+EnvironmentFile=/etc/commons-live.env
+WorkingDirectory=/opt/commons-live/current/runtime
+ExecStart=/usr/bin/node server/index.js
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/bank/commons/live
+IPAddressDeny=any
+IPAddressAllow=10.64.0.202/32
+
+[Install]
+WantedBy=multi-user.target

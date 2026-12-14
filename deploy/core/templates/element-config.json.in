@@ -1,0 +1,20 @@
+{
+  "default_server_config": {
+    "m.homeserver": {
+      "base_url": "https://__MATRIX_HOST__",
+      "server_name": "__IDENTITY_DOMAIN__"
+    }
+  },
+  "disable_custom_urls": true,
+  "disable_guests": true,
+  "disable_registration": true,
+  "disable_3pid_login": true,
+  "default_country_code": "CA",
+  "show_labs_settings": false,
+  "integrations_ui_url": "",
+  "integrations_rest_url": "",
+  "integrations_widgets_urls": [],
+  "room_directory": {"servers": []},
+  "enable_presence_by_hs_url": {"https://__MATRIX_HOST__": false},
+  "features": {"feature_video_rooms": false}
+}

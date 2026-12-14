@@ -1,0 +1,12 @@
+[Unit]
+Description=Provision dedicated Commons stream network identity
+Wants=network-online.target
+After=network-online.target
+Before=commons-display.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=true
+ExecStart=/usr/local/libexec/commons-stream-netns
+# No automatic teardown: preserve namespace for diagnosis and rollback review.
+# Provisioning is privileged; streaming processes have no capabilities.

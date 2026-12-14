@@ -1,0 +1,32 @@
+# Not YAML. Root-private rendered config holds four distinct long random secrets.
+[global]
+  i: 10.64.0.214
+  p: 3924
+  j: 1
+  usernames
+  dav-auth
+  no-robots
+  no-thumb
+  hist: /var/lib/commons-copyparty
+
+[accounts]
+  raskal: __PRIVATE_RASKAL_PASSWORD__
+  silvratik: __PRIVATE_SILVRATIK_PASSWORD__
+  debug: __PRIVATE_DEBUG_PASSWORD__
+  skye: __PRIVATE_SKYE_PASSWORD__
+
+[/shared]
+  /srv/commons-shared
+  accs:
+    rwmd: raskal, silvratik, debug, skye
+  flags:
+    e2ds
+    d2t
+    dthumb
+    daw
+    xdev
+    xvol
+    vmaxb: 5g
+    sz: 0-100m
+    chmod_f: 600
+    chmod_d: 700

@@ -1,0 +1,8 @@
+# Additive table only. Supervisor merges with existing policy, never flush ruleset.
+table inet commons_host_return {
+ chain input {
+  type filter hook input priority -10; policy accept;
+  ip daddr 10.64.0.4 ip saddr != 10.64.0.202 tcp dport 43124 drop
+  meta nfproto ipv6 tcp dport 43124 drop
+ }
+}

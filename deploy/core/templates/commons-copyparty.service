@@ -1,0 +1,38 @@
+[Unit]
+Description=Dedicated Commons shared workspace (candidate)
+After=network.target
+RequiresMountsFor=/srv/commons-shared
+ConditionPathIsMountPoint=/srv/commons-shared
+ConditionPathExists=/etc/commons-core/APPROVED
+
+[Service]
+Type=simple
+User=commons-files
+Group=commons-files
+UMask=0077
+WorkingDirectory=/var/lib/commons-copyparty
+RootDirectory=/var/lib/commons-files-root
+BindReadOnlyPaths=/opt/commons-core/copyparty /etc/commons-core/copyparty.conf
+BindPaths=/srv/commons-shared /var/lib/commons-copyparty
+ExecStart=/usr/bin/python3 /opt/commons-core/copyparty/copyparty-sfx.py -c /etc/commons-core/copyparty.conf
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/srv/commons-shared /var/lib/commons-copyparty
+InaccessiblePaths=-/bank -/var/lib/commons-matrix -/var/lib/postgresql
+MemoryMax=512M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

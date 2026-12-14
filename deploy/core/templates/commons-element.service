@@ -1,0 +1,23 @@
+[Unit]
+Description=Commons pinned Element static files (candidate)
+After=network.target
+ConditionPathExists=/etc/commons-core/APPROVED
+
+[Service]
+User=commons-element
+Group=commons-element
+WorkingDirectory=/srv/commons-element/current
+ExecStart=/usr/bin/python3 -m http.server 8088 --bind 10.64.0.214 --directory /srv/commons-element/current
+Restart=on-failure
+UMask=0077
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+InaccessiblePaths=-/bank -/etc/commons-core -/var/lib/commons-matrix -/var/lib/postgresql -/srv/commons-shared
+MemoryMax=128M
+TasksMax=32
+
+[Install]
+WantedBy=multi-user.target

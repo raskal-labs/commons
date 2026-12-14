@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-core-20261210",
+  "authority": "James requested initial private messaging and shared file/joint-project space for James, Stephen, Debug and Skye in CT108; defer 3D integration. This contract prepares deployable source and disposable checks; Debug owns live deployment after existing world migration.",
+  "scope": [
+    "Prepare small Synapse/PostgreSQL and Element Web deployment for existing Debian 13 CT108, signed packages, pinned release evidence, Caddy/client discovery, admin-only provisioning and federation disabled. Provide idempotent installation/rollback instructions or scripts, no live action.",
+    "Prepare dedicated scoped Copyparty workspace instance in CT108 (reuse software not existing private service); four independently revocable identities, read/write scope limited to shared volume, quota and snapshots; browser and authenticated WebDAV/CLI access. No custom frontend or additional Git server.",
+    "Provide minimal Matrix SDK client path with separate device stores for Debug and Skye, authenticated send/sync, encryption/recovery fixture, explicit provider/runtime boundary; manual/invoked participation initially. No claim of active agents merely from account provisioning.",
+    "Document owner decisions, private backups, service registry candidate updates, access test matrix for four users and outsider, restore/restart checks. Mark permanent identity domain and remote reachability as supervisor preflight gates."
+  ],
+  "excluded": [
+    "No live install, credential provisioning, changes to Caddy, CT108, existing Copyparty, host state, live 3D or other repos by worker. No public federation, registration, broad filesystem access, blanket auth bypass or production credentials.",
+    "No 3D bridge, voice/MatrixRTC, custom Commons API, autonomous agent conversation, MAS deployment, new Git hosting, private identity migration, commits, pushes, escalation or additional agents."
+  ],
+  "repository": "raskal-labs/commons",
+  "branch": "work/commons-core-20261210",
+  "base": "0d6cb28e05059074cc448e6f93e7192ce3cef1fe",
+  "inputs": [
+    "/lab/commons-core-20261210-preflight/observations.txt",
+    "Commons AGENTS.md, docs/CURRENT-STATE.md, docs/UPSTREAM-REUSE.md; official upstream documentation referenced in supervisor preflight; existing infra capability registry. Keep migration branch and newer art/runtime work separate."
+  ],
+  "constraints": [
+    "Use isolated workspace and disposable synthetic data only. Do not read credentials, private live state or unrelated home directories. Use maintained upstream components; no unapproved installs/downloads in worker. Record versions and verification gaps.",
+    "CT108 live until separately reviewed host-return cutover. Keep existing host paths and production database intact. Fail closed on missing auth, keys, identity, TLS or quota evidence. Do not assume AI providers or hosted ChatGPT memory access."
+  ],
+  "budget": "One bounded preparation run, 1800 seconds maximum, no automatic retries.",
+  "checkpoint": "Reviewable minimal deployment templates, operational runbook, verification results and receipt. Stop before live deployment; Debug performs cutover sequencing and provisioning separately.",
+  "acceptance_criteria": [
+    "Reproducible minimal Synapse/Postgres/Element plan and private registration/federation policy; well-known/TLS/auth tests and safe persistent data backup/restore plan.",
+    "Scoped file volume and four identities; anonymous/outsider and cross-volume access denied; upload/download and authenticated client test plans; quota and backup coverage.",
+    "Independent Matrix client accounts and encryption/device persistence plan with disposable checks where feasible; explicit distinction between messaging transport and real inference runtime.",
+    "No phase-2 scope or production modifications; exact evidence, unresolved prerequisites and receipt preserved."
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "release": "d9c1c929ff77cd421ed6e8838a155636c1329ef2",
+  "stream_ip": "SUPERVISOR_RESERVED_UNUSED_LAN_IP",
+  "input_names": ["EXACT OBSERVED SUNSHINE VIRTUAL DEVICE NAME"],
+  "stage_sha256": "INDEPENDENTLY_VERIFIED_STAGE_HASH",
+  "host_uid": null,
+  "host_gid": null,
+  "ct_mapped_uid": null,
+  "ct_mapped_gid": null,
+  "package_provenance": false,
+  "licenses_reviewed": false,
+  "resource_budget": false,
+  "namespace_isolation": false,
+  "dns_tls": false,
+  "host_input_scoped": false,
+  "vaapi_h264_hevc": false,
+  "audio": false,
+  "real_browser": false,
+  "route_auth_http_websocket": false,
+  "pairing_identity_hashes": false,
+  "rollback_rehearsal": false,
+  "ct_shared_services_inventory": false
+}

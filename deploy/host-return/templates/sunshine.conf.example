@@ -1,0 +1,10 @@
+# Merge only reviewed nonsecret settings into preserved private Sunshine config.
+# Keep all identity/certificate/state paths and contents intact.
+sunshine_name = Commons
+capture = wlr
+encoder = vaapi
+adapter_name = /dev/dri/renderD128
+origin_web_ui_allowed = lan
+upnp = disabled
+address_family = ipv4
+csrf_allowed_origins = https://sunshine.rsk.al

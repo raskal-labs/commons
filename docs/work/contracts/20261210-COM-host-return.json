@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-host-return-20261210",
+  "authority": "James explicitly directed that Sunshine and all Commons 3D runtime services move out of CT 108 onto GameCube on December 10 Pacific. Supervisor retains live cutover control; this work order is for preparation and verified migration tooling, not an independent live deployment.",
+  "scope": [
+    "Prepare native GameCube deployment of the exact live world release and Sunshine/Sway/PipeWire/Chromium stack, using dedicated unprivileged service users, existing hardware acceleration and input security.",
+    "Inventory canonical source, live/rehearsal separation, host package provenance and ports. Provide idempotent staged install, cutover, and rollback tools. Keep existing Moonlight pairing and credentials private and intact; preserve current database and captures.",
+    "Reconcile Caddy world and Sunshine upstreams, existing TV scoped authentication and DNS mapping; remove only obsolete container-specific gamepad hotplug after host input is verified. Keep LAN-only streaming; no public bypass or broad host-IP trust.",
+    "Plan CT108 retention for non-3D shared services; do not deploy Matrix in this task."
+  ],
+  "excluded": [
+    "No live service changes, package installation, credential exposure, source integration, commit, push or deletion by the contracted agent. Supervisor applies reviewed migration separately.",
+    "No new world release, game feature or public authentication changes; no blanket physical input access."
+  ],
+  "repository": "raskal-labs/commons",
+  "branch": "work/host-return-20261210",
+  "base": "0d6cb28e05059074cc448e6f93e7192ce3cef1fe",
+  "inputs": [
+    "Consolidated source /lab/commons-consolidation-20261209; existing worktree has unrelated untracked assets: preserve them and use an isolated worktree.",
+    "Private staged recovery point /bank/commons/history/host-return-20261210; do not copy private files into repository. Current CT release d9c1c929ff77cd421ed6e8838a155636c1329ef2; host release pointer is stale.",
+    "CT108 at 10.64.0.214; GameCube 10.64.0.4; Caddy CT102 10.64.0.202. Existing deployment and rollback notes deploy/lxc/README.md; Atlas CODEX-01 and capability registry.",
+    "/lab/commons-host-return-20261210-preflight/observations.txt (sanitized supervisor preflight; use source templates, not private runtime archives)"
+  ],
+  "constraints": [
+    "No simultaneous writers to production SQLite. Fence current live service before final backup/ownership transition; preserve current state on rollback. Use SQLite integrity and hash checks.",
+    "Keep exact Sunshine pairing identity; verify hardware H.264/HEVC, audio, input, real browser and websocket authentication; physical Moonlight acceptance explicitly pending if no client is available.",
+    "Host has limited available RAM; avoid heavy parallel jobs. No privileged streaming process or weakening auth. Preserve existing unrelated services.",
+    "Do not open private backup archives, credentials or live databases; use sanitized preflight and source examples only. Do not launch additional agents or invoke privileged host tools."
+  ],
+  "budget": "One bounded preparation run, 3600 seconds maximum, no automatic retries.",
+  "checkpoint": "Stop with reviewable migration tooling, tests and receipt before live cutover; supervisor must verify package source, rollback, resource availability and scoped authentication.",
+  "acceptance_criteria": [
+    "Exact live release and current database preserved; repeatable staged deployment with safe rollback, no duplicate writers.",
+    "Native host stream and world configuration with AMD VAAPI, scoped input, dedicated users and preserved pairing; verified route/auth plan without broad trust.",
+    "Explicit verification checklist and migration receipt; CT108 remains available and non-3D services unaffected."
+  ]
+}
