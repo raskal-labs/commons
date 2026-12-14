@@ -20,3 +20,6 @@ DevKit status also shows Pocket consolidation completed (20261212T234544-98124e3
 
 ## Next action
 Validate ATLAS-CODEX-01 v1 and DevKit preflight against clean execution worktree. One bounded implementation run; supervisor owns independent receipt review, Git linkage, integration and later physical acceptance. Canonical queue and decisions amended to remove contradictions with accepted baseline.
+
+## Dispatch evidence — 2026-12-13T00:18:08Z
+Work order [COM-scouter-os-v01-20261212](contracts/20261212-COM-scouter-os-v01.json), committed 4520108, validated against Atlas v1 schema; DevKit preflight passed on clean /lab/commons-scouter-os-impl-20261212, branch work/scouter-os-v01-implementation-20261212, base e13d3b7d07b7a386dd24ee7279db58bc1ac8f026. SHA256 5b67cb2a8c0e050b35170860a0d3bcd800a99d3558dfe8b17e8de35cd6b9a052. DevKit run 20261213T001808-a3e1b0620f observed running, Debug supervisor, 5400s wall budget, workspace-write/approval never. No terminal receipt or independent acceptance yet. Existing Atlas reconciliation can discover launcher evidence; no separate Atlas state update asserted.

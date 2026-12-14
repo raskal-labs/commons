@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-scouter-os-v01-20261212",
+  "authority": "James accepted Scouter OS v0.1 and requested audit and delivery of the contract on December 12 Pacific. Debug supervises one bounded isolated implementation run; independent acceptance and release authorization separate.",
+  "scope": [
+    "Read accepted v0.1 and readiness audit; reconcile existing code and tests, preserve prior swipe change. Work through sequential checkpoints, stopping at a coherent tested slice if budget expires.",
+    "A: Implement explicit input ownership and nonmodal collapsed-by-default vertical six-application launcher, tap lowered tab, directional lens swipes, hierarchical Back/Close, neutral rearm and tool/panel distinction; preserve existing keyboard/gamepad/mouse/phone paths and resolve arrow/A conflicts; fix demonstrable first-person optical embodiment defect without replacing founder assets.",
+    "B: Implement shared eligible stable-ID targeting, actual visible geometry outlines and contextual prompts, deliberate selection and independent innate physical lock, collision-aware strafe, range/visibility release, central directional indicator and last-known occlusion handling. Use existing real navigation data and compass; no invented telemetry.",
+    "C: Implement camera direct access and viewfinder, protected preview/retry/durable save and Gallery via existing capture authority; explicit Scanner/Compendium and record association. Preserve release gate outside disposable fixture. Use an explicitly synthetic first specimen and authored assignment to exercise navigation, scan, required saved photo and independent per-resident progress; no real specimen placement before approval.",
+    "D: Adapt existing paired phone protocol and UI incrementally for semantic actions, second-screen access and source arbitration; preserve pairing and legacy controls, no separate authority. Only implement bounded changes justified by tests; record remaining physical and binding decisions.",
+    "Update governing specs/traceability, regression tests and evidence. Checkpoint each phase; prioritize A and B before C/D, do not rush unfinished work to claim full coverage."
+  ],
+  "excluded": [
+    "No live data, deployments, pushes, commits, credentials, privileges, network/package acquisition, new dependencies, production grants, migration or new services. No room selection redesign, furniture movement, new drones, capsules/guestbook, radial/toolbelt, founder asset replacement or general quest engine.",
+    "No real specimen placement/metadata fabrication or relocation of unique Safe Passage stone. No through-wall live tracking of obscured objects or independent photo store. Do not turn on gameplay camera globally.",
+    "No physical acceptance claims, no external controller forwarding, no changes to other worktrees or unrelated contracts."
+  ],
+  "repository": "raskal-labs/commons",
+  "branch": "work/scouter-os-v01-implementation-20261212",
+  "base": "e13d3b7d07b7a386dd24ee7279db58bc1ac8f026",
+  "inputs": [
+    "AGENTS.md, docs/work/20261212-SCOUTER-OS-v0.1.md (governing), docs/work/20261212-COM-contract-audit.md, docs/EXECUTION-PLAN.md, docs/CURRENT-STATE.md, docs/DECISIONS.md, docs/UPSTREAM-REUSE.md, CAMERA-KIT.md and applicable control/optical specs.",
+    "Three subordinate drafts COM-optical-ar-correction, COM-target-lock, COM-shield-stone-survey; prior receipt docs/work/receipts/20261212-COM-scouter-os-shell-initial.md. Current branch includes inherited launcher 585ae4c; no integration to main.",
+    "Existing client/interface.gd, world.gd, touch_gestures.gd, interaction_targets.gd, optical.gd, capture.gd, web/controller.js and server authority/tests. Godot 4.7.2, existing local Node dependencies and matching Web templates if accessible. No production paths."
+  ],
+  "constraints": [
+    "Workspace-write only, approval never, no escalation; preserve source authorship, pinned assets, stable identities and permissions. Use disposable SQLite/captures, loopback-only tests, no private data. Native Godot Control/InputMap/Camera3D/raycast and existing harness preferred; alternatives in upstream register reference-only, no code copied or dependency acquired.",
+    "Readiness audit notes existing source-only 242 synthetic touch checks; rerun actual suite, report missing/failed tests, exact commands and environment. No invented physical evidence. Avoid committing generated imports or dependency links.",
+    "Supervisor Debug owns independent review, Git integration and release decisions. Exact physical controller bindings and target ranges provisional; document rationale and avoid conflicts. Stop on missing authorization, incompatible base or time budget."
+  ],
+  "budget": "One Codex run, 5400 seconds wall clock, no automatic retry or additional agents. Prioritize tested playable checkpoints, leave explicit unresolved items.",
+  "checkpoint": "Stop with uncommitted isolated source, phase status, actual test/build and visual evidence, changed files, exact base, limitations and normalized receipt or evidence sufficient to normalize. No commit, push or deployment; Debug independently reviews before integration. Real specimen, physical devices, signed-in defect and capture release remain gated.",
+  "acceptance_criteria": [
+    "A: touch, keyboard/mouse, physical gamepad and paired phone input semantics tested with actual harness where possible; launcher movement/look nonblocking, correct tap/swipe ownership, no double dispatch, held neutral rearm, Back hierarchy, layout safe areas, preserve existing controls and saved preferences.",
+    "B: actual visible eligible geometry silhouettes and range/context; distant select vs deliberate near lock, innate vs optical provenance, strafe/collision, no x-ray, central arrow visible/offscreen/occlusion/behind, release and room/disconnect cleanup. Test realistic target overlap and camera lock behavior.",
+    "C: clean camera image, preview save/retake/discard, retry failed upload, Gallery via authorized storage, durable record/attachment, explicit scanner and idempotent per-resident synthetic assignment. Completion only after durable verified association; no fabricated metadata or gameplay release.",
+    "D: existing paired controller/keyboard behavior remains working; semantic actions authorized/replay-protected, timeout and concurrent input tests, no silent physical movement capture; document unsupported remainder.",
+    "Run npm test, Godot headless touch and embodiment harness, Web export/browser smoke if available; report exact actual checks, failures and skipped items. Independent physical iPhone, desktop, TV/controller and companion acceptance remains separate. Traceability and receipt preserve partial evidence without claiming complete acceptance."
+  ]
+}
