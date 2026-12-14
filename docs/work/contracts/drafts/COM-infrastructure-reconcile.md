@@ -22,4 +22,7 @@
 
 ## Readiness review — 2026-12-11 Pacific
 
-Reviewed by Debug against current source/live observations and documented receipts. Still needed as bounded candidate work, subject to the dependencies and unresolved acceptance above. Review scope, authority, branch/base and budget again before preparing an ATLAS-CODEX-01 v1 work order. No run submitted.
+Reviewed by Debug against current source/live observations and documented receipts. Still needed as bounded candidate work, subject to the dependencies and unresolved acceptance above. Review scope, authority, branch/base and budget again before preparing an ATLAS-CODEX-01 v3 work order. No run submitted.
+
+## December 14 reconciliation
+Existing COM-host-return-20261210 and COM-core-20261210 executions completed; do not redispatch. Reported native GameCube production 66b36f4, CT108 stopped; Sunshine on demand. Verify actual host/receipt and current shared workspace/recovery needs before proposing only missing infrastructure changes. Preserve distinct live operation approvals.

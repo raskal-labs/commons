@@ -22,4 +22,7 @@
 
 ## Readiness review — 2026-12-11 Pacific
 
-Reviewed by Debug against current source/live observations and documented receipts. Still needed as bounded candidate work, subject to the dependencies and unresolved acceptance above. Review scope, authority, branch/base and budget again before preparing an ATLAS-CODEX-01 v1 work order. No run submitted.
+Reviewed by Debug against current source/live observations and documented receipts. Still needed as bounded candidate work, subject to the dependencies and unresolved acceptance above. Review scope, authority, branch/base and budget again before preparing an ATLAS-CODEX-01 v3 work order. No run submitted.
+
+## December 14 reconciliation
+Scouter checkpoint D covers semantic paired relay, arbitration and lens pairing preservation. Do not reimplement that protocol. Focus on physical display, controller and same-session launcher/return acceptance, exact deployed revision and only proven residual reconnect defects; coordinate with COM-scouter-acceptance.
