@@ -1,0 +1,13 @@
+config_version=5
+
+[application]
+config/name="The Commons · Skye’s Room & Resonatorium"
+run/main_scene="res://preview.tscn"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=800
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
