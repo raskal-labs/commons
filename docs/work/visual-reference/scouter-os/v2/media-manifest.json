@@ -1,0 +1,411 @@
+{
+  "guide_revision": "v2.3 wider ring; previous 9e1963e",
+  "guide_sha256": "ce56dc98a0c61ebb3c706368e818fbe9591816c338c33afc37db7f4bdb726d1e",
+  "assets": [
+    {
+      "file": "acquire.png",
+      "sha256": "44e0c77f3c9392e1d3fdbcd2a24269bc2768fc27ca0ab40480fa0fe0cf9b5e38",
+      "bytes": 128219,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "board-camera.png",
+      "sha256": "fb9ffb195428aacb0ba929962f74ce58ee8b68e2db96f098138e33a4a72768d8",
+      "bytes": 2132307,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-comms.png",
+      "sha256": "b9e25892243997a288171726ce3d5b65d2cd1b87360c6a7aa3edf6646266dbbf",
+      "bytes": 365914,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Authored board using HTML reference renders"
+    },
+    {
+      "file": "board-compendium.png",
+      "sha256": "0848109a0e985c51b1a5282ccf595dd8485601b0f75552f028db91ec5cf09513",
+      "bytes": 2673168,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-effects-rules.png",
+      "sha256": "0cff0e0e1fc4f6ae9b8197bf386be883746741805e3bd80c5633a9aafbc70aae",
+      "bytes": 86070,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
+    },
+    {
+      "file": "board-effects.png",
+      "sha256": "423dd4490c5c859448c5a38eb5d7de3d8dc2ac1fa34ec1e3db7e39fee5f5e5a0",
+      "bytes": 2070037,
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-inventory.png",
+      "sha256": "f9f53682563bbb9b7347cc44cf295dba286d4bdc77586d07a5e6f34fb0bf94aa",
+      "bytes": 422961,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Authored board using HTML reference renders"
+    },
+    {
+      "file": "board-navigation.png",
+      "sha256": "07ee45b78d922b7460b8e5625f546c418a72e15b9fa21f8ffa23b306da7a3f19",
+      "bytes": 2284073,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-overview.png",
+      "sha256": "3c2c787f0c2e610ff37fb40449c334db5387e3035af7ce4752e3a05edb003067",
+      "bytes": 2584735,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-scan.png",
+      "sha256": "bd9a53e730d137a3a533252aa9af9bb8cf401537b1dbb4dd858db6a054556e94",
+      "bytes": 2118505,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-settings.png",
+      "sha256": "108a243cb3c9e0a41f250d20997d74104cb7c8de53bce5c3ae1e4d2ac9fadbaf",
+      "bytes": 2004531,
+      "width": 1672,
+      "height": 941,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-system.png",
+      "sha256": "994a89da9ac6c412cca4760a6ae58bee30646051283fabe1c7083add4e17b5bc",
+      "bytes": 2410398,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-targeting.png",
+      "sha256": "d5ec94c109cfef7314027856b9906fda2b11832f3d7a3c0958c9d31d367ae33d",
+      "bytes": 1951096,
+      "width": 1448,
+      "height": 1086,
+      "frames": 1,
+      "source": "Generated exploratory concept board"
+    },
+    {
+      "file": "board-tracking-rules.png",
+      "sha256": "71fd07f0ec6215eea4c90a0e9cb95e2214dc99db87ee6e2f347503c49b19bb74",
+      "bytes": 210912,
+      "width": 1536,
+      "height": 1024,
+      "frames": 1,
+      "source": "Owner correction v2.3: wider centred ring"
+    },
+    {
+      "file": "boot-animation.gif",
+      "sha256": "b4b07c99e07a1cc44caa2fdc5928391caef93678112a774ba20283d00de46200",
+      "bytes": 1065098,
+      "width": 393,
+      "height": 720,
+      "frames": 23,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "boot-concept-final.png",
+      "sha256": "372093409b853a584ebe6a5cc58fa052873027768c47443a1ba3aff34660a5c5",
+      "bytes": 1891462,
+      "width": 1199,
+      "height": 1312,
+      "frames": 1,
+      "source": "original ChatGPT concept image"
+    },
+    {
+      "file": "boot-concept-original.png",
+      "sha256": "813dfd88de18350f2d0a1d619316f44b8bdde8185ec13a984486bfbe9b7c446c",
+      "bytes": 2478136,
+      "width": 1199,
+      "height": 1312,
+      "frames": 1,
+      "source": "original ChatGPT concept image"
+    },
+    {
+      "file": "boot.png",
+      "sha256": "b6d715efd96b9a05a99f12aa9e512fea5c4857916fc3b3dc23f21a66f55ff701",
+      "bytes": 113793,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "camera.png",
+      "sha256": "770ce67d92b2374795e4e6e78155682fe01f9d2662284d2e4410671e1e90934e",
+      "bytes": 90749,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "comms.png",
+      "sha256": "d2f5b2db4697dbbe5c76453255d22bb355f02e9d5b44dff5b55e117ae6c7b1e3",
+      "bytes": 97253,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "compendium.png",
+      "sha256": "16acda74de7ac3cdd42ab30d2af7a8209e651d2e34df3692deb8be470b461fb0",
+      "bytes": 97196,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "detail.png",
+      "sha256": "ed729a63c78006804c4c39ff303cfd3175c9307ef081eb28d4091cf81be2aaea",
+      "bytes": 122255,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "eligible.png",
+      "sha256": "fe7a1d9c278679c000173be91fd2907a2c80808026f1e2e76cd65163d957b72c",
+      "bytes": 84180,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "gallery.png",
+      "sha256": "f345c7b404b42fd3f35cce5c99611aa8df6ea2951340b784d404d59305405e8c",
+      "bytes": 108292,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "identified.png",
+      "sha256": "4b30b8647deb6b8d484ad7b21b687e83ada8027944bc27e6efd4c2d8d373ae0b",
+      "bytes": 107704,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "inventory.png",
+      "sha256": "26c4f076750279fc6c81b2439d6cec9b05d538e1dd28c057d85d1bbcbf704213",
+      "bytes": 113524,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "landscape.png",
+      "sha256": "1fe99556bf5362c020bcca6e36840a44537ac34feac574b2877c4b405fa06e49",
+      "bytes": 98777,
+      "width": 720,
+      "height": 405,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "launcher.png",
+      "sha256": "46bae14f09e2297fdc595f99dd01720e76df800d7338405ba32af12a57ed3b80",
+      "bytes": 63977,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Revised v2.1 HTML render"
+    },
+    {
+      "file": "locked.png",
+      "sha256": "168c148d1da2036e95e317941f5603807d9affd3fdb73bc45d6f1431299278ef",
+      "bytes": 95872,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "map.png",
+      "sha256": "5d2c43fdd9a40559382ee122cf7e9e627ec6db24f05e2e643967b8159775c6e5",
+      "bytes": 103005,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "nav.png",
+      "sha256": "fb91add749e02032d962612eca7396fafa02f333d32623caaff9867c391a892a",
+      "bytes": 108204,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.3: wider centred ring"
+    },
+    {
+      "file": "occluded.png",
+      "sha256": "29e071e2151d628ba405682cd4f4c8411eefa2b4fddc67c5def6229be06c1128",
+      "bytes": 95357,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.3: wider centred ring"
+    },
+    {
+      "file": "offscreen.png",
+      "sha256": "f63175fc636f185619575a6637196f58530d5dafc556603d819af760d0bd5b94",
+      "bytes": 97870,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.3: wider centred ring"
+    },
+    {
+      "file": "raised.png",
+      "sha256": "163e77552df6acbe5b52f8491b9156fde0db91576fe7ff843d2e7880958da2b0",
+      "bytes": 39599,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "reply.png",
+      "sha256": "9f85e2718cb5cf0e3c278706a162189c2565418eb0fcf867cda8cd965199e45f",
+      "bytes": 93020,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "review.png",
+      "sha256": "77bddbddafe61b8c81a830a4b8e9b6adfa5ef48f09ab66fb1ca0b937495ae253",
+      "bytes": 127370,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "saved.png",
+      "sha256": "dc0b9ca9d7ed652514b88ba645dbea13ba7c96242bba5a241edac72fae88c00e",
+      "bytes": 27757,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "scan-animation.gif",
+      "sha256": "ae8f62f86e49a0d18c3c04b3784d83231a7aaa4b0ee1f1b6f85061331e984aac",
+      "bytes": 836195,
+      "width": 393,
+      "height": 720,
+      "frames": 16,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "scan.png",
+      "sha256": "67274beea6cd55aa038c146740d8eb2f7ce30822e95b43df2a6f5427f755f3e9",
+      "bytes": 109862,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "selected-animation.gif",
+      "sha256": "5559008889b30a1a1b054397c05b9f0cb60e0e8fffcfe0096d24bf9d2bff226f",
+      "bytes": 922307,
+      "width": 393,
+      "height": 720,
+      "frames": 20,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "selected.png",
+      "sha256": "4912704ea1ceecd258dd7f9028e5b8d1bccbf175c4e6818e8b8ae5aa82053e9b",
+      "bytes": 90646,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "settings.png",
+      "sha256": "55ead7493a7aabc7714e9fef497b3f02edb926b837cc833af4f8ee263f2d3651",
+      "bytes": 117925,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
+    },
+    {
+      "file": "tracking-visible.png",
+      "sha256": "d179181cbf9cd88fadcfc2afcc99e41b28f26cb1d7015da802a6d63949559a1c",
+      "bytes": 93543,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "Owner correction v2.2 reference"
+    },
+    {
+      "file": "tutorial.png",
+      "sha256": "c00e905962451d3cf9a72aa765971a1a20bc2bb78f30c25bf5dd4904cb9c231a",
+      "bytes": 103924,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    },
+    {
+      "file": "visor.png",
+      "sha256": "933f83b0cd580ad67a07a19b99386bf72f0d115df013de67d73c7711ecd8def7",
+      "bytes": 95256,
+      "width": 393,
+      "height": 720,
+      "frames": 1,
+      "source": "rendered v2 HTML design reference"
+    }
+  ]
+}

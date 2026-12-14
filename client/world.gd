@@ -51,6 +51,7 @@ var lowered := false
 var offer_shown := false
 var reduced_motion := false
 var equipment_audio := true
+var sound_events = preload("res://sound_events.gd").new()
 var tint := .08
 var touch_mode := 0
 var targeting = preload("res://target_state.gd").new()
@@ -61,6 +62,7 @@ var survey_route := PackedVector3Array()
 var accent_draft_text := ""
 var accent_draft_next := ""
 var active_tool := ""
+var scan_audio_pending := false
 var survey: Dictionary = {}
 var synthetic_specimen: Node3D
 var target_elapsed := 0.0
@@ -120,6 +122,7 @@ var placing := false
 var dragging := false
 
 func _ready() -> void:
+	photos.sound_event.connect(func(event: String) -> void: sound_events.publish(event))
 	camera.rotation.x = pitch
 	camera.fov = 76.0 if ui.compact_mobile else 70.0
 	add_child(photos)
@@ -152,7 +155,10 @@ func _ready() -> void:
 	)
 	ui.room_requested.connect(_request_room)
 	ui.review_action.connect(_review_action)
-	ui.launcher_focused.connect(func(_index: int) -> void: _save_interface_settings())
+	ui.launcher_focused.connect(func(_index: int) -> void:
+		_save_interface_settings()
+		sound_events.publish("ui.focus_changed")
+	)
 	ui.review_hold.connect(func(action: String, pressed: bool) -> void:
 		_set_input_hint("touch")
 		_hold_input(action, pressed)
@@ -276,6 +282,7 @@ func _send(data: Dictionary) -> void:
 		peer.send_text(JSON.stringify(data))
 
 func _process(delta: float) -> void:
+	_observe_sound()
 	if not waiting_for_join and visitor_id.is_empty():
 		return
 	peer.poll()
@@ -333,6 +340,7 @@ func _step_player(delta: float) -> void:
 		avatar.pose(entry.seated, before.distance_to(avatar.position) / maxf(delta, .001), delta)
 
 func _leave(reason: String) -> void:
+	if not visitor_id.is_empty(): sound_events.publish("session.left")
 	_clear_survey()
 	_clear_targets()
 	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
@@ -365,11 +373,13 @@ func _leave(reason: String) -> void:
 	photos.leave_world()
 	camera.make_current()
 	ui.show_login(reason)
+	sound_events.reset()
 
 func _request_room() -> void:
 	if room.is_empty() or room_change_elapsed > 0.0:
 		return
 	room_change_elapsed = 0.001
+	sound_events.publish("room.change_requested")
 	_clear_input()
 	ui.show_room_loading()
 	_send({"type": "changeRoom", "roomId": room.exit.roomId, "roomRevision": room.exit.roomRevision})
@@ -462,6 +472,7 @@ func _apply_room(message: Dictionary) -> bool:
 		near_stone = _near_passage()
 	_apply_survey(message.get("survey", {}))
 	_refresh_ui()
+	sound_events.publish("room.entered")
 	return true
 
 func _receive(message: Dictionary) -> void:
@@ -471,6 +482,7 @@ func _receive(message: Dictionary) -> void:
 		"companionCode":
 			if ui.menu_kind == "pairPhone":
 				ui.review_panel("pairPhone", "Pair phone", "Open /controller with the same account. This code is single-use and expires in one minute.")
+				sound_events.publish("companion.pair_code")
 				ui.review_pair_code(str(message.code))
 				ui.review_choice("Close", "close", true)
 		"welcome":
@@ -479,6 +491,7 @@ func _receive(message: Dictionary) -> void:
 			waiting_for_join = false
 			if not _apply_room(message):
 				return
+			sound_events.publish("session.joined")
 			ui.setup_accent(message.get("profileAccent") == 1, message.self.get("accent"))
 			var model := str(message.self.get("model", "court-visitor"))
 			var palette := int(message.self.get("palette", 0))
@@ -510,12 +523,14 @@ func _receive(message: Dictionary) -> void:
 		"stoneRevealed":
 			if passage != null and room.stone.get("table", false):
 				passage.reveal(reduced_motion)
+				sound_events.publish("passage.revealed")
 				near_stone = _near_passage()
 				_refresh_review()
 		"passageStarted":
 			if phase == "request":
 				passage_id = message.passage
 				phase = "departure"
+				sound_events.publish("passage.departure")
 				ui.show_room_loading("Preparing passage…")
 				effect_clock = 0.0
 				travel_view = third_person
@@ -581,6 +596,7 @@ func _receive(message: Dictionary) -> void:
 				_refresh_ui()
 		"chat":
 			ui.add_message(message.entry)
+			sound_events.publish("comms.received")
 		"profileAccentAck":
 			ui.accent_result(message)
 			_refresh_review()
@@ -590,7 +606,7 @@ func _receive(message: Dictionary) -> void:
 			chair_request_id = ""
 			match message.get("status"):
 				"committed", "replayed":
-					pass
+					if message.get("status") == "committed": sound_events.publish("interaction.chair_saved")
 				"occupied":
 					ui.show_notice("The chair is occupied.")
 				"stale_revision":
@@ -600,6 +616,7 @@ func _receive(message: Dictionary) -> void:
 				_:
 					ui.show_notice("Could not save the chair position.")
 		"notice":
+			sound_events.publish("ui.notice")
 			if not ui.menu_kind.is_empty():
 				ui.review_feedback(str(message.reason))
 			else:
@@ -657,6 +674,7 @@ func _toggle_place() -> void:
 	if room.has("tableSeats") or test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
 		return
 	placing = not placing
+	sound_events.publish("interaction.place_started" if placing else "interaction.place_cancelled")
 	footprint.hide()
 	_refresh_ui()
 
@@ -681,6 +699,7 @@ func _toggle_view() -> void:
 	if _input_blocked() or photos.owns_view() or visitor_id.is_empty() or placing:
 		return
 	third_person = not third_person
+	sound_events.publish("ui.view_changed", {"third_person":third_person})
 	_update_view(0.0)
 
 func _update_view(delta: float) -> void:
@@ -1104,7 +1123,8 @@ func _reset_passage() -> void:
 		passage.queue_free()
 		passage = null
 
-func _abort_passage() -> void:
+func _abort_passage(completed := false) -> void:
+	if not phase.is_empty(): sound_events.publish("passage.complete" if completed else "passage.cancelled")
 	if phase in ["departure", "waiting", "arrival"]:
 		third_person = travel_view
 	if passage != null:
@@ -1121,6 +1141,7 @@ func _start_arrival() -> void:
 	third_person = not reduced_motion or travel_view
 	_update_view(0)
 	phase = "arrival"
+	sound_events.publish("passage.arrival")
 	ui.show_room_loading("Arriving…")
 	effect_clock = 0
 	passage.start(get_viewport().get_camera_3d(), _active_room_node(), ui.review_veil, local_avatar, false, reduced_motion)
@@ -1164,7 +1185,7 @@ func _step_review(delta: float) -> void:
 			"arrival":
 				passage.update_effect(delta)
 				if effect_clock >= 1.05:
-					_abort_passage()
+					_abort_passage(true)
 					if _in_garden():
 						_send({"type": "transmissionPresented"})
 					_apply_optical(item)
@@ -1204,11 +1225,13 @@ func _apply_optical(state: Dictionary) -> void:
 		third_person = false
 		_set_lens(true)
 		_update_view(0)
+		sound_events.publish("equipment.boot")
 		ui.review_panel("boot", "rsk %s os v0.01" % item.name.to_lower())
 		ui.review_brand(OPTICAL.BRAND)
 		ui._review_text(OPTICAL.boot(photos.capture_allowed), 15)
 		ui.review_choice("Continue", "bootDone", true)
 	elif ui.menu_kind == "receipt":
+		sound_events.publish("equipment.ready")
 		third_person = receipt_view
 		ui.close_review_panel()
 	elif item.get("offer", false) and not offer_shown:
@@ -1299,6 +1322,8 @@ func _review_action(action: String) -> void:
 			active_tool = "scanner"
 		"scan":
 			if active_tool == "scanner" and _target_action(targeting.selected) == "Scan":
+				scan_audio_pending = true
+				sound_events.publish("scan.requested")
 				_send({"type":"surveyScan"})
 			return
 		"compendium":
@@ -1310,6 +1335,7 @@ func _review_action(action: String) -> void:
 				survey_route = ROUTE.route(Vector2(camera.position.x, camera.position.z), Vector2(survey.specimen.position.x, survey.specimen.position.z))
 				ui.close_review_panel()
 		"stopTracking":
+			if not survey_route.is_empty(): sound_events.publish("navigation.cancelled")
 			survey_route.clear()
 			return
 		"surveyAccept", "surveyDefer":
@@ -1349,6 +1375,7 @@ func _review_action(action: String) -> void:
 			if not item.get("offer", false):
 				return
 			offer_shown = true
+			sound_events.publish("equipment.offer")
 			var copy := "The Scouter you built with Deb is ready." if item.name == "Scouter" else "James has left you a gift. Your Visor is ready." if item.name == "Visor" else "Your optical equipment is ready."
 			ui.review_panel("offer", "Transmission complete", copy)
 			ui.review_choice("Receive " + item.name, "receive", true)
@@ -1356,6 +1383,8 @@ func _review_action(action: String) -> void:
 		"receive":
 			_send({"type": "receiveOptical"})
 		"bootDone":
+			sound_events.publish("boot.completed")
+			sound_events.publish("equipment.received")
 			_send({"type": "ackOpticalOffer", "itemId": item.itemId})
 			ui.review_panel("receipt", "Got optical equipment!" if item.name == "Optical equipment" else "Got a %s!" % item.name,
 				"Built with Deb for the mission. Steve has questions." if item.name == "Scouter" else "A gift from James. For the mission, apparently." if item.name == "Visor" else "Optical equipment is ready to use.")
@@ -1433,6 +1462,7 @@ func _review_action(action: String) -> void:
 				reduced_motion = not reduced_motion
 			elif action == "audio":
 				equipment_audio = not equipment_audio
+				sound_events.set_enabled(equipment_audio)
 			elif action == "tint":
 				tint = 0.0 if tint > .15 else tint + .08
 			elif action == "touch":
@@ -1444,6 +1474,7 @@ func _review_action(action: String) -> void:
 				ui.reset_touch()
 				ui.touch_arrows = not ui.touch_arrows
 			_save_interface_settings()
+			if action != "options": sound_events.publish("ui.setting_changed", {"setting":action})
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
 			ui.review_panel("options", "Settings")
@@ -1874,8 +1905,10 @@ func _step_targets(delta: float) -> void:
 		can_lock = targeting.visible.get(id, false) and camera.global_position.distance_to(target_candidates[id].point) <= targeting.LOCK_RANGE
 	ui.scanner_bar.visible = active_tool == "scanner" and not _input_blocked()
 	ui.scan_button.disabled = action != "Scan"
+	var had_route := not survey_route.is_empty()
 	while not survey_route.is_empty() and Vector2(camera.position.x - survey_route[0].x, camera.position.z - survey_route[0].z).length() < .45:
 		survey_route.remove_at(0)
+	if had_route and survey_route.is_empty(): sound_events.publish("navigation.arrived")
 	var indicator: Dictionary = targeting.indicator(view)
 	if targeting.selected.is_empty() and not survey_route.is_empty() and active:
 		indicator = ROUTE.bearing(view, survey_route[0] + Vector3.UP * .3)
@@ -1931,6 +1964,7 @@ func _companion_action(message: Dictionary) -> void:
 	_send({"type":"companionActionAck", "sequence":int(message.get("sequence", 0)), "status":status})
 
 func _clear_survey() -> void:
+	scan_audio_pending = false
 	survey_route.clear()
 	if is_instance_valid(synthetic_specimen):
 		synthetic_specimen.queue_free()
@@ -1944,7 +1978,12 @@ func _apply_survey(value: Variant) -> void:
 	if not room.get("scouterFixture", false) or not value is Dictionary or value.is_empty(): return
 	var specimen: Dictionary = value.get("specimen", {})
 	if specimen.get("id", "") != "synthetic-calibration-block-v1": return
+	var discovered: bool = not survey.get("scanned", false) and bool(value.get("scanned", false))
 	survey = value
+	if discovered and scan_audio_pending:
+		sound_events.publish("scan.identified")
+		sound_events.publish("compendium.discovered")
+	scan_audio_pending = false
 	if survey.get("deferred", false) or survey.get("complete", false): survey_route.clear()
 	if not is_instance_valid(synthetic_specimen):
 		var point := Vector2(float(specimen.position.x), float(specimen.position.z))
@@ -1955,3 +1994,16 @@ func _apply_survey(value: Variant) -> void:
 		synthetic_specimen.position = Vector3(point.x, float(ground), point.y)
 	photos.survey_state(survey)
 	ui.show_notice("Synthetic calibration complete." if survey.get("complete", false) else "Synthetic specimen identified. Save and attach a photo in Camera." if survey.get("scanned", false) else "Synthetic calibration available in Navigation.")
+
+# Samples real presentation state, never raw input events. No frame-rate-dependent cues.
+func _observe_sound() -> void:
+	sound_events.set_enabled(equipment_audio)
+	if visitor_id.is_empty(): return
+	var action := ""
+	if is_instance_valid(ui.target_interact) and ui.target_interact.is_visible_in_tree():
+		action = str(ui.target_interact.get_meta("caption", ""))
+	sound_events.observe({"lens":lowered, "launcher":ui.launcher_open, "chat":ui.is_chat_open(),
+		"seated":_seated(), "moving":local_speed > (.08 if sound_events.previous.get("moving", false) else .2),
+		"phone":phone_until != 0, "panel":ui.menu_kind, "target":targeting.selected,
+		"lock":targeting.lock_source, "action":action, "tool":active_tool,
+		"route":not survey_route.is_empty(), "occluded":targeting.occluded})
