@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="resonatorium.tscn" id="1_visual"]
+[ext_resource type="PackedScene" path="resonatorium_collision.tscn" id="2_collision"]
+[ext_resource type="PackedScene" path="resonatorium_seats.tscn" id="3_seats"]
+
+[node name="ResonatoriumRoom" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1_visual")]
+
+[node name="Collision" parent="." instance=ExtResource("2_collision")]
+
+[node name="Seats" parent="." instance=ExtResource("3_seats")]
