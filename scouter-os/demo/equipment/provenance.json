@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "workId": "COM-scouter-runtime-canonical-20261214",
+  "sourceCommit": "cb3eb2e",
+  "sourcePackageManifest": "assets/avatars/founder-candidate-v4/package-manifest.json",
+  "sourcePackageManifestSha256": "27a440463af3a32755f73d22bc3e3aea50c25b519b8e923c810a652a5f599f4a",
+  "assets": [
+    {
+      "source": "assets/avatars/founder-candidate-v4/export/scouter.glb",
+      "runtime": "client/equipment/runtime/scouter.glb",
+      "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+      "candidateArtRevision": 2
+    },
+    {
+      "source": "assets/avatars/founder-candidate-v4/export/visor.glb",
+      "runtime": "client/equipment/runtime/visor.glb",
+      "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+      "candidateArtRevision": 2
+    },
+    {
+      "source": "assets/avatars/founder-candidate-v4/export/generic.glb",
+      "runtime": "client/equipment/runtime/generic.glb",
+      "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+      "candidateArtRevision": 2
+    }
+  ],
+  "callback": {
+    "source": "assets/avatars/founder-candidate-v4/fixture/optical.gd",
+    "runtime": "client/equipment/runtime/optical.gd",
+    "sha256": "4e6f896e6222ef27f84e7154c74ad987ab04410e6885872d85fec35588ecca71"
+  },
+  "wrappers": "Original scenes rebased from res://export and res://fixture to res://equipment/runtime only. Each context shares the cached PackedScene and imported Mesh resources. No item ID, item revision or authorship change.",
+  "wearableAdapter": "Legacy rigid Upper; eye-height origin = (0, RightEye.y, RightEye.z + 0.092). Inherits the current head scale (1.03 Flight Pilot / 1.17 Bridge Officer). Seated Upper motion is preserved. This is an adapter for existing bodies, not adoption of the candidate body rigs.",
+  "presentation": "Front-facing preview camera, independent presentation transform, original glass material unchanged. No primitive substitution.",
+  "import": "Godot 4.7.2 Compatibility; source GLBs unmodified; generated mesh LODs disabled to retain authored geometry.",
+  "fitAcceptance": "Unknown: headless transform tests do not prove clipping, rendered transparency, real chair fit or physical-device compatibility."
+}
