@@ -1,5 +1,9 @@
 # Commons decisions and open questions
 
+## 2026-12-15 — staged native public client and dual delivery
+
+ATLAS-CODEX-01 authorizes a candidate where GameCube stays the single authoritative world and release origin, serving both the existing authenticated browser export and a versioned standalone Linux Godot package. Native rendering is local; public authorization code + S256 uses only an external sign-in browser. Stable issuer+subject bindings resolve to the existing four resident accounts/character IDs. The candidate uses ephemeral bounded scoped sessions and operator-pinned signed manifests, with independent client rollback and no client-driven database restore. [Owning spec](NATIVE-DELIVERY.md) and [operator checklist](../deploy/native/README.md) define the boundaries. Production acceptance is not granted: actual OIDC registration/mappings, central revocation policy, native/browser/network/physical checks, template provenance and core-interface/graphics reconciliation remain gates. No live infrastructure or account change is implied.
+
 The [execution plan](EXECUTION-PLAN.md) owns task status. [Current state](CURRENT-STATE.md) owns implementation and verification evidence.
 
 ## Settled direction

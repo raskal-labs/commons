@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server/index.js",
     "test": "node --test server/world.test.js server/contracts.test.js server/event-log.test.js server/tv-launcher.test.js tools/interface.test.mjs server/genesis-navigation.test.js tools/scouter-capture.test.mjs tools/scouter-companion.test.mjs",
-    "build:web": "sh deploy/build-web.sh"
+    "build:web": "sh deploy/build-web.sh",
+    "test:native": "node --test --test-isolation=none server/native-auth.test.js server/native-delivery.test.js server/native-world.test.js"
   },
   "dependencies": {
     "ws": "8.23.1"

@@ -1,0 +1,34 @@
+# PROPOSED ONLY. Insert branches inside the existing origin route, after
+# stripping caller-supplied identity/proxy headers, BEFORE browser forward_auth.
+# Preserve the entire existing browser forward_auth/resident fallback afterward.
+# Review routing on the actual Caddy version; no live config was read/applied.
+request_header -Remote-User
+request_header -Remote-Groups
+request_header -Remote-Name
+request_header -Remote-Email
+request_header -X-Commons-Proxy-Key
+request_header -X-Forwarded-Proto
+
+@nativeLogin path /native/authorize /native/session /native/logout
+handle @nativeLogin {
+    reverse_proxy 10.64.0.214:43124 {
+        header_up X-Commons-Proxy-Key __EXISTING_ORIGIN_KEY__
+        header_up X-Forwarded-Proto https
+    }
+}
+@nativeBearer {
+    path /world /native/releases/*
+    header Authorization "Bearer *"
+}
+handle @nativeBearer {
+    reverse_proxy 10.64.0.214:43124 {
+        header_up X-Commons-Proxy-Key __EXISTING_ORIGIN_KEY__
+        header_up X-Forwarded-Proto https
+    }
+}
+# Remaining requests (including browser-cookie package downloads) must use the
+# EXISTING Authelia forward_auth and exact resident matcher. Its reverse_proxy
+# must also set X-Forwarded-Proto https so protected package delivery is admitted.
+# Never forward Remote-User from a caller; never publish the direct world port.
+# Retain existing HSTS/private no-store headers on all branches. Apply bounded
+# request/body/rate/time limits at the edge using approved existing facilities.
