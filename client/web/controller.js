@@ -39,6 +39,7 @@ pair.addEventListener('submit', event => {
       sequence = 0;
       availableActions = packet.semanticActions || [];
       document.querySelector('#scouter-actions').hidden = !availableActions.length;
+      document.querySelectorAll('[data-action]').forEach(button => {button.hidden = !availableActions.includes(button.dataset.action);});
       pair.hidden = true;
       conversation.hidden = false;
       if (mode === "companion") releaseAll();
@@ -181,7 +182,7 @@ tvForm.addEventListener('submit',async e=>{e.preventDefault();if(tvPending||sock
 async function remoteAction(action,extra={}){if(!tvActive)return;try{await tvPost(action,tvActive,extra);if(action==='return'){socket?.close();tvStatus.textContent='Returning to launcher. Phone stays connected.';}if(action==='disconnect'){socket?.close();tvActive=null;tvToken=null;remotePanel.hidden=true;tvForm.hidden=false;tvStatus.textContent='Display disconnected.';}if(action==='enter')tvStatus.textContent='Starting Commons…';}catch{tvStatus.textContent='Display action failed. Try reconnecting.';}}
 document.querySelector('#remote-enter').onclick=()=>remoteAction('enter');
 tvReturn.onclick=()=>remoteAction('return');
-document.querySelector('#remote-reconnect').onclick=async()=>{if(!tvActive||socket)return;try{const result=await tvPost('start',tvActive);if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();}else tvStatus.textContent='Game not ready for controls. Check the optical lens and try again.';}catch{tvStatus.textContent='Reconnect failed.';}};
+document.querySelector('#remote-reconnect').onclick=async()=>{if(!tvActive||socket)return;try{const result=await tvPost('start',tvActive);if(result.pairCode){code.value=result.pairCode;pair.requestSubmit();}else tvStatus.textContent='Game not ready for controls. Choose Pair phone in Commons Settings and try again.';}catch{tvStatus.textContent='Reconnect failed.';}};
 document.querySelector('#remote-disconnect').onclick=()=>remoteAction('disconnect');
 for(const direction of ['up','down','confirm','back'])document.querySelector('#remote-'+direction).onclick=()=>remoteAction('navigate',{direction});
 

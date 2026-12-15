@@ -1,3 +1,4 @@
+import { opticalEnabled, opticalActions } from './feature-policy.js';
 import { openSyntheticSurvey } from './scouter-survey.js';
 import { genesisNavigation } from './genesis-navigation.js';
 import { movementAuthority } from './genesis-navigation.js';
@@ -57,7 +58,7 @@ const tv = tvLauncher({ enabled: process.env.COMMONS_TV_LAUNCHER === '1' && Bool
 
 const companionEnabled = process.env.COMMONS_COMPANION === '1';
 if (companionEnabled && !proxyOnly) throw new Error('Companion requires proxy-only sign-in.');
-const phones = companionEnabled && companion({ origin: expectedOrigin, authenticated: authenticatedProxy, send });
+const phones = companionEnabled && companion({ origin: expectedOrigin, authenticated: authenticatedProxy, send, opticalEnabled });
 
 const previewConfig = live || previewChairConfig(process.env, proxyOnly);
 const startupActor = startupActorConfig(process.env, previewConfig);
@@ -188,7 +189,7 @@ const captures = captureRoutes(db, resolve(dirname(database), 'captures'), () =>
   context: subject => ({ ...previewConfig, actorId: previewChair.actorFor(subject) }),
 }, startupLog, live ? liveGarden : undefined);
 let survey;
-if (scouterMode) {
+if (scouterMode && opticalEnabled) {
   rooms.fixture.scouterFixture = true;
   const navigation = genesisNavigation();
   survey = openSyntheticSurvey({ db, log: previewChair.log, scope: previewConfig,
@@ -293,6 +294,7 @@ const http = createServer((req, res) => {
     return;
   }
   const target = resolve(webRoot, '.' + (path === '/' ? '/index.html' : path));
+  if (!opticalEnabled && ['captures.html', 'inbox.js'].some(file => target === resolve(webRoot, file))) return res.writeHead(404).end();
   const contentType = types.get(extname(target));
   if (!target.startsWith(webRoot + sep) || !contentType) {
     res.writeHead(404).end();
@@ -393,7 +395,7 @@ sockets.on('connection', (socket, account) => {
   }
   function surveyState() { return survey && room === rooms.fixture ? survey.state(surveyWho()) : null; }
   function optical() {
-    return transmission.state(character.id, account);
+    return opticalEnabled ? transmission.state(character.id, account) : {};
   }
   function sendOptical() {
     send(socket, { type: 'opticalState', state: optical() });
@@ -591,6 +593,7 @@ sockets.on('connection', (socket, account) => {
         return reply(socket, 'This room visit has ended.');
       }
       delete message.visit;
+      if (!opticalEnabled && opticalActions.includes(message.type)) return reject(socket, 'Optical functionality is suspended.');
       if (message.type.startsWith('survey')) {
         if (!survey || room !== rooms.fixture || passage) return reject(socket, 'Synthetic survey unavailable.');
         try {

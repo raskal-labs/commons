@@ -1,5 +1,7 @@
 extends CanvasLayer
 
+const FEATURES = preload("res://feature_policy.gd")
+
 signal join_requested(display_name: String, room_key: String, outfit: Dictionary)
 signal accent_requested(accent: String)
 signal accent_opened
@@ -946,6 +948,11 @@ func close_review_panel() -> void:
 
 func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		near_stone: bool, offer: bool, touch_mode: int, camera_available: bool, seated := false) -> void:
+	if not FEATURES.OPTICAL_ENABLED:
+		name = ""
+		lowered = false
+		offer = false
+		camera_available = false
 	review_item = name
 	apply_optical(not name.is_empty())
 	var digital := name.is_empty() or lowered
@@ -986,7 +993,7 @@ func set_review_layer(enabled: bool, name: String, lowered: bool, locked: bool,
 		native_chat_title.text = "Room chat" if name.is_empty() else name + " chat"
 	if web_chat != null:
 		web_chat.optical(name, "#" + optical_accent().to_html(false))
-		web_chat.setVisible(not name.is_empty() and not locked)
+		web_chat.setVisible(enabled and not locked)
 	elif locked:
 		close_chat()
 
@@ -1088,6 +1095,7 @@ func optical_accent() -> Color:
 	return Color("#ff78bc") if review_item == "Scouter" else Color("#5ce5dd") if review_item == "Visor" else Color("#c6c1ae")
 
 func apply_optical(enabled: bool) -> void:
+	enabled = enabled and FEATURES.OPTICAL_ENABLED
 	var accent := optical_accent()
 	glass_material.set_shader_parameter("accent", accent)
 	circle_pad.optical = enabled
@@ -1237,6 +1245,7 @@ func input_owner() -> String:
 	return "launcher" if launcher_open else "world"
 
 func set_launcher(value: bool, focus := false) -> void:
+	value = value and FEATURES.OPTICAL_ENABLED
 	value = value and not lobby.visible
 	launcher_open = value
 	launcher_scroll.visible = value
@@ -1263,7 +1272,8 @@ func show_target(caption: String, action: String, locked: bool, can_lock: bool, 
 	target_interact.visible = not action.is_empty()
 	target_interact.set_meta("caption", action)
 	GLYPHS.decorate(target_interact, "targetInteract", input_hint)
-	target_arrow.bearing = indicator if active else {}
+	target_arrow.visible = FEATURES.OPTICAL_ENABLED and active and not indicator.is_empty()
+	target_arrow.bearing = indicator if target_arrow.visible else {}
 	target_arrow.queue_redraw()
 	_queue_layout()
 

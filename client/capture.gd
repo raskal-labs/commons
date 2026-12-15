@@ -79,7 +79,7 @@ func enter_world(token: String, palette: int, model: String, fixture := false, s
 		local_avatar.style("", palette, model)
 		visit_token = token
 		fixture_visit = fixture
-		capture_allowed = CAMERA_RELEASED or (fixture and synthetic_camera)
+		capture_allowed = preload("res://feature_policy.gd").OPTICAL_ENABLED and (CAMERA_RELEASED or (fixture and synthetic_camera))
 		show_camera(true)
 
 func leave_world() -> void:
@@ -151,6 +151,7 @@ func _set_mode(value: String) -> void:
 		player_camera.make_current()
 
 func _command(args: Array) -> void:
+	if not preload("res://feature_policy.gd").OPTICAL_ENABLED: return
 	if args.is_empty():
 		return
 	var action: String = str(args[0])

@@ -142,63 +142,30 @@ func run() -> void:
 	world.hall_seated = false
 	world.room.erase("tableSeats")
 	world.room.stone.erase("table")
-	# Optical tab origins are consumed before world input, and work in both directions.
-	for size in [Vector2i(393, 852), Vector2i(852, 393), Vector2i(320, 568), Vector2i(852, 300)]:
+	# Conventional touch menu replaces optical tab/launcher at every output size.
+	for size in [Vector2i(393,852), Vector2i(852,393), Vector2i(320,568), Vector2i(852,300)]:
 		root.size = size
 		root.content_scale_size = size
 		await settle()
 		world.lowered = false
 		world._refresh_review()
 		await settle()
-		check(ui.safe_rect().encloses(ui.optical_tab.get_global_rect()) and ui.optical_tab.size.x >= 44 and ui.optical_tab.size.y >= 44, "Tab generous safe-area bounds " + str(size))
-		for repeat in range(3):
-			var tab: Vector2 = ui.optical_tab.get_global_rect().get_center()
-			var before: float = world.yaw
-			await touch(5, tab, true)
-			await drag(5, tab + Vector2(0, 36))
-			await touch(5, tab + Vector2(0, 36), false)
-			check(world.lowered and world.yaw == before, "Tab down lowers only lens")
-			await touch(5, tab, true)
-			await drag(5, tab - Vector2(0, 36))
-			await touch(5, tab - Vector2(0, 36), false)
-			check(not world.lowered and world.yaw == before, "Tab up raises only lens")
-			await touch(5, tab, true)
-			await touch(5, tab, false)
-			check(ui.menu_kind.is_empty() and not world.lowered, "Raised tab tap has no effect")
-			await touch(5, tab, true)
-			await drag(5, tab + Vector2(0, 36))
-			await touch(5, tab + Vector2(0, 36), false)
-			check(ui.menu_kind.is_empty() and world.lowered, "Swipe down lowers without opening a modal")
-			await settle()
-			check(not ui.launcher_open and not world._input_blocked(), "Lowering defaults collapsed and preserves movement")
-			await touch(5, tab, true)
-			await touch(5, tab, false)
-			await settle()
-			check(ui.launcher_open and not world._input_blocked(), "Lowered tab tap opens nonmodal launcher")
-			check(ui.safe_rect().grow(1).encloses(ui.launcher_scroll.get_global_rect()), "Scrollable vertical launcher fits safe area")
-			check(ui.review_digital.columns == 1 and ui.review_digital.get_child_count() == 6, "Six vertical applications")
-			ui.update_local_heading(Vector3.FORWARD, true)
-			check(ui.local_heading.visible and ui.local_heading.text == "LOCAL N 000°", "Local heading tracks actual forward axis")
-			ui.update_local_heading(Vector3.RIGHT, true)
-			check(ui.local_heading.text == "LOCAL E 090°", "Local heading updates on rotation")
-			world._review_action("inventory")
-			check(world.lowered and ui.menu_kind == "inventory", "Inventory opens without changing lens")
-			world._review_action("close")
-			check(world.lowered and ui.menu_kind.is_empty() and not ui.launcher_open, "Close returns to active AR")
-			await touch(5, tab, true)
-			await touch(5, tab, false)
-			check(ui.menu_kind.is_empty() and world.lowered and ui.launcher_open, "Lowered tab tap opens launcher without changing lens")
-			await touch(5, tab, true)
-			await drag(5, tab - Vector2(0, 36))
-			await touch(5, tab - Vector2(0, 36), false)
-			check(ui.menu_kind.is_empty() and not world.lowered and not ui.review_digital.visible, "Swipe up raises and clears root")
-			world._review_action("options")
-			check(not ui.optical_tab.visible and not ui.touch_enabled, "Nested modal takes precedence over tab and world")
-			await touch(6, Vector2(size) * .5, true)
-			await drag(6, Vector2(size) * .5 + Vector2(25, 25))
-			await touch(6, Vector2(size) * .5 + Vector2(25, 25), false)
-			check(world.yaw == before and not world.lowered, "Modal cannot leak movement or lens change")
-			world._review_action("close")
+		check(not ui.optical_tab.visible and ui.menu_button.visible, "Conventional menu replaces optical tab")
+		var menu: Vector2 = ui.menu_button.get_global_rect().get_center()
+		await touch(5,menu,true)
+		await touch(5,menu,false)
+		await settle()
+		check(ui.menu_kind == "menu" and not world.lowered, "Touch opens ordinary menu without lens")
+		world._review_action("options")
+		await settle()
+		check(ui.safe_rect().grow(1).encloses(ui.review_menu.get_global_rect()), "Settings fit safe area")
+		var before: float = world.yaw
+		# Do not activate real settings controls in this modal-blocking probe.
+		await touch(6,Vector2(12,100),true)
+		await drag(6,Vector2(40,125))
+		await touch(6,Vector2(40,125),false)
+		check(world.yaw == before and not ui.touch_enabled, "Modal blocks world gestures")
+		world._review_action("close")
 	# Crossing onto a tab retains the original world owner, never becomes a lens swipe.
 	var tab: Vector2 = ui.optical_tab.get_global_rect().get_center()
 	await touch(7, tab + Vector2(-100, 60), true)
@@ -302,7 +269,7 @@ func run() -> void:
 	confirm.pressed = true
 	Input.parse_input_event(confirm)
 	await settle()
-	check(ui.menu_kind.is_empty() and not world.lowered, "Focused raised optical tab is inert via gamepad confirmation")
+	check(not ui.optical_tab.has_focus() and not world.lowered and ui.menu_kind not in ["inventory", "boot", "scanner"], "Hidden optical tab cannot own confirmation")
 	world._review_action("close")
 	# Independently authored wearable uses only a socket and state callback.
 	var optical = world.OPTICAL

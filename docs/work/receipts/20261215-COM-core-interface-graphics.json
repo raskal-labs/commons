@@ -1,0 +1,1872 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "COM-core-interface-graphics-20261215",
+  "status": "In Progress",
+  "date": "2026-12-15",
+  "workspace": "/lab/commons-work/core-interface-graphics-20261215",
+  "branch": "work/core-interface-graphics-20261215",
+  "base": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77",
+  "head": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77",
+  "commit_created": false,
+  "authority": "User-supplied schema-3 work order; supervisor owns integration and independent acceptance",
+  "model": {
+    "requested_provider": "openai",
+    "requested_model": "gpt-6.1-sol",
+    "runtime": "codex",
+    "instruction_identity": "Codex based on GPT-6",
+    "serving_model": "Unknown",
+    "effort": "Unknown",
+    "launch_attestation": "Unknown",
+    "model_switch_or_subagent_launched": false
+  },
+  "environment": {
+    "node": "24.22.1",
+    "ws": "8.23.1",
+    "ws_license": "MIT",
+    "godot": "4.7.2.stable.official.ed1daf0bf",
+    "godot_sha256": "8d106cbe6144c2dc7e881d61d2429c1a8a76e6b22ef48bd5e48dcf934953f71e",
+    "template_sha256": "d3ee2f08cef0cf3cf6678a6355a92a8db48ccdd35cbd2e8bfd5f0e8a0b4032a0",
+    "godot_license": "MIT",
+    "native_renderer": "headless dummy",
+    "web_renderer": "Compatibility, non-threaded",
+    "physical_devices": [],
+    "dependency_acquisition": false,
+    "xdg_note": "First import used shared XDG_DATA_HOME; tests isolate writable profiles and link the exact shared templates read-only."
+  },
+  "files": [
+    {
+      "path": "client/capture.gd",
+      "status": " M",
+      "sha256": "7973f5606ce0a5ae6a7e818be5593282b69994d75356c9187037725b185cb54b",
+      "bytes": 8978
+    },
+    {
+      "path": "client/interface.gd",
+      "status": " M",
+      "sha256": "456f932ea811e48f931282dbdab388b36a51fd4b48533719cb73b0a479193193",
+      "bytes": 50793
+    },
+    {
+      "path": "client/web/controller.html",
+      "status": " M",
+      "sha256": "4b68143d3f96cbced41657543b648e147e3af70d377e1b01ecbbfab625c9a74e",
+      "bytes": 3614
+    },
+    {
+      "path": "client/web/controller.js",
+      "status": " M",
+      "sha256": "679415975e714fea79b1689a0a57f642e9b26ed573dfeacb81e680fe67409735",
+      "bytes": 10810
+    },
+    {
+      "path": "client/web/launcher.html",
+      "status": " M",
+      "sha256": "e5ab67fb89e591681a5f818f8165d9a524682d5bd58b5ca672c131c898351c37",
+      "bytes": 1765
+    },
+    {
+      "path": "client/web/launcher.js",
+      "status": " M",
+      "sha256": "e42aa0a6c67398aa5195b6914b66e04f777f790ccca1301de2a627d71faa6445",
+      "bytes": 7459
+    },
+    {
+      "path": "client/world.gd",
+      "status": " M",
+      "sha256": "d5cdd8f707e2e27afd0b194654c5f6d474d06931f5da600fd88e51165f13543a",
+      "bytes": 87421
+    },
+    {
+      "path": "docs/CAMERA-KIT.md",
+      "status": " M",
+      "sha256": "a7d62a8385f2fcd9867a395d301ef6256732391577c86f4986c3c1e2faf27d12",
+      "bytes": 39532
+    },
+    {
+      "path": "docs/CONTROL-PRESETS.md",
+      "status": " M",
+      "sha256": "1993f53cb829439816eed9c516bce823ef0299f75034b63ce7b7a4bae85f7410",
+      "bytes": 23706
+    },
+    {
+      "path": "docs/CURRENT-STATE.md",
+      "status": " M",
+      "sha256": "b81a23f8e68f9819f004331c3c57f17750f70b747df279de38b64639f1ca530f",
+      "bytes": 21980
+    },
+    {
+      "path": "docs/DECISIONS.md",
+      "status": " M",
+      "sha256": "70e3d247d018620d1ca22268fe1cc6a55dcb07db985f34c6b081a6c8f87241b1",
+      "bytes": 22269
+    },
+    {
+      "path": "docs/EXECUTION-PLAN.md",
+      "status": " M",
+      "sha256": "ac4eca1b0997a757dd922b8fd8846272e41bae9bb948d279f3a3d9d8b5442823",
+      "bytes": 33839
+    },
+    {
+      "path": "docs/FIRST-TRANSMISSION.md",
+      "status": " M",
+      "sha256": "b85bd74c8ee4637a9b829fe985d96c7fc6b4f5b398f2b4f772745dea60493e10",
+      "bytes": 18099
+    },
+    {
+      "path": "package.json",
+      "status": " M",
+      "sha256": "481299a74497ffd13a1ebb58af88179496e180bb5a30e209242ef491e5c05307",
+      "bytes": 563
+    },
+    {
+      "path": "server/companion.js",
+      "status": " M",
+      "sha256": "32e320d45d5cc3c4fe8b31703be89daac32dc8a54a2a81c25f5344c671056d2b",
+      "bytes": 6747
+    },
+    {
+      "path": "server/index.js",
+      "status": " M",
+      "sha256": "2748bad51a3abca5432d75d057c1283f1294aaf25190644a1f520fe3fe3e78b5",
+      "bytes": 45821
+    },
+    {
+      "path": "server/world.test.js",
+      "status": " M",
+      "sha256": "f4cfc9d9d779ac371fb89f3eda2182fbdfd45463832f17325667d7c6b864d948",
+      "bytes": 144767
+    },
+    {
+      "path": "tools/scouter-companion.test.mjs",
+      "status": " M",
+      "sha256": "04e5e0600f301cdcb7f6a560038836da5eaf57655765861dffdb9e147f872752",
+      "bytes": 5159
+    },
+    {
+      "path": "tools/test-embodiment.gd",
+      "status": " M",
+      "sha256": "638bbd39853c4b13fa0ab9b5df5fa386dec22235f202885570a87cfd20c7a73b",
+      "bytes": 11851
+    },
+    {
+      "path": "tools/test-genesis-protocol.mjs",
+      "status": " M",
+      "sha256": "68e106b7b3a64e6f031083a2d3c07993f589ec4682f8bcff35ce7ea9fad52601",
+      "bytes": 17987
+    },
+    {
+      "path": "tools/test-scouter-os.gd",
+      "status": " M",
+      "sha256": "e15b5ed347d7e9e7271b64ab5b5d2886dec35e4ea1ad7851d4eb64b5ad90ed92",
+      "bytes": 11177
+    },
+    {
+      "path": "tools/test-scouter-survey.gd",
+      "status": " M",
+      "sha256": "9ab26795ae4e8a1e1e6f0e45dab35b6d454d430e774ceaa4191eb4a46a172a71",
+      "bytes": 5385
+    },
+    {
+      "path": "tools/test-targeting.gd",
+      "status": " M",
+      "sha256": "5aa45ed836c52cab505656c2df049445668fe8cf635f8d91b7c736e797045ffc",
+      "bytes": 9839
+    },
+    {
+      "path": "tools/test-touch-v2.gd",
+      "status": " M",
+      "sha256": "c6ee38713cf09fe8d61cb51d7ced3ca5f4d5c28afe1fb2987f69f7ae17678d9f",
+      "bytes": 14732
+    },
+    {
+      "path": "client/feature_policy.gd",
+      "status": "??",
+      "sha256": "19e4befa0bf01d928ece7a3add7415c31d6763e011f6dd778c071fc17965ae7e",
+      "bytes": 808
+    },
+    {
+      "path": "client/feature_policy.gd.uid",
+      "status": "??",
+      "sha256": "ddc98d6a7d7d5315be0f3ed2140813c672c173fff4bf673f3ab72d41f5431ef2",
+      "bytes": 20
+    },
+    {
+      "path": "docs/work/20261215-COM-core-interface-device-checklist.md",
+      "status": "??",
+      "sha256": "4669e0877bb381da9fbe50d17f2347c03a08d81e31a827421be5acbba06ae6a8",
+      "bytes": 4081
+    },
+    {
+      "path": "docs/work/20261215-COM-core-interface-reconciliation.md",
+      "status": "??",
+      "sha256": "7027b18f8378e6d3b11431fa11fc27a3c1bb201388f0de9d6bc460a85238d958",
+      "bytes": 4974
+    },
+    {
+      "path": "docs/work/contracts/20261215-COM-core-interface-graphics.md",
+      "status": "??",
+      "sha256": "1803adc8961bbe898d4ad191b0d8172affa110d4173b44619d981edc087b5f93",
+      "bytes": 4485
+    },
+    {
+      "path": "docs/work/receipts/20261215-COM-core-interface-graphics.md",
+      "status": "??",
+      "sha256": "98d9dbb55290a8d1468918185d49f52afff324ffa26322d85442a8840fdb7c4e",
+      "bytes": 13521
+    },
+    {
+      "path": "server/feature-policy.js",
+      "status": "??",
+      "sha256": "2e1cea82cb3e7cc07b4afe2aeba9e807ff84fb33910c24eef61a5c71ce5d751c",
+      "bytes": 371
+    },
+    {
+      "path": "tools/device-settings.test.mjs",
+      "status": "??",
+      "sha256": "08bc865bac3603f60cb220194ffa1b819eb40fd894439893283dafbf029a104f",
+      "bytes": 3338
+    },
+    {
+      "path": "tools/test-core-interface.gd",
+      "status": "??",
+      "sha256": "953a5e6d335fa68cf47d038645468fb60c8d748232da4ad52b32740276e92962",
+      "bytes": 8292
+    },
+    {
+      "path": "tools/test-device-preferences.gd",
+      "status": "??",
+      "sha256": "e2b832b2e9f3f3186dd288ea2c1dbbfbdc723a66c375341d493b0c5d50be0226",
+      "bytes": 1855
+    }
+  ],
+  "self_receipt_path": "docs/work/receipts/20261215-COM-core-interface-graphics.json",
+  "self_hash_excluded": true,
+  "verified_checks": {
+    "core_source_and_final_pck": {
+      "checks": 152,
+      "failures": 0
+    },
+    "embodiment": {
+      "checks": 2894,
+      "failures": 0
+    },
+    "touch": {
+      "checks": 87,
+      "failures": 0
+    },
+    "targeting": {
+      "checks": 34,
+      "failures": 0
+    },
+    "shell_suspension": {
+      "checks": 3,
+      "historical_optical_assertions": "Deferred"
+    },
+    "survey_suspension": {
+      "checks": 2,
+      "historical_optical_assertions": "Deferred"
+    },
+    "sound": {
+      "checks": 13,
+      "failures": 0
+    },
+    "garden_touch_queries": 4,
+    "navigation_source_and_pck": {
+      "checks": 18240,
+      "failures": 0
+    },
+    "direct_offline_node": {
+      "tests": 33,
+      "failures": 0
+    },
+    "preference_fresh_process_phases": [
+      "write",
+      "read",
+      "reset-read",
+      "other-device"
+    ],
+    "default_handler_protocol": {
+      "moves": 534,
+      "two_founders": true,
+      "equipment_preservation": true,
+      "pairing": true,
+      "auth_expiry_refusal": true,
+      "stale_visit_refusal": true,
+      "fresh_process_resume": true,
+      "transport": "Synthetic adapters, not TCP/WebSocket upgrade"
+    },
+    "historical_opt_in_protocol": {
+      "moves": 831,
+      "fresh_process_resume": true,
+      "rendered_photo": false
+    },
+    "web_export_exit": 0,
+    "pack_startup_exit": 0
+  },
+  "blocked_checks": {
+    "npm_test": {
+      "exit": 1,
+      "files_pass": 8,
+      "files_fail": 1,
+      "cause": "world.test.js: sandbox loopback/process restrictions"
+    },
+    "world_direct": {
+      "exit": 1,
+      "tests": 38,
+      "pass": 1,
+      "fail": 36,
+      "skipped": 1,
+      "cause": "listen EPERM; spawnSync /usr/bin/node EPERM; opt-in native transport harness skipped"
+    },
+    "browser": {
+      "exit": 1,
+      "cause": "Installed Chromium fails before page creation: sandbox_host_linux.cc shutdown Operation not permitted"
+    }
+  },
+  "unknown": [
+    "Exact requested serving model/effort attestation",
+    "Physical Revolution, iPhone, Apple TV/Moonlight",
+    "Rendered Web/native HUD sharpness, camera appearance, audio and measured graphics performance",
+    "Full native-client authentication and protocol integration",
+    "Independent supervisor acceptance"
+  ],
+  "protocol_coordination": "Native-order seam and reconciliation recorded in docs/work/20261215-COM-core-interface-reconciliation.md. No auth/endpoint/offline authority redesign.",
+  "deferred": [
+    "Reusable optical runtime candidate",
+    "New geometry or gameplay",
+    "Shadow/MSAA",
+    "Audio mixer/volume",
+    "Controller remap editor",
+    "Web platform window/fullscreen controls",
+    "Actual retirement/integration/release/Atlas/Wiki"
+  ],
+  "build": {
+    "path": ".review/core-interface/release-web",
+    "files": [
+      {
+        "path": "LICENSE-Pocket.txt",
+        "sha256": "5d363554d677f7978dfbcb197936fc3d8d58e396052b7f93d795b2e7a326636e",
+        "bytes": 1011
+      },
+      {
+        "path": "PocketTextReview-Regular.woff",
+        "sha256": "c936b9578b124000a11e5145f6e94d63b4afc70725b085e7aa2600df22da710d",
+        "bytes": 11540
+      },
+      {
+        "path": "art/garden-cover.png",
+        "sha256": "fa6d372d1d33b404a42d65739641effb98fce55c7b1cc493212bd18b257214a1",
+        "bytes": 761359
+      },
+      {
+        "path": "art/garden-icon.png",
+        "sha256": "597267a48ae78992d1100d9362545d24a79409171d0ae074d9e366dbae185e06",
+        "bytes": 125707
+      },
+      {
+        "path": "art/garden-landscape.png",
+        "sha256": "4d28d86388106227a021305cce2c89e6938444b5ae48b6fef6382741c6a92776",
+        "bytes": 2558963
+      },
+      {
+        "path": "art/garden-portrait.png",
+        "sha256": "6d8a12c4bac87d4b65e74276b56f2383d39a010491734e592225a010fc52c35c",
+        "bytes": 2558641
+      },
+      {
+        "path": "capture.css",
+        "sha256": "f1d8d3a7261a574de7d18c24cf4f21d86a239b2ee53b1935b20f887d05d90c3d",
+        "bytes": 2506
+      },
+      {
+        "path": "capture.js",
+        "sha256": "68a5861b21799e94520cd1e117f7180371287fb731a4daaa3d3a3f562d7b9f10",
+        "bytes": 14925
+      },
+      {
+        "path": "captures.html",
+        "sha256": "feece176e6984d565ac4d2ac132edaedda16b314257052c38eefb928bc594d5c",
+        "bytes": 1513
+      },
+      {
+        "path": "chat.css",
+        "sha256": "55ca4348b396bf57e644c16eed184ab00acdb379c6670a76e7fa03aa06f73f0e",
+        "bytes": 3340
+      },
+      {
+        "path": "chat.js",
+        "sha256": "58b3d341840fddfa7e6aa04f3367d567f2433de2ab783a89f98f008dfdd87726",
+        "bytes": 4129
+      },
+      {
+        "path": "controller.css",
+        "sha256": "b4b577d22e350a0bc6bb5d2cc92ebd3b310132c32ad2ad4fadf00a9db5067013",
+        "bytes": 1617
+      },
+      {
+        "path": "controller.html",
+        "sha256": "4b68143d3f96cbced41657543b648e147e3af70d377e1b01ecbbfab625c9a74e",
+        "bytes": 3614
+      },
+      {
+        "path": "controller.js",
+        "sha256": "679415975e714fea79b1689a0a57f642e9b26ed573dfeacb81e680fe67409735",
+        "bytes": 10810
+      },
+      {
+        "path": "display.js",
+        "sha256": "208a6afc6121f7a474b0ce27d35685537acef12f77c967ac93c9b4e43ec56d15",
+        "bytes": 1766
+      },
+      {
+        "path": "inbox.js",
+        "sha256": "7375e0106fe5aad245c33f413d74a279fe3f99966057d41127497e798a1805e6",
+        "bytes": 5272
+      },
+      {
+        "path": "index.audio.position.worklet.js",
+        "sha256": "be33985bc7160d6bf9646f259cd86b259cd67b02ccb297ee5c44f8ac84327bc8",
+        "bytes": 2973
+      },
+      {
+        "path": "index.audio.worklet.js",
+        "sha256": "5b476a9c9ce642c0ee4256436d1bc31d9c38f868aca0f9a8e2a57c18d2dec2a3",
+        "bytes": 7298
+      },
+      {
+        "path": "index.html",
+        "sha256": "4defd7a05dbbb5b1b2859380080db24320b1dbd3a4377dc93290dae07c2266fd",
+        "bytes": 1373
+      },
+      {
+        "path": "index.js",
+        "sha256": "758e5316e01b0dca8f7ed55c658734452cab7bbcfd50d0e89f4444f2294c0efc",
+        "bytes": 279896
+      },
+      {
+        "path": "index.js.gz",
+        "sha256": "e475861de3c48c196abff0bac661dc282648368da97d462f9aff0e7eb1de0bda",
+        "bytes": 68704
+      },
+      {
+        "path": "index.pck",
+        "sha256": "8288813b7354f56d8b4edd4be670b56a70c821c376ab1dda151f5edb898c3c24",
+        "bytes": 22124988
+      },
+      {
+        "path": "index.pck.gz",
+        "sha256": "ed93e8d66ad0d9a292d53609a40467d01fb4e0145fbd799c6610f634ce4761da",
+        "bytes": 20937295
+      },
+      {
+        "path": "index.png",
+        "sha256": "3cb4495c0b98dfbe4b663cbf2b6836473572339beb66d902367893162a70be0e",
+        "bytes": 21443
+      },
+      {
+        "path": "index.wasm",
+        "sha256": "fc74679e3b97f76878947fcd4fbe1268cbfa6188182a2e33bbc3f5dc9bfa57d0",
+        "bytes": 39514754
+      },
+      {
+        "path": "index.wasm.gz",
+        "sha256": "7133be1c85d9dd205241ec7c4604277fa24702f962a88db3e68068faba6fc7a8",
+        "bytes": 10142412
+      },
+      {
+        "path": "launcher.css",
+        "sha256": "8c9c3e88a1e5d2ad7373a85cb4a39dc10a1edce699c6ffc9a5b72fbd7af9691d",
+        "bytes": 2010
+      },
+      {
+        "path": "launcher.html",
+        "sha256": "e5ab67fb89e591681a5f818f8165d9a524682d5bd58b5ca672c131c898351c37",
+        "bytes": 1765
+      },
+      {
+        "path": "launcher.js",
+        "sha256": "e42aa0a6c67398aa5195b6914b66e04f777f790ccca1301de2a627d71faa6445",
+        "bytes": 7459
+      },
+      {
+        "path": "startup.css",
+        "sha256": "14678c3dcf6a2597a1ab2be8bc2660576ef93d1cf5ef40a5098a5ec32f5ac3c6",
+        "bytes": 571
+      },
+      {
+        "path": "startup.js",
+        "sha256": "33bbf7eb71390f760e1cd8a4b21877a049dcc5bc5e12c40b0ddb104a1388f3ff",
+        "bytes": 2889
+      }
+    ]
+  },
+  "prior_inputs": [
+    {
+      "input": "graphics prototype",
+      "path": "/lab/commons-work/scouter-graphics-20261215/client/world.gd",
+      "sha256": "51fd46df1d87dbfa542131f3037a0d9f938e31e6e35077fd65487c1576d59e11",
+      "bytes": 86479,
+      "revision": null
+    },
+    {
+      "input": "graphics prototype",
+      "path": "/lab/commons-work/scouter-graphics-20261215/.check/test-graphics.gd",
+      "sha256": "6b5a113af40512079a03f963c3d9dd517c014554b309b944856e8d50f9cd494b",
+      "bytes": 1250,
+      "revision": null
+    },
+    {
+      "input": "graphics prototype",
+      "path": "/lab/commons-work/scouter-graphics-20261215/.check/graphics-tests.log",
+      "sha256": "feba8806a6113989f0bb9e59a11872da89c93542f084831cf4cfc28a7aa839ac",
+      "bytes": 415,
+      "revision": null
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/input_prompts.gd",
+      "sha256": "fb5e3985a0063b9bd1b42ca704b50b5fdfb178977c05dfbf2013b9c784b8125d",
+      "bytes": 3010,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/interface.gd",
+      "sha256": "24235872bbcbb18617d97d10a8fc33fb25a8b2310981610b57a77e449ee468fc",
+      "bytes": 52468,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/optical.gd",
+      "sha256": "d565dad0c8e06e0feb0145e5be96a7459e98d4dd4f6f38afbec9c15d58e7e49b",
+      "bytes": 4838,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/optical_glass.gdshader",
+      "sha256": "02c91ca452dbb84957f104926608ce7b819a2aaeb5ddc81a138e26f9d349a22c",
+      "bytes": 348,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/target_indicator.gd",
+      "sha256": "37abb079aa3ae35bfd43216a3096e171996219bfdff9ba649c77bfe6513e4e1f",
+      "bytes": 954,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/target_outline.gdshader",
+      "sha256": "9c4c0bbaadc1880f36010d4c93498ee9f9a28cbb50b92c0eaa719d9936f7c93d",
+      "bytes": 1756,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/target_projection.gd",
+      "sha256": "64b918b8dae8b37606829d5fa0f145e27636a84cb1d49e0123a4ba44c2ee24c0",
+      "bytes": 2576,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/world.gd",
+      "sha256": "b5254c33cc8d17c85bd33b533e3361ae81fff7a819fd69cec493f089d3298539",
+      "bytes": 83218,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/CAMERA-KIT.md",
+      "sha256": "2eb85cd0c1730f5e952a0807f7802f6ea6482877d694ee6a7d962350164c396a",
+      "bytes": 39391,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/CURRENT-STATE.md",
+      "sha256": "bddf1d3e7c4814e9eb50ddc91c52510b96a2b4f85bd69e6c5374904259047f6d",
+      "bytes": 21882,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/DECISIONS.md",
+      "sha256": "30dd4d53be14fe9c2609808dbdc64bf937e8ec8d556b2c14122ca3cb1fceeee5",
+      "bytes": 22176,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/EXECUTION-PLAN.md",
+      "sha256": "d78d225d94e727be6e1b11e380506e5f4d654987889115bbf5f1b2bd60f73a3b",
+      "bytes": 33892,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/FIRST-TRANSMISSION.md",
+      "sha256": "728b34e506cfa56c5178b5233b82a692649f7235c3b31eb6aed2e5aa920abf3a",
+      "bytes": 17887,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/work/contracts/20261214-COM-scouter-runtime-canonical.json",
+      "sha256": "bc66cf747135ea790e204f1b1e324f86a53d6e2be94f623052ee24c0562e005e",
+      "bytes": 8072,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/work/visual-reference/scouter-os/v2/README.md",
+      "sha256": "d4e3d0e8082dfbaa4d24dbce799a8284bb89193063959a1ab5878e9ec0d4cc31",
+      "bytes": 4765,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/tools/test-touch-v2.gd",
+      "sha256": "8534125f8173eb1c20faaeadfe971e5b2417398784f7a85c120ec107ec72ee5e",
+      "bytes": 17111,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/assets/brand/provenance.json",
+      "sha256": "db4cee77627b8d6d0fc19b0de83d1edfb1193b5cc90d9edb4add466dc6eab0f2",
+      "bytes": 362,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/assets/brand/raskal-head-cutout-smirk-32.png",
+      "sha256": "ba5b5dbfc3e716287ae5a455548af8d6f48a6265d7b55cac2c17ff8074307cae",
+      "bytes": 282,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/assets/brand/raskal-head-cutout-smirk-32.png.import",
+      "sha256": "578e5989f1afce3e96453e447f09e046632da704f349d2b80b35d499fadd17a7",
+      "bytes": 998,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/generic.glb",
+      "sha256": "8583de98cb28640667743295c7c3831688b97756467d65c9a84f506f6988bcde",
+      "bytes": 59200,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/generic.glb.import",
+      "sha256": "92450f06fecf6af884d6a902b6dbff809b97307865875f2201114e65817f41d2",
+      "bytes": 1154,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/generic.tscn",
+      "sha256": "5f30568160cd002b37448c01622ff1ab847113cae67aad77dad46d9a6d25afc3",
+      "bytes": 314,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/optical.gd",
+      "sha256": "4e6f896e6222ef27f84e7154c74ad987ab04410e6885872d85fec35588ecca71",
+      "bytes": 633,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/optical.gd.uid",
+      "sha256": "a2fc748a2f8d7c806d0a1d125d5baf94378e118c25aa8ca506c47e8d6c0bd531",
+      "bytes": 20,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/provenance.json",
+      "sha256": "adee6ffc59eb613d76f4000f74d8fdcc6de255ba22bbef4b0d9ffc8b0a7d0dcf",
+      "bytes": 2263,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/scouter.glb",
+      "sha256": "28e718a8a4d9436a8381f24dcc35e84fc8be097b4f0d6e4f433857d4dadd5792",
+      "bytes": 36060,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/scouter.glb.import",
+      "sha256": "0d33c1d8245704e75bb22b9f5152e0111c0d767f6bc7e56e913397ebb78f2059",
+      "bytes": 1155,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/scouter.tscn",
+      "sha256": "06e35a2966692a1f45c77edc612fb8d3cf878894707b90baf2bd8c5a550beb7b",
+      "bytes": 314,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/visor.glb",
+      "sha256": "12837b55be3133ebadc037f2f13d60f1191b5a0adcbaddcb03c6a3cd32672da0",
+      "bytes": 59200,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/visor.glb.import",
+      "sha256": "5d49c89bf9a5e77b99644dc0bbabeaff1314b131e8b876adadd34a0e4b6fe198",
+      "bytes": 1149,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/equipment/runtime/visor.tscn",
+      "sha256": "5dfb6a143bec269ec344a2bf978017ee78472d2bc9a89cb842a86ca92274e867",
+      "bytes": 310,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/launcher_button.gd",
+      "sha256": "be7bbc26e5e1a9de4f6399b5b726c39546dd023f212426ecfe4b0bdc1365791a",
+      "bytes": 1492,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/launcher_button.gd.uid",
+      "sha256": "6b1f928da3c8cdd71bea05f335e821a62ae446f07c1d5b7039c5797944b6e7e7",
+      "bytes": 19,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/projection.gdshader",
+      "sha256": "21c6b14c3d71a43a70b2516c22e4fed1358c0e9bc1b7a161e40aa75743f53d06",
+      "bytes": 882,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/client/projection.gdshader.uid",
+      "sha256": "a26853cfb42559d045a5fff09c35a589762a5d4cd9f838472d78a014c08e3751",
+      "bytes": 19,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/work/contracts/20261214-COM-scouter-runtime-preflight.md",
+      "sha256": "c0f63bd4474913b0c30031a1190ae60920263ccbc20fb58055d7c652d46833ce",
+      "bytes": 3984,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/work/receipts/20261214-COM-scouter-runtime-canonical.json",
+      "sha256": "0c743c6e0b986388c803c3915a2efa3a3ebdce1d4d156fb711e6b01dc7740bb9",
+      "bytes": 20523,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/docs/work/receipts/20261214-COM-scouter-runtime-canonical.md",
+      "sha256": "90cd0f1a4dc2f4c11ff4a3ee4df730a77f8686aacdf29c9bcfc1dda3297a9778",
+      "bytes": 12576,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    },
+    {
+      "input": "optical runtime candidate",
+      "path": "/lab/commons-work/scouter-runtime-20261214/tools/test-scouter-runtime.gd",
+      "sha256": "4d654361743c697a646cb709840c9e808e4c0a7b03457fccd5569eef4a890788",
+      "bytes": 9356,
+      "revision": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77 + uncommitted"
+    }
+  ],
+  "preserved_generated_files": [
+    {
+      "original_path": "client/equipment/Shield-17-Gemstone-4-upright.glb.import",
+      "preserved_path": ".review/core-interface/generated/client/equipment/Shield-17-Gemstone-4-upright.glb.import",
+      "sha256": "5b4d51dffab4ec2f63c2593a8d0089c56712080244965a4660c852d45ba86805",
+      "bytes": 1209
+    },
+    {
+      "original_path": "client/equipment/Shield-17-Gemstone-4-upright_Crimson backlight.png",
+      "preserved_path": ".review/core-interface/generated/client/equipment/Shield-17-Gemstone-4-upright_Crimson backlight.png",
+      "sha256": "3be9fce7f96fff3c041833d9c3dc390da997dc6b1ebcd2e75e54d4a492f83ed5",
+      "bytes": 157790
+    },
+    {
+      "original_path": "client/equipment/Shield-17-Gemstone-4-upright_Crimson backlight.png.import",
+      "preserved_path": ".review/core-interface/generated/client/equipment/Shield-17-Gemstone-4-upright_Crimson backlight.png.import",
+      "sha256": "dc4fca4b4e9fe2ff7b83cb83c5d9954112b8aed2fa15348718d29e17db962a12",
+      "bytes": 1118
+    },
+    {
+      "original_path": "client/equipment/Shield-17-Gemstone-4-upright_Shield color.png",
+      "preserved_path": ".review/core-interface/generated/client/equipment/Shield-17-Gemstone-4-upright_Shield color.png",
+      "sha256": "662eb3e762cce4af0a11e4af2f86f9132624a84da62b5f62cfc531f257bafe12",
+      "bytes": 334140
+    },
+    {
+      "original_path": "client/equipment/Shield-17-Gemstone-4-upright_Shield color.png.import",
+      "preserved_path": ".review/core-interface/generated/client/equipment/Shield-17-Gemstone-4-upright_Shield color.png.import",
+      "sha256": "04dd7744ad1bae8b6f1c5bd070545d5b2a658662449a78f4bd93d4baa0a13164",
+      "bytes": 1102
+    },
+    {
+      "original_path": "client/garden/pool_water.gdshader.uid",
+      "preserved_path": ".review/core-interface/generated/client/garden/pool_water.gdshader.uid",
+      "sha256": "fa131d6ee12c76f192e5816d01fbb628b92cd68e5cfc33db159c46e07e57f43a",
+      "bytes": 19
+    },
+    {
+      "original_path": "client/genesis-release/presentation.gd.uid",
+      "preserved_path": ".review/core-interface/generated/client/genesis-release/presentation.gd.uid",
+      "sha256": "129874e53feee1a101b049b2265187ab59344477920e885983a2e12f710f562a",
+      "bytes": 20
+    },
+    {
+      "original_path": "client/sound_events.gd.uid",
+      "preserved_path": ".review/core-interface/generated/client/sound_events.gd.uid",
+      "sha256": "f932f393c53646b0fe7848a2029a91e51d00294401ee6fcf61f5f14748ba55db",
+      "bytes": 20
+    }
+  ],
+  "commands": [
+    {
+      "name": "browser-installed",
+      "argv": [
+        "node",
+        "tools/probe-embodiment-browser.mjs"
+      ],
+      "exit": 1,
+      "seconds": 0.31,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/browser-installed",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/browser-installed",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/browser-installed",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/browser-installed.json"
+      }
+    },
+    {
+      "name": "browser-pinned-tmp",
+      "argv": [
+        "node",
+        "tools/probe-embodiment-browser.mjs"
+      ],
+      "exit": 1,
+      "seconds": 0.26,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/browser-pinned-tmp",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/browser-pinned-tmp",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/browser-pinned-tmp",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/browser-pinned-tmp.json"
+      }
+    },
+    {
+      "name": "browser",
+      "argv": [
+        "node",
+        "tools/probe-embodiment-browser.mjs"
+      ],
+      "exit": 1,
+      "seconds": 0.32,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/browser",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/browser",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/browser",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/browser.json"
+      }
+    },
+    {
+      "name": "core-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.77,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/core-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/core-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/core-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/core-final.json"
+      }
+    },
+    {
+      "name": "core-pack",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/web-final/index.pck",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.67,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/core-pack",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/core-pack",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/core-pack",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/core-pack.json"
+      }
+    },
+    {
+      "name": "core-review",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.66,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/core-review",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/core-review",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/core-review",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/core-review.json"
+      }
+    },
+    {
+      "name": "core-reviewed",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.67,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/core-reviewed",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/core-reviewed",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/core-reviewed",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/core-reviewed.json"
+      }
+    },
+    {
+      "name": "device-web-reviewed",
+      "argv": [
+        "node",
+        "tools/device-settings.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.06,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/device-web-reviewed",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/device-web-reviewed",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/device-web-reviewed",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/device-web-reviewed.json"
+      }
+    },
+    {
+      "name": "device-web",
+      "argv": [
+        "node",
+        "tools/device-settings.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.06,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/device-web",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/device-web",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/device-web",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/device-web.json"
+      }
+    },
+    {
+      "name": "embodiment-checkpoint",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-embodiment.gd"
+      ],
+      "exit": 0,
+      "seconds": 78.86,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/embodiment-checkpoint",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/embodiment-checkpoint",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/embodiment-checkpoint",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/embodiment-checkpoint.json"
+      }
+    },
+    {
+      "name": "final-web",
+      "argv": [
+        "npm",
+        "run",
+        "build:web",
+        "--",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/web-final"
+      ],
+      "exit": 0,
+      "seconds": 4.58,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/final-web",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/final-web",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/final-web",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/final-web.json"
+      }
+    },
+    {
+      "name": "navigation-parity",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-genesis-navigation.gd",
+        "--",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/parity.json"
+      ],
+      "exit": 0,
+      "seconds": 0.92,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/navigation-parity",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/navigation-parity",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/navigation-parity",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/navigation-parity.json"
+      }
+    },
+    {
+      "name": "node-checkpoint",
+      "argv": [
+        "sh",
+        "-c",
+        "npm test"
+      ],
+      "exit": 1,
+      "seconds": 166.21,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/node-checkpoint",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/node-checkpoint",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/node-checkpoint",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/node-checkpoint.json"
+      }
+    },
+    {
+      "name": "node-final",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "seconds": 166.17,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/node-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/node-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/node-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/node-final.json"
+      }
+    },
+    {
+      "name": "node-offline-all",
+      "argv": [
+        "sh",
+        "-c",
+        "node server/contracts.test.js && node server/event-log.test.js && node server/tv-launcher.test.js && node tools/interface.test.mjs && node server/genesis-navigation.test.js && node tools/scouter-capture.test.mjs && node tools/scouter-companion.test.mjs && node tools/device-settings.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.56,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/node-offline-all",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/node-offline-all",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/node-offline-all",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/node-offline-all.json"
+      }
+    },
+    {
+      "name": "node-world-direct",
+      "argv": [
+        "node",
+        "server/world.test.js"
+      ],
+      "exit": 1,
+      "seconds": 10.22,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/node-world-direct",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/node-world-direct",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/node-world-direct",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/node-world-direct.json"
+      }
+    },
+    {
+      "name": "npm-test",
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "seconds": 10.42,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/npm-test",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/npm-test",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/npm-test",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/npm-test.json"
+      }
+    },
+    {
+      "name": "offline-0",
+      "argv": [
+        "node",
+        "server/contracts.test.js"
+      ],
+      "exit": 0,
+      "seconds": 0.11,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-0",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-0",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-0",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-0.json"
+      }
+    },
+    {
+      "name": "offline-1",
+      "argv": [
+        "node",
+        "server/event-log.test.js"
+      ],
+      "exit": 1,
+      "seconds": 0.11,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-1",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-1",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-1",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-1.json"
+      }
+    },
+    {
+      "name": "offline-2",
+      "argv": [
+        "node",
+        "server/tv-launcher.test.js"
+      ],
+      "exit": 0,
+      "seconds": 0.06,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-2",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-2",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-2",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-2.json"
+      }
+    },
+    {
+      "name": "offline-3",
+      "argv": [
+        "node",
+        "tools/interface.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.06,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-3",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-3",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-3",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-3.json"
+      }
+    },
+    {
+      "name": "offline-4",
+      "argv": [
+        "node",
+        "server/genesis-navigation.test.js"
+      ],
+      "exit": 0,
+      "seconds": 0.16,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-4",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-4",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-4",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-4.json"
+      }
+    },
+    {
+      "name": "offline-5",
+      "argv": [
+        "node",
+        "tools/scouter-capture.test.mjs"
+      ],
+      "exit": 1,
+      "seconds": 0.11,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-5",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-5",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-5",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-5.json"
+      }
+    },
+    {
+      "name": "offline-6",
+      "argv": [
+        "node",
+        "tools/scouter-companion.test.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.12,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/offline-6",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/offline-6",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/offline-6",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/offline-6.json"
+      }
+    },
+    {
+      "name": "pack-startup",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/web-final/index.pck",
+        "--quit-after",
+        "10"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/pack-startup",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/pack-startup",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/pack-startup",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/pack-startup.json"
+      }
+    },
+    {
+      "name": "prefs-other",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-device-preferences.gd",
+        "--",
+        "other-device"
+      ],
+      "exit": 0,
+      "seconds": 0.36,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/prefs-other",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/prefs-other",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/prefs-other",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/prefs-other.json"
+      }
+    },
+    {
+      "name": "prefs-read",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-device-preferences.gd",
+        "--",
+        "read"
+      ],
+      "exit": 0,
+      "seconds": 0.36,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/prefs-shared",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/prefs-read",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/prefs-read",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/prefs-read.json"
+      }
+    },
+    {
+      "name": "prefs-reset-read",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-device-preferences.gd",
+        "--",
+        "reset-read"
+      ],
+      "exit": 0,
+      "seconds": 0.36,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/prefs-shared",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/prefs-reset-read",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/prefs-reset-read",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/prefs-reset-read.json"
+      }
+    },
+    {
+      "name": "prefs-write",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-device-preferences.gd",
+        "--",
+        "write"
+      ],
+      "exit": 0,
+      "seconds": 0.36,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/prefs-shared",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/prefs-write",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/prefs-write",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/prefs-write.json"
+      }
+    },
+    {
+      "name": "protocol-default",
+      "argv": [
+        "node",
+        "tools/test-genesis-protocol.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.26,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/protocol-default",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/protocol-default",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/protocol-default",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/protocol-default.json"
+      }
+    },
+    {
+      "name": "protocol-opt-in",
+      "argv": [
+        "node",
+        "tools/test-genesis-protocol.mjs",
+        "--scouter"
+      ],
+      "exit": 0,
+      "seconds": 0.36,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/protocol-opt-in",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/protocol-opt-in",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/protocol-opt-in",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/protocol-opt-in.json"
+      }
+    },
+    {
+      "name": "protocol-reviewed",
+      "argv": [
+        "node",
+        "tools/test-genesis-protocol.mjs"
+      ],
+      "exit": 0,
+      "seconds": 0.26,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/protocol-reviewed",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/protocol-reviewed",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/protocol-reviewed",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/protocol-reviewed.json"
+      }
+    },
+    {
+      "name": "release-core-verified",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/release-web/index.pck",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.67,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-core-verified",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-core-verified",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-core-verified",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-core-verified.json"
+      }
+    },
+    {
+      "name": "release-pack-core",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/release-web/index.pck",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-core-interface.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.66,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-pack-core",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-pack-core",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-pack-core",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-pack-core.json"
+      }
+    },
+    {
+      "name": "release-pack-navigation",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/release-web/index.pck",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-genesis-navigation.gd",
+        "--",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/parity.json"
+      ],
+      "exit": 0,
+      "seconds": 0.82,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-pack-navigation",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-pack-navigation",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-pack-navigation",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-pack-navigation.json"
+      }
+    },
+    {
+      "name": "release-startup",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--main-pack",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/release-web/index.pck",
+        "--quit-after",
+        "10"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-startup",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-startup",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-startup",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-startup.json"
+      }
+    },
+    {
+      "name": "release-verified",
+      "argv": [
+        "npm",
+        "run",
+        "build:web",
+        "--",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/release-web"
+      ],
+      "exit": 0,
+      "seconds": 4.57,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-verified",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-verified",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-verified",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-verified.json"
+      }
+    },
+    {
+      "name": "release-web",
+      "argv": [
+        "sh",
+        "-c",
+        "npm run build:web -- \"$PWD/.review/core-interface/release-web\""
+      ],
+      "exit": 0,
+      "seconds": 4.63,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/release-web",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/release-web",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/release-web",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/release-web.json"
+      }
+    },
+    {
+      "name": "target-fixed",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-targeting.gd"
+      ],
+      "exit": 1,
+      "seconds": 0.46,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/target-fixed",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/target-fixed",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/target-fixed",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/target-fixed.json"
+      }
+    },
+    {
+      "name": "target-verified",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-targeting.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.47,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/target-verified",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/target-verified",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/target-verified",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/target-verified.json"
+      }
+    },
+    {
+      "name": "test-embodiment-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-embodiment.gd"
+      ],
+      "exit": 0,
+      "seconds": 78.81,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-embodiment-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-embodiment-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-embodiment-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-embodiment-final.json"
+      }
+    },
+    {
+      "name": "test-embodiment",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-embodiment.gd"
+      ],
+      "exit": 1,
+      "seconds": 78.93,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-embodiment",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-embodiment",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-embodiment",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-embodiment.json"
+      }
+    },
+    {
+      "name": "test-genesis-navigation",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-genesis-navigation.gd"
+      ],
+      "exit": 2,
+      "seconds": 0.47,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-genesis-navigation",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-genesis-navigation",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-genesis-navigation",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-genesis-navigation.json"
+      }
+    },
+    {
+      "name": "test-scouter-os-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-scouter-os.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.46,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-scouter-os-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-scouter-os-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-scouter-os-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-scouter-os-final.json"
+      }
+    },
+    {
+      "name": "test-scouter-os",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-scouter-os.gd"
+      ],
+      "exit": 1,
+      "seconds": 1.02,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-scouter-os",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-scouter-os",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-scouter-os",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-scouter-os.json"
+      }
+    },
+    {
+      "name": "test-scouter-survey-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-scouter-survey.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.72,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-scouter-survey-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-scouter-survey-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-scouter-survey-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-scouter-survey-final.json"
+      }
+    },
+    {
+      "name": "test-scouter-survey",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-scouter-survey.gd"
+      ],
+      "exit": 124,
+      "seconds": 240.01,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-scouter-survey",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-scouter-survey",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-scouter-survey",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-scouter-survey.json"
+      }
+    },
+    {
+      "name": "test-sound-events",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-sound-events.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.21,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-sound-events",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-sound-events",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-sound-events",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-sound-events.json"
+      }
+    },
+    {
+      "name": "test-targeting-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-targeting.gd"
+      ],
+      "exit": 1,
+      "seconds": 0.16,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-targeting-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-targeting-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-targeting-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-targeting-final.json"
+      }
+    },
+    {
+      "name": "test-targeting",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-targeting.gd"
+      ],
+      "exit": 1,
+      "seconds": 0.46,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-targeting",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-targeting",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-targeting",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-targeting.json"
+      }
+    },
+    {
+      "name": "test-touch-garden-v2",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-touch-garden-v2.gd"
+      ],
+      "exit": 0,
+      "seconds": 0.82,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-touch-garden-v2",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-touch-garden-v2",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-touch-garden-v2",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-touch-garden-v2.json"
+      }
+    },
+    {
+      "name": "test-touch-v2-final",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-touch-v2.gd"
+      ],
+      "exit": 0,
+      "seconds": 2.77,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-touch-v2-final",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-touch-v2-final",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-touch-v2-final",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-touch-v2-final.json"
+      }
+    },
+    {
+      "name": "test-touch-v2",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-touch-v2.gd"
+      ],
+      "exit": 1,
+      "seconds": 7.54,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/test-touch-v2",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/test-touch-v2",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/test-touch-v2",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/test-touch-v2.json"
+      }
+    },
+    {
+      "name": "touch-checkpoint",
+      "argv": [
+        "/lab/commons-toolchain/bin/godot",
+        "--headless",
+        "--path",
+        "client",
+        "--script",
+        "/lab/commons-work/core-interface-graphics-20261215/tools/test-touch-v2.gd"
+      ],
+      "exit": 0,
+      "seconds": 2.77,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/touch-checkpoint",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/touch-checkpoint",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/touch-checkpoint",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/touch-checkpoint.json"
+      }
+    },
+    {
+      "name": "web-export",
+      "argv": [
+        "npm",
+        "run",
+        "build:web",
+        "--",
+        "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/web"
+      ],
+      "exit": 0,
+      "seconds": 5.58,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/web-export",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/web-export",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/web-export",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/web-export.json"
+      }
+    },
+    {
+      "name": "world-checkpoint",
+      "argv": [
+        "node",
+        "server/world.test.js"
+      ],
+      "exit": 1,
+      "seconds": 166.02,
+      "environment": {
+        "XDG_DATA_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/profiles/world-checkpoint",
+        "XDG_CONFIG_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/config/world-checkpoint",
+        "XDG_CACHE_HOME": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/cache/world-checkpoint",
+        "COMMONS_UI_EVIDENCE": "/lab/commons-work/core-interface-graphics-20261215/.review/core-interface/artifacts/world-checkpoint.json"
+      }
+    }
+  ],
+  "review_fixes": [
+    "Pre-join input hints cannot expose world controls",
+    "Target locks use innate provenance; no projected meshes or optical bearing control",
+    "Gallery routes checked after decoded path resolution",
+    "Malformed launcher motion booleans rejected",
+    "Relevant core optical tests updated to explicit suspension boundary; historical module assertions retained but deferred"
+  ],
+  "evidence_archive": ".review/core-interface/COM-core-interface-graphics-20261215-evidence.tar.gz",
+  "archive_checksum_receipt": ".review/core-interface/archive-receipt.json",
+  "restrictions": {
+    "commit": false,
+    "push": false,
+    "deploy": false,
+    "live_operation": false,
+    "network_acquisition": false,
+    "escalation": false,
+    "other_worktree_writes": false,
+    "retirement": false
+  }
+}

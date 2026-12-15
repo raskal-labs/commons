@@ -1,5 +1,10 @@
 # Commons decisions and open questions
 
+## December 15, 2026 — core menus, feature suspension and per-device preferences
+
+The authorized ATLAS-CODEX-01 schema-3 core order supersedes conflicting optical activation/menu requirements for standalone Commons. Suspend optical UI/actions without removing ownership/storage or reverting history; retain ordinary chat, menus, pairing and server-owned travel/progression. Adapt only the isolated graphics prototype, using existing native APIs and the existing local preferences record; TV player selection no longer selects audio/motion preferences. Preserve current coherent controls/navigation, explicitly tag innate locks, and do not import the optical candidate wholesale. [Preflight](work/contracts/20261215-COM-core-interface-graphics.md), [receipt](work/receipts/20261215-COM-core-interface-graphics.md), [reconciliation](work/20261215-COM-core-interface-reconciliation.md). **In Progress** for independent acceptance, no release authorization.
+
+
 The [execution plan](EXECUTION-PLAN.md) owns task status. [Current state](CURRENT-STATE.md) owns implementation and verification evidence.
 
 ## Settled direction

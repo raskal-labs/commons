@@ -43,7 +43,7 @@ func run() -> void:
 		for equipment in ["", "Scouter", "Visor"]:
 			for lowered in [false, true]:
 				ui.set_review_layer(true, equipment, lowered, false, true, equipment.is_empty(), 0, false, true)
-				check(ui.optical_active == not equipment.is_empty(), "Equipment selects optical theme independently of lens pose")
+				check(not ui.optical_active, "Suspended equipment keeps conventional theme")
 				check(ui.circle_pad.visible and not ui.arrow_controls.visible, "Circles are default")
 				await settle()
 				check(ui.safe_rect().grow(1).encloses(ui.circle_pad.get_global_rect()), "Movement pad safe-area bounds")
@@ -185,28 +185,18 @@ func run() -> void:
 					world._review_action(action)
 					await settle()
 					check(world.lowered == lens_lowered, "Navigation preserves physical lens position")
-					check(ui.optical_active == not equipment.is_empty(), "Action resolver applies optical theme after receipt")
+					check(not ui.optical_active, "Action resolver retains conventional theme")
 					if ui.review_menu.visible:
 						check(ui.safe_rect().grow(1).encloses(ui.review_menu.get_global_rect()), "Reachable menu resolver stays bounded")
-	# A bumper hold lowers immediately and remains one classified action.
-	world.item = {"itemId": "synthetic-item", "name": "Visor", "revision": 1}
+	# Former optical acquisition expectations are superseded by suspension.
+	world.item = {"itemId":"synthetic-item", "name":"Visor", "pendingReceipt":true, "lowered":true}
 	ui.close_review_panel()
 	world.lowered = false
 	world._hold_input("lens", true)
-	check(world.lowered and world.hold_action == "lower", "Bumper press lowers immediately")
 	world._hold_input("lens", false)
-	check(world.lowered and world.hold_action.is_empty(), "Release after lowering does not toggle twice")
-	ui.close_review_panel()
-	world.equipment_audio = false
-	ui.review_panel("boot", "Synthetic optical boot")
-	ui.review_choice("Continue", "bootDone", true)
-	check(ui.menu_footer.visible and ui.menu_close.has_focus(), "Boot continuation is persistent outside scroll")
-	world._cancel_review_menu()
-	check(ui.menu_kind == "receipt" and ui.menu_footer.visible, "Boot close preserves existing receipt acknowledgment")
-	world._cancel_review_menu()
-	check(ui.menu_kind == "receipt", "Receipt waits for authoritative acknowledgment")
-	world._apply_optical({"itemId": "synthetic-item", "name": "Visor", "revision": 1, "pendingReceipt": false, "lowered": true})
-	check(ui.menu_kind.is_empty(), "Receipt closes after simulated authoritative acknowledgment")
+	check(not world.lowered and world.hold_action.is_empty(), "Suspended bumper is inert")
+	world._apply_optical(world.item)
+	check(ui.menu_kind.is_empty() and not ui.optical_active, "Pending receipt cannot force boot on reconnect")
 	ui.saved_accent = ""
 	ui.review_item = "Scouter"
 	check(ui.optical_accent() == Color("#ff78bc"), "Scouter default accent is pink")

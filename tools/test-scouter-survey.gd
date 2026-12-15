@@ -43,6 +43,16 @@ func run() -> void:
 		"id":"synthetic-calibration-block-v1","revision":1,"name":"Synthetic calibration block",
 		"provenance":"Synthetic test primitive; not a Shield Stone", "position":{"x":20.875,"z":.125}}}
 	world._apply_survey(state)
+	if not world.FEATURES.OPTICAL_ENABLED:
+		check(not is_instance_valid(world.synthetic_specimen) and world.survey.is_empty(), "Suspended survey cannot mount scanner content")
+		world._review_action("scanner")
+		world._review_action("scan")
+		check(world.active_tool.is_empty() and world.sent.is_empty(), "No survey intents leave client")
+		print("Suspended survey: %d checks, %d failures; historical optical assertions deferred" % [checks,failures])
+		world.queue_free()
+		await process_frame
+		quit(1 if failures else 0)
+		return
 	check(is_instance_valid(world.synthetic_specimen), "Explicit fixture mounts only a labelled synthetic primitive")
 	var route: PackedVector3Array = world.ROUTE.route(Vector2(.93,4.3),Vector2(20.875,.125))
 	check(route.size() > 20, "Actual immutable navigation provides a route to synthetic site")

@@ -25,10 +25,10 @@ Object.assign(process.env,{
   COMMONS_AUDITED_CHAIR_PREVIEW:'1',COMMONS_AUDITED_STARTUP:'1',COMMONS_STARTUP_SYSTEM_ACTOR_ID:'b1ed8608-f58d-4408-88f7-ac3fc5ed9d33',
   COMMONS_PREVIEW_WORLD_ID:'commons-transmission-review',COMMONS_PREVIEW_ENVIRONMENT_ID:'offline-navigation',COMMONS_PREVIEW_STREAM_ID:'offline-navigation',
   COMMONS_PREVIEW_ROOM_ID:'founding-hall',COMMONS_PREVIEW_LAYOUT_REVISION:'fixture-v1',COMMONS_PREVIEW_CHAIR_ID:'fixture-chair',
-  COMMONS_REVIEW_PROFILES:'1',COMMONS_REVIEW_ROOM_REHEARSAL:'1',COMMONS_REVIEW_GARDEN_FIXTURE:'1',COMMONS_REVIEW_TRANSMISSION:'1',COMMONS_REVIEW_GENESIS:'1',
+  COMMONS_COMPANION:'1',COMMONS_REVIEW_PROFILES:'1',COMMONS_REVIEW_ROOM_REHEARSAL:'1',COMMONS_REVIEW_GARDEN_FIXTURE:'1',COMMONS_REVIEW_TRANSMISSION:'1',COMMONS_REVIEW_GENESIS:'1',
   COMMONS_JAMES_ACCOUNT:'review-james',COMMONS_STEVE_ACCOUNT:'review-stephen',
 });
-if(scouterMode)Object.assign(process.env,{COMMONS_SCOUTER_SYNTHETIC:'1',COMMONS_PREVIEW_ENVIRONMENT_ID:'scouter-synthetic-fixture'});
+if(scouterMode)Object.assign(process.env,{COMMONS_OPTICAL_ENABLED:'1',COMMONS_SCOUTER_SYNTHETIC:'1',COMMONS_PREVIEW_ENVIRONMENT_ID:'scouter-synthetic-fixture'});
 let server,connection,worldSockets;
 Server.prototype.listen=function(...args){server=this;this.address=()=>({port:1});queueMicrotask(()=>args.at(-1)());return this;};
 const originalOn=WebSocketServer.prototype.on;
@@ -72,12 +72,44 @@ try {
   if(childMode){
     const expected=JSON.parse(readFileSync(scratch+'/expected.json','utf8')),s=join('review-stephen');
     assert.equal(s.state.room.roomId,'genesis-garden');assert.equal(s.state.self.characterId,expected.characterId);assert.equal(s.state.self.x,expected.x);assert.equal(s.state.self.z,expected.z);assert.ok(Number.isFinite(s.state.self.groundY));
+    if(!scouterMode){
+      assert.deepEqual(s.state.optical,{});
+      const db=new DatabaseSync(scratch+'/world.sqlite',{readOnly:true});
+      const before=JSON.parse(readFileSync(scratch+'/equipment-before.json','utf8'));
+      for(const row of db.prepare('SELECT * FROM review_transmission ORDER BY character_id').all()){
+        const original=before.find(value=>value.character_id===row.character_id);
+        for(const key of ['item_id','item_name','offer_ack','receipt_ack','lowered'])assert.equal(row[key],original[key]);
+      }db.close();
+    }
     if(scouterMode){assert.equal(s.state.survey.complete,true);assert.equal(s.state.survey.photo.id,expected.surveyPhoto);}
     const db=new DatabaseSync(scratch+'/world.sqlite',{readOnly:true});const stored=db.prepare('SELECT asset FROM captures WHERE id = ?').get(expected.captureId);assert.ok(stored);assert.equal(createHash('sha256').update(readFileSync(scratch+'/captures/'+stored.asset)).digest('hex'),expected.captureSha256);db.close();s.close();
     writeFileSync(scratch+'/restart-result.json',JSON.stringify({verified:true,characterId:s.state.self.characterId,x:s.state.self.x,z:s.state.self.z}));
   } else {
-  const a=join('review-james'),b=join('review-stephen'),hallId=a.state.self.characterId,bId=b.state.self.characterId;
-  assert.equal(a.state.room.roomId,'founding-hall');travel(a);travel(b);
+  let a=join('review-james'),b=join('review-stephen');const hallId=a.state.self.characterId,bId=b.state.self.characterId;
+  assert.equal(a.state.room.roomId,'founding-hall');
+  if(!scouterMode){
+    // Seed existing earned/pending equipment, never grant it through gameplay.
+    const db=new DatabaseSync(scratch+'/world.sqlite');
+    const insert=db.prepare('INSERT INTO review_transmission(character_id,garden,arrived,presented,item_id,item_name,offer_ack,receipt_ack,lowered) VALUES (?,0,1,1,?,?,1,?,1)');
+    insert.run(hallId,'preserved-scouter','Scouter',0);insert.run(bId,'preserved-visor','Visor',1);
+    const before=db.prepare('SELECT * FROM review_transmission ORDER BY character_id').all();
+    for(const resident of [a,b]){
+      const chatCount=db.prepare('SELECT count(*) n FROM chat').get().n;
+      for(const type of ['transmissionPresented','receiveOptical','ackOpticalOffer','ackOptical','opticalLens','surveyStatus','surveyAccept','surveyDefer','surveyScan','surveyAttach']){
+        inRoom(resident,{type,lowered:true});assert.match(resident.take('notice').reason,/suspended/i);
+      }
+      assert.equal(db.prepare('SELECT count(*) n FROM chat').get().n,chatCount);
+      inRoom(resident,{type:'pairCompanion'});assert.match(resident.take('companionCode').code,/^\d{6}$/);
+    }
+    assert.deepEqual(db.prepare('SELECT * FROM review_transmission ORDER BY character_id').all(),before);
+    writeFileSync(scratch+'/equipment-before.json',JSON.stringify(before));db.close();
+    a.close();b.close();a=join('review-james');b=join('review-stephen');
+    for(const resident of [a,b]){assert.deepEqual(resident.state.optical,{});assert.equal(resident.state.self.optical,undefined);}
+    for(const path of ['/captures','/captures.html','/inbox.js','/%2fcaptures.html','/%2finbox.js'])assert.equal((await request('review-james','',path)).status,404);
+    assert.equal((await request('','', '/session')).status,403,'Expired authentication must not silently resume');
+    console.log(JSON.stringify({opticalSuspension:true,twoFounderEquipmentPreserved:true,pairingWithoutEquipment:true,expiredAuthRefused:true}));
+  }
+  travel(a);travel(b);
   assert.equal(a.state.room.roomId,'genesis-garden');assert.equal(a.state.room.navigation.revision,data.revision);
   if(!scouterMode){assert.equal(a.state.room.scouterFixture,undefined);assert.equal(a.state.survey,undefined);}
   assert.equal(a.state.self.characterId,hallId);assert.equal(b.state.players[0].id,a.state.self.id);
@@ -113,7 +145,9 @@ try {
   assert.equal((await request('review-stephen',a.state.captureToken,'/api/captures')).status,403);
   // Persist an expanded pose, then reconnect through the real character/room resume path.
   for(const p of route(a.state.self,east)){move(a,p);moves++;}
-  const saved={...a.state.self};a.close();const resumed=join('review-james');assert.equal(resumed.state.room.roomId,'genesis-garden');assert.equal(resumed.state.self.x,saved.x);assert.equal(resumed.state.self.characterId,hallId);
+  const saved={...a.state.self},expiredToken=a.state.captureToken,oldVisit=a.state.room.visit;a.close();
+  assert.equal((await request('review-james',expiredToken,'/api/captures')).status,403,'Lost connection invalidates old visit token');const resumed=join('review-james');assert.equal(resumed.state.room.roomId,'genesis-garden');assert.equal(resumed.state.self.x,saved.x);assert.equal(resumed.state.self.characterId,hallId);
+  resumed.intent({type:'chat',text:'MUST NOT REPLAY',visit:oldVisit});assert.match(resumed.take('notice').reason,/visit has ended/);assert.ok(!resumed.messages.some(message=>message.type==='chat'&&message.entry.text==='MUST NOT REPLAY'));
   for(const p of route(resumed.state.self,{x:.93,z:5.42,yaw:0})){move(resumed,p);moves++;}
   travel(resumed);assert.equal(resumed.state.room.roomId,'founding-hall');assert.equal(resumed.state.self.characterId,hallId);
   const db=new DatabaseSync(scratch+'/world.sqlite',{readOnly:true});assert.ok(db.prepare('SELECT COUNT(*) AS n FROM audit_events').get().n>0);db.close();

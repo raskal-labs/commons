@@ -1908,7 +1908,7 @@ test('private transmission validates passage and recovers a protected optical re
   await mkdir(sourceDirectory);
   const path = join(sourceDirectory, 'review.sqlite');
   const env = { ...previewEnv, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1',
-    COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
+    COMMONS_OPTICAL_ENABLED: '1', COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
     COMMONS_PREVIEW_WORLD_ID: 'commons-transmission-review',
     COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen' };
   let service = await start(path, env);
@@ -2155,7 +2155,7 @@ test('optional phone pairs to its active owner and relays bounded controls and c
 test('explicit third synthetic resident can receive neutral optical equipment once', async t => {
   const directory = await mkdtemp('/tmp/commons-neutral-optical-');
   const env = { ...previewEnv, ...rehearsalEnv, COMMONS_REVIEW_GARDEN_FIXTURE: '1',
-    COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
+    COMMONS_OPTICAL_ENABLED: '1', COMMONS_REVIEW_TRANSMISSION: '1', COMMONS_WEB_ROOT: directory,
     COMMONS_PREVIEW_WORLD_ID: 'commons-transmission-review',
     COMMONS_JAMES_ACCOUNT: 'review-james', COMMONS_STEVE_ACCOUNT: 'review-stephen' };
   const service = await start(join(directory, 'world.sqlite'), env);
@@ -2227,7 +2227,7 @@ test('Live explicitly adopts the incumbent and keeps canonical Garden state isol
   const runtime = release ? join(release, 'runtime') : '.';
   const proxyKey = 'private-local-fixture-key-0123456789';
   const env = {
-    COMMONS_LIVE: '1', COMMONS_HOST: '127.0.0.1', COMMONS_PORT: '0', COMMONS_DB: path,
+    COMMONS_OPTICAL_ENABLED: '1', COMMONS_LIVE: '1', COMMONS_HOST: '127.0.0.1', COMMONS_PORT: '0', COMMONS_DB: path,
     COMMONS_WEB_ROOT: webRoot, COMMONS_PROXY_ONLY: '1', COMMONS_RESIDENT_GATE: '1',
     COMMONS_PROXY_ADDRESS: '127.0.0.1', COMMONS_ORIGIN: previewOrigin, COMMONS_PROXY_KEY: proxyKey,
     COMMONS_TOKEN: token, COMMONS_COMPANION: '1', COMMONS_AUDITED_STARTUP: '1',

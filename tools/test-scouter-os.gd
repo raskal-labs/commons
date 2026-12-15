@@ -45,6 +45,21 @@ func run() -> void:
 	world.set_process(false)
 	await settle()
 	ui = world.ui
+	if not world.FEATURES.OPTICAL_ENABLED:
+		world.visitor_id = "synthetic-suspended-shell"
+		ui.show_world([])
+		world._apply_optical({"itemId":"preserved", "name":"Scouter", "pendingReceipt":true, "lowered":true})
+		check(not ui.optical_tab.visible and not ui.optical_active and not world.lowered, "Optical-only shell is suspended")
+		world._review_action("menu")
+		check(ui.menu_kind == "menu", "Ordinary menu replaces shell")
+		world._review_action("close")
+		world._review_action("scanner")
+		check(ui.menu_kind.is_empty(), "Scanner remains unreachable")
+		print("Suspended Scouter shell: %d checks, %d failures; historical optical assertions deferred" % [checks,failures])
+		world.queue_free()
+		await process_frame
+		quit(1 if failures else 0)
+		return
 	check(ui.lobby.visible and not ui.launcher_scroll.visible and not ui.review_digital.visible, "First-open character selection has no optical launcher")
 	var lobby_children: int = ui.overlay.get_child_count()
 	ui.set_launcher(true)
