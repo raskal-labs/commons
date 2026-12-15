@@ -19,3 +19,5 @@ Reviewed the Commons development journal through Entry 129, the PeMCore behavior
 Local Node 24.24.0 verification uses `node --test studies/guidestone/guidestone.test.cjs`. It exercises current-room handling, cancel, round-trip travel, focus request after arrival, section navigation, larger text, and reduced motion with a simulated DOM. Real browser rendering, gameplay input and physical device acceptance require separate verification. This branch does not change the Godot runtime, deploy anything, or connect to a private instance.
 
 The fire quartz revision passed four local interaction tests, including both access points and focus restoration on close. The production Canvas drawing code rendered both pieces at 1000 × 450 and 360 × 336 in a local Canvas renderer. This checks the art at two sizes independently of browser layout.
+
+Run `node studies/guidestone/browser-smoke.cjs` with Chrome installed (or set `GUIDESTONE_CHROME` to its executable). This verifies layout and interactions in desktop Chromium with a 360 CSS pixel frame. Physical device acceptance and native integration remain separate.
