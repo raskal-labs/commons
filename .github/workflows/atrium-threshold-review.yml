@@ -1,0 +1,36 @@
+name: Atrium threshold concept review
+
+on:
+  push:
+    branches: ["review/atrium-threshold-concept-20261210"]
+  pull_request:
+    paths:
+      - "studies/skye/atrium-threshold/**"
+      - ".github/workflows/atrium-threshold-review.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.16.0
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run Commons regression suite
+        run: npm test
+      - name: Install pinned Godot
+        run: |
+          curl --fail --location --retry 3 -o /tmp/godot.zip \
+            https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  /tmp/godot.zip" | sha256sum --check -
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v4.7.2-stable_linux.x86_64 /tmp/godot/godot
+      - name: Verify modular threshold
+        run: /tmp/godot/godot --headless --path studies/skye/atrium-threshold --script res://verify_threshold.gd
