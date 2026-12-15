@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'">
+<title>Guidestone · The Commons</title>
+<link rel="stylesheet" href="guidestone.css">
+<main class="frame">
+  <header class="masthead">
+    <div class="stone" aria-hidden="true"></div>
+    <div><p class="eyebrow">The Commons</p><h1>Guidestone</h1></div>
+    <p class="badge">Private prototype</p>
+  </header>
+  <section class="sanctum" aria-label="Guidestone access points">
+    <canvas id="crystals" aria-hidden="true"></canvas>
+    <div class="access stone-access">
+      <button type="button" id="touch-stone" aria-controls="interface" aria-expanded="false">Touch the Guidestone</button>
+    </div>
+    <div class="access ring-access">
+      <button type="button" id="use-ring" aria-controls="interface" aria-expanded="false">Use Guidestone ring</button>
+    </div>
+  </section>
+  <div id="interface" hidden>
+  <nav aria-label="Guidestone sections">
+    <button type="button" data-panel="map" aria-pressed="true">Map</button>
+    <button type="button" data-panel="options" aria-pressed="false">Options</button>
+    <button type="button" data-panel="guide" aria-pressed="false">Guide</button>
+    <button type="button" id="close-interface">Close</button>
+  </nav>
+  <p id="access-source" class="access-source"></p>
+  <p id="location" class="location" aria-live="polite"></p>
+  <section id="map" aria-labelledby="map-title">
+    <div class="section-title"><h2 id="map-title">Overhead map</h2><span>Room layout schematic</span></div>
+    <div class="atlas">
+      <canvas aria-hidden="true" id="chart"></canvas>
+      <button type="button" class="room hall" data-room="hall"><span>Founding Hall</span><small></small></button>
+      <button type="button" class="room garden" data-room="garden"><span>Genesis Garden</span><small></small></button>
+    </div>
+    <div class="details">
+      <div><h3 id="destination"></h3><p id="description"></p></div>
+      <button type="button" id="travel" class="primary">Review fast travel</button>
+    </div>
+  </section>
+  <section id="options" aria-labelledby="options-title" hidden>
+    <h2 id="options-title">Display &amp; accessibility</h2>
+    <label><span><strong>Reduced motion</strong><small>Skip the passage animation.</small></span><input type="checkbox" id="motion"></label>
+    <label><span><strong>Larger text</strong><small>Increase menu and map label sizes.</small></span><input type="checkbox" id="type"></label>
+    <p class="muted">Preferences apply to this preview session.</p>
+  </section>
+  <section id="guide" aria-labelledby="guide-title" hidden>
+    <h2 id="guide-title">Using the Guidestone</h2>
+    <dl>
+      <dt>Find your room</dt><dd>“You are here” marks your current location. Select the other room to inspect its route.</dd>
+      <dt>Open the map</dt><dd>Touch the 17-sided shield-cut fire quartz Guidestone or invoke the ring, a unique craft from the same fire quartz.</dd>
+      <dt>Safe Passage</dt><dd>Review the destination and confirm to try the transfer. Travel in this prototype stays inside the preview.</dd>
+      <dt>Further rooms</dt><dd>The Grand Atrium is under review. This map shows the two rooms in the existing Safe Passage route.</dd>
+    </dl>
+  </section>
+  </div>
+  <footer>Safe travels. Good company.</footer>
+</main>
+<dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-note">
+  <form method="dialog">
+    <h2 id="confirm-title"></h2>
+    <p id="confirm-note">This simulates a room change inside the prototype.</p>
+    <div class="actions"><button type="button" id="cancel-travel" autofocus>Cancel</button><button type="button" id="confirm-travel" class="primary">Begin Safe Passage</button></div>
+  </form>
+</dialog>
+<script src="crystals.js" defer></script>
+<script src="guidestone.js" defer></script>
+</html>
