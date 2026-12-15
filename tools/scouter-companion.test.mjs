@@ -62,3 +62,15 @@ test('ordinary Commons pairing advertises menu, settings and chat while refusing
   phone.intent({type:'action',sequence:1,action:'settings'});assert.equal(f.relayed[0].action,'settings');
   phone.intent({type:'action',sequence:2,action:'lens'});assert.ok(phone.closed);assert.equal(f.relayed.length,1);
 });
+
+// A real socket can finish its closing handshake after a replacement has paired.
+test('delayed close of the old phone cannot revoke its replacement',t=>{
+  const f=fixture(t),old=f.pair();
+  old.close=function(code,reason){this.closed={code,reason};this.readyState=WebSocket.CLOSING;};
+  const replacement=f.pair();
+  assert.equal(replacement.messages[0].type,'paired');
+  old.readyState=WebSocket.CLOSED;old.emit('close');
+  replacement.intent({type:'controls',sequence:1,axes:[.5,0,0,0,0,0],buttons:1});
+  assert.equal(replacement.closed,undefined);assert.equal(f.controls.at(-1).buttons,1);
+  replacement.close();
+});

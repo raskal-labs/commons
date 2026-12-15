@@ -56,7 +56,7 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
       phone.on('close', () => {
         clearTimeout(deadline);
         clearInterval(heartbeat);
-        if (session?.phone === phone) revoke(account, session.game);
+        if (session?.phone === phone && sessions.get(account) === session) revoke(account, session.game);
       });
       phone.on('message', (bytes, binary) => {
         if (phone.readyState !== WebSocket.OPEN) return;
