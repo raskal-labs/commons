@@ -1,0 +1,25 @@
+name: Guidestone prototype review
+
+on:
+  push:
+    branches: [review/guidestone-interface-20261214]
+  pull_request:
+    paths:
+      - 'studies/guidestone/**'
+      - '.github/workflows/guidestone-review.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: node --test studies/guidestone/guidestone.test.cjs
