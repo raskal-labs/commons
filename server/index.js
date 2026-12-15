@@ -20,6 +20,12 @@ import { CHAT_RETENTION_BATCH, validAccent } from './event-log.js';
 import { captureRoutes } from './captures.js';
 import { appearance, characters, ownerKey } from './characters.js';
 import { auditedChair, previewChairConfig } from './preview-chair.js';
+import { readFileSync } from 'node:fs';
+import { nativeAuth, nativeAuthRoute } from './native-auth.js';
+import { nativeReleases } from './native-release.js';
+import { PROTOCOL } from '../deploy/native/release.mjs';
+import { fileURLToPath } from 'node:url';
+import { clientCompatible } from './client-compatibility.js';
 
 const token = process.env.COMMONS_TOKEN;
 if (!token || token.length < 16) throw new Error('Set COMMONS_TOKEN to at least 16 characters.');
@@ -143,6 +149,21 @@ trimPreviewChat?.setReadBigInts(true);
 let chair = { ...readChair.get(), occupant: null };
 const players = new Map();
 const profiles = characters(db, previewChair?.log, previewConfig, startupLog, profileMode);
+const nativeConfig = process.env.COMMONS_NATIVE_CONFIG && JSON.parse(readFileSync(process.env.COMMONS_NATIVE_CONFIG));
+const nativeFixture = process.env.COMMONS_NATIVE_FIXTURE === '1';
+if (nativeConfig && (!proxyOnly || !residentGate || nativeFixture &&
+    (live || !database.startsWith('/tmp/') || !['127.0.0.1', '::1'].includes(host)))) throw Error('Native candidate requires the existing four-resident proxy boundary; fixture must be disposable.');
+if (nativeConfig && !nativeFixture && !nativeConfig.packages) throw Error('Native production requires verified release manifests and a build allowlist.');
+if (nativeConfig && nativeConfig.residents.some(row =>
+  row.account !== residentList[['James', 'Stephen', 'Debug', 'Skye'].indexOf(row.resident)])) throw Error('Native binding differs from existing browser resident gate.');
+const native = nativeConfig && nativeAuth(nativeConfig, { findResident: account => profiles.find(ownerKey(account)), fixture: nativeFixture });
+const packages = nativeConfig?.packages && nativeReleases(nativeConfig.packages);
+function nativeTransport(request) {
+  return Boolean(native && request.socket.remoteAddress === proxyAddress &&
+    sameSecret(request.headers['x-commons-proxy-key'], proxyKey) &&
+    !['x-commons-proxy-key', 'x-forwarded-proto'].some(name => request.rawHeaders.filter((value, index) => index % 2 === 0 && value.toLowerCase() === name).length > 1) &&
+    (request.headers['x-forwarded-proto'] === 'https' || nativeFixture));
+}
 const active = new Map();
 const spendMovement = movementAuthority();
 let shuttingDown = false;
@@ -224,6 +245,16 @@ const types = new Map([
   ['.svg', 'image/svg+xml'], ['.ico', 'image/x-icon'], ['.woff', 'font/woff'],
 ]);
 const http = createServer((req, res) => {
+  if (req.url === '/native' || req.url.startsWith('/native/')) {
+    if (!nativeTransport(req)) return res.writeHead(403).end();
+    let path;
+    try { path = new URL(req.url, 'http://localhost').pathname; } catch { return res.writeHead(400).end(); }
+    if (path.startsWith('/native/releases/')) {
+      if (!packages || !native.authenticate(req) && !authenticatedProxy(req)) return res.writeHead(403).end();
+      return packages.route(req, res, path);
+    }
+    void nativeAuthRoute(native, req, res, path); return;
+  }
   if (tv.prepare(req, res)) return;
   if (proxyOnly && !req.tvAsset && !authenticatedProxy(req)) {
     res.writeHead(403).end();
@@ -325,12 +356,17 @@ http.on('upgrade', (request, socket, head) => {
   if (request.url === '/controller/socket' && phones) return phones.upgrade(request, socket, head);
   if (request.url !== '/world') return socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
   const proxySignedIn = authenticatedProxy(request);
+  const nativeSession = nativeTransport(request) && native.authenticate(request);
   const origin = request.headers.origin;
-  if ((proxyOnly && !proxySignedIn) || (expectedOrigin(request) && (live || origin || internalOrigin && request.headers.host === new URL(internalOrigin).host) && origin !== expectedOrigin(request))) {
+  if ((proxyOnly && !proxySignedIn && !nativeSession) || (nativeSession ? Boolean(origin) : expectedOrigin(request) && (live || origin || internalOrigin && request.headers.host === new URL(internalOrigin).host) && origin !== expectedOrigin(request))) {
     socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
     return;
   }
-  sockets.handleUpgrade(request, socket, head, ws => { tv.track(request, ws); sockets.emit('connection', ws, proxySignedIn ? request.headers['remote-user'] : null); });
+  sockets.handleUpgrade(request, socket, head, ws => {
+    if (nativeSession) { ws.commonsNative = true; native.track(request, ws); }
+    else tv.track(request, ws);
+    sockets.emit('connection', ws, nativeSession ? nativeSession.account : proxySignedIn ? request.headers['remote-user'] : null);
+  });
 });
 
 function send(socket, message) {
@@ -498,10 +534,16 @@ sockets.on('connection', (socket, account) => {
     if (!message || typeof message !== 'object') return;
     const player = players.get(socket);
     if (!player) {
+      if (!clientCompatible(message, { native: socket.commonsNative, builds: packages?.builds })) {
+        send(socket, { type: 'upgradeRequired', protocol: PROTOCOL, reason: socket.commonsNative
+          ? 'Install a compatible Commons release from /native/releases/current/manifest.json, then reconnect.'
+          : 'Reload Commons to upgrade the browser client. If this persists, contact the operator.' });
+        return socket.close(4002, 'Upgrade Commons before reconnecting.');
+      }
       if (message.type !== 'join' || (!proxySignedIn && !sameSecret(message.token))) {
         return socket.close(1008, 'Invalid room key');
       }
-      if (profileMode && ['characterId', 'owner', 'actorId', 'roomId', 'roomRevision'].some(key => Object.hasOwn(message, key))) {
+      if ((profileMode || socket.commonsNative) && ['characterId', 'owner', 'actorId', 'roomId', 'roomRevision', 'account', 'subject'].some(key => Object.hasOwn(message, key))) {
         return socket.close(1008, 'Join scope is assigned by the server.');
       }
       owner = ownerKey(account, message.playerKey);
@@ -885,14 +927,18 @@ sockets.on('connection', (socket, account) => {
 });
 
 const port = Number(process.env.COMMONS_PORT ?? 43120);
-http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  http.listen(port, host, () => console.log(`Commons listening on ${host}:${http.address().port}`));
+}
 
 function shutdown() {
   shuttingDown = true;
   for (const session of active.values()) session.savePose();
   if (phones) phones.close();
+  if (native) native.close();
   for (const socket of sockets.clients) socket.terminate();
   http.close(() => db.close());
 }
 process.once('SIGTERM', shutdown);
 process.once('SIGINT', shutdown);
+export { http as worldHttp, shutdown };

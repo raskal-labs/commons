@@ -1,0 +1,25 @@
+# PROPOSED operator-reviewed addition under identity_providers.oidc.clients.
+# Not applied, not validated against the installed Authelia version.
+# Restrict this client to the exact existing four-person audience with an
+# operator-verified client authorization policy; do not expand global policy.
+- client_id: commons-native
+  client_name: Commons native public client
+  public: true
+  authorization_policy: OPERATOR_VERIFIED_EXISTING_FOUR_RESIDENT_POLICY
+  require_pkce: true
+  pkce_challenge_method: S256
+  redirect_uris:
+    - http://127.0.0.1/callback
+  scopes:
+    - openid
+  response_types:
+    - code
+  grant_types:
+    - authorization_code
+  token_endpoint_auth_method: none
+  id_token_signed_response_alg: RS256
+# Verify RFC 8252 loopback ephemeral-port matching on installed Authelia.
+# If unsupported, STOP: choose and register a fixed loopback port and change
+# both client redirect adapters under separate review. Do not wildcard domains.
+# No client_secret, implicit grant, password grant, refresh/offline_access,
+# public registration, new LDAP identity or new resident role.

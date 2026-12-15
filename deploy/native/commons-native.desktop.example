@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Commons
+Comment=Play Commons using the local native client
+Exec=/usr/bin/node /opt/commons-client/launch.mjs /home/OPERATOR/.local/share/commons-client /etc/commons/release-signing.pub
+Terminal=false
+Categories=Game;

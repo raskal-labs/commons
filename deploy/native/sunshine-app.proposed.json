@@ -1,0 +1,7 @@
+{
+  "name": "Commons native",
+  "cmd": "/usr/bin/node /opt/commons-client/launch.mjs /home/OPERATOR/.local/share/commons-client /etc/commons/release-signing.pub",
+  "working-dir": "/home/OPERATOR",
+  "detached": [],
+  "prep-cmd": []
+}

@@ -1,0 +1,20 @@
+{
+  "issuer": "https://auth.rsk.al",
+  "clientId": "commons-native",
+  "authorizationEndpoint": "https://auth.rsk.al/OPERATOR_VERIFIED_AUTHORIZATION_PATH",
+  "tokenEndpoint": "https://auth.rsk.al/OPERATOR_VERIFIED_TOKEN_PATH",
+  "jwksUri": "https://auth.rsk.al/OPERATOR_VERIFIED_JWKS_PATH",
+  "sessionSeconds": 900,
+  "residents": [
+    {"resident":"James","subject":"OPERATOR_VERIFIED_JAMES_SUB","account":"raskal","characterId":"OPERATOR_VERIFIED_EXISTING_UUID"},
+    {"resident":"Stephen","subject":"OPERATOR_VERIFIED_STEPHEN_SUB","account":"silvratik","characterId":"OPERATOR_VERIFIED_EXISTING_UUID"},
+    {"resident":"Debug","subject":"OPERATOR_VERIFIED_DEBUG_SUB","account":"debug","characterId":"OPERATOR_VERIFIED_EXISTING_UUID"},
+    {"resident":"Skye","subject":"OPERATOR_VERIFIED_SKYE_SUB","account":"skye","characterId":"OPERATOR_VERIFIED_EXISTING_UUID"}
+  ],
+  "packages": {
+    "root": "/opt/commons-live/releases",
+    "current": "OPERATOR_ACCEPTED_RELEASE",
+    "releases": ["OPERATOR_PRIOR_COMPATIBLE_RELEASE", "OPERATOR_ACCEPTED_RELEASE"],
+    "publicKey": "/etc/commons/release-signing.pub"
+  }
+}

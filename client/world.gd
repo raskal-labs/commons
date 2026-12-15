@@ -1,6 +1,9 @@
 extends Node3D
 
 const GENESIS_NAV := preload("res://genesis-release/navigation.gd")
+const RELEASE := preload("res://native/release.gd")
+var native_auth: Node
+var recovery := preload("res://native/recovery.gd").new()
 
 const SPEED := 3.6
 const BOUNDS := 7.0
@@ -245,6 +248,14 @@ func _ready() -> void:
 		var origin := str(JavaScriptBridge.eval("window.location.origin + (window.location.pathname.startsWith('/tv/') ? '/tv' : '')"))
 		if request.request(origin + "/session", ["X-Commons-Player-Key: " + browser_key] if not browser_key.is_empty() else []) != OK:
 			request.queue_free()
+	elif not OS.has_feature("editor") or not OS.get_environment("COMMONS_NATIVE_ORIGIN").is_empty():
+		native_auth = preload("res://native/auth.gd").new()
+		add_child(native_auth)
+		ui.enable_proxy_sign_in()
+		ui.join_button.text = "Sign in and enter"
+		ui.connection_note.text = "Sign in through your system browser. Session stays in memory; sign in again after quitting."
+		native_auth.failed.connect(func(message: String) -> void: ui.show_login(message))
+		native_auth.signed_in.connect(func() -> void: _connect_to_world(name_to_send, "", outfit_to_send))
 
 func _configure_web_display() -> void:
 	var width := int(JavaScriptBridge.eval("window.innerWidth"))
@@ -306,6 +317,11 @@ func _connect_to_world(display_name: String, room_key: String, outfit: Dictionar
 	name_to_send = display_name
 	key_to_send = room_key
 	outfit_to_send = outfit
+	if native_auth != null and not native_auth.valid():
+		ui.set_connecting()
+		ui.connection_note.text = "Complete sign-in in your system browser."
+		native_auth.begin()
+		return
 	join_sent = false
 	joining_elapsed = 0.0
 	peer = WebSocketPeer.new()
@@ -315,10 +331,13 @@ func _connect_to_world(display_name: String, room_key: String, outfit: Dictionar
 		var origin := str(JavaScriptBridge.eval("window.location.origin + (window.location.pathname.startsWith('/tv/') ? '/tv' : '')"))
 		endpoint = origin.replace("https://", "wss://").replace("http://", "ws://") + "/world"
 	else:
-		var configured := OS.get_environment("COMMONS_WS_URL").strip_edges()
-		if not configured.is_empty():
-			endpoint = configured
-	if peer.connect_to_url(endpoint) != OK:
+		if native_auth != null:
+			endpoint = native_auth.origin.replace("https://", "wss://") + "/world"
+			peer.handshake_headers = PackedStringArray(["Authorization: Bearer " + native_auth.session])
+		else:
+			var configured := OS.get_environment("COMMONS_WS_URL").strip_edges()
+			if not configured.is_empty(): endpoint = configured
+	if peer.connect_to_url(endpoint, native_auth.tls_options() if native_auth != null else null) != OK:
 		key_to_send = ""
 		ui.show_login("Cannot open a connection.")
 		return
@@ -336,6 +355,8 @@ func _send(data: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_observe_sound()
+	if native_auth != null and recovery.step(delta):
+		_connect_to_world(name_to_send, "", outfit_to_send)
 	if not waiting_for_join and visitor_id.is_empty():
 		return
 	peer.poll()
@@ -343,6 +364,8 @@ func _process(delta: float) -> void:
 		WebSocketPeer.STATE_OPEN:
 			if not join_sent:
 				var join := {"type": "join", "name": name_to_send, "token": key_to_send, "playerKey": browser_key}
+				join.protocol = RELEASE.PROTOCOL
+				join.build = RELEASE.BUILD
 				join.merge(outfit_to_send)
 				_send(join)
 				key_to_send = ""
@@ -353,7 +376,13 @@ func _process(delta: float) -> void:
 					_receive(message)
 		WebSocketPeer.STATE_CLOSED:
 			var reason := peer.get_close_reason()
+			if native_auth != null and peer.get_close_code() == 4003: native_auth.invalidate()
+			var reconnect := native_auth != null and recovery.disconnected(peer.get_close_code(), native_auth.valid())
 			_leave(reason if not reason.is_empty() else "Connection ended. Join again to reconnect.")
+			if reconnect: ui.connection_note.text = "Connection lost. Reconnecting (%d/5)…" % recovery.attempts
+			elif native_auth != null and recovery.attempts >= 5:
+				native_auth.invalidate()
+				ui.connection_note.text = "Could not reconnect. Check the network and server, then sign in again."
 			return
 	if waiting_for_join:
 		joining_elapsed += delta
@@ -539,6 +568,7 @@ func _receive(message: Dictionary) -> void:
 				ui.review_pair_code(str(message.code))
 				ui.review_choice("Close", "close", true)
 		"welcome":
+			recovery.reset()
 			companion_enabled = bool(message.get("companion", false))
 			visitor_id = message.self.id
 			waiting_for_join = false
@@ -668,6 +698,9 @@ func _receive(message: Dictionary) -> void:
 					ui.show_notice("The chair is already there.")
 				_:
 					ui.show_notice("Could not save the chair position.")
+		"upgradeRequired":
+			recovery.reset()
+			_leave(str(message.get("reason", "Upgrade Commons, then reconnect.")))
 		"notice":
 			sound_events.publish("ui.notice")
 			if not ui.menu_kind.is_empty():
@@ -1602,6 +1635,8 @@ func _review_action(action: String) -> void:
 		"exit":
 			if _is_tv():
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-return'},window.location.origin)")
+			recovery.reset()
+			if native_auth != null: native_auth.logout()
 			_leave("Disconnected.")
 			return
 		"back":
