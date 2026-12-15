@@ -31,6 +31,7 @@ var discrete_rearm: Dictionary = {}
 var window_focused := true
 
 const PASSAGE = preload("res://passage.gd")
+const FEATURES = preload("res://feature_policy.gd")
 const OPTICAL = preload("res://optical.gd")
 var passage: Node3D
 var phase := ""
@@ -51,6 +52,15 @@ var lowered := false
 var offer_shown := false
 var reduced_motion := false
 var equipment_audio := true
+const GRAPHICS_PROFILES := ["Automatic", "Phone", "Desktop", "TV / Streaming", "Performance", "Quality"]
+const GRAPHICS_SCALES := [0, 50, 65, 75, 85, 100]
+const GRAPHICS_FPS := [-1, 30, 60, 120, 0]
+var interface_preferences: Dictionary = {}
+var display_mode := "Automatic"
+var launch_window_mode := Window.MODE_WINDOWED
+var graphics_profile := "Automatic"
+var graphics_scale_override := 0
+var graphics_fps_override := -1
 var sound_events = preload("res://sound_events.gd").new()
 var tint := .08
 var touch_mode := 0
@@ -122,6 +132,7 @@ var placing := false
 var dragging := false
 
 func _ready() -> void:
+	launch_window_mode = get_window().mode
 	photos.sound_event.connect(func(event: String) -> void: sound_events.publish(event))
 	camera.rotation.x = pitch
 	camera.fov = 76.0 if ui.compact_mobile else 70.0
@@ -196,6 +207,9 @@ func _ready() -> void:
 	)
 	footprint.hide()
 	_load_interface_settings()
+	_apply_display_preferences()
+	_apply_graphics_preferences()
+	get_viewport().size_changed.connect(_apply_graphics_preferences)
 	if OS.has_feature("web"):
 		_configure_web_display()
 		get_viewport().size_changed.connect(_configure_web_display)
@@ -223,10 +237,6 @@ func _ready() -> void:
 					if profile is Dictionary:
 						ui.remember_character(str(profile.name), str(profile.model), int(profile.palette))
 					if _is_tv():
-						var prefs = JSON.parse_string(str(JavaScriptBridge.eval("JSON.stringify(window.parent.commonsTVSettings())")))
-						if prefs is Dictionary:
-							reduced_motion = bool(prefs.get("motion", false))
-							equipment_audio = bool(prefs.get("audio", true))
 						if not profile is Dictionary:
 							ui.name_field.text = "Resident"
 						ui.call_deferred("_submit_join")
@@ -243,10 +253,52 @@ func _configure_web_display() -> void:
 	window.content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
 	window.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
 	window.content_scale_size = Vector2i(maxi(1, width), maxi(1, height))
-	window.scaling_3d_scale = 0.65 if ui.compact_mobile else (0.75 if window.size.x > width * 1.5 else 1.0)
+	_apply_graphics_preferences()
 	camera.fov = 76.0 if ui.compact_mobile else 70.0
 	third_camera.fov = camera.fov
 	JavaScriptBridge.eval("window.commonsDisplay && window.commonsDisplay.record(%s)" % JSON.stringify({"logical": [width, height], "window": [window.size.x, window.size.y], "scale3d": window.scaling_3d_scale, "fov": camera.fov, "touch": ui.compact_mobile}))
+
+static func _graphics_auto(web: bool, tv: bool, phone: bool, backing_width: int, css_width: int) -> Vector2i:
+	if tv: return Vector2i(75, 60)
+	if phone: return Vector2i(65, 60)
+	if not web: return Vector2i(75, 60)
+	return Vector2i(75 if backing_width > maxi(1, css_width) * 1.5 else 100, 60)
+
+func _graphics_defaults() -> Vector2i:
+	match graphics_profile:
+		"Phone": return Vector2i(65, 60)
+		"Desktop": return Vector2i(100, 60)
+		"TV / Streaming": return Vector2i(75, 60)
+		"Performance": return Vector2i(50, 30)
+		"Quality": return Vector2i(100, 60)
+	var web := OS.has_feature("web")
+	var css_width := int(JavaScriptBridge.eval("window.innerWidth")) if web else get_window().size.x
+	return _graphics_auto(web, _is_tv(), ui.compact_mobile, get_window().size.x, css_width)
+
+func _graphics_effective() -> Vector2i:
+	var defaults := _graphics_defaults()
+	return Vector2i(graphics_scale_override if graphics_scale_override > 0 else defaults.x, graphics_fps_override if graphics_fps_override >= 0 else defaults.y)
+
+func _apply_graphics_preferences() -> void:
+	var values := _graphics_effective()
+	get_window().scaling_3d_scale = values.x / 100.0
+	Engine.max_fps = values.y
+
+func _apply_display_preferences() -> void:
+	if OS.has_feature("web"): return
+	match display_mode:
+		"Windowed": get_window().mode = Window.MODE_WINDOWED
+		"Fullscreen": get_window().mode = Window.MODE_FULLSCREEN
+		_: get_window().mode = launch_window_mode
+
+func _graphics_menu() -> void:
+	var values := _graphics_effective()
+	ui.review_panel("graphics", "Graphics", "3D render scale and frame cap. HUD stays at output resolution.")
+	ui.review_choice("Profile: " + graphics_profile, "graphicsProfile")
+	ui.review_choice("Render scale: %d%%" % values.x + (" (auto)" if graphics_scale_override == 0 else ""), "graphicsScale")
+	ui.review_choice("FPS limit: " + ("Unlimited" if values.y == 0 else str(values.y)) + (" (auto)" if graphics_fps_override == -1 else ""), "graphicsFps")
+	ui.review_choice("Reset graphics defaults", "graphicsReset")
+	ui.review_choice("Back to settings", "options")
 
 func _connect_to_world(display_name: String, room_key: String, outfit: Dictionary) -> void:
 	if waiting_for_join or not visitor_id.is_empty():
@@ -274,6 +326,7 @@ func _connect_to_world(display_name: String, room_key: String, outfit: Dictionar
 	ui.set_connecting()
 
 func _send(data: Dictionary) -> void:
+	if not FEATURES.wire_allowed(str(data.get("type", ""))): return
 	if room_change_elapsed > 0.0 and data.type != "changeRoom":
 		return
 	if not room.is_empty() and data.type != "join":
@@ -506,7 +559,7 @@ func _receive(message: Dictionary) -> void:
 			if room.is_empty() or _in_garden() or passage != null:
 				photos.enter_world(str(message.get("captureToken", "")), palette, model, _in_garden(), room.get("scouterFixture", false))
 			if passage != null:
-				lowered = bool(message.self.get("optical", {}).get("lowered", false))
+				lowered = FEATURES.OPTICAL_ENABLED and bool(message.self.get("optical", {}).get("lowered", false))
 				if _in_garden():
 					_start_arrival()
 				_apply_optical(message.get("optical", {}))
@@ -662,13 +715,14 @@ func _show_player(player: Dictionary) -> void:
 	entry.yaw = float(player.yaw)
 	entry.seated = bool(player.get("seated", false))
 	entry.seat_id = str(player.get("seatId", ""))
-	OPTICAL.wear(entry.node, player.get("optical", {}))
+	OPTICAL.wear(entry.node, player.get("optical", {}) if FEATURES.OPTICAL_ENABLED else {})
 
 func _refresh_ui() -> void:
 	var other_name := ""
 	if visitors.has(occupant):
 		other_name = visitors[occupant].name
 	ui.update_room(visitors.size() + 1, placing, _seated(), not occupant.is_empty() and not room.has("tableSeats"), other_name)
+	_refresh_review()
 
 func _toggle_place() -> void:
 	if room.has("tableSeats") or test_room != null or room_change_elapsed > 0.0 or visitor_id.is_empty() or not occupant.is_empty() or photos.flying() or photos.locked_view():
@@ -1098,13 +1152,12 @@ func _interact() -> void:
 		_toggle_seat()
 
 func _refresh_review() -> void:
-	if passage == null:
-		return
-	var name := str(item.get("name", "")) if item.has("itemId") else ""
+	if visitor_id.is_empty(): return
+	var name := str(item.get("name", "")) if FEATURES.OPTICAL_ENABLED and item.has("itemId") else ""
 	var modal: bool = not ui.menu_kind.is_empty()
 	var travelling := not phase.is_empty()
 	ui.glass_material.set_shader_parameter("reduced_motion", reduced_motion)
-	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, item.get("offer", false), touch_mode, photos.capture_allowed, _seated())
+	ui.set_review_layer(true, name, lowered, travelling or modal, near_stone, FEATURES.OPTICAL_ENABLED and item.get("offer", false), touch_mode, FEATURES.OPTICAL_ENABLED and photos.capture_allowed, _seated())
 	photos.show_camera(photos.capture_allowed and not travelling and not modal and (name.is_empty() or lowered))
 	photos.optical_camera(name)
 	if not name.is_empty():
@@ -1207,6 +1260,12 @@ func _clear_remote_effect(id: String) -> void:
 		actor.remove_meta("passage_overlay")
 
 func _apply_optical(state: Dictionary) -> void:
+	if not FEATURES.OPTICAL_ENABLED:
+		# Presentation suspension never acknowledges, grants or rewrites equipment.
+		item = state.duplicate(true)
+		lowered = false
+		_refresh_review()
+		return
 	var was_lowered := lowered
 	item = state
 	if not item.get("pendingReceipt", false):
@@ -1239,6 +1298,7 @@ func _apply_optical(state: Dictionary) -> void:
 	_refresh_review()
 
 func _set_lens(value: bool) -> void:
+	if not FEATURES.OPTICAL_ENABLED: return
 	if not item.has("itemId"):
 		return
 	if not value and photos.has_draft():
@@ -1254,8 +1314,10 @@ func _set_lens(value: bool) -> void:
 	_refresh_review()
 
 func _review_action(action: String) -> void:
+	if not FEATURES.action_allowed(action): return
+	if action in ["launcher", "toggleMenu"]: action = "menu"
 	var was_restricted := _input_blocked()
-	if passage == null or not phase.is_empty():
+	if visitor_id.is_empty() or not phase.is_empty():
 		return
 	if ui.menu_kind == "accentDraft" and action in ["close", "back", "cancelPanel"]:
 		_review_action("accentKeep")
@@ -1415,8 +1477,6 @@ func _review_action(action: String) -> void:
 			ui.close_chat()
 			_set_lens(not lowered)
 		"chat":
-			if not item.has("itemId"):
-				return
 			ui.set_launcher(false)
 			ui.close_review_panel()
 			_refresh_review()
@@ -1440,10 +1500,9 @@ func _review_action(action: String) -> void:
 				_toggle_seat()
 			return
 		"menu":
-			if item.has("itemId"):
-				_review_action("launcher")
-				return
-			ui.review_panel("menu", str(item.get("name", "Menu")) if item.has("itemId") else "Menu")
+			ui.close_chat()
+			ui.review_panel("menu", "Commons")
+			ui.review_choice("Chat", "chat")
 			ui.review_choice("Settings", "options")
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
@@ -1457,8 +1516,41 @@ func _review_action(action: String) -> void:
 				return
 			ui.review_panel("inventory", "%s · Hardware revision %d" % [item.name, item.revision], OPTICAL.description(item.name))
 			ui.review_choice("Close", "close", true)
-		"options", "motion", "tint", "touch", "audio", "touchLayout", "touchLook":
-			if action == "motion":
+		"graphics", "graphicsProfile", "graphicsScale", "graphicsFps", "graphicsReset":
+			if action == "graphicsProfile":
+				graphics_profile = GRAPHICS_PROFILES[(GRAPHICS_PROFILES.find(graphics_profile) + 1) % GRAPHICS_PROFILES.size()]
+				graphics_scale_override = 0
+				graphics_fps_override = -1
+			elif action == "graphicsScale":
+				graphics_scale_override = GRAPHICS_SCALES[(GRAPHICS_SCALES.find(graphics_scale_override) + 1) % GRAPHICS_SCALES.size()]
+			elif action == "graphicsFps":
+				graphics_fps_override = GRAPHICS_FPS[(GRAPHICS_FPS.find(graphics_fps_override) + 1) % GRAPHICS_FPS.size()]
+			elif action == "graphicsReset":
+				graphics_profile = "Automatic"
+				graphics_scale_override = 0
+				graphics_fps_override = -1
+			_apply_graphics_preferences()
+			_save_interface_settings()
+			_graphics_menu()
+		"options", "motion", "tint", "touch", "audio", "touchLayout", "touchLook", "displayMode", "settingsReset":
+			if action == "settingsReset":
+				reduced_motion = false
+				equipment_audio = true
+				touch_mode = 0
+				ui.reset_touch()
+				ui.touch_arrows = false
+				ui.touch_dual = false
+				graphics_profile = "Automatic"
+				graphics_scale_override = 0
+				graphics_fps_override = -1
+				display_mode = "Automatic"
+				_apply_display_preferences()
+				_apply_graphics_preferences()
+			elif action == "displayMode":
+				var modes := ["Automatic", "Windowed", "Fullscreen"]
+				display_mode = modes[(modes.find(display_mode) + 1) % modes.size()]
+				_apply_display_preferences()
+			elif action == "motion":
 				reduced_motion = not reduced_motion
 			elif action == "audio":
 				equipment_audio = not equipment_audio
@@ -1478,15 +1570,19 @@ func _review_action(action: String) -> void:
 			if _is_tv() and action in ["motion", "audio"]:
 				JavaScriptBridge.eval("window.parent.postMessage({type:'commons-tv-settings',settings:{motion:%s,audio:%s}},window.location.origin)" % [str(reduced_motion), str(equipment_audio)])
 			ui.review_panel("options", "Settings")
+			ui.review_choice("Graphics", "graphics")
+			if not OS.has_feature("web"):
+				ui.review_choice("Window: " + display_mode, "displayMode")
 			ui.review_choice("View: " + ("Third person" if third_person else "First person"), "view")
 			ui.review_choice("Reduced motion: " + ("On" if reduced_motion else "Off"), "motion")
-			ui.review_choice("Equipment audio: " + ("On" if equipment_audio else "Off"), "audio")
-			if item.has("itemId"):
+			ui.review_choice("Audio: " + ("On" if equipment_audio else "Off"), "audio")
+			if FEATURES.OPTICAL_ENABLED and item.has("itemId"):
 				ui.review_choice("Optical tint: " + ("Clear" if tint == 0.0 else "%d%%" % roundi(tint * 100)), "tint")
 			ui.review_choice("Movement: " + ("Arrows" if ui.touch_arrows else "Circle"), "touchLayout")
 			ui.review_choice("Look: " + ("Right circle" if ui.touch_dual else "World drag"), "touchLook")
-			ui.review_choice("Touch controls: " + ["Always", "Lowered only", "Hidden"][touch_mode], "touch")
-			if photos.capture_allowed:
+			ui.review_choice("Reset device settings", "settingsReset")
+			ui.review_choice("Touch controls: " + ["Always", "Always", "Hidden"][touch_mode], "touch")
+			if FEATURES.OPTICAL_ENABLED and photos.capture_allowed:
 				ui.review_choice("Photo", "photo")
 			if companion_enabled:
 				ui.review_choice("Pair phone", "pairPhone")
@@ -1494,8 +1590,7 @@ func _review_action(action: String) -> void:
 			if ui.accent_enabled:
 				ui.review_choice("Accent", "accent")
 			ui.review_choice("Exit", "exit")
-			if not item.has("itemId") or not lowered:
-				ui.review_choice("Menu", "menu", true)
+			ui.review_choice("Menu", "menu", true)
 		"pairPhone":
 			_set_lens(true)
 			ui.review_panel("pairPhone", "Pair phone")
@@ -1522,7 +1617,8 @@ func _review_action(action: String) -> void:
 	_refresh_review()
 
 func _hold_input(action: String, pressed: bool) -> void:
-	if action in ["chat", "lens", "photo"] and not item.has("itemId"):
+	if not FEATURES.action_allowed(action): return
+	if action in ["lens", "photo"] and not item.has("itemId"):
 		return
 	if action == "photo" and not photos.capture_allowed:
 		return
@@ -1554,7 +1650,7 @@ func _back() -> void:
 	elif ui.is_chat_open():
 		ui.close_chat()
 		_clear_input()
-	elif ui.menu_kind in ["pairPhone", "accent"]:
+	elif ui.menu_kind in ["pairPhone", "accent", "graphics"]:
 		_review_action("options")
 	elif not ui.menu_kind.is_empty():
 		_cancel_review_menu()
@@ -1626,7 +1722,7 @@ func _input(event: InputEvent) -> void:
 			mouse_target = ""
 			get_viewport().set_input_as_handled()
 			return
-	if passage == null or visitor_id.is_empty() or not window_focused:
+	if visitor_id.is_empty() or not window_focused:
 		return
 	var button := ""
 	var pressed := event.is_pressed()
@@ -1720,7 +1816,9 @@ func _is_tv() -> bool:
 	return OS.has_feature("web") and bool(JavaScriptBridge.eval("window.location.pathname.startsWith('/tv/') && window.parent !== window"))
 
 func _save_interface_settings() -> void:
-	var prefs := {"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows, "dual": ui.touch_dual, "launcher": ui.launcher_index}
+	var prefs := interface_preferences.duplicate(true)
+	prefs.merge({"motion": reduced_motion, "audio": equipment_audio, "tint": tint, "touch": touch_mode, "arrows": ui.touch_arrows, "dual": ui.touch_dual, "launcher": ui.launcher_index, "graphics_profile": graphics_profile, "graphics_scale": graphics_scale_override, "graphics_fps": graphics_fps_override, "display_mode": display_mode}, true)
+	interface_preferences = prefs
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("try { localStorage.setItem('commons.interface.v1', %s); } catch (_) {}" % JSON.stringify(JSON.stringify(prefs)))
 	else:
@@ -1738,15 +1836,24 @@ func _load_interface_settings() -> void:
 			prefs = config.get_value("interface", "preferences", {})
 	if not prefs is Dictionary:
 		return
-	if prefs.get("launcher") is float or prefs.get("launcher") is int:
+	interface_preferences = prefs.duplicate(true)
+	if prefs.get("display_mode") in ["Automatic", "Windowed", "Fullscreen"]:
+		display_mode = prefs.display_mode
+	if prefs.get("graphics_profile") in GRAPHICS_PROFILES:
+		graphics_profile = prefs.graphics_profile
+	if (prefs.get("graphics_scale") is float or prefs.get("graphics_scale") is int) and prefs.graphics_scale in GRAPHICS_SCALES:
+		graphics_scale_override = int(prefs.graphics_scale)
+	if (prefs.get("graphics_fps") is float or prefs.get("graphics_fps") is int) and prefs.graphics_fps in GRAPHICS_FPS:
+		graphics_fps_override = int(prefs.graphics_fps)
+	if (prefs.get("launcher") is float or prefs.get("launcher") is int) and is_finite(float(prefs.launcher)):
 		ui.launcher_index = clampi(int(prefs.launcher), 0, 5)
 	if prefs.get("motion") is bool:
 		reduced_motion = prefs.motion
 	if prefs.get("audio") is bool:
 		equipment_audio = prefs.audio
-	if prefs.get("tint") is float or prefs.get("tint") is int:
+	if (prefs.get("tint") is float or prefs.get("tint") is int) and is_finite(float(prefs.tint)):
 		tint = clampf(float(prefs.tint), 0.0, .24)
-	if prefs.get("touch") is float or prefs.get("touch") is int:
+	if (prefs.get("touch") is float or prefs.get("touch") is int) and is_finite(float(prefs.touch)):
 		touch_mode = clampi(int(prefs.touch), 0, 2)
 	if prefs.get("dual") is bool:
 		ui.touch_dual = prefs.dual
@@ -1856,7 +1963,7 @@ func _select_target(id: String) -> void:
 		return
 	var view := get_viewport().get_camera_3d()
 	targeting.step(0, target_candidates, camera.global_position, view, _target_clear_ray)
-	targeting.select(id, target_candidates, camera.global_position)
+	targeting.select(id, target_candidates, camera.global_position, "optical" if FEATURES.OPTICAL_ENABLED and lowered else "innate")
 
 func _target_action(id: String) -> String:
 	if not target_candidates.has(id) or not targeting.visible.get(id, false): return ""
@@ -1893,8 +2000,11 @@ func _step_targets(delta: float) -> void:
 	target_candidates = _collect_targets()
 	var view := get_viewport().get_camera_3d()
 	targeting.step(elapsed, target_candidates, camera.global_position, view, _target_clear_ray)
-	var active := lowered and item.has("itemId") and not _input_blocked() and not photos.owns_view() and not photos.busy
-	target_projection.show_targets(target_candidates, targeting.visible, active)
+	var active := FEATURES.OPTICAL_ENABLED and lowered and item.has("itemId") and not _input_blocked() and not photos.owns_view() and not photos.busy
+	if FEATURES.OPTICAL_ENABLED:
+		target_projection.show_targets(target_candidates, targeting.visible, active)
+	elif not target_projection.copies.is_empty():
+		target_projection.clear()
 	var id: String = targeting.selected
 	var caption := ""
 	var action := ""
@@ -1909,7 +2019,7 @@ func _step_targets(delta: float) -> void:
 	while not survey_route.is_empty() and Vector2(camera.position.x - survey_route[0].x, camera.position.z - survey_route[0].z).length() < .45:
 		survey_route.remove_at(0)
 	if had_route and survey_route.is_empty(): sound_events.publish("navigation.arrived")
-	var indicator: Dictionary = targeting.indicator(view)
+	var indicator: Dictionary = targeting.indicator(view) if FEATURES.OPTICAL_ENABLED else {}
 	if targeting.selected.is_empty() and not survey_route.is_empty() and active:
 		indicator = ROUTE.bearing(view, survey_route[0] + Vector3.UP * .3)
 	ui.show_target(caption, action, not targeting.lock_source.is_empty(), can_lock, indicator, not _input_blocked() and not photos.owns_view() and not photos.busy)
@@ -1951,12 +2061,12 @@ func _companion_action(message: Dictionary) -> void:
 					focused.pressed.emit()
 					status = "applied"
 		elif not _input_blocked():
-			var actions := {"lens":"lens", "launcher":"launcher", "inventory":"inventory", "navigation":"navigation", "camera":"cameraApp", "scanner":"scanner", "settings":"options", "lock":"innateLock", "chat":"chat", "view":"view"}
+			var actions := {"launcher":"menu", "settings":"options", "lock":"innateLock", "chat":"chat", "view":"view"}
 			if action == "interact":
 				_interact()
 				status = "applied"
 			elif actions.has(action):
-				if action == "launcher" and not lowered or action == "lens" and (not item.has("itemId") or photos.has_draft()) or action == "lock" and targeting.selected.is_empty():
+				if action == "lock" and targeting.selected.is_empty():
 					_send({"type":"companionActionAck", "sequence":int(message.get("sequence", 0)), "status":"unavailable"})
 					return
 				_review_action(actions[action])
@@ -1975,6 +2085,7 @@ func _clear_survey() -> void:
 	if is_instance_valid(ui) and is_instance_valid(ui.scanner_bar): ui.scanner_bar.hide()
 
 func _apply_survey(value: Variant) -> void:
+	if not FEATURES.OPTICAL_ENABLED: return
 	if not room.get("scouterFixture", false) or not value is Dictionary or value.is_empty(): return
 	var specimen: Dictionary = value.get("specimen", {})
 	if specimen.get("id", "") != "synthetic-calibration-block-v1": return

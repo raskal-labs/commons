@@ -1,5 +1,23 @@
 # Commons control presets
 
+## December 15, 2026 — ordinary core menus and local graphics
+
+**In Progress** for independent acceptance; [receipt and limits](work/receipts/20261215-COM-core-interface-graphics.md). Menu is accessible through touch Menu, keyboard Tab, gamepad Start and paired semantic Menu. Chat remains an ordinary service through Menu, T/LB and phone chat. I/P/G/X/RB and optical companion commands cannot open inventory, camera/gallery, lens, scanner or optical OS. Existing movement, gestures, glyphs, accessibility, neutral rearm and fixed controller mappings remain; a controller remap editor is deferred.
+
+Graphics lives in normal Settings. Choosing a profile clears overrides; reset restores Automatic. Scale choices: Auto/50/65/75/85/100 percent. FPS limits: Auto/30/60/120/Unlimited. These set actual Godot 3D scaling and engine cap; HUD remains on the existing output-resolution CanvasLayer. Configured cap is not measured frame rate.
+
+| Profile | 3D scale | FPS limit |
+|---|---:|---:|
+| Automatic | Native/TV 75%; phone Web 65%; desktop Web 100%; high-DPR Web 75% | 60 |
+| Phone | 65% | 60 |
+| Desktop | 100% | 60 |
+| TV / Streaming | 75% | 60 |
+| Performance | 50% | 30 |
+| Quality | 100% | 60 |
+
+Graphics/audio/motion/touch and supported native window mode use the existing device record (`commons.interface.v1` in Web, `user://interface.cfg` native). No account/profile/world write or browser/native sync. TV settings migrate once from the selected legacy local key, preserving original keys; subsequent character selection shares this device's settings. Valid prior values and unknown upgrade keys survive. Malformed values are rejected/clamped. Both historical visible-touch modes behave as visible while optics are suspended; Hidden preserves invisible input regions. Reset device settings restores supported defaults without deleting world progress or unknown future keys. Native Automatic retains launch window mode; Windowed/Fullscreen use Godot's supported mode. Web display mode remains browser/launcher controlled. Shadows/MSAA, mixer/volume and a remap editor are deferred. Physical rendering, audio, window switching and device compatibility remain **Unknown**.
+
+
 **2026-12-05 amendment:** [First transmission and optical interface](FIRST-TRANSMISSION.md#optical-layer-and-controls) owns the revised universal clean-screen architecture, bumper tap/hold controls, reserved triggers, keyboard and touch counterparts. Historical rehearsal bindings below describe tested behaviour only.
 
 **Status** Proposed

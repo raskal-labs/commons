@@ -3,14 +3,31 @@
   let player = 'james', busy = false, frame, remote = null, remoteEnter = false, paired = false;
   const $ = id => document.getElementById(id);
   function settings() {
-    try { return JSON.parse(localStorage.getItem('commons.tv.settings.' + player)) || {}; } catch { return {}; }
+    try {
+      let prefs = JSON.parse(localStorage.getItem('commons.interface.v1'));
+      if (!prefs || typeof prefs !== 'object' || Array.isArray(prefs)) {
+        // One-time migration on this device; retain original legacy keys.
+        const legacy = JSON.parse(localStorage.getItem('commons.tv.settings.' + player));
+        prefs = {};
+        if (typeof legacy?.motion === 'boolean') prefs.motion = legacy.motion;
+        if (typeof legacy?.audio === 'boolean') prefs.audio = legacy.audio;
+        localStorage.setItem('commons.interface.v1', JSON.stringify(prefs));
+      }
+      return prefs;
+    } catch { return {}; }
   }
-  function save(value) { try { localStorage.setItem('commons.tv.settings.' + player, JSON.stringify(value)); } catch { $('status').textContent = 'Settings apply now; storage unavailable on this TV.'; } }
+  function save(value) {
+    const prefs = settings();
+    for (const key of ['motion', 'audio']) if (typeof value?.[key] === 'boolean') prefs[key] = value[key];
+    try { localStorage.setItem('commons.interface.v1', JSON.stringify(prefs)); }
+    catch { $('status').textContent = 'Settings apply now; storage unavailable on this TV.'; }
+  }
   function select(value) {
     player = value;
     document.querySelectorAll('[data-player]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.player === player)));
-    $('phone-player').textContent = $('settings-player').textContent = player === 'james' ? 'James (raskal)' : 'Stephen (silvratik)';
-    const prefs = settings(); $('motion').checked = Boolean(prefs.motion); $('audio').checked = prefs.audio !== false;
+    $('phone-player').textContent = player === 'james' ? 'James (raskal)' : 'Stephen (silvratik)';
+    $('settings-player').textContent = 'This device';
+    const prefs = settings(); $('motion').checked = prefs.motion === true; $('audio').checked = prefs.audio !== false;
   }
   document.querySelectorAll('[data-player]').forEach(b => b.onclick = () => select(b.dataset.player));
   for (const kind of ['controller', 'settings']) $(kind).onclick = () => {

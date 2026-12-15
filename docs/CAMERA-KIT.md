@@ -1,5 +1,10 @@
 # Commons views, inventory and camera equipment
 
+## December 15, 2026 — core suspension candidate
+
+**In Progress** for independent acceptance: [core interface order/receipt](work/receipts/20261215-COM-core-interface-graphics.md) supersedes optical, inventory and camera/gallery activation requirements for the standalone core. Lens/boot/optical HUD, scanner/compendium, navigation projection and camera/gallery UI are disabled across all input paths. Existing ownership, items, discovery and capture data remain intact; no grant, destructive migration or historical asset replacement. Innate interaction/lock/strafe may operate independently without optical projection. Reusable optical work remains separately scoped; this is not a production release.
+
+
 **2026-12-05 amendment:** [First transmission and optical interface](FIRST-TRANSMISSION.md) governs naming (James Scouter, Stephen Visor), first Garden arrival gift, boot, visibility, lens state and updated controls. Apply this over earlier mockups.
 
 Proposed runtime. This spec owns equipment shape, behaviour and presentation. [Player colour](PLAYER-COLOUR.md) owns editable accents. [Current state](CURRENT-STATE.md) records the capture functionality already present. Follow the [execution plan](EXECUTION-PLAN.md) for integration.

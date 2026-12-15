@@ -1,5 +1,10 @@
 # First transmission and optical interface — 2026-12-05
 
+## December 15, 2026 — standalone core amendment
+
+**In Progress** for independent acceptance: the [core interface checkpoint](work/receipts/20261215-COM-core-interface-graphics.md) suspends optical offer/boot/lens/receipt functionality while retaining stored equipment and transmission history. Safe Passage, server-authorized room progression and character resume must work without receiving or acknowledging equipment. No new item grant, lore or world authority. Ordinary menus and chat are available without equipment. Historical optical requirements below remain module references and do not override this core suspension.
+
+
 Design decisions for the foundation implementation. The disposable runtime and remaining acceptance gates are recorded in the [December 5 receipt](work/receipts/20261205-COM-first-transmission.md). This specification supersedes earlier introductory quest/pedestal, automatic lens-raising, and generic naming assumptions. Keep historical receipts intact. See [equipment](CAMERA-KIT.md), [controls](CONTROL-PRESETS.md), [execution](EXECUTION-PLAN.md).
 
 ## Arrival and transmission

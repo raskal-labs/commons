@@ -3,7 +3,10 @@ import { WebSocket, WebSocketServer } from 'ws';
 
 export const semanticActions = Object.freeze(['lens','launcher','back','inventory','navigation','camera','scanner','settings','interact','lock','chat','view','up','down','confirm']);
 
-export function companion({ origin, authenticated, send, ttl = 60_000, now = Date.now }) {
+export const commonsActions = Object.freeze(['launcher','back','settings','interact','lock','chat','view','up','down','confirm']);
+
+export function companion({ origin, authenticated, send, ttl = 60_000, now = Date.now, opticalEnabled = false }) {
+  const allowedActions = opticalEnabled ? semanticActions : commonsActions;
   const sockets = new WebSocketServer({ noServer: true, maxPayload: 4096 });
   const sessions = new Map();
   const failed = new Map();
@@ -79,13 +82,13 @@ export function companion({ origin, authenticated, send, ttl = 60_000, now = Dat
           session = pending;
           delete session.code;
           session.phone = phone;
-          return send(phone, { type: 'paired', chat: context, ...(session.actions && { semanticActions }) });
+          return send(phone, { type: 'paired', chat: context, ...(session.actions && { semanticActions: allowedActions }) });
         }
         if (sessions.get(account) !== session || !session.context()) {
           return phone.close(1008, 'Pair again in Commons');
         }
         if (message?.type === 'action' && session.actions) {
-          if (Object.keys(message).length !== 3 || !Number.isSafeInteger(message.sequence) || message.sequence !== sequence + 1 || !semanticActions.includes(message.action)) {
+          if (Object.keys(message).length !== 3 || !Number.isSafeInteger(message.sequence) || message.sequence !== sequence + 1 || !allowedActions.includes(message.action)) {
             return phone.close(1008, 'Invalid semantic action');
           }
           const time = now();

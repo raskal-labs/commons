@@ -1,5 +1,10 @@
 # Commons execution plan
 
+## December 15, 2026 — COM-core-interface-graphics-20261215
+
+**In Progress** for independent Debug acceptance on unchanged base `4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77`; uncommitted assigned workspace. Ordinary menus/chat and local graphics/preferences replace optical dependency; storage, auth and server progression retained. Source/headless/package checks **Verified** within [receipt](work/receipts/20261215-COM-core-interface-graphics.md). Full transport/browser checks **Blocked** in runner; physical Revolution/iPhone/Apple TV checks **Unknown**. [Device checklist](work/20261215-COM-core-interface-device-checklist.md), [prior/concurrent work reconciliation](work/20261215-COM-core-interface-reconciliation.md). Supervisor owns integration, archive/retirement, native-order coordination, Atlas/Wiki and separately authorized release. Optical module work stays separate.
+
+
 Canonical dependency-ordered queue. The broader Commons proposal (timeline/scrapbook experience, historical walking, rich shared authoring, offline drafts/reconciliation, Forge, Matrix and richer AI integrations; basic notes, reports, capsules and guestbook are explicitly in scope) is deferred, not cancelled. Preserve its architectural seeds now. Four intended participants only; no beta programme. Existing specifications remain authoritative for feature details; this file controls sequencing. Use isolated review data for the work described here. See [current state](CURRENT-STATE.md) for verified baselines and [decisions](DECISIONS.md) for open choices.
 
 **December 11 Pacific reconciliation:** See [current live baseline and draft queue](work/20261211-COM-pending-reconciliation.md) for later deployment evidence, superseded implementation tasks and outstanding acceptance. Historical sections below retain their original evidence boundaries.

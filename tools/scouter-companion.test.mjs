@@ -13,12 +13,12 @@ class Phone extends EventEmitter {
   ping(){}
   intent(packet){this.emit('message',Buffer.from(JSON.stringify(packet)),false);}
 }
-function fixture(t,{actions=true}={}) {
+function fixture(t,{actions=true,opticalEnabled=true}={}) {
   let time=1000,valid=true;const relayed=[],controls=[],chat=[];const game={};
   const old=WebSocketServer.prototype.handleUpgrade;
   WebSocketServer.prototype.handleUpgrade=function(req,socket,head,callback){callback(socket);};
   t.after(()=>{WebSocketServer.prototype.handleUpgrade=old;relay.close();});
-  const relay=companion({origin:'http://127.0.0.1',authenticated:req=>req.headers['remote-user']==='synthetic-owner',now:()=>time,send:(socket,data)=>socket.send(data)});
+  const relay=companion({origin:'http://127.0.0.1',authenticated:req=>req.headers['remote-user']==='synthetic-owner',now:()=>time,opticalEnabled,send:(socket,data)=>socket.send(data)});
   function pair() {
     const code=relay.issue('synthetic-owner',game,()=>valid?[]:null,text=>chat.push(text),state=>controls.push(state),actions?value=>relayed.push(value):undefined);
     const phone=new Phone();relay.upgrade({headers:{origin:'http://127.0.0.1','remote-user':'synthetic-owner'}},phone,Buffer.alloc(0));phone.intent({type:'pair',code});return phone;
@@ -52,4 +52,13 @@ test('expired context and excessive command rate release paired movement and ref
 });
 test('semantic command bursts are bounded independently of continuous controls',t=>{
   const f=fixture(t),phone=f.pair();for(let i=1;i<=13;i++)phone.intent({type:'action',sequence:i,action:'back'});assert.ok(phone.closed);assert.equal(f.relayed.length,12);
+});
+
+test('ordinary Commons pairing advertises menu, settings and chat while refusing optical commands',t=>{
+  const f=fixture(t,{opticalEnabled:false}),phone=f.pair();
+  const actions=phone.messages[0].semanticActions;
+  for(const action of ['launcher','settings','chat','interact','back'])assert.ok(actions.includes(action));
+  for(const action of ['lens','inventory','navigation','camera','scanner'])assert.ok(!actions.includes(action));
+  phone.intent({type:'action',sequence:1,action:'settings'});assert.equal(f.relayed[0].action,'settings');
+  phone.intent({type:'action',sequence:2,action:'lens'});assert.ok(phone.closed);assert.equal(f.relayed.length,1);
 });
