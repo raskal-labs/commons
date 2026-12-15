@@ -2531,3 +2531,39 @@ test('TV scoped sessions preserve four residents, two origins and same-account p
     const denied=new WebSocket(service.url.replace('/world','/tv/world'),{origin,headers:{...tvHeaders,Cookie:second}});assert.match((await once(denied,'error'))[0].message,/403/);
   }
 });
+
+test('four Hall guests spawn apart, exchange chat, move and replace a departed guest', async t => {
+  const directory = await mkdtemp(join(tmpdir(), 'commons-four-'));
+  const service = await start(join(directory, 'world.sqlite'));
+  const guests = [];
+  t.after(async () => {
+    for (const guest of guests) guest.socket.terminate();
+    await stop(service);
+    await rm(directory, { recursive: true, force: true });
+  });
+
+  async function joinGuest(name) {
+    const client = await connect(service.url, name);
+    const { self, players } = await waitFor(client, e => e.type === 'welcome');
+    assert.deepEqual(players.map(p => p.id).sort(), guests.map(g => g.id).sort());
+    for (const peer of players) assert.ok(Math.hypot(peer.x - self.x, peer.z - self.z) >= 0.9);
+    for (const peer of guests) await waitFor(peer, e => e.type === 'player' && e.player.id === self.id);
+    guests.push({ ...client, id: self.id, name });
+  }
+  for (const name of ['Amber', 'Birch', 'Cedar', 'Dawn']) await joinGuest(name);
+  for (const sender of guests) {
+    const text = 'Here ' + sender.name;
+    sender.send({ type: 'chat', text });
+    await Promise.all(guests.map(peer => waitFor(peer, e =>
+      e.type === 'chat' && e.entry.name === sender.name && e.entry.text === text)));
+  }
+  const first = guests[0];
+  first.send({ type: 'move', x: 3, z: 5, yaw: 0.2 });
+  await Promise.all(guests.slice(1).map(peer => waitFor(peer, e =>
+    e.type === 'player' && e.player.id === first.id && e.player.x === 3 && e.player.z === 5)));
+  const departed = guests.splice(1, 1)[0];
+  departed.socket.close();
+  await Promise.all(guests.map(peer => waitFor(peer, e => e.type === 'left' && e.id === departed.id)));
+  await joinGuest(departed.name);
+  assert.notEqual(guests.at(-1).id, departed.id);
+});

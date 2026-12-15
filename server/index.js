@@ -155,6 +155,17 @@ function hallAccepts(pose) {
     Math.hypot(pose.x, pose.z) >= 1.55 &&
     (live ? hallTableSeats.every(seat => Math.hypot(pose.x-seat.x,pose.z-seat.z) >= .65) : Math.hypot(pose.x - chair.x, pose.z - chair.z) >= 0.65);
 }
+function guestSpawnX(room, preferred) {
+  const peers = [...players.values()].filter(peer => peer.room === room);
+  for (const offset of [1.1, 2.3, 3.5, 4.7, 5.9, 6.9]) {
+    for (const x of [Math.sign(preferred) * offset, -Math.sign(preferred) * offset]) {
+      if (hallAccepts({ x, z: 5.7, yaw: 0 }) &&
+          peers.every(peer => Math.hypot(peer.x - x, peer.z - 5.7) >= 0.9)) return x;
+    }
+  }
+  return preferred;
+}
+
 function safePose(profile, spawnX) {
   const fallback = { x: spawnX, z: 5.7, yaw: 0 };
   if (!profileMode && (!profile || !hallAccepts(profile))) return fallback;
@@ -498,7 +509,8 @@ sockets.on('connection', (socket, account) => {
         previous.socket.close(4001, 'Character continued in another session.');
         character = profiles.find(owner);
       }
-      const spawnX = players.size % 2 ? 1.1 : -1.1;
+      const preferred = players.size % 2 ? 1.1 : -1.1;
+      const spawnX = character || profileMode ? preferred : guestSpawnX(room, preferred);
       const joined = { id: randomUUID(), name, ...safePose(profileMode ? profiles.spawn(character.id) : character, spawnX), seated: false };
       if (outfit) Object.assign(joined, outfit);
       if (character) {
