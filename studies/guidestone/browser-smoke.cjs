@@ -38,11 +38,11 @@ iframe.addEventListener('load', async () => {
     assert(preview.activeElement.dataset.panel === 'map', 'Map receives focus');
     click('#travel');
     assert(get('#confirm').matches(':modal'), 'Native travel dialog opens');
-    click('button[value=cancel]');
+    click('#cancel-travel');
     await tick();
     assert(get('[aria-current=location]').dataset.room === 'hall', 'Cancel preserves place');
     click('#travel');
-    click('button[value=travel]');
+    click('#confirm-travel');
     await tick();
     assert(get('[aria-current=location]').dataset.room === 'garden', 'Confirm updates place');
     click('[data-panel=options]');

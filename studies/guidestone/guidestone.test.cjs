@@ -77,16 +77,16 @@ test('cancel preserves location, confirmation supports both directions', () => {
   elements.travel.emit('click');
   assert.equal(elements.confirm.open, true);
   assert.match(elements['confirm-title'].textContent, /Genesis Garden/);
-  elements.confirm.close('cancel');
+  elements['cancel-travel'].emit('click');
   assert.equal(rooms.hall.getAttribute('aria-current'), 'location');
   elements.travel.emit('click');
-  elements.confirm.close('travel');
+  elements['confirm-travel'].emit('click');
   assert.equal(rooms.garden.getAttribute('aria-current'), 'location');
   assert.equal(rooms.garden.focused, true);
   assert.equal(elements.travel.disabled, true);
   rooms.hall.emit('click');
   elements.travel.emit('click');
-  elements.confirm.close('travel');
+  elements['confirm-travel'].emit('click');
   assert.equal(rooms.hall.getAttribute('aria-current'), 'location');
   assert.equal(rooms.garden.getAttribute('aria-current'), undefined);
 });
@@ -104,6 +104,6 @@ test('options and Guide remain reachable, and reduced motion suppresses the arri
   sections.map.emit('click');
   assert.equal(elements.map.hidden, false);
   elements.travel.emit('click');
-  elements.confirm.close('travel');
+  elements['confirm-travel'].emit('click');
   assert.equal(elements.chart.classList.contains('arrival'), false);
 });

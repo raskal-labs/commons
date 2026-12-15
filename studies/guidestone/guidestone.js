@@ -104,14 +104,15 @@ $('type').addEventListener('change', event => document.body.classList.toggle('la
 $('travel').addEventListener('click', () => {
   if (dialog.open || rooms[current].exit !== selected) return;
   pending = selected;
-  dialog.returnValue = '';
   $('confirm-title').textContent = 'Travel to ' + rooms[pending].title + '?';
   dialog.showModal();
 });
-dialog.addEventListener('close', () => {
+$('cancel-travel').addEventListener('click', () => dialog.close());
+$('confirm-travel').addEventListener('click', () => {
+  if (!dialog.open || pending !== rooms[current].exit) return;
   const destination = pending;
   pending = null;
-  if (dialog.returnValue !== 'travel' || destination !== rooms[current].exit) return;
+  dialog.close();
   current = destination;
   selected = current;
   updateMap();
