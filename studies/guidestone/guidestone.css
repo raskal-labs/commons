@@ -55,3 +55,30 @@ dialog::backdrop { background: #080f10c9; }
 .arrival { animation: arrival .32s ease-out; }
 @keyframes arrival { from { opacity: .5; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .arrival { animation: none; } }
+
+:root { --ink: #f4edff; --muted: #c9bfdc; --line: #514266; --mint: #ead0ff; }
+body { background: radial-gradient(ellipse at 50% 0, #302342, #0d0c19 75%); }
+.frame { background: #161224; box-shadow: 0 18px 80px #080611a6; }
+.eyebrow { color: #eac2e2; }
+.stone { background: conic-gradient(from 15deg, #be6462, #5e314c, #ffd5aa, #ae4744, #be6462); }
+.sanctum { position: relative; min-height: 21rem; height: min(53vw, 30rem); overflow: hidden; margin-top: 1.3rem; border-radius: .85rem; border: 1px solid var(--line); background: radial-gradient(ellipse at 44% 62%, #49334f, #211b35 45%, #100e20 78%); }
+#crystals { position: absolute; inset: 0; }
+.access { position: absolute; bottom: .85rem; transform: translateX(-50%); width: max-content; max-width: 53%; }
+.stone-access { left: 39%; }
+.ring-access { left: 78%; }
+button { background: #28203c; }
+.access button, .room { background: #241b37f5; }
+.access button { border-color: #a985ac; }
+.access button:hover { background: #423053; }
+.access-source { color: #dfacc9; font-size: .85em; margin-bottom: .2rem; }
+#close-interface { margin-left: auto; }
+.atlas { background: radial-gradient(ellipse at 50% 50%, #302644, #19182c 80%); }
+.room[aria-current="location"] { border-color: #e9ac92; box-shadow: 0 0 1rem #dc8a6b35; }
+dialog { background: #241b37; }
+nav { flex-wrap: wrap; }
+@media (max-width: 36rem) {
+  .stone-access { left: 26%; }
+  .ring-access { left: 75%; }
+  .access { max-width: 46%; }
+  .access button { padding-inline: .4rem; }
+}

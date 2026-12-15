@@ -56,6 +56,22 @@ test('marks the current room and disables travel to it', () => {
   assert.ok(!elements.confirm.open);
 });
 
+test('the Guidestone and ring open the same interface and restore focus on close', () => {
+  const { elements, sections } = preview();
+  for (const source of ['touch-stone', 'use-ring']) {
+    const control = elements[source];
+    control.emit('click');
+    assert.equal(elements.interface.hidden, false);
+    assert.equal(control.getAttribute('aria-expanded'), 'true');
+    assert.equal(sections.map.focused, true);
+    assert.match(elements['access-source'].textContent, source === 'use-ring' ? /ring/ : /Guidestone/);
+    elements['close-interface'].emit('click');
+    assert.equal(elements.interface.hidden, true);
+    assert.equal(control.getAttribute('aria-expanded'), 'false');
+    assert.equal(control.focused, true);
+  }
+});
+
 test('cancel preserves location, confirmation supports both directions', () => {
   const { elements, rooms } = preview();
   elements.travel.emit('click');

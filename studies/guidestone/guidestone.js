@@ -15,6 +15,23 @@ const dialog = $('confirm');
 const chart = $('chart');
 const motion = $('motion');
 motion.checked = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const accessPoints = [$('touch-stone'), $('use-ring')];
+let openedWith = null;
+
+for (const point of accessPoints) {
+  point.addEventListener('click', () => {
+    openedWith = point;
+    $('interface').hidden = false;
+    for (const access of accessPoints) access.setAttribute('aria-expanded', 'true');
+    $('access-source').textContent = point === $('use-ring') ? 'Opened with the ring' : 'Opened at the Guidestone';
+    sectionButtons[0].focus();
+  });
+}
+$('close-interface').addEventListener('click', () => {
+  $('interface').hidden = true;
+  for (const access of accessPoints) access.setAttribute('aria-expanded', 'false');
+  openedWith?.focus();
+});
 
 function updateMap() {
   $('location').textContent = 'Current room · ' + rooms[current].title;
@@ -39,15 +56,15 @@ function drawChart() {
   chart.height = Math.round(height * pixelRatio);
   const ctx = chart.getContext('2d');
   ctx.scale(pixelRatio, pixelRatio);
-  ctx.strokeStyle = '#27453d';
+  ctx.strokeStyle = '#333349';
   for (let x = 12; x < width; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, height); ctx.stroke(); }
   for (let y = 12; y < height; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
   const hall = width * .26;
   const garden = width * .74;
   const middle = height * .5;
   const radius = Math.min(width * .185, height * .36);
-  ctx.fillStyle = '#203a33';
-  ctx.strokeStyle = '#658279';
+  ctx.fillStyle = '#272444';
+  ctx.strokeStyle = '#9a91ba';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.rect(hall - radius, middle - radius * .8, radius * 2, radius * 1.6);
@@ -57,11 +74,13 @@ function drawChart() {
   ctx.arc(garden, middle, radius, 0, 2 * Math.PI);
   ctx.fill();
   ctx.stroke();
-  ctx.strokeStyle = '#4d7768';
+  ctx.strokeStyle = '#746894';
   ctx.beginPath();
   ctx.arc(garden, middle, radius * .79, 0, 2 * Math.PI);
   ctx.stroke();
-  ctx.strokeStyle = '#b3d7bc';
+  ctx.strokeStyle = '#e3b6ef';
+  ctx.shadowBlur = 11;
+  ctx.shadowColor = '#dcc8ff';
   ctx.setLineDash([5, 5]);
   ctx.beginPath();
   ctx.moveTo(hall + radius, middle);

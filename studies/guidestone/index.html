@@ -11,14 +11,26 @@
     <div><p class="eyebrow">The Commons</p><h1>Guidestone</h1></div>
     <p class="badge">Private prototype</p>
   </header>
+  <section class="sanctum" aria-label="Guidestone access points">
+    <canvas id="crystals" aria-hidden="true"></canvas>
+    <div class="access stone-access">
+      <button type="button" id="touch-stone" aria-controls="interface" aria-expanded="false">Touch the Guidestone</button>
+    </div>
+    <div class="access ring-access">
+      <button type="button" id="use-ring" aria-controls="interface" aria-expanded="false">Use Guidestone ring</button>
+    </div>
+  </section>
+  <div id="interface" hidden>
   <nav aria-label="Guidestone sections">
     <button type="button" data-panel="map" aria-pressed="true">Map</button>
     <button type="button" data-panel="options" aria-pressed="false">Options</button>
     <button type="button" data-panel="guide" aria-pressed="false">Guide</button>
+    <button type="button" id="close-interface">Close</button>
   </nav>
+  <p id="access-source" class="access-source"></p>
   <p id="location" class="location" aria-live="polite"></p>
   <section id="map" aria-labelledby="map-title">
-    <div class="section-title"><h2 id="map-title">Overhead map</h2><span>Schematic · not to scale</span></div>
+    <div class="section-title"><h2 id="map-title">Overhead map</h2><span>Room layout schematic</span></div>
     <div class="atlas">
       <canvas aria-hidden="true" id="chart"></canvas>
       <button type="button" class="room hall" data-room="hall"><span>Founding Hall</span><small></small></button>
@@ -39,10 +51,12 @@
     <h2 id="guide-title">Using the Guidestone</h2>
     <dl>
       <dt>Find your room</dt><dd>“You are here” marks your current location. Select the other room to inspect its route.</dd>
+      <dt>Open the map</dt><dd>Touch the 17-sided shield-cut fire quartz Guidestone or invoke the ring, a unique craft from the same fire quartz.</dd>
       <dt>Safe Passage</dt><dd>Review the destination and confirm to try the transfer. Travel in this prototype stays inside the preview.</dd>
       <dt>Further rooms</dt><dd>The Grand Atrium is under review. This map shows the two rooms in the existing Safe Passage route.</dd>
     </dl>
   </section>
+  </div>
   <footer>Safe travels. Good company.</footer>
 </main>
 <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-note">
@@ -52,5 +66,6 @@
     <div class="actions"><button value="cancel" autofocus>Cancel</button><button value="travel" class="primary">Begin Safe Passage</button></div>
   </form>
 </dialog>
+<script src="crystals.js" defer></script>
 <script src="guidestone.js" defer></script>
 </html>
