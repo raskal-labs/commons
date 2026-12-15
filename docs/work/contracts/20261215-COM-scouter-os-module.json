@@ -1,0 +1,38 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "authority": "James requested Codex contracts on 2026-12-15 for reusable Scouter OS, Commons feature suspension, graphics and related native-play improvements. Debug supervises. Staged only; execution and production integration separately authorized.",
+  "base": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77",
+  "provider": "openai",
+  "model": "gpt-6.1-sol",
+  "runtime": "codex",
+  "constraints": [
+    "Use isolated workspace-write, no escalation or automatic approvals. Preserve stable IDs, asset provenance, authorization, existing live state and unrelated work. Consult AGENTS.md, docs/UPSTREAM-REUSE.md and collaborator reconciliation; record built-in/reuse rationale and exact pins; no dependency acquisition without approval.",
+    "Offline pinned Godot /lab/commons-toolchain/bin/godot, matching XDG_DATA_HOME=/lab/commons-toolchain/xdg-data, Node dependencies /lab/commons-toolchain/node_modules. No writes to shared toolchain. Report actual model evidence and physical/device checks honestly; no fallback."
+  ],
+  "excluded": [
+    "No live database, live service modification, production deployment, push, commits, secrets, account grants, external sharing, network acquisition or writes to other worktrees. No automatic retry. Synthetic fixtures only."
+  ],
+  "budget": "One bounded 5400-second Codex run; stop at coherent tested checkpoint.",
+  "checkpoint": "Return uncommitted isolated changes, base and file list, reproducible tests, build artifacts with checksums, receipt and blockers; independent supervisor review before integration. Include focused code review and cleanup of touched/associated files, fix and retest defects within scope, list unique prior work and superseded orders/worktrees with exact revisions and preservation/retirement recommendations; supervisor owns actual reconciliation, Atlas/Wiki updates and release. No deletion or automatic retirement by Codex.",
+  "work_id": "COM-scouter-os-module-20261215",
+  "repository": "/lab/commons-work/scouter-os-module-20261215",
+  "branch": "work/scouter-os-module-20261215",
+  "scope": [
+    "Extract reusable Scouter OS as a self-contained Godot addon and independent demo project inside workspace (deliverable scouter-os/ with addons/scouter_os/, demo/, tests/, docs/ and its own project.godot). Intended separate canonical repository /lab/scouter-os after supervisor acceptance, not created/deployed by agent. No Commons dependency in addon; host game adapters inject capabilities, data, menu hierarchy, settings, applications, theme/optical profile, input mappings, target queries, navigation, equipment and persistence interfaces. Use stable versioned public API with lifecycle attach/detach, clear event contracts, graceful absent capabilities. Include generic host fixture plus different menu/settings/app configuration proving reuse.",
+    "Preserve Sol checkpoint A/B (actual pinned Scouter/Visor GLBs, wrappers, sockets, ownership and model identity) and visual evidence before extraction. Separate generic optical presentation, HUD/menus/settings frameworks, input, targeting, scan effects, compendium reconstruction and application surfaces from Commons-specific services/lore. Bundle optional apps Camera/Gallery, Inventory, Scanner/Compendium, Navigation, Communications and Settings; host can replace/omit/register apps and menus. No host data stored authoritatively in addon. No fake implementation of absent services; use synthetic demo adapters. Separate native game lock-on from augmented Scouter targeting.",
+    "Latest owner visual decisions 2026-12-15 supersede old guide: frameless asymmetric luminous pink/teal transparent glass with visible thin illuminated glass edge, no housing/notch; projected UI only monochromatic yellow incl previews/models, Pocket uppercase pixel font, UI plane aligned to glass, subtle pixel grid and holographic scanlines; no fake diagnostics, battery/stamina, SCOUTER ON labels. First-person active acquisition circle, visible eligible silhouette labels ???/known names independent of lock; locked circle disappears, actual geometry contour with travelling gap/arrow/trailing glow, separate surface sweep across visible faces during scan, name resolution and discovery notification. Compendium alone uses wireframe reconstruction into rotating yellow model. No augmented UI third-person. Distant waypoint compass/circle arrow, destination marker when visible, no floor trail/minimap; right-edge collapsed vertical six-icon launcher, contextual control glyphs, nonblocking notifications. Preserve world colours and clean captures; respect accessibility and reduced motion.",
+    "Use mock objects and synthetic records for standalone demo; test two different host configurations. Provide Commons adapter design and small example outside addon, no production integration. Prioritize reusable seams and actual optical behavior over breadth; stop at tested checkpoint and record remaining applications.",
+    "Define minimal versioned host API and compatibility policy: explicit capability discovery, lifecycle, typed event/request contracts, ownership boundaries, semantic versioning, documented supported Godot version, additive compatibility and migration guidance. Demonstrate replacing/upgrading addon in both demo hosts without rewriting host game logic; no mandatory menu/settings content or hardcoded Commons paths. Provide small integration and removal example, no premature framework expansion."
+  ],
+  "inputs": [
+    "Read-only /lab/commons-work/scouter-runtime-20261214 Sol checkpoint and receipts, exact canonical base; source asset manifest and pinned GLBs in assets/avatars/founder-candidate-v4; original manifest SHA256 27a440463af3a32755f73d22bc3e3aea50c25b519b8e923c810a652a5f599f4a. Do not modify originals.",
+    "Latest concept board /rsk/wiki/articles/projects/commons-media/scouter-optical-concept-20261215.png SHA256 94262d5a530d1dff247a8a373aa49287e02e8b7dbc9fa91ea039f0c01bb25ece; article /rsk/wiki/articles/projects/commons-scouter-os.md December 15 section; exploratory generated art, written decisions prevail. Prior v2 visual guide and assets in docs/work/visual-reference/scouter-os/v2.",
+    "Use pinned Godot built-in Control, shaders, Node3D, SubViewport, AnimationPlayer; reference existing code and upstream reuse policy; no new dependency. Existing Pocket fonts only where license/provenance verified."
+  ],
+  "acceptance_criteria": [
+    "Standalone project imports and runs with no Commons project/server paths, tests and export work. Two synthetic host configurations demonstrate different menu hierarchy, settings, app list, target types and optional capabilities without addon edits. API docs include versioning, integration and ownership of state.",
+    "Verify rendered visual evidence for both lens profiles, first/third-person, portrait/landscape, passive labels, lock contour, surface sweep, distinct Compendium wireframe, notifications and clean captures. Record gaps rather than declaring all apps complete. Preserve pinned assets and user data boundaries.",
+    "Acceptance includes clean attach/detach, host-specific menu/app/settings definitions, version mismatch rejection or graceful fallback, optional capability absence and a reproducible addon upgrade test. Preserve existing work and original source provenance; supervisor establishes separate repo and versioned release only after acceptance."
+  ]
+}

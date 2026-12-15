@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "authority": "James requested Codex contracts on 2026-12-15 for reusable Scouter OS, Commons feature suspension, graphics and related native-play improvements. Debug supervises. Staged only; execution and production integration separately authorized.",
+  "base": "4bfbcbeb43c2d21805bb2c3e32734a1ff1265d77",
+  "provider": "openai",
+  "model": "gpt-6.1-sol",
+  "runtime": "codex",
+  "constraints": [
+    "Use isolated workspace-write, no escalation or automatic approvals. Preserve stable IDs, asset provenance, authorization, existing live state and unrelated work. Consult AGENTS.md, docs/UPSTREAM-REUSE.md and collaborator reconciliation; record built-in/reuse rationale and exact pins; no dependency acquisition without approval.",
+    "Offline pinned Godot /lab/commons-toolchain/bin/godot, matching XDG_DATA_HOME=/lab/commons-toolchain/xdg-data, Node dependencies /lab/commons-toolchain/node_modules. No writes to shared toolchain. Report actual model evidence and physical/device checks honestly; no fallback."
+  ],
+  "excluded": [
+    "No live database, live service modification, production deployment, push, commits, secrets, account grants, external sharing, network acquisition or writes to other worktrees. No automatic retry. Synthetic fixtures only."
+  ],
+  "budget": "One bounded 5400-second Codex run; stop at coherent tested checkpoint.",
+  "checkpoint": "Return uncommitted isolated changes, base and file list, reproducible tests, build artifacts with checksums, receipt and blockers; independent supervisor review before integration. Include focused code review and cleanup of touched/associated files, fix and retest defects within scope, list unique prior work and superseded orders/worktrees with exact revisions and preservation/retirement recommendations; supervisor owns actual reconciliation, Atlas/Wiki updates and release. No deletion or automatic retirement by Codex.",
+  "work_id": "COM-core-interface-graphics-20261215",
+  "repository": "/lab/commons-work/core-interface-graphics-20261215",
+  "branch": "work/core-interface-graphics-20261215",
+  "scope": [
+    "Restore conventional standalone Commons menus independently of optical equipment. Default Scouter and Visor functionality disabled end-to-end: lens, boot/activation, optical HUD, AR targeting/navigation, scanner/compendium, inventory UI, camera/gallery UI, and all keyboard/gamepad/touch/companion entry paths. Keep chat as ordinary integral Commons service; retain character selection, movement, interaction, passage/world progression, settings, controller pairing. Preserve all equipment/ownership, inventory, discovery, captures and chat data, no destructive migration. Avoid rollback to pre-Scouter commit; use 0b66d9b and earlier interface history only as reference. Ensure equipment story gating cannot strand progression; do not grant items or invent lore. If server gating needed, narrow scoped policy default off while preserving storage and valid non-optical protocol. Keep existing web auth.",
+    "Adapt tested graphics prototype ONLY, without merging Sol optical changes: Automatic, Phone 65%/60, Desktop 100%/60, TV/Streaming 75%/60, Performance 50%/30, Quality 100%/60. Auto TV/native 75%/60, phone 65%/60, ordinary desktop web 100%/60 and high-DPR 75%/60. Render scale overrides auto/50/65/75/85/100; FPS auto/30/60/120/unlimited; actual engine settings, startup/resize, reset, local per-device persistence, HUD at output resolution. Accessible directly in normal settings without Scouter. Do not expand to unsupported shadow/MSAA settings.",
+    "Reconcile bounded non-Scouter changes from candidate and current canonical history: phone pairing, input/focus/reconnect, camera collision, world navigation geometry, innate non-augmented targeting/lock-on/strafe only if already coherent and independently testable; no optical projection or scouter dependency. Preserve existing verified server navigation and progression. Review actual diffs and tests, avoid wholesale merges. No new gameplay feature beyond agreed scope. Record deferred items.",
+    "Keep graphics, audio, display/window mode and controller mapping preferences local per device, independent of authenticated player state. Reuse existing settings and controls rather than inventing a parallel preference store; preserve valid values across upgrades, validate/clamp malformed values, handle reset and migration, and avoid browser/native cross-device overwrites. Retain current controls and accessibility. Implement only supported settings; document deferred ones.",
+    "Exercise network loss, reconnect, server restart and expired session in disposable fixtures; restore normal chat, character and room state safely, no duplicate actions, stuck menus or silent progress loss. Coordinate protocol/auth recovery with native-client order. Preserve current online state semantics; do not invent offline world authority."
+  ],
+  "inputs": [
+    "Canonical AGENTS.md, docs/CURRENT-STATE.md, docs/DECISIONS.md, docs/EXECUTION-PLAN.md, docs/CONTROL-PRESETS.md, docs/UPSTREAM-REUSE.md; production ref 66b36f449f6b1658fda70e84f1f2adc1ea3eb79c, historical UI 0b66d9b; current canonical base.",
+    "Read-only candidate /lab/commons-work/scouter-runtime-20261214, receipt docs/work/receipts/20261214-COM-scouter-runtime-canonical.md; graphics prototype /lab/commons-work/scouter-graphics-20261215/client/world.gd and .check/test-graphics.gd, .check/graphics-tests.log. Candidate passed five profile checks; no deployment. Preserve originals.",
+    "Existing client/interface.gd, world.gd, touch_gestures.gd, capture.gd, companion controls, server/index.js, server/companion.js, tools tests. Built-in Godot Window.scaling_3d_scale, Engine.max_fps, InputMap and Control preferred; upstream reference policy only."
+  ],
+  "acceptance_criteria": [
+    "Conventional menus accessible without equipment across touch, keyboard, gamepad and companion; chat, settings, pairing, movement, room transition and progression unaffected. No optical, inventory, camera/gallery or scanning UI reachable via any input path; no unauthorized actions; existing saved data remains intact. Test both founders and rejoin/reconnect.",
+    "Graphics profile/override/reset/persistence tests verify actual render scale and FPS, resize and native/Web defaults; HUD stays sharp. Run existing Node/Godot tests and web export; isolated browser checks where available. Test/record independent gameplay changes, report actual device Unknowns. No production deployment.",
+    "Verify per-device preferences survive restart and upgrade, reset correctly, do not mutate server-owned progress; test valid existing keyboard/touch/controller mappings and focus-loss recovery.",
+    "Prepare physical acceptance checklist for Revolution, iPhone and Apple TV via Moonlight covering controller pairing, navigation, settings, chat, performance and reconnect. Record measured results only on actually tested devices; untested physical checks remain Unknown. Supervisor performs actual production/device acceptance separately."
+  ]
+}

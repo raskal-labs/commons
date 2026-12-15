@@ -1,0 +1,11 @@
+# Commons / Scouter OS coordinated supervisor handoff — 2026-12-15
+
+Status: Proposed. Three staged ATLAS-CODEX-01 v3 orders; no execution authorized by this handoff.
+
+1. Core interface and graphics first. Independent supervisor acceptance of conventional UI, feature suspension, progress preservation, input and device preferences; keep existing production until accepted.
+2. Scouter OS extraction can proceed independently from preserved Sol candidate. Native client implementation can use its pinned independent base for proof, but reconcile against accepted Core before final acceptance. Do not block Core on Scouter. Review overlapping world.gd/auth/UI changes before integration.
+3. Supervisor obtains matching official Godot 4.7.2 Linux template with verified provenance/checksum, stages it into shared toolchain under explicit operator authority. Existing template is Web only. Verify Authelia LDAP target corresponds to existing LLDAP, four resident mappings and minimum native OIDC client registration requirements without exposing secrets. OIDC discovery verified, Commons registration absent. Do not alter live identity infrastructure until separately authorized.
+4. Independent acceptance: test compatible Web/Linux releases, same world, reconnect, auth, package integrity, rollback, actual Revolution and Moonlight, iPhone browser and Apple TV streaming. Record measured device results; untested is Unknown. Preserve production and live data; no rollout until authorized.
+5. Reconcile receipts and source revisions, review touched files and regressions. Preserve exact Sol candidate, graphics prototype, Revolution archive and unique changes with verified recoverable snapshots before retiring any superseded order or worktree; no automatic deletion. Supersede original Scouter runtime scope once replacement accepted, preserve its receipt. Update canonical Commons decisions and execution plan, Atlas project catalogue and Wiki (including original concept image and reader-publication gap); do not invent a new project state authority. Establish standalone Scouter OS repository only after extraction acceptance. Retain old releases for rollback.
+
+All orders request gpt-6.1-sol, 5400 seconds each, workspace-write, no fallback. Review model/runtime and preflight again immediately before dispatch. Existing receipts and user data remain untouched.
