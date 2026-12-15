@@ -5,6 +5,10 @@
 **In Progress** for independent acceptance: [core interface order/receipt](work/receipts/20261215-COM-core-interface-graphics.md) supersedes optical, inventory and camera/gallery activation requirements for the standalone core. Lens/boot/optical HUD, scanner/compendium, navigation projection and camera/gallery UI are disabled across all input paths. Existing ownership, items, discovery and capture data remain intact; no grant, destructive migration or historical asset replacement. Innate interaction/lock/strafe may operate independently without optical projection. Reusable optical work remains separately scoped; this is not a production release.
 
 
+## December 15 owner optical decisions — staged module
+
+Latest owner work order supersedes conflicting earlier optical presentation: frameless asymmetric luminous pink/teal transparent glass with a thin illuminated edge, no housing/notch in the optical view; uppercase Pocket and monochrome yellow projection/previews; active acquisition circle, passive eligible labels, locked actual-geometry contour and separate surface scan, Compendium-only wireframe reconstruction, no third-person augmentation, no floor trail/minimap. Preserve pinned original wearable GLBs, sockets, identity and ownership. The reusable host-injected addon is staged separately; [owning module design and remaining work](../scouter-os/docs/DESIGN.md), [receipt](work/receipts/20261215-COM-scouter-os-module.md). No production integration or rendered acceptance is implied.
+
 **2026-12-05 amendment:** [First transmission and optical interface](FIRST-TRANSMISSION.md) governs naming (James Scouter, Stephen Visor), first Garden arrival gift, boot, visibility, lens state and updated controls. Apply this over earlier mockups.
 
 Proposed runtime. This spec owns equipment shape, behaviour and presentation. [Player colour](PLAYER-COLOUR.md) owns editable accents. [Current state](CURRENT-STATE.md) records the capture functionality already present. Follow the [execution plan](EXECUTION-PLAN.md) for integration.
