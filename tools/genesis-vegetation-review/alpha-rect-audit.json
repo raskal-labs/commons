@@ -1,0 +1,426 @@
+[
+  {
+    "file": "planting-0.glb",
+    "rects": [
+      {
+        "rect": [
+          778,
+          756,
+          971,
+          946
+        ],
+        "cards": 108,
+        "cutoff_coverage": 0.5727842923370603,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          360,
+          363,
+          670,
+          662
+        ],
+        "cards": 987,
+        "cutoff_coverage": 0.444179523141655,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          72,
+          379,
+          298,
+          652
+        ],
+        "cards": 926,
+        "cutoff_coverage": 0.48401893092158577,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          16,
+          700,
+          324,
+          1011
+        ],
+        "cards": 980,
+        "cutoff_coverage": 0.44771787697832716,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          43,
+          43,
+          308,
+          303
+        ],
+        "cards": 983,
+        "cutoff_coverage": 0.492133526850508,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          724,
+          47,
+          989,
+          293
+        ],
+        "cards": 955,
+        "cutoff_coverage": 0.4527841693511275,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          366,
+          51,
+          662,
+          315
+        ],
+        "cards": 967,
+        "cutoff_coverage": 0.47824529074529076,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          713,
+          356,
+          1004,
+          671
+        ],
+        "cards": 953,
+        "cutoff_coverage": 0.4664702994599902,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          424,
+          733,
+          650,
+          966
+        ],
+        "cards": 106,
+        "cutoff_coverage": 0.5796270272323294,
+        "guarded_rect_ratio": 1.0
+      }
+    ],
+    "weighted_coverage": 0.4697569185114766,
+    "weighted_guarded_rect_ratio": 1.0
+  },
+  {
+    "file": "planting-1.glb",
+    "rects": [
+      {
+        "rect": [
+          424,
+          733,
+          650,
+          966
+        ],
+        "cards": 103,
+        "cutoff_coverage": 0.5796270272323294,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          724,
+          47,
+          989,
+          293
+        ],
+        "cards": 1000,
+        "cutoff_coverage": 0.4527841693511275,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          713,
+          356,
+          1004,
+          671
+        ],
+        "cards": 987,
+        "cutoff_coverage": 0.4664702994599902,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          43,
+          43,
+          308,
+          303
+        ],
+        "cards": 1043,
+        "cutoff_coverage": 0.492133526850508,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          72,
+          379,
+          298,
+          652
+        ],
+        "cards": 1044,
+        "cutoff_coverage": 0.48401893092158577,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          366,
+          51,
+          662,
+          315
+        ],
+        "cards": 1087,
+        "cutoff_coverage": 0.47824529074529076,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          16,
+          700,
+          324,
+          1011
+        ],
+        "cards": 958,
+        "cutoff_coverage": 0.44771787697832716,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          360,
+          363,
+          670,
+          662
+        ],
+        "cards": 935,
+        "cutoff_coverage": 0.444179523141655,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          778,
+          756,
+          971,
+          946
+        ],
+        "cards": 101,
+        "cutoff_coverage": 0.5727842923370603,
+        "guarded_rect_ratio": 1.0
+      }
+    ],
+    "weighted_coverage": 0.4702987594322323,
+    "weighted_guarded_rect_ratio": 1.0
+  },
+  {
+    "file": "planting-2.glb",
+    "rects": [
+      {
+        "rect": [
+          43,
+          43,
+          308,
+          303
+        ],
+        "cards": 749,
+        "cutoff_coverage": 0.492133526850508,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          16,
+          700,
+          324,
+          1011
+        ],
+        "cards": 690,
+        "cutoff_coverage": 0.44771787697832716,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          713,
+          356,
+          1004,
+          671
+        ],
+        "cards": 674,
+        "cutoff_coverage": 0.4664702994599902,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          72,
+          379,
+          298,
+          652
+        ],
+        "cards": 671,
+        "cutoff_coverage": 0.48401893092158577,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          360,
+          363,
+          670,
+          662
+        ],
+        "cards": 682,
+        "cutoff_coverage": 0.444179523141655,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          724,
+          47,
+          989,
+          293
+        ],
+        "cards": 748,
+        "cutoff_coverage": 0.4527841693511275,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          366,
+          51,
+          662,
+          315
+        ],
+        "cards": 698,
+        "cutoff_coverage": 0.47824529074529076,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          424,
+          733,
+          650,
+          966
+        ],
+        "cards": 87,
+        "cutoff_coverage": 0.5796270272323294,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          778,
+          756,
+          971,
+          946
+        ],
+        "cards": 104,
+        "cutoff_coverage": 0.5727842923370603,
+        "guarded_rect_ratio": 1.0
+      }
+    ],
+    "weighted_coverage": 0.4707302283715904,
+    "weighted_guarded_rect_ratio": 1.0
+  },
+  {
+    "file": "planting-3.glb",
+    "rects": [
+      {
+        "rect": [
+          724,
+          47,
+          989,
+          293
+        ],
+        "cards": 706,
+        "cutoff_coverage": 0.4527841693511275,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          778,
+          756,
+          971,
+          946
+        ],
+        "cards": 93,
+        "cutoff_coverage": 0.5727842923370603,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          366,
+          51,
+          662,
+          315
+        ],
+        "cards": 739,
+        "cutoff_coverage": 0.47824529074529076,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          72,
+          379,
+          298,
+          652
+        ],
+        "cards": 757,
+        "cutoff_coverage": 0.48401893092158577,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          16,
+          700,
+          324,
+          1011
+        ],
+        "cards": 753,
+        "cutoff_coverage": 0.44771787697832716,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          713,
+          356,
+          1004,
+          671
+        ],
+        "cards": 799,
+        "cutoff_coverage": 0.4664702994599902,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          360,
+          363,
+          670,
+          662
+        ],
+        "cards": 800,
+        "cutoff_coverage": 0.444179523141655,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          43,
+          43,
+          308,
+          303
+        ],
+        "cards": 761,
+        "cutoff_coverage": 0.492133526850508,
+        "guarded_rect_ratio": 1.0
+      },
+      {
+        "rect": [
+          424,
+          733,
+          650,
+          966
+        ],
+        "cards": 96,
+        "cutoff_coverage": 0.5796270272323294,
+        "guarded_rect_ratio": 1.0
+      }
+    ],
+    "weighted_coverage": 0.4702221876838171,
+    "weighted_guarded_rect_ratio": 1.0
+  }
+]

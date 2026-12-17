@@ -1,0 +1,100 @@
+{
+  "rows": [
+    {
+      "spec": "1280x720",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 31.98,
+      "mean_ms": 31.27,
+      "p95_ms": 38.74,
+      "refresh_calls": [
+        31,
+        31
+      ]
+    },
+    {
+      "spec": "1152x648",
+      "resolution": [
+        1152,
+        648
+      ],
+      "fps": 34.739,
+      "mean_ms": 28.786,
+      "p95_ms": 36.191,
+      "refresh_calls": [
+        30,
+        30
+      ]
+    },
+    {
+      "spec": "960x540",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 39.363,
+      "mean_ms": 25.405,
+      "p95_ms": 32.666,
+      "refresh_calls": [
+        29,
+        29
+      ]
+    },
+    {
+      "spec": "1280x720-repeat",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 32.001,
+      "mean_ms": 31.249,
+      "p95_ms": 38.728,
+      "refresh_calls": [
+        31,
+        31
+      ]
+    }
+  ],
+  "projection_verified": true,
+  "image_differences_after_bilinear_resize": {
+    "east-1280x720": {
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "east-1152x648": {
+      "mean_abs": 2.3465,
+      "pixels_gt10_pct": 5.8923
+    },
+    "east-960x540": {
+      "mean_abs": 2.9813,
+      "pixels_gt10_pct": 7.7425
+    },
+    "water-1280x720": {
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "water-1152x648": {
+      "mean_abs": 3.2626,
+      "pixels_gt10_pct": 9.3016
+    },
+    "water-960x540": {
+      "mean_abs": 3.9032,
+      "pixels_gt10_pct": 11.1341
+    },
+    "flowers-1280x720": {
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "flowers-1152x648": {
+      "mean_abs": 5.4697,
+      "pixels_gt10_pct": 14.4296
+    },
+    "flowers-960x540": {
+      "mean_abs": 6.6443,
+      "pixels_gt10_pct": 16.9201
+    }
+  },
+  "scope": "independent process at each render resolution, no mid-run resize, fixed projection, 100 ms reflection proxy"
+}

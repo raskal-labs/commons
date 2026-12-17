@@ -1,0 +1,50 @@
+{
+  "east-reference": {
+    "mean_abs": 0.0,
+    "pixels_gt10_pct": 0.0
+  },
+  "flowers-reference": {
+    "mean_abs": 0.0,
+    "pixels_gt10_pct": 0.0
+  },
+  "east-normal-off": {
+    "mean_abs": 0.0725,
+    "pixels_gt10_pct": 0.063
+  },
+  "flowers-normal-off": {
+    "mean_abs": 0.0145,
+    "pixels_gt10_pct": 0.0128
+  },
+  "east-simple": {
+    "mean_abs": 0.7782,
+    "pixels_gt10_pct": 4.7599
+  },
+  "flowers-simple": {
+    "mean_abs": 0.2086,
+    "pixels_gt10_pct": 1.0046
+  },
+  "east-atlas512": {
+    "mean_abs": 0.0154,
+    "pixels_gt10_pct": 0.0206
+  },
+  "flowers-atlas512": {
+    "mean_abs": 0.0061,
+    "pixels_gt10_pct": 0.0165
+  },
+  "east-unlit": {
+    "mean_abs": 5.9162,
+    "pixels_gt10_pct": 10.9581
+  },
+  "flowers-unlit": {
+    "mean_abs": 2.1227,
+    "pixels_gt10_pct": 4.0611
+  },
+  "east-combo": {
+    "mean_abs": 0.7764,
+    "pixels_gt10_pct": 4.7514
+  },
+  "flowers-combo": {
+    "mean_abs": 0.2073,
+    "pixels_gt10_pct": 0.9945
+  }
+}

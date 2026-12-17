@@ -1,0 +1,177 @@
+{
+  "rows": [
+    {
+      "mode": "reference",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 26.09,
+      "mean_ms": 38.322,
+      "p95_ms": 41.332,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "median_primitives": 1690707.0
+    },
+    {
+      "mode": "cadence",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 31.13,
+      "mean_ms": 32.125,
+      "p95_ms": 40.845,
+      "refresh_calls": [
+        31,
+        37
+      ],
+      "median_primitives": 993379.0
+    },
+    {
+      "mode": "cadence-flat",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 30.95,
+      "mean_ms": 32.305,
+      "p95_ms": 40.968,
+      "refresh_calls": [
+        32,
+        37
+      ],
+      "median_primitives": 820761.0
+    },
+    {
+      "mode": "combo-flat",
+      "resolution": [
+        1280,
+        720
+      ],
+      "fps": 31.11,
+      "mean_ms": 32.148,
+      "p95_ms": 40.904,
+      "refresh_calls": [
+        31,
+        36
+      ],
+      "median_primitives": 820106.0
+    },
+    {
+      "mode": "cadence-90",
+      "resolution": [
+        1152,
+        648
+      ],
+      "fps": 33.12,
+      "mean_ms": 30.197,
+      "p95_ms": 38.269,
+      "refresh_calls": [
+        31,
+        30
+      ],
+      "median_primitives": 984207.0
+    },
+    {
+      "mode": "cadence-75",
+      "resolution": [
+        960,
+        540
+      ],
+      "fps": 37.65,
+      "mean_ms": 26.563,
+      "p95_ms": 34.409,
+      "refresh_calls": [
+        29,
+        29
+      ],
+      "median_primitives": 972417.0
+    }
+  ],
+  "image_diffs": {
+    "east-cadence": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "flowers-cadence": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "east-cadence-flat": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 1.677,
+      "pixels_gt10_pct": 3.9931
+    },
+    "flowers-cadence-flat": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 0.2941,
+      "pixels_gt10_pct": 0.9191
+    },
+    "east-combo-flat": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 2.1457,
+      "pixels_gt10_pct": 7.1015
+    },
+    "flowers-combo-flat": {
+      "native": [
+        1280,
+        720
+      ],
+      "mean_abs": 0.4508,
+      "pixels_gt10_pct": 1.6895
+    },
+    "east-cadence-90": {
+      "native": [
+        1152,
+        648
+      ],
+      "mean_abs": 43.7326,
+      "pixels_gt10_pct": 81.0902
+    },
+    "flowers-cadence-90": {
+      "native": [
+        1152,
+        648
+      ],
+      "mean_abs": 44.4273,
+      "pixels_gt10_pct": 84.0465
+    },
+    "east-cadence-75": {
+      "native": [
+        960,
+        540
+      ],
+      "mean_abs": 43.687,
+      "pixels_gt10_pct": 81.1857
+    },
+    "flowers-cadence-75": {
+      "native": [
+        960,
+        540
+      ],
+      "mean_abs": 44.2986,
+      "pixels_gt10_pct": 84.1849
+    }
+  },
+  "scope": "corrected material reset for combination tests; resolution scaling at 90% and 75% dimensions with reflection cadence proxy; actual window render resolution; fixed 120-frame path"
+}

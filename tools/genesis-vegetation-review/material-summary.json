@@ -1,0 +1,170 @@
+{
+  "rows": [
+    {
+      "mode": "reference",
+      "fps": 26.7,
+      "mean_ms": 37.452,
+      "p95_ms": 39.376,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "normal-off",
+      "fps": 26.76,
+      "mean_ms": 37.366,
+      "p95_ms": 39.266,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "simple",
+      "fps": 26.84,
+      "mean_ms": 37.258,
+      "p95_ms": 39.135,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "atlas512",
+      "fps": 26.72,
+      "mean_ms": 37.427,
+      "p95_ms": 39.354,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "unlit",
+      "fps": 28.32,
+      "mean_ms": 35.316,
+      "p95_ms": 37.499,
+      "refresh_calls": [
+        120,
+        120
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "cadence",
+      "fps": 32.15,
+      "mean_ms": 31.104,
+      "p95_ms": 38.684,
+      "refresh_calls": [
+        30,
+        31
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "cadence-flat",
+      "fps": 32.0,
+      "mean_ms": 31.254,
+      "p95_ms": 38.945,
+      "refresh_calls": [
+        31,
+        31
+      ],
+      "valid_for_comparison": false,
+      "limitation": "Second cadence-flat run retained simplified material on reduced meshes; do not use pooled result; corrected followup required."
+    },
+    {
+      "mode": "combo",
+      "fps": 32.26,
+      "mean_ms": 31.002,
+      "p95_ms": 38.497,
+      "refresh_calls": [
+        30,
+        30
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    },
+    {
+      "mode": "combo-flat",
+      "fps": 32.0,
+      "mean_ms": 31.254,
+      "p95_ms": 38.976,
+      "refresh_calls": [
+        31,
+        31
+      ],
+      "valid_for_comparison": true,
+      "limitation": null
+    }
+  ],
+  "scope": "single and combined diagnostics, all ivy leaf alpha-scissor materials, original pack, fixed 120-frame moving path, 100ms reflection cadence proxy; unlit is diagnostic only",
+  "materials": [
+    {
+      "alpha": 0.46000000834465,
+      "atlas": [
+        1024,
+        1024
+      ],
+      "metallic_texture": true,
+      "name": "Ivy leaf | ambientCG 029",
+      "normal_enabled": true,
+      "roughness_texture": true
+    },
+    {
+      "alpha": 0.46000000834465,
+      "atlas": [
+        1024,
+        1024
+      ],
+      "metallic_texture": true,
+      "name": "Ivy leaf | ambientCG 029",
+      "normal_enabled": true,
+      "roughness_texture": true
+    },
+    {
+      "alpha": 0.46000000834465,
+      "atlas": [
+        1024,
+        1024
+      ],
+      "metallic_texture": true,
+      "name": "Ivy leaf | ambientCG 029",
+      "normal_enabled": true,
+      "roughness_texture": true
+    },
+    {
+      "alpha": 0.46000000834465,
+      "atlas": [
+        1024,
+        1024
+      ],
+      "metallic_texture": true,
+      "name": "Ivy leaf | ambientCG 029",
+      "normal_enabled": true,
+      "roughness_texture": true
+    },
+    {
+      "alpha": 0.46000000834465,
+      "atlas": [
+        1024,
+        1024
+      ],
+      "metallic_texture": true,
+      "name": "Ivy leaf | ambientCG 029",
+      "normal_enabled": true,
+      "roughness_texture": true
+    }
+  ]
+}
