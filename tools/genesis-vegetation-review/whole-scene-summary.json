@@ -1,0 +1,240 @@
+{
+  "rows": [
+    {
+      "mode": "cadence",
+      "scale": 1.0,
+      "fps": 30.97,
+      "mean_ms": 32.284,
+      "p95_ms": 39.871,
+      "draws": 469.5,
+      "primitives": 1001788.0,
+      "repeat_fps": [
+        30.5,
+        31.46
+      ]
+    },
+    {
+      "mode": "reflection-forest-off",
+      "scale": 1.0,
+      "fps": 31.34,
+      "mean_ms": 31.907,
+      "p95_ms": 38.977,
+      "draws": 465.0,
+      "primitives": 999606.0,
+      "repeat_fps": [
+        30.81,
+        31.9
+      ]
+    },
+    {
+      "mode": "local-lights-off",
+      "scale": 1.0,
+      "fps": 32.59,
+      "mean_ms": 30.681,
+      "p95_ms": 37.926,
+      "draws": 456.0,
+      "primitives": 992018.0,
+      "repeat_fps": [
+        31.55,
+        33.71
+      ]
+    },
+    {
+      "mode": "shadows-off",
+      "scale": 1.0,
+      "fps": 54.32,
+      "mean_ms": 18.409,
+      "p95_ms": 23.712,
+      "draws": 232.0,
+      "primitives": 481173.0,
+      "repeat_fps": [
+        53.2,
+        55.48
+      ]
+    },
+    {
+      "mode": "scale75",
+      "scale": 0.75,
+      "fps": 35.27,
+      "mean_ms": 28.354,
+      "p95_ms": 36.525,
+      "draws": 456.0,
+      "primitives": 987630.0,
+      "repeat_fps": [
+        33.84,
+        36.82
+      ]
+    },
+    {
+      "mode": "scale50",
+      "scale": 0.5,
+      "fps": 41.76,
+      "mean_ms": 23.944,
+      "p95_ms": 32.242,
+      "draws": 456.0,
+      "primitives": 987294.0,
+      "repeat_fps": [
+        39.61,
+        44.17
+      ]
+    },
+    {
+      "mode": "without-Court",
+      "scale": 1.0,
+      "fps": 43.12,
+      "mean_ms": 23.189,
+      "p95_ms": 30.177,
+      "draws": 377.5,
+      "primitives": 899120.0,
+      "repeat_fps": [
+        41.67,
+        44.68
+      ]
+    },
+    {
+      "mode": "without-Stones",
+      "scale": 1.0,
+      "fps": 27.25,
+      "mean_ms": 36.695,
+      "p95_ms": 43.01,
+      "draws": 244.0,
+      "primitives": 917289.0,
+      "repeat_fps": [
+        27.01,
+        27.5
+      ]
+    },
+    {
+      "mode": "without-DeepForest",
+      "scale": 1.0,
+      "fps": 34.39,
+      "mean_ms": 29.077,
+      "p95_ms": 35.973,
+      "draws": 432.0,
+      "primitives": 807044.0,
+      "repeat_fps": [
+        33.59,
+        35.24
+      ]
+    }
+  ],
+  "diffs": {
+    "cadence": {
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "reflection-forest-off": {
+      "mean_abs": 0.5818,
+      "pixels_gt10_pct": 2.885
+    },
+    "local-lights-off": {
+      "mean_abs": 1.233,
+      "pixels_gt10_pct": 6.2937
+    },
+    "shadows-off": {
+      "mean_abs": 14.425,
+      "pixels_gt10_pct": 53.1239
+    },
+    "scale75": {
+      "mean_abs": 6.4555,
+      "pixels_gt10_pct": 15.1596
+    },
+    "scale50": {
+      "mean_abs": 7.7717,
+      "pixels_gt10_pct": 22.1867
+    },
+    "without-Court": {
+      "mean_abs": 19.6992,
+      "pixels_gt10_pct": 52.9487
+    },
+    "without-Stones": {
+      "mean_abs": 7.479,
+      "pixels_gt10_pct": 18.3555
+    },
+    "without-DeepForest": {
+      "mean_abs": 4.037,
+      "pixels_gt10_pct": 15.3103
+    }
+  },
+  "lights": [
+    {
+      "energy": 0.550399959087372,
+      "name": "Moon",
+      "shadow": true,
+      "type": "DirectionalLight3D",
+      "visible": true
+    },
+    {
+      "energy": 0.232200011610985,
+      "name": "Rim",
+      "shadow": false,
+      "type": "DirectionalLight3D",
+      "visible": true
+    },
+    {
+      "energy": 1.70000004768372,
+      "name": "SeedLight",
+      "shadow": false,
+      "type": "OmniLight3D",
+      "visible": true
+    },
+    {
+      "energy": 0.720000028610229,
+      "name": "@OmniLight3D@78",
+      "shadow": false,
+      "type": "OmniLight3D",
+      "visible": true
+    },
+    {
+      "energy": 0.720000028610229,
+      "name": "@OmniLight3D@79",
+      "shadow": false,
+      "type": "OmniLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight53",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight54",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight55",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight56",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight57",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    },
+    {
+      "energy": 2.20000004768372,
+      "name": "TrilithUplight58",
+      "shadow": false,
+      "type": "SpotLight3D",
+      "visible": true
+    }
+  ],
+  "forest_nodes": 24,
+  "scope": "actual candidate reflection scheduler; isolated whole-scene diagnostics and existing scaling_3d_scale API; fixed output size, fixed 120-frame camera path; no production changes"
+}
