@@ -1,0 +1,67 @@
+{
+  "inventory": {
+    "eligible_nodes": 8,
+    "placed_triangles_after": 49660,
+    "placed_triangles_before": 99320,
+    "placements": 8,
+    "unique_triangles_after": 49660,
+    "unique_triangles_before": 99320
+  },
+  "metrics": [
+    {
+      "reduced": 0,
+      "view": "static",
+      "mean_ms": 25.523,
+      "median_ms": 25.509,
+      "p95_ms": 25.704,
+      "fps": 39.18,
+      "draws": 545.0,
+      "primitives": 1022133.0
+    },
+    {
+      "reduced": 0,
+      "view": "moving",
+      "mean_ms": 37.395,
+      "median_ms": 38.482,
+      "p95_ms": 39.285,
+      "fps": 26.74,
+      "draws": 836.5,
+      "primitives": 1684223.0
+    },
+    {
+      "reduced": 1,
+      "view": "static",
+      "mean_ms": 25.588,
+      "median_ms": 25.581,
+      "p95_ms": 25.836,
+      "fps": 39.08,
+      "draws": 545.0,
+      "primitives": 844297.0
+    },
+    {
+      "reduced": 1,
+      "view": "moving",
+      "mean_ms": 37.783,
+      "median_ms": 38.644,
+      "p95_ms": 39.576,
+      "fps": 26.47,
+      "draws": 836.5,
+      "primitives": 1408020.0
+    }
+  ],
+  "image_differences": {
+    "east": {
+      "mean_abs": 1.67735,
+      "pixels_gt10_pct": 3.99175
+    },
+    "water": {
+      "mean_abs": 0.46441,
+      "pixels_gt10_pct": 1.56207
+    },
+    "flowers": {
+      "mean_abs": 0.29321,
+      "pixels_gt10_pct": 0.91243
+    }
+  },
+  "scope": "two-triangle leaf cards, original material and vertex arrays, index-only simplification of eligible ring planting; unrestricted reflection; all-distance stress test, not accepted LOD"
+}

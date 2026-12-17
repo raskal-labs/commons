@@ -1,0 +1,86 @@
+[
+  {
+    "file": "planting-0.glb",
+    "sha256": "75c9fc40c43e821115b3d168c27d85c622d8fb89b450bf2441aa40e3472b7110",
+    "alpha_texture_size": [
+      1024,
+      1024
+    ],
+    "atlas_coverage_at_cutoff": 0.29468727111816406,
+    "surfaces": [
+      {
+        "cards": 2853,
+        "triangles": 11412,
+        "vertices": 17118
+      },
+      {
+        "cards": 4112,
+        "triangles": 16448,
+        "vertices": 24672
+      }
+    ]
+  },
+  {
+    "file": "planting-1.glb",
+    "sha256": "21c34cf517775ecd6940f521eaad2d30a55dc13f7d86efa649012ba9757b0a0d",
+    "alpha_texture_size": [
+      1024,
+      1024
+    ],
+    "atlas_coverage_at_cutoff": 0.29468727111816406,
+    "surfaces": [
+      {
+        "cards": 4758,
+        "triangles": 19032,
+        "vertices": 28548
+      },
+      {
+        "cards": 2500,
+        "triangles": 10000,
+        "vertices": 15000
+      }
+    ]
+  },
+  {
+    "file": "planting-2.glb",
+    "sha256": "45c5d51c7b361faed9ae828f54bd03b1a09268ccdd5dc19ed628cd06aa90cba9",
+    "alpha_texture_size": [
+      1024,
+      1024
+    ],
+    "atlas_coverage_at_cutoff": 0.29468727111816406,
+    "surfaces": [
+      {
+        "cards": 3058,
+        "triangles": 12232,
+        "vertices": 18348
+      },
+      {
+        "cards": 2045,
+        "triangles": 8180,
+        "vertices": 12270
+      }
+    ]
+  },
+  {
+    "file": "planting-3.glb",
+    "sha256": "39009fa56cb3bcd26d7ceb642faf644e3ba991c524a21aa9076af7ff7879fab2",
+    "alpha_texture_size": [
+      1024,
+      1024
+    ],
+    "atlas_coverage_at_cutoff": 0.29468727111816406,
+    "surfaces": [
+      {
+        "cards": 2790,
+        "triangles": 11160,
+        "vertices": 16740
+      },
+      {
+        "cards": 2714,
+        "triangles": 10856,
+        "vertices": 16284
+      }
+    ]
+  }
+]
