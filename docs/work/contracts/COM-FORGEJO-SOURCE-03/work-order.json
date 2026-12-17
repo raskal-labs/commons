@@ -1,0 +1,39 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "runtime": "codex",
+  "provider": "openai",
+  "model": "gpt-6.1-sol",
+  "authority": "James authorized all contractible remaining work in the current Sparkheart, Commons and DevKit consolidation program on 2026-12-15. Debug supervises; coding work and tests only, not production authorization.",
+  "budget": "One bounded 3600-second run. No automatic retry, fallback or further agents.",
+  "constraints": [
+    "Workspace-write, approval never. No production operations, credentials, external publication, privilege changes or writes outside assigned worktree. Use fixtures, explicit scope and independently reviewable receipts. Preserve unrelated dirty worktrees.",
+    "Requested model/provider are declared launcher settings, not observations. Per CODEX-01 record unknown/null for unobservable actual identity; absence of attestation alone does not block independent safe workspace tasks. Demonstrated incompatible or substituted runtime blocks execution; do not substitute model.",
+    "Implement tested changes, not another generic proposal. Record unresolved external dependencies and continue independent permitted tasks."
+  ],
+  "excluded": [
+    "No live deployment, secret access, push, commit, merge into canonical branches, destructive history change, additional agents or policy bypass. Supervisor owns integration, authorization and real-device acceptance."
+  ],
+  "work_id": "COM-FORGEJO-SOURCE-03",
+  "repository": "/lab/commons-work/forgejo-source-20261215",
+  "branch": "work/forgejo-source-20261215",
+  "base": "c79ea2aa20a8f14209a0e5ce202d4875018e2c2e",
+  "scope": [
+    "Complete Commons source-side migration readiness. Read existing pre-Forgejo reconciliation and current canonical source; verify locally reachable integrated tips instead of remerging them. Classify remaining unique local refs and already available remote-tracking refs by ancestry and meaningful changes; do not fetch private external data or change any ref. Preserve unique unmerged work and earlier archives; merged branches require no archive. Supervisor handles actual retirement after checking worktree cleanliness.",
+    "Prepare current shared tree for migration: identify private docs, Scouter-only references/implementation, and other explicitly restricted material; remove or relocate current restricted paths from shared candidate without changing original history, preserving original bytes in existing private source. Keep Scouter suspended and standalone source independent. Do not remove public/shared gameplay assets on name alone; distinguish approved existing content and uncertain paths. Historical restricted content remains a separate owner-approved publication gate; never silently rewrite history or claim historical safety.",
+    "Review current tree and history paths for possible secrets, using local read-only redacted scan (no secret values in output); report exact scope and limitations. Review Forgejo's unrelated README initial commit from provided evidence, propose non-force reconciliation preserving both histories, do not touch destination. Prepare approved candidate tree manifest, regression and build tests; test actual existing suites without downloading dependencies, report unavailable tests. Reconcile source docs and handoff for Sparkheart network/migration supervisor.",
+    "Preserve Commons Live and private Aeternum/Scouter development, no new gameplay features. Infrastructure owns authentication, repository authorization, live migration/origin switch; this contract owns source acceptance."
+  ],
+  "inputs": [
+    "/lab/commons/docs/work/20261215-COM-pre-forgejo-reconciliation.md",
+    "/lab/commons/docs/work/20261215-COM-core-interface-reconciliation.md",
+    "/lab/infra/docs/work/contracts/INFRA-SPRKHRT-COMPLETION-02/migration-addendum.md",
+    "/lab/atlas/repo/docs/contracts/CODEX-01.md"
+  ],
+  "acceptance_criteria": [
+    "Current approved shared candidate is reviewed and private paths excluded or explicitly blocked; original history and unique work remain intact; no destructive changes.",
+    "Ancestry and source tests recorded, regression failures distinguished from environmental gaps; migration manifest and historical publication gate clear.",
+    "Reviewable change set and receipt, with no live Forgejo/GitHub changes."
+  ],
+  "checkpoint": "Source-side candidate, regression evidence, branch classification and privacy/migration gate handoff."
+}

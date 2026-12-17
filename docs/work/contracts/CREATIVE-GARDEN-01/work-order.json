@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "work_id": "CREATIVE-GARDEN-01",
+  "authority": "James approved proceeding with real project benchmarks and asked that accepted outputs be placed with their owners. Debug supervises. Isolated Commons optimization and review only.",
+  "scope": [
+    "Use the actual Genesis Garden source, current compact Godot assets and existing measured navigation/author references. Identify current renderer/source baseline and distinguish runtime instances from unique triangles. Establish a repeatable baseline/profiling method for the real scene, measure what is possible on available review hardware, and identify the highest-impact bottlenecks.",
+    "Inspect existing pinned isolated engine smoke/first trial evidence. Hullyeah v0.4.0 reduced planting-0 from 45806 placed triangles to 30000 but exported zero images versus four, lost alpha MASK and doubleSided, and introduced a collision material. Reject this derivative for production. Determine whether a supported preservation route exists; prioritize Blender/Godot or safe attribute-preserving optimization if Hullyeah unsuitable. Do not execute staged third-party binaries outside supervisor containment. Provide exact proposed native command vectors for supervisor execution when necessary.",
+    "Implement a bounded isolated asset optimization pilot with actual useful derivatives where safe and available, not merely architecture notes. Prefer a small high-impact representative foliage or static mesh case; use existing local tools only within authorized sandbox; preserve original bytes, material/texture/UV/normal/alpha semantics, transforms, named nodes and MultiMesh instance linkage. Keep source scripts and candidate assets separate from canonical originals, plus reproducible validation and paired renders or explicit visual blocker.",
+    "Preserve Stephen's authored scene, original source, room/seat IDs, supported navigation geometry, authoritative collision and runtime behavior. Compare actual baseline/candidate and do not assert FPS improvement from polygon count. Run relevant existing scene checks where feasible. Document device/live profiling and visual approval needs separately.",
+    "Prepare explicit acceptance and destination manifest: candidate source recipes belong with Commons tooling, accepted project-bound exports with Commons garden assets and versioned manifest, reusable asset registration via existing Gallery federation in place, private evidence with contract. Specify exact proposed paths and integration steps, no Gallery write, merge or deployment by worker. Distinguish reusable DevKit recipes from project-specific code."
+  ],
+  "excluded": [
+    "No modification of main/live scene, original asset files, shared authority/navigation/collisions/seat IDs, deployed services, Gallery database, permissions, other repositories or existing receipt. No host package installs, credential access, publication, worker commits/push, unsafe engine invocation, external private asset upload, automatic follow-on. No claiming performance or visual parity without actual evidence."
+  ],
+  "repository": "/lab/commons-work/creative-garden-20261216",
+  "branch": "work/creative-garden-20261216",
+  "base": "c49ae4cc810b5d916c7669bb10b1d3ada86fd22b",
+  "inputs": [
+    "/lab/devtools/docs/work/contracts/drafts/CREATIVE-MODEL-PILOT-01-revised.md",
+    "/lab/commons/docs/GENESIS-GARDEN-REVIEW.md",
+    "/lab/commons/docs/work/receipts/20261208-COM-genesis-walkable-geometry.json",
+    "/lab/creative-pilot-20261216/evidence",
+    "/lab/creative-pilot-20261216/fixtures/planting-0.glb",
+    "/lab/creative-pilot-20261216/smoke/planting-0-trial.glb",
+    "/lab/gallery/ARCHITECTURE.md"
+  ],
+  "constraints": [
+    "Work only inside assigned clean Git worktree; reference all external inputs read-only. No elevation or bypass. Use explicit finite time and memory on tool runs. If graphical hardware or sandbox execution unavailable, record blocker and deliver replayable scripts/fixtures, not fabricated measurements.",
+    "Use source-preserving candidate derivatives. Existing compact and instancing work is baseline; don't duplicate it. Independent acceptance required before integration. Hullyeah output lacking appearance attributes is not acceptable.",
+    "No new standalone app, service, registry, or duplicated Gallery storage. Any accepted changes will be integrated by supervisor only after review."
+  ],
+  "budget": "One 1200-second bounded Codex run, no automatic retries or follow-on.",
+  "checkpoint": "Real garden baseline/candidate data, reproducible optimization and validation scripts, candidate assets if feasible, material and scene preservation checks, performance evidence or precise blockers, owner destinations and next-step review.",
+  "acceptance_criteria": [
+    "Identify actual baseline and bottlenecks, reconcile existing compact geometry/instancing and cite precise source hashes.",
+    "Any candidate passes independent geometry/material/texture/UV/alpha/transform and scene preservation tests; failing derivatives remain private evidence. Visual comparison of actual exports required before promotion; actual FPS evidence required for gameplay speed claim.",
+    "Original authored files and existing navigation/collision authority intact. Relevant scene tests pass or are explicitly blocked.",
+    "Accepted outputs have exact Commons/Gallery owner destinations, reproducible recipes, asset/revision provenance and receipt linkage; no live changes or implicit acceptance."
+  ],
+  "provider": "openai",
+  "model": "gpt-6.2-sol",
+  "runtime": "codex",
+  "reasoning_effort": "high"
+}

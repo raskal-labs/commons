@@ -1,0 +1,42 @@
+{
+  "schema_version": 3,
+  "contract": "ATLAS-CODEX-01",
+  "runtime": "codex",
+  "provider": "openai",
+  "model": "gpt-6.1-sol",
+  "reasoning_effort": "medium",
+  "authority": "James approved the recommended execution sequence and model allocations on 2026-12-15; Debug supervises. Bounded isolated development only; no production deployment or publication.",
+  "budget": "One bounded 3600-second run per order after supervisor dependency and workspace acceptance. No automatic retry, fallback or extra agents.",
+  "constraints": [
+    "Workspace-write only; named read-only inputs, no secrets, live service changes or external publication. Preserve original assets, unrelated work and access scope. Reuse existing implementation; consolidate tests and report actual evidence.",
+    "Requested provider/model are launcher settings, not actual attestation. Record unknown/null for unobserved runtime; no substitutions.",
+    "Supervisor checks dependency receipts and actual branch/base before launch. If baseline changes after review, reissue order with new base; do not run against unreviewed dirty changes."
+  ],
+  "excluded": [
+    "No production deployment, source deletion, automatic commit/push/merge, privilege changes, credential access, additional agents or policy bypass. Supervisor owns integration, independent acceptance and actual device verification."
+  ],
+  "work_id": "COM-ASSET-RECOVERY-01",
+  "repository": "/lab/commons-work/asset-recovery-20261215",
+  "branch": "work/asset-recovery-20261215",
+  "base": "c49ae4cc810b5d916c7669bb10b1d3ada86fd22b",
+  "inputs": [
+    "/lab/commons/docs/work/contracts/drafts/COM-ASSET-RECOVERY-01.md",
+    "/lab/gallery/docs/asset-intelligence-standard.md",
+    "/lab/gallery/docs/work/20261215-gallery-reconciliation.md",
+    "/lab/commons-object-recovery-20261215/reuse-audit.json",
+    "/lab/commons-object-recovery-20261215/manifest.json",
+    "/lab/commons-garden-intake-20261202/source/Commons-Server-Package-2026-12-02",
+    "/lab/atlas/repo/docs/contracts/CODEX-01.md"
+  ],
+  "scope": [
+    "Read owning plans and upstream reuse policy; one canonical inventory of approved Commons project roots, original garden handoff, current/historical Git and retained approved archives, including models, scene objects, media, concepts, screenshots, fonts and materials. Record excluded scope and unresolved evidence. Reuse previously recovered 39/39 garden geometry matches; check full material/transform/instance/sidecar parity before classifying. Count semantic plant instances by species and distinguish morphology, appearance, growth, LOD and placements; include current batch counts.",
+    "Preserve whole environments and source masters; recover only missing meaningful components from Founders Hall, Resonatorium, Atrium Threshold and other assemblies; preserve geometry/material/scale and placement; reusable pivots; compare exact and near duplicate candidates and dependency reuse. Produce shared manifest with source hashes, object selectors, explicit relationships and disposition per item. No second registry.",
+    "Reuse current garden bake/MultiMesh and existing Banana Palm recovery techniques where compatible. Baseline then measured isolated runtime candidate for redundant resources, spatial chunking, LOD, culling, instancing, room loading and memory. Preserve collision/navigation/visual appearance and existing batching. Coordinate founder equipment standardization and concept sheet requirements as explicit linked follow-ups; no invention of approved art."
+  ],
+  "acceptance_criteria": [
+    "Manifest accounts for current, historical and mixed-media assets, duplicate/variant/revision decisions, full dependency closure, species/instance counts and missing-object evidence; existing originals unchanged.",
+    "Independent reusable models for verified missing components only, source geometry/material/placement parity and explicit unresolved items.",
+    "Comparable baseline/candidate transfer, load, frame time, draw calls and memory evidence where supported, no unsupported FPS claims; game regressions and device gaps recorded."
+  ],
+  "checkpoint": "One reuse-first inventory and recovered-object package for Gallery; measured runtime candidate, no live game change."
+}
