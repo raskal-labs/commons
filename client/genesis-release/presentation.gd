@@ -5,7 +5,14 @@ const DIGEST := "cc6fb754a5fcd520c69ca3a06757b3a01ced55fab0908d38be2d3dcd1ec1712
 const SCENE := "res://garden/summer_evening_review.tscn"
 static var mounted := false
 static var cached_scene: PackedScene
+# Candidate: bound desktop reflection refreshes, retaining the existing mobile cadence.
+const DESKTOP_REFLECTION_MS := 100
+const MOBILE_REFLECTION_MS := 250
 static var reflection_at := 0
+static var reflected_garden_id := 0
+static var reflected_view_id := 0
+static var reflected_viewport_size := Vector2.ZERO
+static var reflected_mobile := false
 
 static func instantiate() -> Node3D:
 	if cached_scene != null:
@@ -50,11 +57,27 @@ static func attach(garden: Node3D, gameplay_camera: Camera3D) -> void:
 			child.hide()
 	gameplay_camera.make_current()
 	garden.set("camera", gameplay_camera)
+	reflection_at = 0
+	reflected_garden_id = 0
+	reflected_view_id = 0
 
 static func reflect(garden: Node3D, view: Camera3D, mobile := false) -> void:
-	var now := Time.get_ticks_msec()
-	if mobile and now < reflection_at:
+	_reflect_at(garden, view, mobile, Time.get_ticks_msec())
+
+static func _reflect_at(garden: Node3D, view: Camera3D, mobile: bool, now: int) -> void:
+	if not is_instance_valid(garden) or not is_instance_valid(view) or not view.is_inside_tree():
 		return
-	reflection_at = now + 250
+	var viewport_size := view.get_viewport().get_visible_rect().size
+	var changed := (reflected_garden_id != garden.get_instance_id()
+		or reflected_view_id != view.get_instance_id()
+		or reflected_viewport_size != viewport_size
+		or reflected_mobile != mobile)
+	if not changed and now < reflection_at:
+		return
+	reflection_at = now + (MOBILE_REFLECTION_MS if mobile else DESKTOP_REFLECTION_MS)
+	reflected_garden_id = garden.get_instance_id()
+	reflected_view_id = view.get_instance_id()
+	reflected_viewport_size = viewport_size
+	reflected_mobile = mobile
 	garden.set("camera", view)
 	garden.call("_refresh_reflection")
