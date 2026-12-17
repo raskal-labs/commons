@@ -1,0 +1,92 @@
+{
+  "rows": [
+    {
+      "mode": "cadence",
+      "fps": 31.41,
+      "mean_ms": 31.838,
+      "p95_ms": 39.125,
+      "draws": 468.0,
+      "primitives": 1001097.0,
+      "repeat_fps": [
+        31.38,
+        31.44
+      ]
+    },
+    {
+      "mode": "distance32",
+      "fps": 30.59,
+      "mean_ms": 32.691,
+      "p95_ms": 40.083,
+      "draws": 460.0,
+      "primitives": 994188.0,
+      "repeat_fps": [
+        30.58,
+        30.6
+      ]
+    },
+    {
+      "mode": "distance20",
+      "fps": 30.69,
+      "mean_ms": 32.582,
+      "p95_ms": 39.896,
+      "draws": 407.5,
+      "primitives": 976065.0,
+      "repeat_fps": [
+        30.72,
+        30.66
+      ]
+    },
+    {
+      "mode": "two-splits",
+      "fps": 35.71,
+      "mean_ms": 28.002,
+      "p95_ms": 34.808,
+      "draws": 376.0,
+      "primitives": 776047.0,
+      "repeat_fps": [
+        35.71,
+        35.72
+      ]
+    },
+    {
+      "mode": "two-splits-32",
+      "fps": 35.88,
+      "mean_ms": 27.868,
+      "p95_ms": 34.505,
+      "draws": 374.0,
+      "primitives": 767745.0,
+      "repeat_fps": [
+        35.93,
+        35.83
+      ]
+    }
+  ],
+  "diffs": {
+    "cadence": {
+      "mean_abs": 0.0,
+      "pixels_gt10_pct": 0.0
+    },
+    "distance32": {
+      "mean_abs": 0.7164,
+      "pixels_gt10_pct": 3.2541
+    },
+    "distance20": {
+      "mean_abs": 0.8266,
+      "pixels_gt10_pct": 3.5295
+    },
+    "two-splits": {
+      "mean_abs": 0.9707,
+      "pixels_gt10_pct": 3.5202
+    },
+    "two-splits-32": {
+      "mean_abs": 1.1077,
+      "pixels_gt10_pct": 3.888
+    }
+  },
+  "shadow_original": {
+    "distance": 54.0,
+    "fade_start": 0.800000011920929,
+    "mode": 2
+  },
+  "scope": "actual candidate reflection scheduler; directional shadow distance and cascade alternatives; fixed output size, fixed 120-frame camera path; no production changes"
+}
