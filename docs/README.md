@@ -20,6 +20,8 @@ The Commons is a private shared 3D world for James and Stephen, with Debug and S
 
 ## Specifications
 
+- [Goblin Town — tentative living design](GOBLIN-TOWN.md) is a Proposed Commons room/subproject covering civic services, goblin reasoning, consent/audit, gameplay and World Forge.
+
 - [Browser and native delivery](NATIVE-DELIVERY.md) owns the staged dual-delivery/authentication/release candidate; [operator checklist](../deploy/native/README.md) and [receipt](work/receipts/20261215-COM-native-production-client.md) record integration and physical acceptance gates.
 
 - [Upstream reuse and candidate register](UPSTREAM-REUSE.md) owns dependency research, compatibility spikes and provenance for future implementation contracts.
